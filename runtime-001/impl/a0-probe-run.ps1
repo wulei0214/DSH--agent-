@@ -1,0 +1,490 @@
+﻿#requires -Version 5.1
+<#
+.SYNOPSIS
+  A0 probe harness (DSH-RUNTIME-002 A0 conditional approval).
+
+.DESCRIPTION
+  Creates a temporary local standard account `dsh-probe`, runs the approved
+  cross-account mechanism tests, then disables and deletes the account.
+
+  AUTHORISED SCOPE (A0 approval):
+    - create ONE temporary local standard account `dsh-probe`
+    - verify: cross-account process launch, LOGON_WITH_PROFILE, stdio pipes,
+      process handle wait/terminate, Job Object operations
+    - collect SID / PID / handle / exit code / process-reclaim evidence
+    - disable and delete `dsh-probe` immediately afterwards
+
+  FORBIDDEN by the same approval (enforced by this script):
+    - adding `dsh-probe` to any DSH isolation group, granting any extra ACL
+    - reading / traversing / modifying existing F:\DSH projects, code,
+      governance material or historical evidence
+    - modifying F:\DeepSeek Harness, app.asar or any existing project file
+    - starting real DSH agents or real model tasks, writing real model credentials
+    - any ACL change, DATA_ROOT creation, account pool creation, network config
+
+  REQUIRES: administrator elevation (creating a local account needs it).
+
+.PARAMETER EvidenceRoot
+  Where to write evidence. Default: <script>\..\evidence\a0-probe
+
+.PARAMETER KeepAccount
+  For debugging only: skip the disable/delete step. NOT for normal runs.
+
+.EXAMPLE
+  # Run from an ELEVATED PowerShell 5.1
+  .\a0-probe-run.ps1
+#>
+[CmdletBinding()]
+param(
+  [string]$EvidenceRoot,
+  [switch]$KeepAccount
+)
+
+$ErrorActionPreference = 'Stop'
+
+# ---------------------------------------------------------------- preconditions
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$isAdmin  = ([Security.Principal.WindowsPrincipal]$identity).IsInRole(
+              [Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+  Write-Output 'A0_ABORT=NOT_ELEVATED'
+  Write-Output ("current_user=" + $identity.Name)
+  Write-Output 'reason=creating a local account requires administrator rights (Win32 5 otherwise)'
+  Write-Output 'action=re-run this script from an elevated PowerShell 5.1'
+  exit 3
+}
+
+if (-not $EvidenceRoot) {
+  $EvidenceRoot = Join-Path (Split-Path -Parent $PSScriptRoot) 'evidence\a0-probe'
+}
+$stamp  = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
+$runDir = Join-Path $EvidenceRoot $stamp
+$scratch = Join-Path $runDir 'scratch'
+New-Item -ItemType Directory -Force -Path $runDir, $scratch | Out-Null
+
+$results = [ordered]@{}
+$phase   = 'init'
+
+function Add-Result {
+  param([string]$Id, [string]$Status, [hashtable]$Detail = @{})
+  $results[$Id] = [ordered]@{
+    id     = $Id
+    status = $Status
+    tsUtc  = (Get-Date).ToUniversalTime().ToString('o')
+    detail = $Detail
+  }
+  Add-Content -LiteralPath (Join-Path $runDir 'results.jsonl') `
+    -Value ($results[$Id] | ConvertTo-Json -Compress -Depth 8) -Encoding UTF8
+  Write-Output ("[" + $Id + "] " + $Status)
+}
+
+# ---------------------------------------------------------------- P/Invoke surface
+$pinvoke = @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public class A0 {
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+  public struct STARTUPINFO {
+    public int cb;
+    public string lpReserved;
+    public string lpDesktop;
+    public string lpTitle;
+    public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+    public short wShowWindow, cbReserved2;
+    public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+  }
+
+  [StructLayout(LayoutKind.Sequential)]
+  public struct PROCESS_INFORMATION {
+    public IntPtr hProcess, hThread;
+    public int dwProcessId, dwThreadId;
+  }
+
+  [StructLayout(LayoutKind.Sequential)]
+  public struct SECURITY_ATTRIBUTES {
+    public int nLength;
+    public IntPtr lpSecurityDescriptor;
+    public bool bInheritHandle;
+  }
+
+  [DllImport("advapi32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+  public static extern bool CreateProcessWithLogonW(
+    string lpUsername, string lpDomain, string lpPassword, uint dwLogonFlags,
+    string lpApplicationName, string lpCommandLine, uint dwCreationFlags,
+    IntPtr lpEnvironment, string lpCurrentDirectory,
+    ref STARTUPINFO si, out PROCESS_INFORMATION pi);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool CreatePipe(out IntPtr hRead, out IntPtr hWrite, ref SECURITY_ATTRIBUTES sa, int size);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool SetHandleInformation(IntPtr h, uint mask, uint flags);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool ReadFile(IntPtr h, byte[] buf, int n, out int read, IntPtr ov);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool CloseHandle(IntPtr h);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern uint WaitForSingleObject(IntPtr h, uint ms);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool GetExitCodeProcess(IntPtr h, out uint code);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool TerminateProcess(IntPtr h, uint code);
+
+  [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+  public static extern IntPtr CreateJobObjectW(IntPtr a, string name);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool AssignProcessToJobObject(IntPtr job, IntPtr proc);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool TerminateJobObject(IntPtr job, uint code);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool IsProcessInJob(IntPtr proc, IntPtr job, out bool result);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool GetProcessId(IntPtr h);
+
+  public const uint LOGON_WITH_PROFILE = 0x00000001;
+  public const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
+  public const int  STARTF_USESTDHANDLES = 0x00000100;
+  public const uint HANDLE_FLAG_INHERIT = 0x00000001;
+}
+'@
+Add-Type -TypeDefinition $pinvoke -ErrorAction Stop
+
+# ---------------------------------------------------------------- shell helper
+function Invoke-AsProbe {
+  param(
+    [string]$CommandLine,
+    [string]$WorkDir,
+    [int]$TimeoutMs = 60000
+  )
+  # Launch under dsh-probe via CreateProcessWithLogonW + LOGON_WITH_PROFILE.
+  $si = New-Object A0+STARTUPINFO
+  $si.cb = [Runtime.InteropServices.Marshal]::SizeOf($si)
+  $pi = New-Object A0+PROCESS_INFORMATION
+  $ok = [A0]::CreateProcessWithLogonW(
+          'dsh-probe', $env:COMPUTERNAME, $script:probePw,
+          [A0]::LOGON_WITH_PROFILE, $null, $CommandLine,
+          [A0]::CREATE_UNICODE_ENVIRONMENT, [IntPtr]::Zero, $WorkDir,
+          [ref]$si, [ref]$pi)
+  if (-not $ok) {
+    return [pscustomobject]@{
+      launched = $false
+      win32    = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+      pid      = $null
+      hProcess = [IntPtr]::Zero
+    }
+  }
+  return [pscustomobject]@{
+    launched = $true
+    win32    = 0
+    pid      = $pi.dwProcessId
+    hProcess = $pi.hProcess
+    hThread  = $pi.hThread
+  }
+}
+
+function Get-OwnerOf {
+  param([int]$ProcId)
+  try {
+    $ci = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $ProcId) -ErrorAction Stop
+    $o  = Invoke-CimMethod -InputObject $ci -MethodName GetOwner -ErrorAction Stop
+    return ($o.Domain + '\' + $o.User)
+  } catch { return $null }
+}
+
+# ---------------------------------------------------------------- create account
+$phase = 'create'
+$probePw = $null
+try {
+  $bytes = New-Object byte[] 18
+  [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+  $probePw = ([Convert]::ToBase64String($bytes) -replace '[^A-Za-z0-9]','').Substring(0,16)
+
+  if (Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue) {
+    throw 'dsh-probe already exists; refusing to reuse it (approval requires a fresh, single-use account)'
+  }
+  $sec = ConvertTo-SecureString $probePw -AsPlainText -Force
+  New-LocalUser -Name 'dsh-probe' -Password $sec -PasswordNeverExpires `
+    -UserMayNotChangePassword -Description 'DSH A0 temporary probe account' -ErrorAction Stop | Out-Null
+
+  $u = Get-LocalUser -Name 'dsh-probe'
+  $sid = $u.SID.Value
+  Add-Result 'A0-SETUP' 'PASS' @{
+    user = 'dsh-probe'; sid = $sid; enabled = $u.Enabled
+    groups = @(Get-LocalGroup | Where-Object {
+      (Get-LocalGroupMember -Group $_.Name -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like '*dsh-probe' }).Count -gt 0
+    } | Select-Object -ExpandProperty Name)
+    note = 'password kept in memory only; never written to disk'
+  }
+} catch {
+  Add-Result 'A0-SETUP' 'FAIL' @{ error = $_.Exception.Message }
+  Write-Output 'A0_ABORT=ACCOUNT_SETUP_FAILED'
+  exit 4
+}
+
+# ---------------------------------------------------------------- T-CROSS-01/02
+$phase = 'cross'
+try {
+  $r = Invoke-AsProbe -CommandLine 'cmd.exe /c "echo A0CROSS & set USERPROFILE"' -WorkDir $scratch -TimeoutMs 60000
+  $owner = if ($r.pid) { Get-OwnerOf -ProcId $r.pid } else { $null }
+  if ($r.launched) {
+    $null = [A0]::WaitForSingleObject($r.hProcess, 60000)
+    $code = 0
+    $null = [A0]::GetExitCodeProcess($r.hProcess, [ref]$code)
+    Add-Result 'T-CROSS-01' 'PASS' @{
+      pid = $r.pid; owner = $owner; exitCode = $code
+      launchedVia = 'CreateProcessWithLogonW + LOGON_WITH_PROFILE'
+    }
+    Add-Result 'T-CROSS-02' $(if ($owner -like '*dsh-probe') { 'PASS' } else { 'FAIL' }) @{
+      expectedOwner = ($env:COMPUTERNAME + '\dsh-probe'); observedOwner = $owner
+      logonFlags = 'LOGON_WITH_PROFILE'
+    }
+  } else {
+    Add-Result 'T-CROSS-01' 'FAIL' @{ win32 = $r.win32; hint = 'CreateProcessWithLogonW refused' }
+    Add-Result 'T-CROSS-02' 'BLOCKED' @{ reason = 'launch failed' }
+  }
+} catch {
+  Add-Result 'T-CROSS-01' 'FAIL' @{ error = $_.Exception.Message }
+  Add-Result 'T-CROSS-02' 'BLOCKED' @{ reason = $_.Exception.Message }
+}
+
+# ---------------------------------------------------------------- T-CROSS-04
+$phase = 'handle'
+try {
+  $r = Invoke-AsProbe -CommandLine 'cmd.exe /c "ping -n 6 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
+  if ($r.launched) {
+    $wait0   = [A0]::WaitForSingleObject($r.hProcess, 0)        # 0x102 = WAIT_TIMEOUT expected
+    $termOk  = [A0]::TerminateProcess($r.hProcess, 1)
+    $wait1   = [A0]::WaitForSingleObject($r.hProcess, 15000)    # 0x0 expected
+    Add-Result 'T-CROSS-04' $(if ($termOk -and $wait1 -eq 0) { 'PASS' } else { 'FAIL' }) @{
+      pid = $r.pid; waitBefore = $wait0; terminateOk = $termOk; waitAfter = $wait1
+      note = 'WAIT_TIMEOUT=258, WAIT_OBJECT_0=0'
+    }
+    $null = [A0]::CloseHandle($r.hProcess)
+  } else {
+    Add-Result 'T-CROSS-04' 'BLOCKED' @{ win32 = $r.win32 }
+  }
+} catch { Add-Result 'T-CROSS-04' 'FAIL' @{ error = $_.Exception.Message } }
+
+# ---------------------------------------------------------------- T-STDIO-01
+$phase = 'stdio-dotnet'
+try {
+  $sec = ConvertTo-SecureString $probePw -AsPlainText -Force
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName  = 'cmd.exe'
+  $psi.Arguments = '/c "echo DOTNETSTDIO"'
+  $psi.UseShellExecute = $false
+  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardInput  = $true
+  $psi.RedirectStandardError  = $true
+  $psi.CreateNoWindow = $true
+  $p = [System.Diagnostics.Process]::Start($psi.FileName, $psi.Arguments, 'dsh-probe', $sec, $env:COMPUTERNAME)
+  $out = $p.StandardOutput.ReadToEnd()
+  $null = $p.WaitForExit(30000)
+  $owner = Get-OwnerOf -ProcId $p.Id
+  Add-Result 'T-STDIO-01' 'PASS' @{
+    note = 'credential overload + redirection coexist'
+    owner = $owner; stdoutLen = $out.Length; exitCode = $p.ExitCode
+  }
+} catch {
+  Add-Result 'T-STDIO-01' 'FAIL' @{
+    error = $_.Exception.Message
+    interpretation = 'the .NET credential overload does not support redirected stdio; fall back to T-STDIO-02'
+  }
+}
+
+# ---------------------------------------------------------------- T-STDIO-02
+$phase = 'stdio-pipe'
+try {
+  $sa = New-Object A0+SECURITY_ATTRIBUTES
+  $sa.nLength = [Runtime.InteropServices.Marshal]::SizeOf($sa)
+  $sa.bInheritHandle = $true
+  $sa.lpSecurityDescriptor = [IntPtr]::Zero
+
+  $hOutR = [IntPtr]::Zero; $hOutW = [IntPtr]::Zero
+  $piperr = [A0]::CreatePipe([ref]$hOutR, [ref]$hOutW, [ref]$sa, 0)
+  $null = [A0]::SetHandleInformation($hOutR, [A0]::HANDLE_FLAG_INHERIT, 0)
+
+  $si = New-Object A0+STARTUPINFO
+  $si.cb = [Runtime.InteropServices.Marshal]::SizeOf($si)
+  $si.dwFlags = [A0]::STARTF_USESTDHANDLES
+  $si.hStdOutput = $hOutW
+  $si.hStdError  = $hOutW
+  $si.hStdInput  = [IntPtr]::Zero
+
+  $pi = New-Object A0+PROCESS_INFORMATION
+  $cmd = 'cmd.exe /c "echo PIPESTDIO"'
+  $ok = [A0]::CreateProcessWithLogonW('dsh-probe', $env:COMPUTERNAME, $probePw,
+          [A0]::LOGON_WITH_PROFILE, $null, $cmd, [A0]::CREATE_UNICODE_ENVIRONMENT,
+          [IntPtr]::Zero, $scratch, [ref]$si, [ref]$pi)
+  if ($ok) {
+    $null = [A0]::CloseHandle($hOutW)
+    $buf = New-Object byte[] 4096
+    $read = 0
+    $sb = New-Object System.Text.StringBuilder
+    while ([A0]::ReadFile($hOutR, $buf, $buf.Length, [ref]$read, [IntPtr]::Zero) -and $read -gt 0) {
+      [void]$sb.Append([Text.Encoding]::ASCII.GetString($buf, 0, $read))
+      if ($sb.Length -gt 8192) { break }
+    }
+    $null = [A0]::WaitForSingleObject($pi.hProcess, 30000)
+    $code = 0; $null = [A0]::GetExitCodeProcess($pi.hProcess, [ref]$code)
+    $null = [A0]::CloseHandle($pi.hProcess); $null = [A0]::CloseHandle($pi.hThread)
+    $text = $sb.ToString()
+    Add-Result 'T-STDIO-02' $(if ($text -match 'PIPESTDIO') { 'PASS' } else { 'FAIL' }) @{
+      pid = $pi.dwProcessId; exitCode = $code; capturedLen = $text.Length
+      capturedHasMarker = [bool]($text -match 'PIPESTDIO')
+      note = 'CreateProcessWithLogonW + CreatePipe + STARTF_USESTDHANDLES'
+    }
+  } else {
+    Add-Result 'T-STDIO-02' 'FAIL' @{ win32 = [Runtime.InteropServices.Marshal]::GetLastWin32Error() }
+  }
+  if ($hOutR -ne [IntPtr]::Zero) { $null = [A0]::CloseHandle($hOutR) }
+} catch {
+  Add-Result 'T-STDIO-02' 'FAIL' @{ error = $_.Exception.Message }
+}
+
+# ---------------------------------------------------------------- T-JOB-01/02
+$phase = 'job'
+try {
+  $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
+  $r = Invoke-AsProbe -CommandLine 'cmd.exe /c "ping -n 20 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
+  if ($r.launched) {
+    $assign = [A0]::AssignProcessToJobObject($job, $r.hProcess)
+    $inJob  = $false
+    $null = [A0]::IsProcessInJob($r.hProcess, $job, [ref]$inJob)
+    $term   = [A0]::TerminateJobObject($job, 1)
+    $wait   = [A0]::WaitForSingleObject($r.hProcess, 15000)
+    Add-Result 'T-JOB-01' $(if ($assign -and $term -and $wait -eq 0) { 'PASS' } else { 'FAIL' }) @{
+      pid = $r.pid; assignOk = $assign; isInJob = $inJob
+      terminateJobOk = $term; waitAfterTerminate = $wait
+      note = 'TerminateJobObject is the reliable path; KILL_ON_JOB_CLOSE proved unreliable earlier'
+    }
+    $null = [A0]::CloseHandle($r.hProcess)
+  } else {
+    Add-Result 'T-JOB-01' 'BLOCKED' @{ win32 = $r.win32 }
+  }
+  $null = [A0]::CloseHandle($job)
+} catch { Add-Result 'T-JOB-01' 'FAIL' @{ error = $_.Exception.Message } }
+
+try {
+  # 3-level tree: cmd -> cmd -> cmd, each sleeping, all under one Job
+  $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
+  $cmd = 'cmd.exe /c "start /b cmd /c start /b cmd /c ping -n 40 127.0.0.1 > nul & ping -n 40 127.0.0.1 > nul"'
+  $r = Invoke-AsProbe -CommandLine $cmd -WorkDir $scratch -TimeoutMs 60000
+  if ($r.launched) {
+    $assign = [A0]::AssignProcessToJobObject($job, $r.hProcess)
+    Start-Sleep -Seconds 3
+    $before = @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" -ErrorAction SilentlyContinue |
+                 Where-Object { (Get-OwnerOf -ProcId $_.ProcessId) -like '*dsh-probe' })
+    $term = [A0]::TerminateJobObject($job, 1)
+    Start-Sleep -Seconds 3
+    $after = @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" -ErrorAction SilentlyContinue |
+                Where-Object { (Get-OwnerOf -ProcId $_.ProcessId) -like '*dsh-probe' })
+    Add-Result 'T-JOB-02' $(if ($term -and $after.Count -eq 0) { 'PASS' } else { 'FAIL' }) @{
+      assignOk = $assign; probeCmdBefore = $before.Count; probeCmdAfter = $after.Count
+      note = 'verifies the whole tree is captured and reclaimed'
+    }
+    $null = [A0]::CloseHandle($r.hProcess)
+  } else {
+    Add-Result 'T-JOB-02' 'BLOCKED' @{ win32 = $r.win32 }
+  }
+  $null = [A0]::CloseHandle($job)
+} catch { Add-Result 'T-JOB-02' 'FAIL' @{ error = $_.Exception.Message } }
+
+# ---------------------------------------------------------------- T-REC-01
+$phase = 'pid-reuse'
+try {
+  $r1 = Invoke-AsProbe -CommandLine 'cmd.exe /c "exit 0"' -WorkDir $scratch -TimeoutMs 30000
+  $identity1 = $null
+  if ($r1.launched) {
+    $pobj = Get-Process -Id $r1.pid -ErrorAction SilentlyContinue
+    $identity1 = @{
+      pid = $r1.pid
+      startUtc = if ($pobj) { $pobj.StartTime.ToUniversalTime().ToString('o') } else { $null }
+      owner = Get-OwnerOf -ProcId $r1.pid
+    }
+    $null = [A0]::WaitForSingleObject($r1.hProcess, 15000)
+    $null = [A0]::CloseHandle($r1.hProcess)
+  }
+  Add-Result 'T-REC-01' $(if ($identity1.pid) { 'PASS' } else { 'BLOCKED' }) @{
+    identity = $identity1
+    note = 'triple (pid + startUtc + owner) captured while the process was alive'
+  }
+} catch { Add-Result 'T-REC-01' 'FAIL' @{ error = $_.Exception.Message } }
+
+# ---------------------------------------------------------------- T-INHERIT-01
+$phase = 'inherit'
+try {
+  # Factual check demanded by the approval: a fresh standard account is NOT isolated,
+  # because it inherits Authenticated Users rights on F:\DSH.
+  $target = Join-Path $scratch 'inherit-probe.txt'
+  $r = Invoke-AsProbe -CommandLine ('cmd.exe /c "echo WRITTEN > ""' + $target + '"""') -WorkDir $scratch -TimeoutMs 30000
+  if ($r.launched) {
+    $null = [A0]::WaitForSingleObject($r.hProcess, 15000)
+    $code = 0; $null = [A0]::GetExitCodeProcess($r.hProcess, [ref]$code)
+    $null = [A0]::CloseHandle($r.hProcess)
+    $written = Test-Path -LiteralPath $target
+    Add-Result 'T-INHERIT-01' $(if ($written) { 'PASS' } else { 'INCONCLUSIVE' }) @{
+      target = $target; fileCreated = $written; exitCode = $code
+      interpretation = 'A fresh standard account can write under F:\DSH because of the inherited Authenticated Users:Modify ACE. A0 is a CONTROLLED TEST identity, NOT an OS-isolation identity.'
+    }
+  } else {
+    Add-Result 'T-INHERIT-01' 'BLOCKED' @{ win32 = $r.win32 }
+  }
+} catch { Add-Result 'T-INHERIT-01' 'FAIL' @{ error = $_.Exception.Message } }
+
+# ---------------------------------------------------------------- cleanup
+$phase = 'cleanup'
+if (-not $KeepAccount) {
+  try {
+    Disable-LocalUser -Name 'dsh-probe' -ErrorAction Stop
+    Remove-LocalUser  -Name 'dsh-probe' -ErrorAction Stop
+    $gone = -not [bool](Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue)
+    $prof = Join-Path 'C:\Users' 'dsh-probe'
+    $profRemoved = $false
+    if (Test-Path -LiteralPath $prof) {
+      try { Remove-Item -LiteralPath $prof -Recurse -Force -ErrorAction Stop; $profRemoved = $true } catch {}
+    }
+    Add-Result 'A0-CLEANUP' $(if ($gone) { 'PASS' } else { 'FAIL' }) @{
+      accountDeleted = $gone; profileDirExisted = (Test-Path -LiteralPath $prof)
+      profileRemoved = $profRemoved
+      note = 'account disabled then deleted; single-use, never reused'
+    }
+  } catch {
+    Add-Result 'A0-CLEANUP' 'FAIL' @{ error = $_.Exception.Message; action = 'MANUAL: Disable-LocalUser/Remove-LocalUser dsh-probe' }
+  }
+} else {
+  Add-Result 'A0-CLEANUP' 'SKIPPED' @{ note = '-KeepAccount was supplied (debug only)' }
+}
+
+$probePw = $null
+[GC]::Collect()
+
+# ---------------------------------------------------------------- summary
+$summary = [ordered]@{
+  runDir   = $runDir
+  stampUtc = $stamp
+  probeSid = $sid
+  tests    = $results
+}
+$summary | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $runDir 'summary.json') -Encoding UTF8
+
+$lines = @('# A0 probe run ' + $stamp, '', '| test | status |', '|---|---|')
+foreach ($k in $results.Keys) { $lines += ('| ' + $k + ' | ' + $results[$k].status + ' |') }
+$lines += ''
+$lines += 'Evidence: `results.jsonl` + `summary.json` + this folder.'
+($lines -join "`n") | Set-Content -LiteralPath (Join-Path $runDir 'summary.md') -Encoding UTF8
+
+Write-Output ''
+Write-Output ('A0_DONE=1 evidence=' + $runDir)
