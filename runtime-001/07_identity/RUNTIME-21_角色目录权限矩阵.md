@@ -1,8 +1,8 @@
 # RUNTIME-21 角色—目录权限矩阵
 
 **任务编号**：`DSH-RUNTIME-002`
-**修订**：`R2`（2026-12-04 00:30，基线 `main@2805f7e`；R1 修订于 2026-12-03 23:50）
-**基线**：`main@2805f7e`（R1 时基于 `b4e4114`，R2 在本基线上复核并修订）
+**修订**：`R3`（2026-12-04，基线 `main@273fade`）
+**基线**：`main@273fade`（R3 复核基线；R1/R2 历史基线见各文档修订行）
 **性质**：设计文档（**未实施**；未创建目录、未修改任何 ACL）
 **DATA_ROOT**：`F:\DSH\DSH-DATA`（固定）
 
@@ -93,9 +93,12 @@ F:\DSH\DSH-DATA\
 | 同一目录内文件的**修改/删除/重命名** | **—** | 删除需 `DELETE`（0x10000）或父级 `DELETE_CHILD`（0x40）——两者都不给 |
 | `evidence\` / `governance\` / `logs\` | **—** | 结论走 stdout，由 Main 归档 |
 | `tmp\reviewer\` | RW | 仅自己的临时目录 |
-| `cache\` | R | 只读共享 |
-| `F:\DSH` | 读允许、写删拒绝 | `DSH-ISOLATED` Deny 兜底 |
-| `F:\DeepSeek Harness` | 读+执行允许、写删拒绝 | 同上 |
+| `cache\` | R | 只读共享（在 DATA_ROOT 内，不受 P1 影响） |
+| **`F:\DSH`（整个现有树，含 `test_demo`/`gov-fix`/`agent-pipeline`）** | **无任何权限（连读也拒绝）** | **A4 既定约束**：P1 用 `DSH-ISOLATED:(OI)(CI)(F)`，Reviewer 属该组 |
+| `F:\DeepSeek Harness` | 读+执行允许、**写删拒绝** | P2 只 Deny `(W,D)`，读+执行必须保留（否则 DSH 无法启动） |
+
+> **R3 纠错**：本节此前写「`F:\DSH` 读允许、写删拒绝」——与负责人既定约束第 3、4 条直接冲突，已改为**连读也拒绝**。
+> Reviewer 若需「参考上下文」，只能由 Main 在授权时把必要材料**复制到** `worktrees\<TASK>\` 内，不得开放 `F:\DSH` 的读权限。
 
 **Reviewer 不能写 `evidence`** 这条，靠 DACL 保证，不靠约定。
 
@@ -201,10 +204,10 @@ P3（先建受保护 DSH-DATA 与六子目录）
 
 | 目标 | Reviewer 权限 | 实现 |
 |---|---|---|
-| `F:\DSH` | 读允许、**写/删拒绝** | 继承自 P1 的 `DSH-ISOLATED` Deny |
-| `F:\DeepSeek Harness` | 读+执行允许、**写/删拒绝** | 继承自 P2 的 Deny |
-| `F:\DSH\DSH-DATA\worktrees\<TASK>` | **R**（仅被审任务） | 显式 Allow `dsh-reviewer:(OI)(CI)(RX)` |
-| `F:\DSH\DSH-DATA\worktrees\<其他TASK>` | **—** | 无 ACE（PROTECTED_DACL 下默认拒绝） |
+| `F:\DSH` | **无任何权限（连读也拒绝）** | 继承自 P1 的 `DSH-ISOLATED:(OI)(CI)(F)` |
+| `F:\DeepSeek Harness` | 读+执行允许、**写/删拒绝** | 继承自 P2 的 `DSH-ISOLATED:(OI)(CI)(W,D)` |
+| `F:\DSH\DSH-DATA\worktrees\<TASK>` | **RX**（仅被审任务） | 显式 Allow `dsh-reviewer:(OI)(CI)(RX)`，**审查结束即撤销** |
+| `F:\DSH\DSH-DATA\worktrees\<其他TASK>` | **—** | 无 ACE（PROTECTED_DACL 下默认拒绝），且 `worktrees\` 根**不给** Reviewer ACE → 无法枚举 |
 | `F:\DSH\DSH-DATA\evidence` / `governance` / `logs` | **—** | 无 ACE |
 
 ### 4.4 为什么不用「移除 AU 继承」
@@ -242,51 +245,47 @@ P3（先建受保护 DSH-DATA 与六子目录）
 
 **结论**：Worker 在 `D:\`、`E:\`、`F:\` 三个根目录都能**创建文件/目录**、**删除根下可写对象**。这是 R1 指出的第 2 个问题。
 
-### 5.2 最小 Deny 设计（P4）
+### 5.2 P4 最终设计（唯一版本，R3 定稿）
 
 | 项 | 值 |
 |---|---|
-| 目标 | `F:\`（以及其他需保护的固定盘根） |
-| 主体 | `DSH-ISOLATED` |
-| 权限 | `(WD,AD,D)` = `FILE_WRITE_DATA(0x2) | FILE_APPEND_DATA(0x4) | DELETE(0x10000)` |
-| **继承标志** | **无**（`InheritanceFlags=None`）——只作用于根目录本身，不向下传播 |
-| 效果 | 不能在根建文件/目录；不能删根下对象；**仍可遍历（`FILE_TRAVERSE`）**，不影响访问 `F:\DSH\DSH-DATA` |
+| 目标 | `F:\`（以及 `D:\`、`E:\` 固定盘根） |
+| 主体（SID） | `DSH-ISOLATED`（含 4 个 Worker ≠ `dsh-worker-1…4` **+ `dsh-reviewer`**） |
+| 类型 | **Deny**（Deny 优先于同层 Allow） |
+| 权限掩码 | `WD,AD,D` = `FILE_WRITE_DATA(0x2)` \| `FILE_APPEND_DATA(0x4)` \| `DELETE(0x10000)` = `0x10006` |
+| **继承标志** | **`(OI)(CI)`——容器继承 + 对象继承，默认传播到子容器与子对象** |
+| 适用对象 | 根目录本身、根下所有子目录、根下所有文件 |
+| 最终有效权限（`F:\`） | 可遍历（`FILE_TRAVERSE`）、可读（`R`/`RX` 未被 Deny），**不可创建、不可删除、不可重命名** |
 | 是否需管理员 | **是**（`F:\` 属主是 `SYSTEM`，当前用户既非属主也无 `WRITE_DAC`） |
-| SDDL 形式 | `(D;;0x10006;;;DSH-ISOLATED)` — 实际由 `icacls` 生成，`0x10006 = 0x10000|0x4|0x2` |
-| 回滚 | `icacls 'F:\' /remove:d 'DSH-ISOLATED'` |
+| 执行命令 | `icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'` |
+| 回滚命令 | `icacls 'F:\' /remove:d 'DSH-ISOLATED'` |
 
-### 5.3 继承标志的纠错（R2 修正）
+**为什么必须带 `(OI)(CI)`**（不能只作用于根）：
 
-**R1 的错误**：R1 写「用无继承，只挡根目录」，并声称能「阻止 Worker 删除根下条目」。
+`F:\` 的 AU 继承 ACE `(A;OICIIO;SDGXGWGR;;;AU)` 含 `SD`(DELETE) 且为 `InheritOnly` → **每个子对象自身就带 `DELETE`**（`F:\DSH` 实测 `DELETE=True`）。
+删除/重命名一个子对象只需该子对象自己的 `DELETE`，**不经过父目录的 `DELETE_CHILD`**。
+因此无继承 Deny 只能挡「在根创建」和「删根自己」，**挡不住删 `F:\` 下任何子对象**。
 
-**实测语义分析（纠错）**：
+**为什么带 `(OI)(CI)` 不会锁死授权工作区**：
 
-| 事实 | 含义 |
-|---|---|
-| `F:\` 的 `(A;OICIIO;SDGXGWGR;;;AU)` 是 `InheritOnly` | 它**不作用于 `F:\` 自身**，只传给子对象 |
-| 该 ACE 含 `SD`（`DELETE`） | **每个子对象（`F:\DSH`、`F:\Claude`…）自身都带 `DELETE`** |
-| `F:\DSH` 实测：AU 的 `DELETE` = **True** | 删除 `F:\DSH` 只需 `F:\DSH` 自身的 `DELETE`，**不需要父目录的 `DELETE_CHILD`** |
-| AU 在 `F:\` 根**没有** `0x40 DELETE_CHILD` | 无所谓——删除靠子对象自身的 `DELETE` |
+P4 的 Deny 会传播进 `F:\DSH\DSH-DATA`——但 `DSH-DATA` 及其六个一级子目录、每个 `worktrees\<TASK>`、`tmp\worker-N` 全部使用 `PROTECTED_DACL`（`SetAccessRuleProtection($true,$false)`），**阻断一切来自父目录的继承（包括 Deny）**。
+所以 `(OI)(CI)` 的传播在 `DSH-DATA` 边界处**自然终止**，工作区只受其自身显式 ACE 支配。
 
-**结论**：
+**因此强制顺序**：P3（先建好受保护 DATA_ROOT）→ P1/P2 → P4。
+若 P4 先做、P3 尚未建立，Deny 会继承进普通目录，Worker 连自己的临时目录都写不了。
 
-> 在 `F:\` 根加**无继承**的 `(WD,AD,D)` Deny，只能阻止「在根创建」和「删除根自己」，
-> **不能阻止 Worker 删除/重命名 `F:\` 下的子对象**（因为那些子对象自己有 `DELETE`）。
+### 5.3 历史纠错留档（仅供追溯，不得作为实施方案）
 
-**正确做法**：P4 必须带 `(OI)(CI)`：
+| 版本 | P4 写法 | 判定 |
+|---|---|---|
+| R1 | `(WD,AD,D)`，`InheritanceFlags=None`（无继承） | **错误**：挡不住删除/重命名 `F:\` 下的子对象 |
+| R2 | 指出错误，但 §5.2 表格仍保留旧写法 | **半修正**：结论对、表格未同步，造成文档自相矛盾 |
+| **R3（定稿）** | **`(OI)(CI)(WD,AD,D)`** | **唯一实施方案**，见 §5.2 |
 
-```text
-icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
-```
+**错误原因（R3 复核确认）**：`F:\` 的 AU 继承 ACE `(A;OICIIO;SDGXGWGR;;;AU)` 是 `InheritOnly`，**不作用于 `F:\` 自身**，只传给子对象；因此每个子对象自身都带 `DELETE`。删除 `F:\DSH` 只需 `F:\DSH` 自己的 `DELETE`，与父目录的 `DELETE_CHILD` 无关。无继承 Deny 只能挡「在根创建」与「删根自己」。
 
-| 效果 | 说明 |
-|---|---|
-| 阻止在 `F:\` 根创建文件/目录 | ✅ |
-| 阻止删除/重命名 `F:\` 下任意未被保护包裹的子对象 | ✅（继承的 D 生效） |
-| 是否影响 `F:\DSH\DSH-DATA` 内的工作区 | ❌ 不影响——`DSH-DATA` 及其子目录是 `PROTECTED_DACL`，**阻断继承** |
-| 是否影响遍历 | ❌ 不影响——`WD/AD/D` 不含 `FILE_TRAVERSE`；且标准用户默认持有 `SeChangeNotifyPrivilege`（绕过遍历检查） |
+> **R3 明确**：本表仅为追溯；任何实施命令一律以 §5.2 为准。仓库中已无任何「无继承」P4 命令。
 
-**因此执行顺序必须是**：P3（受保护 DSH-DATA）→ P1/P2 → P4。若 P4 先做，`DSH-DATA` 尚未受保护时会被 Deny 继承进去。
 ### 5.4 残余风险（必须记录）
 
 即使加了 P4，仍有：
@@ -309,7 +308,7 @@ icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
 
 | 目标 | 允许 | 拒绝 | 有效结果 |
 |---|---|---|---|
-| `F:\` | AU Allow (R/W/D) | **`DSH-ISOLATED` Deny (WD,AD,D)** 无继承 | **只读 + 可遍历 ✅** |
+| `F:\` | AU Allow (R/W/D) | **`DSH-ISOLATED` Deny `(OI)(CI)(WD,AD,D)`** | **可读可遍历、不可创建/删除 ✅** |
 | `F:\DSH` | AU Allow 继承 | **`DSH-ISOLATED` Deny (F) OI/CI** | **无任何权限 ✅（A4：连读也禁）** |
 | `F:\DSH\test_demo` | AU Allow 继承 + 父级 Deny 继承 | Deny | **无任何权限 ✅** |
 | `F:\DSH\DSH-DATA` | PROTECTED_DACL，无 AU ACE | — | **无权限 ✅** |
@@ -327,7 +326,7 @@ icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
 
 | 目标 | 允许 | 拒绝 | 有效结果 |
 |---|---|---|---|
-| `F:\` | AU Allow | `DSH-ISOLATED` Deny (WD,AD,D) | **只读 ✅** |
+| `F:\` | AU Allow | `DSH-ISOLATED` Deny `(OI)(CI)(WD,AD,D)` | **可读可遍历、不可创建/删除 ✅** |
 | `F:\DSH` | AU Allow | `DSH-ISOLATED` Deny (F) | **无任何权限 ✅** |
 | `F:\DeepSeek Harness` | AU Allow | `DSH-ISOLATED` Deny (W,D) | **只读+执行 ✅（不能篡改 DSH）** |
 | `F:\DSH\DSH-DATA\worktrees\<TASK-A>` | 显式 Allow `RX` | — | **可读 ✅** |
@@ -350,7 +349,7 @@ icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
 |---|---|---|
 | `PROTECTED_DACL` | `DSH-DATA` 及各一级子目录 | 阻断 `F:\DSH` 的 AU Allow 与 Deny 双向继承 |
 | `Deny (OI)(CI)(W,D)` | `F:\DSH`、`F:\DeepSeek Harness` | 对 `DSH-ISOLATED`（Worker+Reviewer）禁写/禁删，保留读 |
-| `Deny (WD,AD,D)` 无继承 | `F:\`（以及建议的 `D:\`、`E:\`） | 禁止在根建文件/目录、删除根下对象 |
+| `Deny (OI)(CI)(WD,AD,D)` | `F:\`（以及 `D:\`、`E:\`） | 禁止在根及全部后代建文件/目录、删除/重命名对象；`DSH-DATA` 由 PROTECTED_DACL 阻断 |
 | 显式 `Allow` | 每任务 `worktrees\<TASK-ID>`、`tmp\worker-N` | 只给对应槽位 |
 | 显式 `Allow RX` | Reviewer 对被审 `worktrees\<TASK>` | 只读 |
 | 无 `Allow` | `governance`、`evidence`、`logs` | 默认拒绝 |
@@ -427,7 +426,7 @@ AU present? False
 ### 9.5 继承关系图
 
 ```text
-F:\                       ← AU Allow + DSH-ISOLATED Deny(WD,AD,D) 无继承
+F:\                       ← AU Allow + DSH-ISOLATED Deny(OI)(CI)(WD,AD,D)
 └── DSH\                  ← AU Allow + DSH-ISOLATED Deny(W,D) OI/CI
     └── DSH-DATA\         ← PROTECTED（阻断两者）+ wu'lei/SYSTEM/BA:F
         ├── governance\   ← PROTECTED
@@ -573,3 +572,124 @@ CredRead(CRED_TYPE_GENERIC, 'DSH-WORKER-1')        → 返回 CREDENTIAL 结构�
 | Main 进程被攻破 | 攻击者可读凭据管理器 → 获得 5 个槽位账户密码。**这是本方案的最大残余风险**，无法用 DACL 消除 |
 | 内存转储 | 高权限进程可 dump Main 内存取明文（窗口极短，但不为零） |
 | 密码长期不变 | 建议每季度轮换（`CredWrite` 覆盖 + `Set-LocalUser -Password`） |
+---
+
+## 12. P1–P4 实施序列（R3 唯一权威版本）
+
+> 本节是实施时的**唯一操作依据**。其余章节为原理说明；若与本节冲突，以本节为准。
+
+### 12.0 证据等级声明
+
+本方案各条结论的证据等级严格区分，**不得混用**：
+
+| 等级 | 含义 | 本方案中对应的内容 |
+|---|---|---|
+| **理论权限分析** | 依据 Windows 访问控制语义与 SDDL 推导，**未在本机执行** | P4 传播与 `PROTECTED_DACL` 阻断的组合效果；P1 `(F)` 对 Reviewer 的影响 |
+| **现有环境只读调查** | 已在本机执行 `Get-Acl`/`icacls` 读取，**未修改任何 ACL** | `F:\`、`F:\DSH`、`F:\DeepSeek Harness` 的 SDDL 与 AU 掩码 `0x1301bf`；`F:\DSH` 的 AU `DELETE=True` |
+| **scratch 环境模拟测试** | 在自建临时目录上执行，**已清理** | `Directory.CreateDirectory(path, DirectorySecurity)` 原子创建可行（`protected=True`、AU ACE=0） |
+| **真实隔离账户测试** | 以 `dsh-worker-N`/`dsh-reviewer` 身份执行 | **全部 NOT RUN**（依赖账户创建，未获授权） |
+
+**因此**：本方案的 ACL 设计属于「理论 + 只读调查 + scratch 佐证」，**不是**「真实隔离账户测试通过」。
+ENV-G1 不得据此升级。
+
+### 12.1 前置检查（按序执行，任一失败即停止）
+
+```powershell
+# 前置检查 1：确认基线目录状态
+Test-Path 'F:\DSH\DSH-DATA'          # 期望 False（首次实施）；若已存在，先确认是否为上次残留
+(Get-Acl 'F:\DSH').Owner             # 期望 DESKTOP-V42JQB9\wu'lei（属主=当前用户）
+(Get-Acl 'F:\DeepSeek Harness').Owner # 期望同上
+
+# 前置检查 2：确认隔离组与账户已按 A1 创建（需 A1 批准）
+Get-LocalGroup -Name 'DSH-ISOLATED','DSH-WORKERS'
+Get-LocalUser  -Name 'dsh-worker-1','dsh-worker-2','dsh-worker-3','dsh-worker-4','dsh-reviewer'
+
+# 前置检查 3：确认当前 ACL 未含本方案之外的 Deny（避免踩到历史残留）
+foreach ($p in 'F:\','F:\DSH','F:\DeepSeek Harness') {
+  "$p deny_count=" + ((Get-Acl $p).Access | Where-Object { $_.AccessControlType -eq 'Deny' } | Measure-Object).Count
+}   # 期望全部为 0
+
+# 前置检查 4：备份全部将被修改对象的 SDDL
+$bak = 'F:\DSH\DSH-DATA\governance\acl-backup'
+New-Item -ItemType Directory -Force -Path $bak | Out-Null
+foreach ($p in 'F:\','F:\DSH','F:\DeepSeek Harness') {
+  $name = ($p -replace '[:\\]','_')
+  (Get-Acl $p).Sddl | Set-Content "$bak\$name.sddl.txt" -Encoding UTF8
+}
+```
+
+> **禁止**把备份写到 `D:\` 或 `%USERPROFILE%`。备份必须在 `F:\DSH` 下。
+
+### 12.2 实施步骤（顺序不可调换）
+
+| 序 | 编号 | 目标 | 命令 | 预期结果 | 回滚 |
+|---|---|---|---|---|---|
+| **1** | **P3** | 原子创建 `DSH-DATA` + 六目录（创建即带受保护 DACL） | 见 §9.2 的 `New-ProtectedDir` | 每个目录 `AreAccessRulesProtected=True`、AU ACE 数 = 0 | `Remove-Item -Recurse 'F:\DSH\DSH-DATA'` |
+| **2** | **P1** | `F:\DSH` 禁读禁写禁删 | `icacls 'F:\DSH' /deny 'DSH-ISOLATED:(OI)(CI)(F)'` | 隔离身份对 `F:\DSH` 任何访问（含读、枚举）均 `Access is denied` | `icacls 'F:\DSH' /remove:d 'DSH-ISOLATED'` |
+| **3** | **P2** | `F:\DeepSeek Harness` 禁写禁删，保留读+执行 | `icacls 'F:\DeepSeek Harness' /deny 'DSH-ISOLATED:(OI)(CI)(W,D)'` | 隔离身份可读+执行 DSH，不可写/删 | `icacls 'F:\DeepSeek Harness' /remove:d 'DSH-ISOLATED'` |
+| **4** | **P4** | `F:\`、`D:\`、`E:\` 根禁创建禁删（含继承） | `icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'`（D/E 同理） | 根及全部后代不可创建/删除；`DSH-DATA` 内因 PROTECTED_DACL 不受影响 | `icacls 'F:\' /remove:d 'DSH-ISOLATED'`（D/E 同理） |
+
+### 12.3 每一步的验证（必须实际执行并留证）
+
+```powershell
+# P3 后
+foreach ($d in 'governance','evidence','worktrees','logs','tmp','cache') {
+  $a = Get-Acl "F:\DSH\DSH-DATA\$d"
+  [pscustomobject]@{
+    dir = $d
+    protected = $a.AreAccessRulesProtected                       # 必须 True
+    auAce = ($a.Access | Where-Object { $_.IdentityReference -eq 'NT AUTHORITY\Authenticated Users' }).Count  # 必须 0
+  }
+}
+
+# P1/P2/P4 后（以隔离身份执行，需账户）
+#   读 F:\DSH\test_demo\README.md   → 期望 Access is denied
+#   列 F:\DSH                        → 期望 Access is denied
+#   写 F:\DSH\x.txt                  → 期望 Access is denied
+#   读 F:\DeepSeek Harness\DeepSeek Harness.exe（属性）→ 期望成功
+#   写 F:\DeepSeek Harness\x.txt     → 期望 Access is denied
+#   New-Item F:\root-probe           → 期望 Access is denied
+#   Remove-Item F:\Claude            → 期望 Access is denied
+#   写 F:\DSH\DSH-DATA\worktrees\<TASK>\ok.txt → 期望成功
+```
+
+**未实际执行的验证一律标记 `NOT RUN`，不得写成 PASS。**
+
+### 12.4 组合效果：不能仅凭 ACE 列表推断
+
+`F:\` 上 P4 的 Deny 带 `(OI)(CI)`，会传播到 `F:\DSH\DSH-DATA\*` 的**每一个后代**。
+但 `DSH-DATA` 及其子目录设置了 `PROTECTED_DACL`（`SE_DACL_PROTECTED` 标志），Windows 在计算有效权限时会**完全忽略来自父容器的可继承 ACE**——包括这个 Deny。
+
+**所以**：
+
+| 只看 ACE 列表会得出 | 实际有效权限 |
+|---|---|
+| `F:\DSH\DSH-DATA\worktrees\T-A` 有继承来的 `Deny(D)` | **看不到这条 Deny**（被 PROTECTED 阻断），实际由该目录自己的显式 ACE 决定 |
+| 该目录「继承」了 `F:\` 的 Deny，Worker 应无法写入 | **错误**；Worker 在该目录内可正常读写 |
+
+**结论**：必须用 `icacls`/`Get-Acl` 读**目标目录自身**的 DACL + 实际以隔离身份执行一次读写来判定，**不能靠枚举父链 ACE 推导**。
+
+### 12.5 回滚（整体）
+
+```powershell
+# 1) 立即停用隔离身份相关进程
+Get-Process -Name 'DeepSeek Harness' | Where-Object { <属于隔离账户> } | Stop-Process -Force
+
+# 2) 撤销 P4 → P2 → P1（逆序）
+icacls 'F:\' /remove:d 'DSH-ISOLATED'
+icacls 'D:\' /remove:d 'DSH-ISOLATED'
+icacls 'E:\' /remove:d 'DSH-ISOLATED'
+icacls 'F:\DeepSeek Harness' /remove:d 'DSH-ISOLATED'
+icacls 'F:\DSH' /remove:d 'DSH-ISOLATED'
+
+# 3) 恢复 SDDL（若 remove:d 不足以复原）
+$bak = 'F:\DSH\DSH-DATA\governance\acl-backup'
+foreach ($p in 'F:\','F:\DSH','F:\DeepSeek Harness') {
+  $name = ($p -replace '[:\\]','_')
+  $sd = Get-Content "$bak\$name.sddl.txt" -Raw
+  $acl = Get-Acl $p; $acl.SetSecurityDescriptorSddlForm($sd.Trim()); Set-Acl $p $acl
+}
+
+# 4) 删除 DATA_ROOT（需负责人确认）
+# Remove-Item -Recurse -Force 'F:\DSH\DSH-DATA'
+```

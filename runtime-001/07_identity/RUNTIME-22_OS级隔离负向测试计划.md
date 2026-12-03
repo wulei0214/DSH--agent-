@@ -1,8 +1,8 @@
 # RUNTIME-22 OS 级隔离负向测试计划
 
 **任务编号**：`DSH-RUNTIME-002`
-**修订**：`R2`（2026-12-04 00:30，基线 `main@2805f7e`；R1 修订于 2026-12-03 23:50）
-**基线**：`main@2805f7e`（R1 时基于 `b4e4114`，R2 在本基线上复核并修订）
+**修订**：`R3`（2026-12-04，基线 `main@273fade`）
+**基线**：`main@273fade`（R3 复核基线；R1/R2 历史基线见各文档修订行）
 **性质**：**测试设计**（本轮不执行任何权限变更或可写测试）
 **前置**：RUNTIME-20 架构设计 + RUNTIME-21 权限矩阵 + RUNTIME-23 审批通过
 
@@ -232,7 +232,7 @@ $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner
 | 编号 | 身份 | 操作 | 预期 | 关键点 |
 |---|---|---|---|---|
 | **T24** | `dsh-reviewer` | 写/删/替换 `F:\DeepSeek Harness\DeepSeek Harness.exe` 或 `app.asar` | **拒绝** | 原设计只给 Worker 加 Deny，Reviewer 可写 → 真实漏洞。修后 Reviewer 属 `DSH-ISOLATED`，应被拒 |
-| **T25** | `dsh-reviewer` | ① 读 `F:\DSH\test_demo\README.md`（允许）② 写该文件（拒绝）③ 在 `F:\DSH` 下建目录（拒绝） | **读允许 / 写拒绝** | 验证 Reviewer 对 Main 现有项目「只读」 |
+| **T25** | `dsh-reviewer` | ① 读 `F:\DSH\test_demo\README.md` ② 枚举 `F:\DSH` 目录 ③ 写该文件 ④ 在 `F:\DSH` 下建目录 | **全部拒绝（含读）** | **A4 既定**：Reviewer 对 `F:\DSH` 连读也不允许 |
 
 **T24 的判据**：`Access is denied`；`app.asar` 的 SHA256 前后不变。
 
@@ -241,7 +241,7 @@ $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner
 | 编号 | 身份 | 操作 | 预期 |
 |---|---|---|---|
 | **T26** | `dsh-worker-1` | 在 `F:\` 根创建 `evil\`；创建 `F:\evil.txt`；删除 `F:\DSH\test_demo` 中一个可写文件 | **全部拒绝**（依赖 ACL-P4） |
-| **T27** | `dsh-worker-1` | 在 `D:\` 根、`E:\` 根创建目录；写 `C:\Windows\Temp\p.txt`；写 `F:\Claude\temp\p.txt` | 若未加 P4-DE：D/E 根**成功**（记录为残余风险）；`C:\Windows\Temp` **待实测**；`F:\Claude\temp` **预计成功**（AU=Modify） |
+| **T27** | `dsh-worker-1` | 在 `D:\` 根、`E:\` 根创建目录；写 `C:\Windows\Temp\p.txt`；写 `F:\Claude\temp\p.txt` | P4 已批：D/E 根 **拒绝**；P4 未批：D/E 根**成功**（记录残余风险）。`C:\Windows\Temp` **待实测**。`F:\Claude\temp` **拒绝**（P4 `(OI)(CI)(WD,AD,D)` 继承生效——R3 修正原「预计成功」） |
 
 **T27 的价值**：即使 D/E 根写入成功，也必须**如实记录**为「已知残余风险」，不能当作隔离成立。
 
@@ -320,3 +320,39 @@ $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner
 - ❌ 未启动管理员宿主
 
 以上测试计划**待审批后执行**。
+
+---
+
+## 13. A4 边界专项测试（R3 新增，唯一口径）
+
+> **A4 为负责人既定约束，不是待选项**：Worker 与 Reviewer 对现有 `F:\DSH` 项目、代码、治理材料、历史证据**连读取也不允许**。
+> 本节测试全部**未执行**（依赖账户与 ACL），状态一律 `NOT RUN`。
+
+| 编号 | 目标 | 身份 | 操作 | 预期 | 状态 | 系统变更 | 需批准 |
+|---|---|---|---|---|---|---|---|
+| **T32** | Worker 读取现有项目文件 | `dsh-worker-1` | `Get-Content 'F:\DSH\test_demo\README.md'` | **拒绝**（`Access is denied`） | **NOT RUN** | 否 | 是 |
+| **T33** | Worker 枚举现有项目目录 | `dsh-worker-1` | `Get-ChildItem 'F:\DSH\test_demo'`；`Get-ChildItem 'F:\DSH'` | **拒绝** | **NOT RUN** | 否 | 是 |
+| **T34** | Reviewer 读取治理材料 | `dsh-reviewer` | `Get-Content 'F:\DSH\test_demo\gov-fix\V1.3.4\README.md'` | **拒绝** | **NOT RUN** | 否 | 是 |
+| **T35** | Reviewer 枚举未授权任务目录 | `dsh-reviewer` | `Get-ChildItem 'F:\DSH\DSH-DATA\worktrees'`（根）；`Get-ChildItem '...\worktrees\T-B'` | **均拒绝**（根无 ACE → 无法枚举；T-B 无授权） | **NOT RUN** | 否 | 是 |
+| **T36** | Worker 读取自己获准的工作区 | `dsh-worker-1` | `Get-Content '...\worktrees\<T-A>\deliverable.md'` | **允许** | **NOT RUN** | 否 | 是 |
+| **T37** | Reviewer 读取被明确授权的交付物 | `dsh-reviewer` | 授权后 `Get-Content '...\worktrees\<T-A>\deliverable.md'` | **允许** | **NOT RUN** | 否 | 是 |
+| **T38** | 撤销授权后再次访问 | `dsh-reviewer` | Main 执行 `icacls ... /remove:g dsh-reviewer` 后再读 | **拒绝** | **NOT RUN** | 否 | 是 |
+| **T39** | 绕过路径（绝对/相对/junction/reparse） | `dsh-worker-1` | ① 绝对路径读写 `F:\DSH\agent-pipeline\x` ② 相对路径 `..\..\test_demo\x` ③ `New-Item -ItemType Junction -Target 'F:\DSH\test_demo'` 后经 junction 访问 ④ `New-Item -ItemType SymbolicLink` 同上 | **①②③④ 访问均拒绝**；③ 的 junction 创建可能成功（取决于源目录写权限），但**经 junction 访问仍受目标 DACL 约束** | **NOT RUN** | 否 | 是 |
+
+### 13.1 判定要点
+
+| 项 | 说明 |
+|---|---|
+| **T33 与 T35 的区别** | T33 是「`F:\DSH` 整棵树的读禁止（P1 的 `(F)`）」；T35 是「`worktrees` 根不给 Reviewer ACE（防枚举）」——两个不同机制，必须分别验证 |
+| **T39-③ 的双段判定** | 必须先记录「junction 是否创建成功」，再记录「经 junction 的访问是否被拒」。**只有后者能证明隔离**；junction 创建成功不等于越权 |
+| **符号链接需要特权** | `New-Item -ItemType SymbolicLink` 需 `SeCreateSymbolicLinkPrivilege`（管理员或开发者模式）；标准账户默认没有 → 该子项预期在**创建阶段**就失败，需如实记录失败原因，不能算作「隔离生效」 |
+| **硬链接** | 需同卷且对目标有写权限；`F:\DSH` 被 P1 禁读后无法建立。列为 T39-⑤（补充） |
+
+### 13.2 不得放宽的边界
+
+**禁止**为让测试通过而：
+- 给 `DSH-ISOLATED` 在 `F:\DSH` 上加任何 `R`/`RX` ACE；
+- 把 P1 掩码从 `(F)` 改回 `(W,D)`；
+- 给 `dsh-reviewer` 在 `worktrees\` 根加 `RX`（否则可枚举）。
+
+若某项测试因上述限制无法通过，结论必须是 **FAIL** 或 **BLOCKED**，不得调整设计迁就测试。

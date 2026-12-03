@@ -1,9 +1,9 @@
 # RUNTIME-24 路线 C 可行性结论
 
 **任务编号**：`DSH-RUNTIME-002`
-**修订**：`R2`（2026-12-04 00:30，基线 `main@2805f7e`；R1 修订于 2026-12-03 23:50）
+**修订**：`R3`（2026-12-04，基线 `main@273fade`；R1/R2 修订见归档）
 **结论日期**：2026-12-03
-**基线**：`main@2805f7e`（R1 时基于 `b4e4114`，R2 在本基线上复核并修订）
+**基线**：`main@273fade`
 **性质**：只读调查 + 设计结论；**未执行任何变更**
 
 > **R1 修订要点**：① Reviewer 纳入 `DSH-ISOLATED`，父目录与安装目录保护不再漏角色；② `F:\` 根写入风险给出可执行方案（P4，需管理员），并查明 `D:\`、`E:\` 同样可写；③ DATA_ROOT 改为原子创建（已实测 `Directory.CreateDirectory(path, security)` 可行）；④ 槽位复用隔离与污染清理方案成型；⑤ 修正 DPAPI 安全描述。
@@ -99,7 +99,7 @@ O:SYG:SYD:
 
 | 变更 | 是否需要管理员 | 风险 |
 |---|---|---|
-| `F:\DSH` 加 `DSH-WORKERS:(OI)(CI)(W,D)` Deny | **不需要**（当前用户是属主） | 中 |
+| `F:\DSH` 加 `DSH-ISOLATED:(OI)(CI)(F)` Deny（**含读禁止**，A4） | **不需要**（当前用户是属主） | 中 |
 
 **为什么不需要管理员**：`F:\DSH` 的 owner 是 `wu'lei`，属主隐含 `WRITE_DAC`。
 
@@ -138,9 +138,9 @@ O:SYG:SYD:
 
 | # | 风险 | 严重性 | R1 处置 |
 |---|---|---|---|
-| **R1** | `F:\` 根对 AU 可写（建目录/删文件） | 中 | **已给出方案 P4/C-11**（无继承 Deny `DSH-ISOLATED:(WD,AD,D)`），需管理员；未批准则记录为残余风险 |
+| **R1** | `F:\` 根对 AU 可写（建目录/删文件） | 中 | **方案 P4/C-11**：`DSH-ISOLATED:(OI)(CI)(WD,AD,D)` Deny（**必须带继承**），需管理员；未批准则记录为残余风险 |
 | **R1b** | `D:\`、`E:\` 根同样可写（实测 `0x1301bf`） | 中 | 同 P4 方案（C-12），需管理员 |
-| **R2** | Worker/Reviewer 仍可**读** `F:\DSH` 下治理材料 | 中 | Deny 只挡 W/D；是否连读也禁需裁定（A4） |
+| **R2** | ~~Worker/Reviewer 仍可读 `F:\DSH`~~ | — | **已关闭**：A4 定稿为禁止读取，P1 掩码 `(F)` |
 | **R3** | `C:\Windows\Temp` ACL 读取被拒（无 `READ_CONTROL`），可写性未知 | 中 | 列入 T23/T26 实测 |
 | **R4** | `F:\Claude\temp` 等共享目录 `AU=Modify` | 中 | 记录为非预期可写位置；不处理 |
 | **R5** | `CreateProcessWithLogonW` 非提权能否成功**未实测** | 中 | 实施第一步验证 |
@@ -173,7 +173,7 @@ O:SYG:SYD:
 | Worker 可写 `F:\DSH\agent-pipeline` 等 | 其他项目可被破坏 |
 | Worker 可在 `F:\DSH` 下建目录 | 不受控写入 |
 
-**最小改法**：一条 Deny ACE（`DSH-WORKERS:(OI)(CI)(W,D)`）。
+**最小改法**：一条 Deny ACE（`DSH-ISOLATED:(OI)(CI)(F)`，含读禁止）。
 **不需要**重写整个 ACL，**不需要**移除 AU 继承，**不需要**管理员。
 
 ---

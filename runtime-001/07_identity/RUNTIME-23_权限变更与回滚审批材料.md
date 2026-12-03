@@ -1,8 +1,8 @@
 # RUNTIME-23 权限变更与回滚审批材料
 
 **任务编号**：`DSH-RUNTIME-002`
-**修订**：`R2`（2026-12-04 00:30，基线 `main@2805f7e`；R1 修订于 2026-12-03 23:50）
-**基线**：`main@2805f7e`（R1 时基于 `b4e4114`，R2 在本基线上复核并修订）
+**修订**：`R3`（2026-12-04，基线 `main@273fade`）
+**基线**：`main@273fade`（R3 复核基线；R1/R2 历史基线见各文档修订行）
 **性质**：**审批材料**。本轮未执行任何一项变更。
 
 > **R1 修订要点**：① 组模型改为 `DSH-ISOLATED`（Worker+Reviewer）+ `DSH-WORKERS`（仅 Worker），C-04 修正 Reviewer 归属；② 新增 C-11（`F:\` 根 Deny，需管理员）与 C-12（`D:\`/`E:\` 根 Deny）；③ C-07/C-08 合并为「原子创建」（见 C-13）；④ 修正 DPAPI 安全描述；⑤ 新增槽位锁与清理证据要求。
@@ -23,7 +23,7 @@
 | **C-08** | `F:\DSH` 追加 Deny `DSH-ISOLATED:(OI)(CI)(W,D)` | `F:\DSH` | 属主（不需管理员） | Worker+Reviewer | 删 ACE | 中 |
 | **C-09** | `F:\DeepSeek Harness` 追加 Deny `DSH-ISOLATED:(OI)(CI)(W,D)` | DSH 安装目录 | 属主（不需管理员） | Worker+Reviewer | 删 ACE | **中**：配错导致 Worker 无法启动 DSH |
 | **C-10** | 建凭据（`CredWrite`，5 条） | 凭据管理器 | 当前用户 | 本人凭据库 | `CredDelete` | 低-中 |
-| **C-11** | `F:\` 根 Deny `DSH-ISOLATED:(WD,AD,D)`，**无继承** | F 盘根 | **管理员**（属主是 SYSTEM） | 仅 DSH-ISOLATED | 删 ACE | 中-高 |
+| **C-11** | `F:\` 根 Deny `DSH-ISOLATED:(OI)(CI)(WD,AD,D)`（**必须带继承**） | F 盘根 | **管理员**（属主是 SYSTEM） | 仅 DSH-ISOLATED | 删 ACE | 中-高 |
 | **C-12** | `D:\`、`E:\` 根同类 Deny（可选） | D/E 盘根 | **管理员** | 仅 DSH-ISOLATED | 删 ACE | 中 |
 
 **关键区分**：
@@ -174,21 +174,31 @@ icacls 'F:\DeepSeek Harness' /remove:d 'DSH-ISOLATED'
 (Get-Acl 'D:\').Sddl | Set-Content "$bak\D-root.sddl.txt"
 (Get-Acl 'E:\').Sddl | Set-Content "$bak\E-root.sddl.txt"
 
-# 变更：无继承，只作用于根目录
-icacls 'F:\' /deny 'DSH-ISOLATED:(WD,AD,D)'
-icacls 'D:\' /deny 'DSH-ISOLATED:(WD,AD,D)'
-icacls 'E:\' /deny 'DSH-ISOLATED:(WD,AD,D)'
+# 变更：必须带 (OI)(CI) 继承，见 RUNTIME-21 §5.2
+icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
+icacls 'D:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
+icacls 'E:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
 
 # 回滚
 icacls 'F:\' /remove:d 'DSH-ISOLATED'
+icacls 'D:\' /remove:d 'DSH-ISOLATED'
+icacls 'E:\' /remove:d 'DSH-ISOLATED'
 ```
 
-**为什么无继承**：`(WD,AD,D)` 不带 `(OI)(CI)`，只挡「在根目录创建/删除」，**不影响遍历**，因此 Worker 仍能走到 `F:\DSH\DSH-DATA`。
+**为什么必须带 `(OI)(CI)`（R3 定稿，替代 R1 的「无继承」）**：
 
-**验证遍历未被破坏**：Worker 执行 `Get-ChildItem F:\` 应成功（可读），`New-Item F:\x` 应失败。
+`F:\` 的 AU 继承 ACE 含 `SD`(DELETE) 且为 `InheritOnly` → **每个子对象自身就带 `DELETE`**（`F:\DSH` 实测 `DELETE=True`）。删除子对象只需子对象自己的 `DELETE`，与父目录 `DELETE_CHILD` 无关。**无继承 Deny 只能挡「在根创建」与「删根自己」，挡不住删 `F:\` 下任何子对象。**
+
+带 `(OI)(CI)` 后 Deny 会传给所有后代——但在 `F:\DSH\DSH-DATA` 边界处被 `PROTECTED_DACL` **阻断**，因此不会锁死授权工作区。
+
+**验证**：
+- Worker 执行 `Get-ChildItem F:\` 应**成功**（`R`/`RX` 未被 Deny，且遍历由 `SeChangeNotifyPrivilege` 保证）；
+- Worker 执行 `New-Item F:\x` 应**失败**（`WD`/`AD` 被 Deny）；
+- Worker 执行 `Remove-Item F:\Claude` 应**失败**（继承的 `D` 被 Deny）；
+- Worker 在 `F:\DSH\DSH-DATA\worktrees\<TASK>` 内写入应**成功**（PROTECTED_DACL 阻断继承）。
 
 **执行顺序强制**：**C-07（原子创建受保护目录）→ C-08/C-09（父目录 Deny）→ C-11/C-12（盘符根 Deny）**。
-先建好受保护的数据区再加父目录 Deny，否则 Worker 连自己的工作区都进不去。
+先建好受保护的数据区再加盘符根 Deny，否则 Worker 连自己的工作区都进不去。
 
 
 **风险**：`cmdkey /pass:` 会把密码放在命令行（可被同机进程看到）。**更安全的做法**是用 `CredWrite` API 从 `SecureString` 写入。**这需要在实施时二选一，并在报告中说明选择了哪种及原因。**
@@ -235,7 +245,7 @@ icacls 'F:\' /remove:d 'DSH-ISOLATED'
 | **Reviewer 漏保护**（R1 已修） | 高 | `DSH-ISOLATED` 同时含 Worker 与 Reviewer | 审批时确认组设计 |
 | **账户密码泄露** | 高 | 随机 32 位；`CredWrite`；不进命令行/环境变量/日志/prompt | A6 |
 | **Main 进程被攻破 → 可读全部槽位凭据** | **高（最大残余风险）** | 无法用 DACL 消除；建议季度轮换 + Main 最小化运行 | 需知情 |
-| **盘符根可写（C-11/C-12）** | 中 | 无继承 Deny；需管理员 | A5 |
+| **盘符根可写（C-11/C-12）** | 中 | `(OI)(CI)(WD,AD,D)` Deny；需管理员 | A5 |
 | **`D:\`/`E:\` 根未处理** | 中 | 与 `F:\` 同掩码 `0x1301bf`；建议一并 Deny | A5b |
 | **Worker 仍可读 `F:\DSH`（含治理材料）** | 中 | Deny 只挡 W/D | A4 |
 | **`C:\Windows\Temp` 可写性未知** | 中 | 该目录 ACL 读取被拒；须由 T26 实测 | — |
@@ -266,15 +276,38 @@ icacls 'F:\' /remove:d 'DSH-ISOLATED'
 
 ---
 
-## 7. 请负责人裁定的事项（R1 更新）
+## 7. A1–A8 唯一审批清单（R3 定稿）
 
-| # | 裁定项 | 选项 |
-|---|---|---|
-| **A1** | 是否批准创建两个组 + 5 个账户 | 批准 / 不批准 / 减到 2 个 worker |
-| **A2** | 是否批准父目录 Deny（C-08/C-09，对象 `DSH-ISOLATED`） | 批准 / 只批安装目录 / 都不批 |
-| **A3** | 是否批准 DATA_ROOT 原子创建（C-07） | 批准 / 暂缓 |
-| **A4** | Worker/Reviewer 对 `F:\DSH` 是「只读」还是「完全不可见」 | 只读（推荐）/ 不可见（需额外设计遍历） |
-| **A5** | 是否批准 `F:\` 根 Deny（C-11，需管理员） | 批准（推荐）/ 不批（接受可写根） |
-| **A6** | 是否批准 `D:\`、`E:\` 根 Deny（C-12，需管理员） | 批准（推荐）/ 不批（记录风险） |
-| **A7** | 凭据写入方式 | `CredWrite`（推荐）/ `cmdkey`（不推荐） |
-| **A8** | 是否接受账户 profile 磁盘占用 | 接受 / 调整账户数 |
+> **本表是唯一审批口径**。其余文档若出现不同的 A 编号或把已定事项列为选项，一律作废。
+> **"已裁定"的事项不再作为选项呈现。**
+
+| # | 事项 | 状态 | 说明 | 前置条件 | 涉管理员 |
+|---|---|---|---|---|---|
+| **A1** | 创建 `DSH-ISOLATED`、`DSH-WORKERS` 组 + 5 个账户 | **暂缓（PENDING）** | 等待跨账户启动链路验证（T-CROSS-01/02/04、T-STDIO-01）通过后再提请 | 跨账户链路验证完成 | **是** |
+| **A2** | 父目录 Deny：`F:\DSH` 用 `(OI)(CI)(F)`；`F:\DeepSeek Harness` 用 `(OI)(CI)(W,D)` | **暂缓（PENDING）** | 等待权限矩阵统一（RUNTIME-21 §5.2/§12 定稿）后的最终复核 | A1 完成 + 矩阵复核 | 否（属主） |
+| **A3** | 原子创建 `F:\DSH\DSH-DATA` + 六目录（创建即带受保护 DACL） | **暂缓（PENDING）** | 等待原子创建与完整 DACL 设计通过（T28） | A1 完成 | 否（属主） |
+| **A4** | Worker/Reviewer 对现有 `F:\DSH` 项目、代码、治理材料、历史证据的读取 | **已裁定：禁止读取（不得重开）** | 既定约束第 3、4 条。P1 掩码 `(F)`；测试 T32–T35。**不再作为选项** | — | 否 |
+| **A5** | `F:\` 根 Deny `(OI)(CI)(WD,AD,D)` | **暂缓（PENDING）** | 等待 P4 继承语义与影响范围验证（T26、T39） | A2 完成 | **是** |
+| **A6** | `D:\`、`E:\` 根同类 Deny | **暂缓（PENDING）** | 等待 P4 规则与影响范围验证（T27a/b） | A5 完成 | **是** |
+| **A7** | Worker 凭据与网络边界 | **暂缓（PENDING）** | 等待凭据/网络方案统一（RUNTIME-26 §11）。**当前无任何强制网络隔离** | RUNTIME-26 §11 定稿 | 否（存储）+ 是（防火墙） |
+| **A8** | 账户 profile 磁盘占用 | **原则接受（ACCEPTED IN PRINCIPLE）** | 见 §7.1：最小槽位规模 2、复用污染控制见 RUNTIME-21 §10 | — | 否 |
+
+### 7.1 A8 补充：最小槽位规模与复用污染控制
+
+| 项 | 定稿 |
+|---|---|
+| **最小槽位规模** | **2 个 worker 槽位（`dsh-worker-1`、`dsh-worker-2`）+ 1 个 `dsh-reviewer`**，共 3 个账户。并发上限 = 2。若后续需 4 并发，再追加 `dsh-worker-3/4` |
+| 磁盘占用估算 | 每账户 profile 约 100–300 MB → 3 账户约 **0.3–0.9 GB**（4 槽位则 0.5–1.5 GB） |
+| **复用污染控制** | ① 槽位锁（`FileMode.CreateNew` 独占）保证同槽位不并发；② 每任务独立 `DSH_HOME=tmp\worker-N\home\<TASK-ID>\.dsh`；③ 任务结束**清空** `tmp\worker-N\home` 与 `temp`；④ `worktrees\<TASK-ID>` 每任务新建，不复用；⑤ 释放前四项校验（进程树无残留、临时目录为空、锁已删、任务目录 SHA256 已留档） |
+| 残留风险 | 槽位 profile 中 `C:\Users\dsh-worker-N\AppData\Local\Temp` 可能残留；由任务结束清理覆盖 |
+
+### 7.2 审批状态总览
+
+| 状态 | 条目 |
+|---|---|
+| **已裁定（不得重开）** | A4（禁止读取） |
+| **原则接受** | A8 |
+| **暂缓（等待前置）** | A1、A2、A3、A5、A6、A7 |
+| **可立即批准** | **无**——所有变更项都有前置依赖 |
+
+> **结论**：本轮**不请求任何即时批准**。全部变更项均处于 `PENDING`，需在前置验证完成后逐项提请。

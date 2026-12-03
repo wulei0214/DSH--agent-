@@ -38,7 +38,7 @@
 ### 路线 C 独立身份隔离设计（DSH-RUNTIME-002，2026-12-03 23:55）
 
 - **结论：路线 C 可行（FEASIBLE，含 3 个前置条件）**，不放弃。
-- **前置条件 1 — 必须改父目录 ACL**：`F:\` 根对 `Authenticated Users` 授予 `SDGXGWGR`（含 DELETE + GENERIC_WRITE）并向下继承，因此**任何新建标准账户自动获得 `F:\DSH` 全树 Modify**。最小改法是给 `F:\DSH` 加一条 `DSH-WORKERS:(OI)(CI)(W,D)` Deny ACE，**不需要管理员**（当前用户是属主，隐含 WRITE_DAC）。
+- **前置条件 1 — 必须改父目录 ACL**：`F:\` 根对 `Authenticated Users` 授予 `SDGXGWGR`（含 DELETE + GENERIC_WRITE）并向下继承，因此**任何新建标准账户自动获得 `F:\DSH` 全树 Modify**。最小改法是给 `F:\DSH` 加一条 `DSH-ISOLATED:(OI)(CI)(F)` Deny ACE（**A4 定稿：含读禁止**），**不需要管理员**（当前用户是属主，隐含 WRITE_DAC）。
 - **前置条件 2 — 必须同时封堵 DSH 安装目录**（本轮新发现）：`DeepSeek Harness.exe` 与 `app.asar` 对 AU 可写且无 deny ACE → Worker 可篡改 DSH，下次 Main 启动即以 Main 身份执行。这是真实的提权通道。
 - **前置条件 3 — 必须放弃单一 `dsh-worker` 账户**：同 SID 的进程在 DACL 看来无法区分，cwd / HOME / Session / 进程不同都不能替代独立安全身份。采用槽位账户池 `dsh-worker-1…4` + `dsh-reviewer`。
 - **模型选型**：模型 A（独立标准账户）+ Job Object 进程回收；AppContainer 虽可导出 API 且 Win11 22631 支持 LPAC，但 DSH（Electron + asar）能否在容器内运行**未验证**，列为备选。
@@ -46,6 +46,19 @@
 - **确认已隔离**：`C:\Users\wu'lei` 及其 `.dsh`（含 `.credentials.yaml`、`sessions`）为 protected ACL，仅 SYSTEM/Administrators/本人可访问 → Worker 拿不到 Main 凭据。
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
+
+#### R3 定向收敛（2026-12-04 01:10，基线 `273fade`）
+
+- **唯一入口**：`runtime-001/07_identity/RUNTIME-002-R3_最终收敛报告.md`。
+- **P4 定稿**：`DSH-ISOLATED:(OI)(CI)(WD,AD,D)`——**必须带继承**。理由：`F:\` 的 AU 继承 ACE 含 `DELETE` 且为 `InheritOnly`，每个子对象自身带 `DELETE`，无继承 Deny 挡不住删除/重命名子对象。
+- **A4 落地为 `(F)`**：`F:\DSH` 的 P1 用 `DSH-ISOLATED:(OI)(CI)(F)`，Worker 与 Reviewer **连读也拒绝**；新增 T32–T39 八项专项测试（全部 `NOT RUN`）。
+- **执行顺序强制**：P3（原子创建受保护 `DSH-DATA`）→ P1/P2 → P4；`PROTECTED_DACL` 阻断 P4 继承，避免锁死工作区。
+- **Main 崩溃回收**：新增 `RUNTIME-30`（三层保护 + WMI 脱离树看门狗）；**B-3 保持 BLOCKED**，未真实验证不得标 PASS。
+- **网络**：**当前没有任何强制网络隔离**，`baseURL`/环境变量/提示词均不构成隔离，五项必测全为 `UNVERIFIED`。
+- **A1–A8 唯一清单**：A4 已裁定（禁止读取），A8 原则接受，其余 6 项全部 `PENDING`。**本轮不请求任何即时批准**。
+- **一致性核验**：`runtime-001/impl/Test-R3Conformance.ps1`，21/21 PASS。
+- **独立 LLM 审查 BLOCKED**：provider 故障 3 次（含最小提示词），语义级审查缺位；需负责人裁定以脚本核验替代或 provider 恢复后补审。
+- **状态**：DESIGN_ACCEPTED_FOR_APPROVAL = YES（附条件）/ TEST_PLAN_COMPLETE = YES / CODE_FIXES_VERIFIED = YES / **ENVIRONMENT_VERIFIED = NO** / **IMPLEMENTATION_AUTHORIZED = NO**。
 
 #### R2 定向修订（2026-12-04 00:40，基线 `2805f7e`）
 
@@ -62,7 +75,7 @@
 #### R1 定向修订（2026-12-03 23:50，基线 `b4e4114`）
 
 - **Reviewer 保护补齐**：新增 `DSH-ISOLATED` 组（4 Worker **+ Reviewer**），父目录/安装目录/盘符根的 Deny 对象改为该组。原设计 Reviewer 不在任何 Deny 组内 → 可写 `F:\DSH` 与 `F:\DeepSeek Harness`，属真实漏洞。
-- **盘符根处理**：实测 `F:\`、`D:\`、`E:\` 三根 AU 掩码均为 `0x1301bf`（含 `FILE_WRITE_DATA`/`FILE_APPEND_DATA`/`DELETE`）。方案 P4：`DSH-ISOLATED:(WD,AD,D)` **无继承**（只挡根，不影响遍历与子树），`F:\` 需管理员。
+- **盘符根处理**：实测 `F:\`、`D:\`、`E:\` 三根 AU 掩码均为 `0x1301bf`（含 `FILE_WRITE_DATA`/`FILE_APPEND_DATA`/`DELETE`）。方案 P4（**R3 定稿**）：`DSH-ISOLATED:(OI)(CI)(WD,AD,D)`（**必须带继承**；无继承挡不住删子对象），`F:\` 需管理员。
 - **DATA_ROOT 原子创建**：改用 `Directory.CreateDirectory(path, DirectorySecurity)`，**已实测** `protected=True`、AU ACE 数 0，消除「先建后改」的继承窗口。
 - **槽位复用隔离**：槽位锁（`CreateNew` 互斥）+ 每任务独立 `DSH_HOME` + 任务结束清空 `tmp\worker-N\home`/`temp`，四项可验证释放条件。
 - **凭据描述修正**：DPAPI 按**用户账户**隔离——`wu'lei` 名下任何进程无需提权即可 `CredRead`，其他用户（含全部 Worker/Reviewer）不可读。原文「只有管理员可解」是错的。
@@ -204,6 +217,11 @@
 - **执行器整改**：`runtime-001/07_identity/RUNTIME-27_执行器与台账整改报告.md`
 - **只读通道验证**：`runtime-001/07_identity/RUNTIME-28_只读通道安全验证报告.md`
 - **统一测试总表**：`runtime-001/07_identity/RUNTIME-29_统一测试总表.md`
+- **R3 唯一入口（最终收敛）**：`runtime-001/07_identity/RUNTIME-002-R3_最终收敛报告.md`
+- **崩溃回收设计**：`runtime-001/07_identity/RUNTIME-30_Worker生命周期保护与崩溃回收设计.md`
+- **旧结论冲突扫描**：`runtime-001/07_identity/RUNTIME-31_旧结论冲突扫描报告.md`
+- **R3 独立审查**：`runtime-001/07_identity/RUNTIME-32_R3独立审查报告.md`
+- **一致性核验脚本**：`runtime-001/impl/Test-R3Conformance.ps1`
 - 整改技术方案：`runtime-001/00_baseline/RUNTIME-00_整改技术方案.md`
 - 权限隔离验证：`runtime-001/01_isolation/RUNTIME-01_权限隔离实现与验证.md`
 - 独立 Reviewer：`runtime-001/02_reviewer/RUNTIME-02_独立Reviewer通道.md`

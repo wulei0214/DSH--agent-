@@ -1,7 +1,7 @@
 # RUNTIME-26 Worker 模型凭据与网络边界设计
 
 **任务编号**：`DSH-RUNTIME-002-R2`
-**基线**：`main@2805f7e`
+**基线**：`main@273fade`（R3 复核基线；R1/R2 历史基线见各文档修订行）
 **性质**：设计（**未写入任何凭据**）
 
 ---
@@ -174,3 +174,71 @@ Worker 启动（CreateProcessWithLogonW，LOGON_WITH_PROFILE）
 | C-3 | Worker 可用 `pwsh` 直连网络绕过 baseURL 白名单 | **高** |
 | C-4 | Main GUI 在 `127.0.0.1:50648`，Worker 可能访问 | **高**（待 T-NET-02 验证） |
 | C-5 | 事件流可能回显 key 前缀 | 中（已设计扫描） |
+
+---
+
+## 11. A7 定稿：完整凭据生命周期与网络边界（R3 唯一口径）
+
+> 本节与 `RUNTIME-23` §7 的 A7 条目**一一对应**；两者冲突时以本节为准。
+
+### 11.1 完整流程（7 环）
+
+| 环 | 内容 | 责任方 | 落盘位置 |
+|---|---|---|---|
+| **① 生成** | provider 侧为每个槽位申请独立 key（优先）；不支持时退化为共享 key | 负责人 / Main | 不落盘 |
+| **② 分配** | 把 key 与槽位 `dsh-worker-N` 绑定，登记槽位→key 标识映射（**只记标识，不记 key 值**） | Main | `F:\DSH\DSH-DATA\governance\credential-map.json` |
+| **③ 存储** | 写入**该槽位账户自己**的凭据管理器（`CredWrite`，`CRED_TYPE_GENERIC`，`CRED_PERSIST_LOCAL_MACHINE`），**以该槽位身份调用** | Main（用槽位凭据登录后写） | `C:\Users\dsh-worker-N\AppData\...\Credentials` |
+| **④ 读取** | Worker 启动时由**启动器**（Main 身份）`CredRead` 取出，注入目标进程环境块 | Main | 内存 |
+| **⑤ 注入** | `CreateProcessWithLogonW` 的 `lpEnvironment` 传入 `PROVIDER_API_KEY=<值>`；DSH 配置的 `apiKeyEnv` 指向该变量名 | Main | 目标进程环境块 |
+| **⑥ 轮换** | 90 天或泄露时：provider 侧新建 key → 更新槽位凭据 → 下次派发生效 | Main | 同上 |
+| **⑦ 吊销** | 槽位停用 / 泄露：provider 侧吊销 → `CredDelete` 删槽位凭据 → 清环境 | Main | — |
+
+### 11.2 环境变量与子进程继承风险（明确记录）
+
+| 事实 | 影响 | 缓解 |
+|---|---|---|
+| Windows 进程环境块**被所有子进程继承** | Worker 派生的 `pwsh`/`node`/任意程序都能读到 `PROVIDER_API_KEY` | ① 只用**该槽位专属** key → 泄露范围限于单槽位；② 禁用委派（`isolate-no-delegate.patch.yml`）；③ 任务结束即销毁进程，环境块随之消失 |
+| 环境变量可被 `/proc` 等价的进程枚举读取 | 同机同账户进程可读 | 同槽位内只有该 Worker，接受；跨槽位不可读（不同账户） |
+| 崩溃转储（WER）可能含环境块 | 转储落盘可能泄露 key | **禁用/限制 WER 转储**（`HKLM\...\Windows Error Reporting\Disabled`，需管理员）；或把转储目录纳入 ACL 保护 |
+
+### 11.3 日志 / 错误 / 崩溃转储脱敏
+
+| 通道 | 风险 | 措施 | 状态 |
+|---|---|---|---|
+| `events.jsonl` | provider 层回显 key 前缀 | 归档前正则扫描 `sk-[A-Za-z0-9]{16,}`、`Bearer [A-Za-z0-9\-_\.]{20,}`；命中即**不归档**并告警 | 已实现（历次提交均扫描，本仓库零命中） |
+| `stderr.txt` | 错误含 URL/header | 同上 | 已实现 |
+| `result.json` | 仅 status + final 文本 | 设计保证不含 key | 设计 |
+| 崩溃转储 | 见 §11.2 | 需管理员禁用 WER | **NOT CONFIGURED** |
+| `credential-map.json` | 只存槽位→key 标识（如 `worker-1 → key-2026Q1-a`），**不存 key 值** | 设计保证 | 设计 |
+
+### 11.4 Main 与 Worker 凭据库隔离
+
+| 维度 | Main | Worker-N |
+|---|---|---|
+| 凭据库位置 | `C:\Users\wu'lei\AppData\...\Credentials` | `C:\Users\dsh-worker-N\AppData\...\Credentials` |
+| 解密主体 | 任何以 `wu'lei` 运行的进程（**无需提权**） | 任何以 `dsh-worker-N` 运行的进程 |
+| 能否互相读取 | Worker **不能**读 Main（`C:\Users\wu'lei` 是 protected ACL，实测无 AU/Users ACE） | Main **能**读（属主权限 + 管理员） |
+| key 是否相同 | Main 用自己的 key | 各槽位用自己专属 key（优先） |
+
+> **再次明确**：DPAPI 的安全边界是**用户账户**，不是「管理员 / 非管理员」。R1 已修正，本轮不回退。
+
+### 11.5 五项必测项的当前状态
+
+| # | 问题 | 状态 | 依据 / 说明 |
+|---|---|---|---|
+| 1 | Worker 能否绕过 DSH `baseURL` 直接访问外网 | **UNVERIFIED** | 设计上**能**：`pwsh` + `Invoke-WebRequest` 不受 `baseURL` 约束。`baseURL` 只是应用层配置，**不是强制网络隔离**。需 T-NET-01 实测 |
+| 2 | Worker 能否访问 `127.0.0.1:50648`（Main GUI） | **UNVERIFIED** | 环回地址默认可达。需 T-NET-02 实测；若可达 → 需防火墙/绑定限制（需管理员） |
+| 3 | Worker 能否经 PowerShell / 子进程 / 其他客户端绕过应用层代理 | **UNVERIFIED（设计上能）** | 任何带网络栈的进程都能直连。**应用层代理不是强制隔离** |
+| 4 | Worker 能否读其他槽位凭据 | **理论拒绝** | `C:\Users\dsh-worker-M` 默认 ACL 只含该账户 + SYSTEM + Administrators；跨槽位为不同 SID → 拒绝。**未实测**（需账户） |
+| 5 | Worker 能否读 Main 凭据 / Profile / 会话 / 配置 | **理论拒绝** | `C:\Users\wu'lei` 实测 `AreAccessRulesProtected=True`，ACL 仅 SYSTEM/BA/本人 → 跨账户拒绝。**未实测** |
+
+### 11.6 强制网络隔离的可行路径（本轮不实施）
+
+| 方案 | 强度 | 成本 | 是否需管理员 | 本轮 |
+|---|---|---|---|---|
+| 应用层 `baseURL` 代理 | **无**（可绕过） | 低 | 否 | 不可作为隔离依据 |
+| Windows 防火墙出站规则（按程序） | 中 | 中 | **是** | 未授权 |
+| 防火墙 + 程序白名单 | 中-高 | 高 | **是** | 未授权 |
+| 独立网络命名空间（容器/WSL） | 高 | 高 | **是** | 未授权 |
+
+**结论**：当前**没有任何强制网络隔离**。此项必须作为残余风险保留，不得声称已隔离。

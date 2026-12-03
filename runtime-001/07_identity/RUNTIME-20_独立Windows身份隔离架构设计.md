@@ -3,7 +3,7 @@
 **任务编号**：`DSH-RUNTIME-002`
 **修订**：`R2`（2026-12-04 00:30，基线 `main@2805f7e`）
 **R2 架构原则变化**：① Worker/Reviewer 对 `F:\DSH` **连读也禁止**（A4 既定）→ P1 掩码改 `(F)`；② 盘符根 Deny **必须带 `(OI)(CI)`**（R1 的「无继承」无法阻止删除子对象，见 RUNTIME-21 §5.3）；③ `DSH_HOME` 改到 `tmp\worker-N\home\<TASK-ID>`（`logs` 对 Worker 不可写）；④ Reviewer 授权必须可撤销（新增 §3.4.1 机制）；⑤ read-only 通道**只防篡改不防泄露**（实测，见 RUNTIME-28）。
-**基线**：`main@2805f7e`（R1 时基于 `b4e4114`，R2 在本基线上复核并修订）
+**基线**：`main@273fade`（R3 复核基线；R1/R2 历史基线见各文档修订行）
 **设计性质**：安全架构设计 + 只读调查；**不是系统权限变更授权**
 **时间**：2026-12-03 23:32 – 23:55
 
@@ -200,7 +200,7 @@ O:SYG:SYD:
 
 | 方案 | 做法 | 影响 | 评价 |
 |---|---|---|---|
-| P-1 在 `F:\DSH` 上加 **Deny ACE**（针对槽位账户组） | `icacls F:\DSH /deny DSH-WORKERS:(OI)(CI)(W,D)` | 只影响 Worker 组；当前用户不受影响 | ✅ **推荐**：最小、可回滚 |
+| P-1 在 `F:\DSH` 上加 **Deny ACE**（针对隔离身份组） | `icacls F:\DSH /deny DSH-ISOLATED:(OI)(CI)(F)` | 只影响隔离组；当前用户不受影响 | ✅ **推荐**：最小、可回滚。**R3 定稿：含读禁止，掩码 `(F)`** |
 | P-2 把 `F:\DSH` 的 AU 继承改为显式（`PROTECTED_DACL` + 显式 ACE） | 移除 AU 继承，显式给 SYSTEM/Administrators/wu'lei | 影响**所有**标准账户；若将来有合法共享需求会冲突 | 更强但影响面大 |
 | P-3 只保护 `DSH-DATA` | 不动父目录 | **不够**：Worker 仍能写 `test_demo` 等，也能写 DSH 安装目录 | ❌ |
 
