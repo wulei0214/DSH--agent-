@@ -84,7 +84,7 @@
 - **P4 定稿**：`DSH-ISOLATED:(OI)(CI)(WD,AD,D)`——**必须带继承**。理由：`F:\` 的 AU 继承 ACE 含 `DELETE` 且为 `InheritOnly`，每个子对象自身带 `DELETE`，无继承 Deny 挡不住删除/重命名子对象。
 - **A4 落地为 `(F)`**：`F:\DSH` 的 P1 用 `DSH-ISOLATED:(OI)(CI)(F)`，Worker 与 Reviewer **连读也拒绝**；新增 T32–T39 八项专项测试（全部 `NOT RUN`）。
 - **执行顺序强制**：P3（原子创建受保护 `DSH-DATA`）→ P1/P2 → P4；`PROTECTED_DACL` 阻断 P4 继承，避免锁死工作区。
-- **Main 崩溃回收**：新增 `RUNTIME-37`（三层保护 + WMI 脱离树看门狗）；**B-3 保持 BLOCKED**，未真实验证不得标 PASS。
+- **Main 崩溃回收**：新增 `RUNTIME-30_Worker生命周期保护与崩溃回收设计.md`（三层保护 + WMI 脱离树看门狗）；**B-3 保持 BLOCKED**，未真实验证不得标 PASS。
 - **网络**：**当前没有任何强制网络隔离**，`baseURL`/环境变量/提示词均不构成隔离，五项必测全为 `UNVERIFIED`。
 - **A1–A8 唯一清单**：A4 已裁定（禁止读取），A8 原则接受，其余 6 项全部 `PENDING`。**本轮不请求任何即时批准**。
 - **一致性核验**：`runtime-001/impl/Test-R3Conformance.ps1`，21/21 PASS。
