@@ -47,6 +47,17 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### A0 执行包定向修复 v4（2026-12-04 02:05，基线 `448684a`）
+
+- **唯一入口**：`runtime-001/07_identity/RUNTIME-40_A0执行包定向修复报告.md`。
+- **发现 v3 遗留真实账户**：01:46 那次运行在 `A0-SETUP` 后中断，**未清理**，导致 `dsh-probe`（SID `…-1011`，Enabled）与 `C:\Users\dsh-probe` 至今存在；01:47 与 01:54 两次运行因「已存在」被拒绝且同样未清理。**这正是 TASK-03 要修的缺陷。**
+- **TASK-01**：`-CleanupOnly` 上移至证据路径之前，**不建时间戳目录、不建 EvidenceRoot、不写任何文件**；实测 `CleanupOnlyVerification=PASS`（added=0 removed=0 changed=0 new_top_level=0）。
+- **TASK-02**：`T-STDIO-01` 改为 `ProcessStartInfo.UserName/Password/Domain` + `Redirect*` + `Process.Start($psi)`，重定向**真正生效**；运行时拒绝则记 `UNSUPPORTED`，不得再表述为「.NET 不支持重定向」。同账户逻辑 `STDIO-01-LOGIC` / `STDIO-02-LOGIC` 均 PASS；跨账户仍 UNVERIFIED。
+- **TASK-03**：账户创建成功即置 `$accountCreated`，测试体整体 `try/finally` 强制清理；清理失败输出 `A0_FAIL=cleanup_incomplete` + 恢复步骤 + `exit 6`，**不打印 A0_DONE**；已存在账户也先清理再退出。
+- **验证脚本三件套**（均 PASS）：`a0-cleanuponly-verify.ps1`（文件系统中立性）、`a0-stdio-logic-verify.ps1`（stdio 机制逻辑）、`a0-cleanup-unit-verify.ps1`（清理契约 + 控制流静态断言）。
+- **脚本身份**：`impl/a0-probe-run.ps1` **31,071 B** / **`7004C225…0E28`**；Parser OK、P/Invoke OK；常规测试项 **10**（`Add-Result` id 共 12，含两个条件分支项）。
+- **执行前必做**：先以管理员运行 `.\a0-probe-run.ps1 -CleanupOnly` 清理残留账户，再跑正常模式。
+
 #### A0 安全修正与执行包（2026-12-04 01:52，基线 `085e1a7`）
 
 - **唯一入口**：`runtime-001/07_identity/RUNTIME-39_A0执行包与安全修正.md`。

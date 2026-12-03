@@ -13,7 +13,7 @@
 
 | TASK | 状态 | 落点 |
 |---|---|---|
-| TASK-01 修正 A0 脚本（移除越界写入） | **DONE** | `runtime-001/impl/a0-probe-run.ps1`（v3，24,677 → 25,499 B） |
+| TASK-01 修正 A0 脚本（移除越界写入） | **DONE** | `runtime-001/impl/a0-probe-run.ps1`（**当前 v4，31,071 B**；v3 为 25,499 B，已归档 `impl/archive/a0-probe-run.v3.ps1`） |
 | TASK-02 调用链副作用核查 | **DONE** | 本文 §2 |
 | TASK-03 证据分级核对 | **DONE** | 本文 §3 |
 | TASK-04 管理员执行包 | **DONE** | 本文 §4–§7 |
@@ -39,7 +39,7 @@
 | **C-1** | **删除 `T-INHERIT-01` 整块**（写 `scratch\inherit-probe.txt` 到 `F:\DSH` 树内） | 违反「A0 不得向现有 `F:\DSH` 写入任何测试内容」；且该测试本身就是「用写文件验证继承权限」，属擅自扩大范围 | `Select-String 'T-INHERIT'` → **0 命中** |
 | **C-2** | **删除 scratch 目录**，探针工作目录改为 `%SystemRoot%`（`C:\Windows`） | 原设计在 `F:\DSH\test_demo\runtime-001\evidence\...\scratch` 建目录并作为探针 cwd，等于在 `F:\DSH` 树内为本测试创建内容 | `Select-String 'scratch'` → 仅剩 1 处注释；`probeWorkDir` 全部指向 `$env:SystemRoot` |
 | **C-3** | 探针命令全部保持**零文件写入** | 5 条命令：`echo`（stdout）、`ping > nul`、`exit 0`、`start /b ... > nul` —— **无任何文件产出** | 见 §2.2 |
-| **C-4** | 新增 `-CleanupOnly` 恢复模式 | 中断后需可重复执行的清理入口 | 非提权试跑输出 `A0_CLEANUP_ONLY=NOT_ELEVATED` 并 `exit 3` |
+| **C-4** | 新增 `-CleanupOnly` 恢复模式 | 中断后需可重复执行的清理入口 | v4 中该分支已上移至证据路径计算之前，**不创建时间戳目录/证据目录/任何文件**；实测 `CleanupOnlyVerification=PASS`（added=0 removed=0 changed=0） |
 | **C-5** | `T-JOB-02` 改为**挂起模式**（`CREATE_SUSPENDED` → `AssignProcessToJobObject` → `ResumeThread`） | 原实现先运行后入 Job，已实测有 4 个子进程逃出 Job（`R4-JOB-LATE-ASSIGN`），会导致 T-JOB-02 假失败 | 见 §1.3 |
 | **C-6** | 头部说明重写，明确「不做什么」与完整磁盘副作用清单 | 便于负责人一眼判断范围 | 见脚本 `.DESCRIPTION` |
 
@@ -48,11 +48,11 @@
 | 项 | 值 |
 |---|---|
 | 路径 | `runtime-001/impl/a0-probe-run.ps1` |
-| 字节 | **25,499** |
-| SHA256 | `398743E15593A365B263F29ECD8D613A97ADB8B3556E819E1523B874FB673741` |
+| 字节 | **31,071**（v4；v3 为 25,499） |
+| SHA256 | **`7004C225BEF609D06442BE1324618ADC3ED106633417887A7E0A2A70FF6E0E28`**（v4） |
 | 语法检查 | PowerShell Parser → **PARSE OK** |
 | P/Invoke 编译检查 | `Add-Type` → **OK**（`CREATE_SUSPENDED=4` 可读） |
-| 测试项数 | **10**（`A0-SETUP` + 8 个 T-* + `A0-CLEANUP`） |
+| 测试项数 | **常规 10 项**（`A0-SETUP` + 8 个 `T-*` + `A0-CLEANUP`）；另有条件分支项 `A0-SETUP-CLEANUP`（已存在账户时）与 `A0-BODY`（异常兜底），脚本内 `Add-Result` id 共 12 个 |
 
 ### 1.3 T-JOB-02 挂起模式（C-5 依据）
 
@@ -83,7 +83,7 @@
 | `Get-LocalUser` | 存在性检查 | 否 | 否 |
 | `New-LocalUser`（1 次） | 建 `dsh-probe` | **是（唯一系统变更）** | 否 |
 | `Disable-LocalUser` / `Remove-LocalUser` | 结束时删除 | 是（回滚性质） | 否 |
-| `takeown.exe` + `icacls.exe`（仅对 `C:\Users\dsh-probe`） | 夺属主后删 profile | 是（限该目录） | 否 |
+| `takeown.exe` + `icacls.exe` | **局部 ACL 操作**：仅作用于 `C:\Users\dsh-probe`（属主为已删账户 SID，不夺属主则无法删除） | 是（**严格限定该目录**） | 否（但与「既有项目 ACL 零修改」是两件事，见 §2.4） |
 | `CreateProcessWithLogonW` | 跨账户启动 | 否 | 否（cwd = `%SystemRoot%`） |
 | `CreateProcessW` | **未使用** | — | — |
 | `CreatePipe` / `SetHandleInformation` | stdio 管道 | 否 | 否 |
@@ -141,7 +141,7 @@
 | 类别 | 编号 | 状态 | 说明 |
 |---|---|---|---|
 | **跨账户身份** | `T-CROSS-01` / `T-CROSS-02` | **UNVERIFIED** | 20261203T174143Z 一轮因 `win32=3` 无效；脚本已修，待重跑 |
-| **跨账户 stdio** | `T-STDIO-01` / `T-STDIO-02` | **UNVERIFIED** | 同上；`T-STDIO-01` 还叠加了「.NET 凭据重载是否支持重定向」这一未解问题 |
+| **跨账户 stdio** | `T-STDIO-01` / `T-STDIO-02` | **UNVERIFIED** | v4 已改为 `ProcessStartInfo.UserName/Password/Domain` 并整体交给 `Process.Start($psi)`，重定向**真正生效**；若运行时拒绝该组合则记 `UNSUPPORTED`。同账户逻辑已验证（`STDIO-01-LOGIC` / `STDIO-02-LOGIC` = PASS），跨账户仍待 A0 |
 | **跨账户 Job** | `T-JOB-01` / `T-JOB-02` | **UNVERIFIED** | Job 机制本身已证；**跨账户句柄 + 挂起模式**未证 |
 | **异常退出与进程回收** | `T-REC-01` / `T-JOB-03`（Main 崩溃） | **UNVERIFIED / BLOCKED** | `T-REC-01` 待重跑；`T-JOB-03` 因 `KILL_ON_JOB_CLOSE` 实测不可靠而 **BLOCKED** |
 
@@ -167,7 +167,7 @@
 
 | # | 交付物 | 位置 |
 |---|---|---|
-| 1 | 修订后的脚本 | `runtime-001/impl/a0-probe-run.ps1`（25,499 B / `398743E1…3741`） |
+| 1 | 修订后的脚本 | `runtime-001/impl/a0-probe-run.ps1`（31,071 B / `7004C225…0E28`） |
 | 2 | 变更说明 | 本文 §1 |
 | 3 | 完整副作用清单 | 本文 §2 + §5 |
 | 4 | 管理员执行命令 | 本文 §4.3 |
@@ -223,7 +223,7 @@ powershell -NoProfile -Command "& { \$e=\$null;\$t=\$null; [void][System.Managem
 | 项 | 内容 | 恢复 |
 |---|---|---|
 | 本地账户 `dsh-probe` | 新建（标准用户，无组、无额外 ACL） | 脚本自动 `Disable` + `Remove` |
-| `C:\Users\dsh-probe` | Windows 首次登录时创建 | 脚本 `takeown` + `icacls` + `Remove-Item` |
+| `C:\Users\dsh-probe` | Windows 首次登录时创建 | 脚本先 `takeown /F` 夺属主、再 `icacls /grant *S-1-5-32-544:F` 授权，最后 `Remove-Item`；**两处 ACL 操作的作用域由参数限定为该目录**，不涉及其它路径 |
 | 安全日志 | 若干 4624 登录事件 | 不可删（审计日志，**不需删**） |
 | 凭据管理器 | **无写入** | — |
 
@@ -322,7 +322,7 @@ Get-CimInstance Win32_Process -Filter "Name='cmd.exe' OR Name='PING.EXE'" |
 | `T-CROSS-01` | 跨账户启动 `cmd.exe` | PASS，PID 非空、`owner=…\dsh-probe` | | |
 | `T-CROSS-02` | `LOGON_WITH_PROFILE` 身份切换 | PASS，`observedOwner` 为槽位账户 | | |
 | `T-CROSS-04` | 句柄等待/终止 | PASS，`waitBefore=258`、`terminateOk=True`、`waitAfter=0` | | |
-| `T-STDIO-01` | .NET 凭据重载 + 重定向共存 | 若 PASS 则可直接复用；若 FAIL 走 `T-STDIO-02` | | |
+| `T-STDIO-01` | `ProcessStartInfo.UserName/Password/Domain` + `Redirect*` + `Process.Start(psi)` | PASS（捕获 `DOTNETSTDIO`）/ `UNSUPPORTED`（运行时拒绝该组合） | | |
 | `T-STDIO-02` | `CreatePipe` + `STARTF_USESTDHANDLES` | PASS，捕获到 `PIPESTDIO` | | |
 | `T-JOB-01` | 入 Job 后 `TerminateJobObject` | PASS，`isInJob=True`、`waitAfter=0` | | |
 | `T-JOB-02` | 三层树全捕获 | PASS，`probeCmdAfter=0` | | |
@@ -336,7 +336,7 @@ Get-CimInstance Win32_Process -Filter "Name='cmd.exe' OR Name='PING.EXE'" |
 | 全部 PASS | A0 机制验证通过 → 可提交 A1 审批 |
 | `T-CROSS-01/02` FAIL 但 `win32=1326` | **登录失败**（账户/密码问题）→ 查凭据，不算机制失败 |
 | `T-CROSS-01` FAIL 且 `win32=3` | **仍是路径问题** → 立即停止，回报 Main |
-| `T-STDIO-01` FAIL 且 `T-STDIO-02` PASS | 正常：说明该走 P/Invoke 管道方案，**记录为设计输入** |
+| `T-STDIO-01` 为 `UNSUPPORTED` 且 `T-STDIO-02` PASS | 采用 P/Invoke 管道方案，**记录为设计输入**（不得表述为「.NET 不支持重定向」） |
 | `T-JOB-02` FAIL 且 `probeCmdAfter>0` | Job 未捕获后代 → 检查挂起模式是否生效 |
 | `A0-CLEANUP` FAIL | **必须手工清理**（§6.2），并在报告中标红 |
 | 任一项出现探针写入 `F:\DSH` | **立即停止并向负责人报告越界** |
@@ -370,3 +370,54 @@ Get-CimInstance Win32_Process -Filter "Name='cmd.exe' OR Name='PING.EXE'" |
 **本轮在执行包完成后停止。**
 不自动执行 A0、不进入 A1、不创建正式账户或 ACL、不启动真实 Worker。
 等待负责人复核并明确授权管理员执行 A0。
+
+---
+
+## 10. RUNTIME-40 定向修复后的口径同步（TASK-04）
+
+本节用于消除 RUNTIME-39 与 v4 实现之间可能出现的口径不一致。以下四条以本节为准。
+
+### 10.1 CleanupOnly 不产生证据目录
+
+`-CleanupOnly` **不创建**时间戳目录、`EvidenceRoot` 或任何文件。
+该分支位于 `$stamp` / `$runDir` 计算与 `New-Item` 之前；`Add-Result` 全程不被调用。
+自动化证据：`a0-cleanuponly-verify.ps1` → `CleanupOnlyVerification=PASS`（`added=0 removed=0 changed=0 new_top_level=0`）。
+
+### 10.2 `C:\Users\dsh-probe` 清理使用的 ACL 操作（准确表述）
+
+| 操作 | 精确作用域 |
+|---|---|
+| `takeown /F C:\Users\dsh-probe /R /D Y` | 仅该目录树 |
+| `icacls C:\Users\dsh-probe /grant *S-1-5-32-544:F /T /C` | 仅该目录树 |
+| `Remove-Item C:\Users\dsh-probe -Recurse -Force` | 仅该目录树 |
+
+原因：该目录属主是**已被删除账户的 SID**，不先夺属主则删除必然失败。
+
+### 10.3 「既有项目 ACL 零修改」与「profile 局部 ACL 操作」必须分开表述
+
+| 主张 | 是否成立 |
+|---|---|
+| A0 不修改 `F:\`、`F:\DSH`、`F:\DeepSeek Harness` 的 ACL | **成立**（脚本不包含任何针对这些路径的 ACL 调用） |
+| A0 全程不做任何 ACL 操作 | **不成立**（清理 profile 时会对 `C:\Users\dsh-probe` 做 takeown + icacls） |
+
+正确说法：**既有项目与盘符根的 ACL 零修改；唯一的 ACL 操作是删除探针 profile 时对该 profile 目录本身做的局部操作。**
+
+### 10.4 T-STDIO-01 状态与实际实现一致
+
+| 项 | 值 |
+|---|---|
+| 实现路径 | `ProcessStartInfo.UserName/Password/Domain` + `Redirect*` + `Process.Start($psi)` |
+| 可能状态 | `PASS`（捕获 `DOTNETSTDIO`）/ `UNSUPPORTED`（运行时拒绝该组合）/ `FAIL`（其它异常） |
+| 禁止表述 | 不得写成「.NET 凭据重载不支持重定向」——v3 的该结论来自错误调用 |
+| 同账户已证 | `STDIO-01-LOGIC = PASS`（重定向确实被应用并捕获 stdout） |
+| 跨账户未证 | `UNVERIFIED`，待 A0 |
+
+### 10.5 数量与身份一致性
+
+| 项 | 值 |
+|---|---|
+| 脚本字节 | **31,071** |
+| 脚本 SHA256 | `7004C225BEF609D06442BE1324618ADC3ED106633417887A7E0A2A70FF6E0E28` |
+| 常规测试项 | **10**（`A0-SETUP` + 8 个 `T-*` + `A0-CLEANUP`） |
+| 条件分支项 | `A0-SETUP-CLEANUP`、`A0-BODY`（脚本内 `Add-Result` id 共 12） |
+| 测试编号 | 与本文件 §7.2 表格逐项一致 |

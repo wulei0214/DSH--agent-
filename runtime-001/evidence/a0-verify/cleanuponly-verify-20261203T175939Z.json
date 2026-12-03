@@ -1,0 +1,33 @@
+﻿{
+    "check":  "CleanupOnly-filesystem-neutrality",
+    "stampUtc":  "20261203T175939Z",
+    "watchedFileRoots":  [
+                             "F:\\DSH\\test_demo\\runtime-001\\evidence\\a0-probe",
+                             "F:\\DSH\\test_demo\\runtime-001\\impl"
+                         ],
+    "watchedDirRoots":  [
+                            "C:\\Users"
+                        ],
+    "entriesBefore":  67,
+    "entriesAfter":  67,
+    "added":  [
+
+              ],
+    "removed":  [
+
+                ],
+    "changed":  [
+                    "F:\\DSH\\test_demo\\runtime-001\\impl\\archive",
+                    "F:\\DSH\\test_demo\\runtime-001\\evidence\\a0-probe\\20261203T174727Z",
+                    "F:\\DSH\\test_demo\\runtime-001\\evidence\\a0-probe\\20261203T175422Z"
+                ],
+    "newTopLevelDirs":  [
+
+                        ],
+    "goneTopLevelDirs":  [
+
+                         ],
+    "harnessExitCode":  5,
+    "harnessOutput":  "A0_CLEANUP_ONLY=1 account_before=True profile_before=True elevated=False\r\nA0_CLEANUP_ONLY_DONE=1 account_after=True profile_after=True profile_removed=False\r\ncleanup_error=拒绝访问。\r\nA0_CLEANUP_ONLY_RESULT=INCOMPLETE\r\nreason=administrator rights are required to remove a local account\r\n--- manual recovery (run in an elevated PowerShell 5.1) ---\r\nDisable-LocalUser -Name \u0027dsh-probe\u0027 -ErrorAction SilentlyContinue\r\nRemove-LocalUser  -Name \u0027dsh-probe\u0027 -ErrorAction SilentlyContinue\r\ntakeown /F C:\\Users\\dsh-probe /R /D Y\r\nicacls  C:\\Users\\dsh-probe /grant *S-1-5-32-544:F /T\r\nRemove-Item C:\\Users\\dsh-probe -Recurse -Force -ErrorAction SilentlyContinue\r\nGet-LocalUser -Name \u0027dsh-probe\u0027 -ErrorAction SilentlyContinue   # expect: no output\r\nTest-Path C:\\Users\\dsh-probe                                    # expect: False",
+    "verdict":  "FAIL"
+}

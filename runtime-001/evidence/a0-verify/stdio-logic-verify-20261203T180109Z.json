@@ -1,0 +1,39 @@
+﻿{
+    "check":  "stdio-mechanism-logic",
+    "stampUtc":  "20261203T180109Z",
+    "scope":  "same user, no credentials",
+    "notVerified":  [
+                        "child actually runs as dsh-probe",
+                        "LOGON_WITH_PROFILE loads the probe profile",
+                        "CreateProcessWithLogonW accepts STARTF_USESTDHANDLES"
+                    ],
+    "tests":  {
+                  "STDIO-01-LOGIC":  {
+                                         "id":  "STDIO-01-LOGIC",
+                                         "status":  "PASS",
+                                         "tsUtc":  "2026-12-03T18:01:09.9095763Z",
+                                         "detail":  {
+                                                        "accountScope":  "same user (no credentials)",
+                                                        "note":  "Proves redirection is honoured when the configuration object is passed to Process.Start. Cross-account identity is NOT tested here.",
+                                                        "exitCode":  0,
+                                                        "path":  "ProcessStartInfo(Redirect*) + Process.Start(psi)",
+                                                        "markerSeen":  true,
+                                                        "capturedLen":  14
+                                                    }
+                                     },
+                  "STDIO-02-LOGIC":  {
+                                         "id":  "STDIO-02-LOGIC",
+                                         "status":  "PASS",
+                                         "tsUtc":  "2026-12-03T18:01:10.1097107Z",
+                                         "detail":  {
+                                                        "accountScope":  "same user",
+                                                        "note":  "A0 harness uses the same plumbing with CreateProcessWithLogonW; cross-account capture still has to be proven by A0.",
+                                                        "exitCode":  0,
+                                                        "path":  "CreateProcessW + CreatePipe + STARTF_USESTDHANDLES",
+                                                        "markerSeen":  true,
+                                                        "capturedLen":  14
+                                                    }
+                                     }
+              },
+    "verdict":  "PASS"
+}
