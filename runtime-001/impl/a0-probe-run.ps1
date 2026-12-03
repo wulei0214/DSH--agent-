@@ -14,6 +14,17 @@
     - collect SID / PID / handle / exit code / process-reclaim evidence
     - disable and delete `dsh-probe` immediately afterwards
 
+  SCOPE DISCIPLINE - what this script deliberately does NOT do:
+    - it does NOT probe inheritance permissions. Any test that wrote a probe file
+      into F:\DSH has been REMOVED. That a fresh standard account inherits
+      `Authenticated Users:Modify` on F:\DSH is asserted in the documents and is
+      NOT re-tested by writing into the tree.
+    - it creates NO scratch directory. Every probe launch uses %SystemRoot% as its
+      working directory, and none of the approved commands writes a file, so the
+      probe account never writes anywhere - let alone into F:\DSH.
+    - the probe account never reads from or enumerates F:\DSH projects, code,
+      governance material or historical evidence.
+
   FORBIDDEN by the same approval (enforced by this script):
     - adding `dsh-probe` to any DSH isolation group, granting any extra ACL
     - reading / traversing / modifying existing F:\DSH projects, code,
@@ -21,6 +32,13 @@
     - modifying F:\DeepSeek Harness, app.asar or any existing project file
     - starting real DSH agents or real model tasks, writing real model credentials
     - any ACL change, DATA_ROOT creation, account pool creation, network config
+
+  ON-DISK SIDE EFFECTS (complete list):
+    - `C:\Users\dsh-probe` is created indirectly by Windows at first logon and is
+      removed during cleanup (takeown + icacls + Remove-Item)
+    - writes ONLY into <EvidenceRoot>\<UTC-stamp>\ - a brand-new folder that did
+      not exist before the run: results.jsonl, summary.json, summary.md
+    - touches nothing else on disk
 
   REQUIRES: administrator elevation (creating a local account needs it).
 
@@ -30,14 +48,23 @@
 .PARAMETER KeepAccount
   For debugging only: skip the disable/delete step. NOT for normal runs.
 
+.PARAMETER CleanupOnly
+  Recovery mode: remove a leftover `dsh-probe` account and its profile, run no
+  tests, write no evidence. Safe to repeat.
+
 .EXAMPLE
-  # Run from an ELEVATED PowerShell 5.1
+  # Normal run, from an ELEVATED PowerShell 5.1
   .\a0-probe-run.ps1
+
+.EXAMPLE
+  # Recovery after an interrupted run
+  .\a0-probe-run.ps1 -CleanupOnly
 #>
 [CmdletBinding()]
 param(
   [string]$EvidenceRoot,
-  [switch]$KeepAccount
+  [switch]$KeepAccount,
+  [switch]$CleanupOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,6 +74,12 @@ $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $isAdmin  = ([Security.Principal.WindowsPrincipal]$identity).IsInRole(
               [Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
+  if ($CleanupOnly) {
+    Write-Output 'A0_CLEANUP_ONLY=NOT_ELEVATED'
+    Write-Output 'reason=removing a local account and its profile requires administrator rights'
+    Write-Output 'action=re-run with -CleanupOnly from an elevated PowerShell 5.1'
+    exit 3
+  }
   Write-Output 'A0_ABORT=NOT_ELEVATED'
   Write-Output ("current_user=" + $identity.Name)
   Write-Output 'reason=creating a local account requires administrator rights (Win32 5 otherwise)'
@@ -59,8 +92,37 @@ if (-not $EvidenceRoot) {
 }
 $stamp  = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $runDir = Join-Path $EvidenceRoot $stamp
-$scratch = Join-Path $runDir 'scratch'
-New-Item -ItemType Directory -Force -Path $runDir, $scratch | Out-Null
+# No scratch directory is created for the probe. Every probe launch uses the
+# Windows system directory as its working directory: it always exists, is
+# readable by a standard user, and none of the approved commands writes a file.
+# The probe account therefore never writes anywhere, let alone into F:\DSH.
+$probeWorkDir = $env:SystemRoot
+if (-not (Test-Path -LiteralPath $probeWorkDir)) { $probeWorkDir = 'C:\Windows' }
+
+New-Item -ItemType Directory -Force -Path $runDir | Out-Null
+
+# ---------------------------------------------------------------- cleanup-only
+# Recovery entry point for an interrupted run: removes the probe account and its
+# profile without touching anything else. Safe to run repeatedly.
+if ($CleanupOnly) {
+  $probeDir = Join-Path 'C:\Users' 'dsh-probe'
+  $acct    = [bool](Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue)
+  $profIn  = Test-Path -LiteralPath $probeDir
+  Write-Output ('A0_CLEANUP_ONLY=1 account_before=' + $acct + ' profile_before=' + $profIn)
+
+  if ($acct) { Disable-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue }
+  try { if ($acct) { Remove-LocalUser -Name 'dsh-probe' -ErrorAction Stop } } catch { Write-Output ('remove_user_error=' + $_.Exception.Message) }
+  if ($profIn) {
+    & takeown.exe /F $probeDir /R /D Y 2>&1 | Out-Null
+    & icacls.exe $probeDir /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-Null
+    Remove-Item -LiteralPath $probeDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
+
+  $acctAfter = [bool](Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue)
+  $profAfter = Test-Path -LiteralPath $probeDir
+  Write-Output ('A0_CLEANUP_ONLY_DONE=1 account_after=' + $acctAfter + ' profile_after=' + $profAfter)
+  if ($acctAfter -or $profAfter) { exit 5 } else { exit 0 }
+}
 
 $results = [ordered]@{}
 $phase   = 'init'
@@ -151,9 +213,13 @@ public class A0 {
 
   [DllImport("kernel32.dll", SetLastError=true)]
   public static extern bool GetProcessId(IntPtr h);
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern uint ResumeThread(IntPtr hThread);
+
 
   public const uint LOGON_WITH_PROFILE = 0x00000001;
   public const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
+  public const uint CREATE_SUSPENDED           = 0x00000004;
   public const int  STARTF_USESTDHANDLES = 0x00000100;
   public const uint HANDLE_FLAG_INHERIT = 0x00000001;
 }
@@ -170,7 +236,8 @@ function Invoke-AsProbe {
   param(
     [string]$Args,
     [string]$WorkDir,
-    [int]$TimeoutMs = 60000
+    [int]$TimeoutMs = 60000,
+    [switch]$Suspend
   )
   # Launch under dsh-probe via CreateProcessWithLogonW + LOGON_WITH_PROFILE.
   $si = New-Object A0+STARTUPINFO
@@ -185,10 +252,17 @@ function Invoke-AsProbe {
   $exe = $script:cmdExe
   $fullCommandLine = '"' + $exe + '" ' + $Args
 
+
+  # -Suspend launches the process suspended so it can be joined to a Job BEFORE
+  # it spawns any child. AssignProcessToJobObject only places the named process
+  # in the job; children created earlier stay outside it.
+  $flags = [A0]::CREATE_UNICODE_ENVIRONMENT
+  if ($Suspend) { $flags = $flags -bor [A0]::CREATE_SUSPENDED }
+
   $ok = [A0]::CreateProcessWithLogonW(
           'dsh-probe', $env:COMPUTERNAME, $script:probePw,
           [A0]::LOGON_WITH_PROFILE, $exe, $fullCommandLine,
-          [A0]::CREATE_UNICODE_ENVIRONMENT, [IntPtr]::Zero, $WorkDir,
+          $flags, [IntPtr]::Zero, $WorkDir,
           [ref]$si, [ref]$pi)
   if (-not $ok) {
     return [pscustomobject]@{
@@ -250,7 +324,7 @@ try {
 # ---------------------------------------------------------------- T-CROSS-01/02
 $phase = 'cross'
 try {
-  $r = Invoke-AsProbe -Args '/c "echo A0CROSS & set USERPROFILE"' -WorkDir $scratch -TimeoutMs 60000
+  $r = Invoke-AsProbe -Args '/c "echo A0CROSS & set USERPROFILE"' -WorkDir $probeWorkDir -TimeoutMs 60000
   $owner = if ($r.pid) { Get-OwnerOf -ProcId $r.pid } else { $null }
   if ($r.launched) {
     $null = [A0]::WaitForSingleObject($r.hProcess, 60000)
@@ -276,7 +350,7 @@ try {
 # ---------------------------------------------------------------- T-CROSS-04
 $phase = 'handle'
 try {
-  $r = Invoke-AsProbe -Args '/c "ping -n 6 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
+  $r = Invoke-AsProbe -Args '/c "ping -n 6 127.0.0.1 > nul"' -WorkDir $probeWorkDir -TimeoutMs 60000
   if ($r.launched) {
     $wait0   = [A0]::WaitForSingleObject($r.hProcess, 0)        # 0x102 = WAIT_TIMEOUT expected
     $termOk  = [A0]::TerminateProcess($r.hProcess, 1)
@@ -345,7 +419,7 @@ try {
   $pipeCmdLine = '"' + $script:cmdExe + '" ' + $cmdArgs
   $ok = [A0]::CreateProcessWithLogonW('dsh-probe', $env:COMPUTERNAME, $probePw,
           [A0]::LOGON_WITH_PROFILE, $script:cmdExe, $pipeCmdLine, [A0]::CREATE_UNICODE_ENVIRONMENT,
-          [IntPtr]::Zero, $scratch, [ref]$si, [ref]$pi)
+          [IntPtr]::Zero, $probeWorkDir, [ref]$si, [ref]$pi)
   if ($ok) {
     $null = [A0]::CloseHandle($hOutW)
     $buf = New-Object byte[] 4096
@@ -376,7 +450,7 @@ try {
 $phase = 'job'
 try {
   $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
-  $r = Invoke-AsProbe -Args '/c "ping -n 20 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
+  $r = Invoke-AsProbe -Args '/c "ping -n 20 127.0.0.1 > nul"' -WorkDir $probeWorkDir -TimeoutMs 60000
   if ($r.launched) {
     $assign = [A0]::AssignProcessToJobObject($job, $r.hProcess)
     $inJob  = $false
@@ -399,9 +473,14 @@ try {
   # 3-level tree: cmd -> cmd -> cmd, each sleeping, all under one Job
   $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
   $cmdArgs = '/c "start /b cmd /c start /b cmd /c ping -n 40 127.0.0.1 > nul & ping -n 40 127.0.0.1 > nul"'
-  $r = Invoke-AsProbe -Args $cmdArgs -WorkDir $scratch -TimeoutMs 60000
+  # Suspended launch is mandatory here: the whole point of T-JOB-02 is that the
+  # descendants are created AFTER the process is in the job.
+  $r = Invoke-AsProbe -Args $cmdArgs -WorkDir $probeWorkDir -TimeoutMs 60000 -Suspend
   if ($r.launched) {
     $assign = [A0]::AssignProcessToJobObject($job, $r.hProcess)
+    # Resume only after the job assignment, so every descendant is captured.
+    $null = [A0]::ResumeThread($r.hThread)
+    $null = [A0]::CloseHandle($r.hThread)
     Start-Sleep -Seconds 3
     $before = @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" -ErrorAction SilentlyContinue |
                  Where-Object { (Get-OwnerOf -ProcId $_.ProcessId) -like '*dsh-probe' })
@@ -423,7 +502,7 @@ try {
 # ---------------------------------------------------------------- T-REC-01
 $phase = 'pid-reuse'
 try {
-  $r1 = Invoke-AsProbe -Args '/c "exit 0"' -WorkDir $scratch -TimeoutMs 30000
+  $r1 = Invoke-AsProbe -Args '/c "exit 0"' -WorkDir $probeWorkDir -TimeoutMs 30000
   $identity1 = $null
   if ($r1.launched) {
     $pobj = Get-Process -Id $r1.pid -ErrorAction SilentlyContinue
@@ -441,61 +520,61 @@ try {
   }
 } catch { Add-Result 'T-REC-01' 'FAIL' @{ error = $_.Exception.Message } }
 
-# ---------------------------------------------------------------- T-INHERIT-01
-$phase = 'inherit'
-try {
-  # Factual check demanded by the approval: a fresh standard account is NOT isolated,
-  # because it inherits Authenticated Users rights on F:\DSH.
-  $target = Join-Path $scratch 'inherit-probe.txt'
-  $r = Invoke-AsProbe -Args ('/c "echo WRITTEN > ""' + $target + '"""') -WorkDir $scratch -TimeoutMs 30000
-  if ($r.launched) {
-    $null = [A0]::WaitForSingleObject($r.hProcess, 15000)
-    $code = 0; $null = [A0]::GetExitCodeProcess($r.hProcess, [ref]$code)
-    $null = [A0]::CloseHandle($r.hProcess)
-    $written = Test-Path -LiteralPath $target
-    Add-Result 'T-INHERIT-01' $(if ($written) { 'PASS' } else { 'INCONCLUSIVE' }) @{
-      target = $target; fileCreated = $written; exitCode = $code
-      interpretation = 'A fresh standard account can write under F:\DSH because of the inherited Authenticated Users:Modify ACE. A0 is a CONTROLLED TEST identity, NOT an OS-isolation identity.'
-    }
-  } else {
-    Add-Result 'T-INHERIT-01' 'BLOCKED' @{ win32 = $r.win32 }
-  }
-} catch { Add-Result 'T-INHERIT-01' 'FAIL' @{ error = $_.Exception.Message } }
-
 # ---------------------------------------------------------------- cleanup
-$phase = 'cleanup'
-if (-not $KeepAccount) {
+# One routine serves both the normal end-of-run path and -CleanupOnly, so an
+# interrupted run can always be recovered with the same code.
+function Invoke-ProbeCleanup {
+  param([switch]$ReportResult)
+
+  $gone = $false
+  $prof = Join-Path 'C:\Users' 'dsh-probe'
+  $profExisted = Test-Path -LiteralPath $prof
+  $profRemoved = $false
+  $err = $null
+
   try {
-    Disable-LocalUser -Name 'dsh-probe' -ErrorAction Stop
-    Remove-LocalUser  -Name 'dsh-probe' -ErrorAction Stop
-    $gone = -not [bool](Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue)
-    # The profile folder is owned by the (now deleted) account SID, so a plain
-    # Remove-Item fails. Elevated runs can take ownership first.
-    $prof = Join-Path 'C:\Users' 'dsh-probe'
-    $profExisted = Test-Path -LiteralPath $prof
-    $profRemoved = $false
-    if ($profExisted) {
-      try {
-        & takeown.exe /F $prof /R /D Y 2>&1 | Out-Null
-        & icacls.exe $prof /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-Null
-        Remove-Item -LiteralPath $prof -Recurse -Force -ErrorAction Stop
-        $profRemoved = $true
-      } catch {
-        $profRemoved = $false
-      }
+    if (Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue) {
+      Disable-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue
+      Remove-LocalUser  -Name 'dsh-probe' -ErrorAction Stop
     }
+    $gone = -not [bool](Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue)
+  } catch {
+    $err = $_.Exception.Message
+  }
+
+  # The profile folder is owned by the (now deleted) account SID, so a plain
+  # Remove-Item fails. Elevated runs can take ownership first.
+  if ($profExisted) {
+    try {
+      & takeown.exe /F $prof /R /D Y 2>&1 | Out-Null
+      & icacls.exe $prof /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-Null
+      Remove-Item -LiteralPath $prof -Recurse -Force -ErrorAction Stop
+      $profRemoved = $true
+    } catch {
+      $profRemoved = $false
+    }
+  }
+
+  if ($ReportResult) {
     Add-Result 'A0-CLEANUP' $(if ($gone) { 'PASS' } else { 'FAIL' }) @{
       accountDeleted = $gone; profileDirExisted = $profExisted
-      profileRemoved = $profRemoved
+      profileRemoved = $profRemoved; error = $err
       note = 'account disabled then deleted; single-use, never reused'
     }
-  } catch {
-    Add-Result 'A0-CLEANUP' 'FAIL' @{ error = $_.Exception.Message; action = 'MANUAL: Disable-LocalUser/Remove-LocalUser dsh-probe' }
   }
-} else {
-  Add-Result 'A0-CLEANUP' 'SKIPPED' @{ note = '-KeepAccount was supplied (debug only)' }
+
+  return [pscustomobject]@{
+    accountDeleted = $gone; profileDirExisted = $profExisted
+    profileRemoved = $profRemoved; error = $err
+  }
 }
 
+$phase = 'cleanup'
+if ($KeepAccount) {
+  Add-Result 'A0-CLEANUP' 'SKIPPED' @{ note = '-KeepAccount was supplied (debug only)' }
+} else {
+  $null = Invoke-ProbeCleanup -ReportResult
+}
 $probePw = $null
 [GC]::Collect()
 

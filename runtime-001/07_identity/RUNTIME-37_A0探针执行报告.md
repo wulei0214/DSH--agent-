@@ -130,14 +130,14 @@ cd F:\DSH\test_demo\runtime-001\impl
 | T-JOB-01 | 入 Job → `TerminateJobObject` → 验证进程结束 |
 | T-JOB-02 | 三层进程树：挂起→入 Job→恢复→终止→验证 `aliveAfter=0` |
 | T-REC-01 | PID 三元组（pid + startUtc + owner）在存活时采集 |
-| T-INHERIT-01 | **事实核查**：新标准账户能否写 `F:\DSH` 下 scratch 目录 → 预期**能**（证明 A0 不是隔离身份） |
+| ~~T-INHERIT-01~~ | **已从脚本移除**（R3 指令：A0 不得向现有 `F:\DSH` 写入任何测试内容；该事实以文档断言，不再用写文件验证） |
 | 清理 | `Disable-LocalUser` → `Remove-LocalUser` → 尝试删除 `C:\Users\dsh-probe` → 断言账户已消失 |
-| 留证 | `evidence\a0-probe\<UTC时间戳>\`：`results.jsonl` + `summary.json` + `summary.md` + `scratch\` |
+| 留证 | `evidence\a0-probe\<UTC时间戳>\`：`results.jsonl` + `summary.json` + `summary.md`（**无 scratch 目录**） |
 
 **安全约束（脚本内置）**：
 
 - 不加入任何 DSH 组，不授予额外 ACL；
-- 测试 I/O **只**在 `evidence\a0-probe\<stamp>\scratch\` 内；
+- **探针不写任何文件**：所有命令只产生 stdout / 走 `nul` 重定向；工作目录为 `%SystemRoot%`；
 - 不引用、不遍历 `F:\DSH` 现有项目/治理材料/历史证据；
 - 不触碰 `F:\DeepSeek Harness`、`app.asar`；
 - 不启动任何 DSH Agent、不调模型、不写模型凭据；
@@ -160,7 +160,7 @@ cd F:\DSH\test_demo\runtime-001\impl
 | **T-JOB-02** | 三层树完整回收 | **BLOCKED**（模式已验证） | R3/R4 已证「挂起模式必需」 |
 | **T-JOB-03** | Main 崩溃后 Job 回收 | **UNVERIFIED** | `KILL_ON_JOB_CLOSE` 已证不可靠；需独立守护设计（见 `RUNTIME-30_Worker生命周期保护与崩溃回收设计.md`） |
 | **T-REC-01** | PID 三元组 | **BLOCKED**（逻辑已验证） | R5 已证逻辑 |
-| **T-INHERIT-01** | 新账户是否继承 AU 权限 | **BLOCKED** | 依赖账户；预期「能写」 |
+| ~~T-INHERIT-01~~ | 新账户是否继承 AU 权限 | **已移除（不在 A0 范围）** | 以文档断言：新标准账户继承 `Authenticated Users:Modify`，A0 是受控测试身份而非隔离身份 |
 
 **统计：BLOCKED 8 / UNVERIFIED 2 / NOT RUN 1 / PASS 0（跨账户项目）**
 
@@ -279,7 +279,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\a0-probe-run.ps1
 | `T-STDIO-02` | **FAIL** | `win32 = 3` |
 | `T-JOB-01/02` | **BLOCKED** | `win32 = 3` |
 | `T-REC-01` | **BLOCKED** | `identity = null` |
-| `T-INHERIT-01` | **BLOCKED** | `win32 = 3` |
+| ~~`T-INHERIT-01`~~ | **已移除** | 该轮脚本仍含此项，故有记录；R3 起从脚本删除 |
 | `A0-CLEANUP` | **PASS** | 账户已删；`profileRemoved=false`（见 §8.5） |
 
 ### 8.3 根因：这是**脚本缺陷**，不是 Windows 拒绝
@@ -351,4 +351,4 @@ cd F:\DSH\test_demo\runtime-001\impl
 powershell -NoProfile -ExecutionPolicy Bypass -File .\a0-probe-run.ps1
 ```
 
-预期：`T-CROSS-01/02/04`、`T-STDIO-01/02`、`T-JOB-01/02`、`T-REC-01`、`T-INHERIT-01` 将首次产出真实结果。
+预期：`T-CROSS-01/02/04`、`T-STDIO-01/02`、`T-JOB-01/02`、`T-REC-01` 将首次产出真实结果（`T-INHERIT-01` 已按 R3 指令移除）。

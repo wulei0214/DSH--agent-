@@ -47,6 +47,17 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### A0 安全修正与执行包（2026-12-04 01:52，基线 `085e1a7`）
+
+- **唯一入口**：`runtime-001/07_identity/RUNTIME-39_A0执行包与安全修正.md`。
+- **移除越界写入**：删除 `T-INHERIT-01`（原会在 `F:\DSH` 树内写 `inherit-probe.txt`）；**删除 scratch 目录**，探针工作目录改为 `%SystemRoot%`；5 条探针命令全部零文件写入（仅 stdout / `> nul`）。
+- **T-JOB-02 改为挂起模式**：`CREATE_SUSPENDED` → `AssignProcessToJobObject` → `ResumeThread`；否则先跑后入 Job 会有子进程逃逸（已由 `R4-JOB-LATE-ASSIGN` 反证）。
+- **新增 `-CleanupOnly`**：中断后可重复执行的账户+profile 清理入口，非提权时报 `A0_CLEANUP_ONLY=NOT_ELEVATED` 并 `exit 3`。
+- **脚本身份**：`runtime-001/impl/a0-probe-run.ps1` 25,499 B / `398743E1…3741`；测试项 10 个；PARSE OK、P/Invoke 编译 OK。
+- **证据分级**：同账户机制预演 5/5 PASS（`rehearsal-*`）；跨账户身份/stdio/Job/异常回收 **全部 UNVERIFIED**；`T-JOB-03` 因 `KILL_ON_JOB_CLOSE` 不可靠而 **BLOCKED**。
+- **判读纪律**：`1326` 只证明 API 可达，**不等于**跨账户启动成功；`win32=3` 是脚本路径缺陷，**不等于** Windows 拒绝。
+- **本轮未执行 A0**：未建账户、未改 ACL、未提权、未启动 dsh。
+
 #### A0 实跑结果与根因修复（2026-12-04 01:41，基线 `998df5c`）
 
 - **A0 已真实执行**（`evidence/a0-probe/20261203T174143Z`）：探针 SID `…-1010`、`groups=[]`（未入任何隔离组）、`A0-SETUP=PASS`、`A0-CLEANUP=PASS`（账户已删）。
