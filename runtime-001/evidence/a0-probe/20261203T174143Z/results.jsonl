@@ -1,0 +1,11 @@
+﻿{"id":"A0-SETUP","status":"PASS","tsUtc":"2026-12-03T17:41:44.0639081Z","detail":{"sid":"S-1-5-21-3048515642-2009128839-3012265325-1010","groups":[],"user":"dsh-probe","note":"password kept in memory only; never written to disk","enabled":true}}
+{"id":"T-CROSS-01","status":"FAIL","tsUtc":"2026-12-03T17:41:44.3937510Z","detail":{"hint":"CreateProcessWithLogonW refused","win32":3}}
+{"id":"T-CROSS-02","status":"BLOCKED","tsUtc":"2026-12-03T17:41:44.3959527Z","detail":{"reason":"launch failed"}}
+{"id":"T-CROSS-04","status":"BLOCKED","tsUtc":"2026-12-03T17:41:44.4376662Z","detail":{"win32":3}}
+{"id":"T-STDIO-01","status":"FAIL","tsUtc":"2026-12-03T17:41:44.4750534Z","detail":{"error":"不能对 Null 值表达式调用方法。","interpretation":"the .NET credential overload does not support redirected stdio; fall back to T-STDIO-02"}}
+{"id":"T-STDIO-02","status":"FAIL","tsUtc":"2026-12-03T17:41:44.5593035Z","detail":{"win32":3}}
+{"id":"T-JOB-01","status":"BLOCKED","tsUtc":"2026-12-03T17:41:44.6099578Z","detail":{"win32":3}}
+{"id":"T-JOB-02","status":"BLOCKED","tsUtc":"2026-12-03T17:41:44.6433744Z","detail":{"win32":3}}
+{"id":"T-REC-01","status":"BLOCKED","tsUtc":"2026-12-03T17:41:44.6766629Z","detail":{"note":"triple (pid + startUtc + owner) captured while the process was alive","identity":null}}
+{"id":"T-INHERIT-01","status":"BLOCKED","tsUtc":"2026-12-03T17:41:44.7098094Z","detail":{"win32":3}}
+{"id":"A0-CLEANUP","status":"PASS","tsUtc":"2026-12-03T17:41:44.7414037Z","detail":{"profileRemoved":false,"profileDirExisted":true,"note":"account disabled then deleted; single-use, never reused","accountDeleted":true}}

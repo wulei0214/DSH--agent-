@@ -253,3 +253,102 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\a0-probe-run.ps1
 
 成功时最后一行应为 `A0_DONE=1 evidence=F:\DSH\test_demo\runtime-001\evidence\a0-probe\<UTC时间戳>`。
 把该行与对应目录回传即可。
+---
+
+## 8. A0 实际执行结果（负责人提权运行，20261203T174143Z）
+
+### 8.1 运行确实发生了
+
+| 项 | 值 |
+|---|---|
+| 证据目录 | `evidence\a0-probe\20261203T174143Z\`（`results.jsonl` 1,649 B / `summary.json` 6,179 B / `summary.md` / `scratch\`） |
+| 探针 SID | `S-1-5-21-3048515642-2009128839-3012265325-**1010**` |
+| 组归属 | `groups = []`（**未加入任何隔离组**，符合 A0 约束） |
+| `enabled` | `true`（运行时） |
+| 账户清理 | `A0-CLEANUP = PASS`，`accountDeleted = true` |
+
+### 8.2 测试结果（逐项）
+
+| 测试 | 状态 | 关键数据 |
+|---|---|---|
+| `A0-SETUP` | **PASS** | 账户创建成功，SID `…-1010`，无组 |
+| `T-CROSS-01` | **FAIL** | `win32 = 3`（`ERROR_PATH_NOT_FOUND`） |
+| `T-CROSS-02` | **BLOCKED** | 依赖 01 |
+| `T-CROSS-04` | **BLOCKED** | `win32 = 3` |
+| `T-STDIO-01` | **FAIL** | `不能对 Null 值表达式调用方法。`（`$p` 为 `$null`） |
+| `T-STDIO-02` | **FAIL** | `win32 = 3` |
+| `T-JOB-01/02` | **BLOCKED** | `win32 = 3` |
+| `T-REC-01` | **BLOCKED** | `identity = null` |
+| `T-INHERIT-01` | **BLOCKED** | `win32 = 3` |
+| `A0-CLEANUP` | **PASS** | 账户已删；`profileRemoved=false`（见 §8.5） |
+
+### 8.3 根因：这是**脚本缺陷**，不是 Windows 拒绝
+
+**`win32 = 3` = `ERROR_PATH_NOT_FOUND`**，全部出现在「账户已成功登录之后」。
+
+对照证据链：
+
+| 观测 | 说明 |
+|---|---|
+| 机制预演 R1（**不存在的账户**，部分名 `cmd.exe`）→ `win32 = **1326**` | **登录先失败**，路径还没解析 |
+| A0 实跑（**真实账户**，部分名 `cmd.exe`）→ `win32 = **3**` | 登录**成功**了，随后路径解析失败 |
+
+**结论**：`CreateProcessWithLogonW` 的 `lpApplicationName` 语义是——**不使用 PATH 搜索**，部分名只按「当前驱动器 + 当前目录」补全。因此 `cmd.exe` 被解析为 `<workDir>\cmd.exe`（不存在）→ `ERROR_PATH_NOT_FOUND`。
+
+这条与 MSDN 对该函数 `lpApplicationName` 的说明一致：*"The function will not use the search path."*
+
+**所以：A0 未能验证跨账户机制，原因是我写的测试脚本传了部分路径，不是 Windows 侧限制。**
+
+### 8.4 已修复（脚本 v2）
+
+| 修复 | 内容 |
+|---|---|
+| **FIX-A** | `Invoke-AsProbe` 改为**双全路径**：`lpApplicationName = $env:ComSpec`，且 `lpCommandLine` 首 token 也是全路径 |
+| **FIX-B** | `T-STDIO-01` 的 `ProcessStartInfo.FileName` 改为全路径 |
+| **FIX-C** | `T-STDIO-02` 的 `CreateProcessWithLogonW` 同上 |
+| **FIX-D** | `T-STDIO-01` 增加 `$null` 守卫：`Process.Start` 返回空对象时抛出明确错误，而不是「对 Null 调用方法」 |
+| **FIX-E** | `A0-CLEANUP` 增加 profile 清理：`takeown /F … /R /D Y` → `icacls … /grant *S-1-5-32-544:F /T` → `Remove-Item` |
+
+修复后脚本：`impl\a0-probe-run.ps1`（21,541 B，`SHA256 57F3460F…`，语法检查通过）。
+
+### 8.5 残留（需管理员清理）
+
+`C:\Users\dsh-probe` **仍存在**（`profileRemoved = false`）。原清理代码未先夺取属主，被属主 ACL 挡住；FIX-E 已修复，但**本次运行的残留需单独清理**：
+
+```powershell
+takeown /F C:\Users\dsh-probe /R /D Y
+icacls C:\Users\dsh-probe /grant *S-1-5-32-544:F /T
+Remove-Item C:\Users\dsh-probe -Recurse -Force
+```
+
+### 8.6 副作用核查（零越界）
+
+| 项 | 结果 |
+|---|---|
+| `scratch\` 内容 | **空**（与 `win32=3` 一致——探针一个文件都没写成） |
+| 残留探针进程（`A0CROSS` / `PIPESTDIO` / `DOTNETSTDIO`） | **0** |
+| `dsh*` 账户 | 0 |
+| `DSH*` 组 | 0 |
+| `DSH-DATA` | 未创建 |
+| `F:\DSH` / `F:\` Deny | 0 / 0 |
+| 是否触碰现有项目、治理材料、历史证据 | **否** |
+
+### 8.7 结论
+
+> **A0 仍未取得任何一条跨账户机制的有效验证结果。**
+> `A0-SETUP` 与 `A0-CLEANUP` 通过（说明建账户/删账户链路可用、探针未入组），
+> 但 `T-CROSS` / `T-STDIO` / `T-JOB` / `T-REC` / `T-INHERIT` **全部因脚本路径缺陷而无效**。
+
+**状态**：`A0 = BLOCKED（脚本已修复，待重跑）`
+**不得**把本次结果当作「Windows 拒绝跨账户启动」的证据——恰恰相反，它证明了登录本身是成功的。
+
+### 8.8 下一步
+
+用修复后的脚本重跑一次（同样需要管理员 PowerShell）：
+
+```powershell
+cd F:\DSH\test_demo\runtime-001\impl
+powershell -NoProfile -ExecutionPolicy Bypass -File .\a0-probe-run.ps1
+```
+
+预期：`T-CROSS-01/02/04`、`T-STDIO-01/02`、`T-JOB-01/02`、`T-REC-01`、`T-INHERIT-01` 将首次产出真实结果。

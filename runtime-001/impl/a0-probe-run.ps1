@@ -160,10 +160,15 @@ public class A0 {
 '@
 Add-Type -TypeDefinition $pinvoke -ErrorAction Stop
 
+# Full path to cmd.exe. CreateProcessWithLogonW does not search PATH, so every
+# launch must use this absolute path.
+$script:cmdExe = $env:ComSpec
+if (-not (Test-Path -LiteralPath $script:cmdExe)) { $script:cmdExe = (Get-Command cmd.exe).Source }
+
 # ---------------------------------------------------------------- shell helper
 function Invoke-AsProbe {
   param(
-    [string]$CommandLine,
+    [string]$Args,
     [string]$WorkDir,
     [int]$TimeoutMs = 60000
   )
@@ -171,9 +176,18 @@ function Invoke-AsProbe {
   $si = New-Object A0+STARTUPINFO
   $si.cb = [Runtime.InteropServices.Marshal]::SizeOf($si)
   $pi = New-Object A0+PROCESS_INFORMATION
+
+  # FIX (A0 run 20261203T174143Z, win32=3 ERROR_PATH_NOT_FOUND):
+  # CreateProcessWithLogonW does NOT use the search path. A partial name such as
+  # "cmd.exe" is resolved against the current drive/directory only, so it fails
+  # once a real logon succeeds. Always pass the full executable path, both as
+  # lpApplicationName and as the first token of lpCommandLine.
+  $exe = $script:cmdExe
+  $fullCommandLine = '"' + $exe + '" ' + $Args
+
   $ok = [A0]::CreateProcessWithLogonW(
           'dsh-probe', $env:COMPUTERNAME, $script:probePw,
-          [A0]::LOGON_WITH_PROFILE, $null, $CommandLine,
+          [A0]::LOGON_WITH_PROFILE, $exe, $fullCommandLine,
           [A0]::CREATE_UNICODE_ENVIRONMENT, [IntPtr]::Zero, $WorkDir,
           [ref]$si, [ref]$pi)
   if (-not $ok) {
@@ -236,7 +250,7 @@ try {
 # ---------------------------------------------------------------- T-CROSS-01/02
 $phase = 'cross'
 try {
-  $r = Invoke-AsProbe -CommandLine 'cmd.exe /c "echo A0CROSS & set USERPROFILE"' -WorkDir $scratch -TimeoutMs 60000
+  $r = Invoke-AsProbe -Args '/c "echo A0CROSS & set USERPROFILE"' -WorkDir $scratch -TimeoutMs 60000
   $owner = if ($r.pid) { Get-OwnerOf -ProcId $r.pid } else { $null }
   if ($r.launched) {
     $null = [A0]::WaitForSingleObject($r.hProcess, 60000)
@@ -262,7 +276,7 @@ try {
 # ---------------------------------------------------------------- T-CROSS-04
 $phase = 'handle'
 try {
-  $r = Invoke-AsProbe -CommandLine 'cmd.exe /c "ping -n 6 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
+  $r = Invoke-AsProbe -Args '/c "ping -n 6 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
   if ($r.launched) {
     $wait0   = [A0]::WaitForSingleObject($r.hProcess, 0)        # 0x102 = WAIT_TIMEOUT expected
     $termOk  = [A0]::TerminateProcess($r.hProcess, 1)
@@ -282,7 +296,7 @@ $phase = 'stdio-dotnet'
 try {
   $sec = ConvertTo-SecureString $probePw -AsPlainText -Force
   $psi = New-Object System.Diagnostics.ProcessStartInfo
-  $psi.FileName  = 'cmd.exe'
+  $psi.FileName  = $script:cmdExe          # full path: CreateProcessWithLogonW has no PATH search
   $psi.Arguments = '/c "echo DOTNETSTDIO"'
   $psi.UseShellExecute = $false
   $psi.RedirectStandardOutput = $true
@@ -290,6 +304,9 @@ try {
   $psi.RedirectStandardError  = $true
   $psi.CreateNoWindow = $true
   $p = [System.Diagnostics.Process]::Start($psi.FileName, $psi.Arguments, 'dsh-probe', $sec, $env:COMPUTERNAME)
+  if ($null -eq $p) {
+    throw 'Process.Start returned $null (credential overload produced no process object)'
+  }
   $out = $p.StandardOutput.ReadToEnd()
   $null = $p.WaitForExit(30000)
   $owner = Get-OwnerOf -ProcId $p.Id
@@ -324,9 +341,10 @@ try {
   $si.hStdInput  = [IntPtr]::Zero
 
   $pi = New-Object A0+PROCESS_INFORMATION
-  $cmd = 'cmd.exe /c "echo PIPESTDIO"'
+  $cmdArgs = '/c "echo PIPESTDIO"'
+  $pipeCmdLine = '"' + $script:cmdExe + '" ' + $cmdArgs
   $ok = [A0]::CreateProcessWithLogonW('dsh-probe', $env:COMPUTERNAME, $probePw,
-          [A0]::LOGON_WITH_PROFILE, $null, $cmd, [A0]::CREATE_UNICODE_ENVIRONMENT,
+          [A0]::LOGON_WITH_PROFILE, $script:cmdExe, $pipeCmdLine, [A0]::CREATE_UNICODE_ENVIRONMENT,
           [IntPtr]::Zero, $scratch, [ref]$si, [ref]$pi)
   if ($ok) {
     $null = [A0]::CloseHandle($hOutW)
@@ -358,7 +376,7 @@ try {
 $phase = 'job'
 try {
   $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
-  $r = Invoke-AsProbe -CommandLine 'cmd.exe /c "ping -n 20 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
+  $r = Invoke-AsProbe -Args '/c "ping -n 20 127.0.0.1 > nul"' -WorkDir $scratch -TimeoutMs 60000
   if ($r.launched) {
     $assign = [A0]::AssignProcessToJobObject($job, $r.hProcess)
     $inJob  = $false
@@ -380,8 +398,8 @@ try {
 try {
   # 3-level tree: cmd -> cmd -> cmd, each sleeping, all under one Job
   $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
-  $cmd = 'cmd.exe /c "start /b cmd /c start /b cmd /c ping -n 40 127.0.0.1 > nul & ping -n 40 127.0.0.1 > nul"'
-  $r = Invoke-AsProbe -CommandLine $cmd -WorkDir $scratch -TimeoutMs 60000
+  $cmdArgs = '/c "start /b cmd /c start /b cmd /c ping -n 40 127.0.0.1 > nul & ping -n 40 127.0.0.1 > nul"'
+  $r = Invoke-AsProbe -Args $cmdArgs -WorkDir $scratch -TimeoutMs 60000
   if ($r.launched) {
     $assign = [A0]::AssignProcessToJobObject($job, $r.hProcess)
     Start-Sleep -Seconds 3
@@ -405,7 +423,7 @@ try {
 # ---------------------------------------------------------------- T-REC-01
 $phase = 'pid-reuse'
 try {
-  $r1 = Invoke-AsProbe -CommandLine 'cmd.exe /c "exit 0"' -WorkDir $scratch -TimeoutMs 30000
+  $r1 = Invoke-AsProbe -Args '/c "exit 0"' -WorkDir $scratch -TimeoutMs 30000
   $identity1 = $null
   if ($r1.launched) {
     $pobj = Get-Process -Id $r1.pid -ErrorAction SilentlyContinue
@@ -429,7 +447,7 @@ try {
   # Factual check demanded by the approval: a fresh standard account is NOT isolated,
   # because it inherits Authenticated Users rights on F:\DSH.
   $target = Join-Path $scratch 'inherit-probe.txt'
-  $r = Invoke-AsProbe -CommandLine ('cmd.exe /c "echo WRITTEN > ""' + $target + '"""') -WorkDir $scratch -TimeoutMs 30000
+  $r = Invoke-AsProbe -Args ('/c "echo WRITTEN > ""' + $target + '"""') -WorkDir $scratch -TimeoutMs 30000
   if ($r.launched) {
     $null = [A0]::WaitForSingleObject($r.hProcess, 15000)
     $code = 0; $null = [A0]::GetExitCodeProcess($r.hProcess, [ref]$code)
@@ -451,13 +469,23 @@ if (-not $KeepAccount) {
     Disable-LocalUser -Name 'dsh-probe' -ErrorAction Stop
     Remove-LocalUser  -Name 'dsh-probe' -ErrorAction Stop
     $gone = -not [bool](Get-LocalUser -Name 'dsh-probe' -ErrorAction SilentlyContinue)
+    # The profile folder is owned by the (now deleted) account SID, so a plain
+    # Remove-Item fails. Elevated runs can take ownership first.
     $prof = Join-Path 'C:\Users' 'dsh-probe'
+    $profExisted = Test-Path -LiteralPath $prof
     $profRemoved = $false
-    if (Test-Path -LiteralPath $prof) {
-      try { Remove-Item -LiteralPath $prof -Recurse -Force -ErrorAction Stop; $profRemoved = $true } catch {}
+    if ($profExisted) {
+      try {
+        & takeown.exe /F $prof /R /D Y 2>&1 | Out-Null
+        & icacls.exe $prof /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-Null
+        Remove-Item -LiteralPath $prof -Recurse -Force -ErrorAction Stop
+        $profRemoved = $true
+      } catch {
+        $profRemoved = $false
+      }
     }
     Add-Result 'A0-CLEANUP' $(if ($gone) { 'PASS' } else { 'FAIL' }) @{
-      accountDeleted = $gone; profileDirExisted = (Test-Path -LiteralPath $prof)
+      accountDeleted = $gone; profileDirExisted = $profExisted
       profileRemoved = $profRemoved
       note = 'account disabled then deleted; single-use, never reused'
     }

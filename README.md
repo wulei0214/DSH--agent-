@@ -47,6 +47,16 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### A0 实跑结果与根因修复（2026-12-04 01:41，基线 `998df5c`）
+
+- **A0 已真实执行**（`evidence/a0-probe/20261203T174143Z`）：探针 SID `…-1010`、`groups=[]`（未入任何隔离组）、`A0-SETUP=PASS`、`A0-CLEANUP=PASS`（账户已删）。
+- **但全部启动类测试失败于 `win32=3`（ERROR_PATH_NOT_FOUND）** —— **是脚本缺陷，不是 Windows 拒绝**：`CreateProcessWithLogonW` **不使用 PATH 搜索**，传部分名 `cmd.exe` 只会按「当前驱动器+当前目录」补全，登录成功后即报路径不存在。
+- **决定性对照**：机制预演用**不存在账户**+部分名 → `win32=1326`（登录先失败，路径未解析）；A0 实跑用**真实账户**+部分名 → `win32=3`（登录成功，随后路径失败）。
+- **已修复（v2）**：`lpApplicationName` 与命令行首 token 均改为 `$env:ComSpec` 全路径；`T-STDIO-01/02` 同步；`Process.Start` 空对象守卫；`A0-CLEANUP` 增加 `takeown`+`icacls` 后再删 profile。
+- **副作用为零**：`scratch\` 为空、无残留探针进程、未建组/DATA_ROOT、未改任何 ACL、未触碰现有项目。
+- **残留**：`C:\Users\dsh-probe` 仍在（原清理未先夺属主），需管理员单独清理。
+- **结论**：**A0 仍 BLOCKED（脚本已修，待重跑）**；未取得任何跨账户有效验证结果，且**不得**把 `win32=3` 当作 Windows 拒绝的证据。
+
 #### A0 执行（2026-12-04 01:40，基线 `1d203df`）
 
 - **A0 = BLOCKED**：本会话是非提权进程（`isAdmin=False`、Medium IL、Administrators deny-only），`New-LocalUser` 与 `net user /add` 均被拒（Win32 5），`dsh-probe` **未能创建**。
