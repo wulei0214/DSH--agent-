@@ -45,7 +45,17 @@
 - **启动方式**：`CreateProcessWithLogonW`（advapi32 已导出），凭据用 `CredWrite`，不进命令行/环境变量/日志。
 - **确认已隔离**：`C:\Users\wu'lei` 及其 `.dsh`（含 `.credentials.yaml`、`sessions`）为 protected ACL，仅 SYSTEM/Administrators/本人可访问 → Worker 拿不到 Main 凭据。
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
-- **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH` 与 `F:\DeepSeek Harness` deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T23 测试。
+- **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
+
+#### R1 定向修订（2026-12-03 23:50，基线 `b4e4114`）
+
+- **Reviewer 保护补齐**：新增 `DSH-ISOLATED` 组（4 Worker **+ Reviewer**），父目录/安装目录/盘符根的 Deny 对象改为该组。原设计 Reviewer 不在任何 Deny 组内 → 可写 `F:\DSH` 与 `F:\DeepSeek Harness`，属真实漏洞。
+- **盘符根处理**：实测 `F:\`、`D:\`、`E:\` 三根 AU 掩码均为 `0x1301bf`（含 `FILE_WRITE_DATA`/`FILE_APPEND_DATA`/`DELETE`）。方案 P4：`DSH-ISOLATED:(WD,AD,D)` **无继承**（只挡根，不影响遍历与子树），`F:\` 需管理员。
+- **DATA_ROOT 原子创建**：改用 `Directory.CreateDirectory(path, DirectorySecurity)`，**已实测** `protected=True`、AU ACE 数 0，消除「先建后改」的继承窗口。
+- **槽位复用隔离**：槽位锁（`CreateNew` 互斥）+ 每任务独立 `DSH_HOME` + 任务结束清空 `tmp\worker-N\home`/`temp`，四项可验证释放条件。
+- **凭据描述修正**：DPAPI 按**用户账户**隔离——`wu'lei` 名下任何进程无需提权即可 `CredRead`，其他用户（含全部 Worker/Reviewer）不可读。原文「只有管理员可解」是错的。
+- **基线标记统一**：RUNTIME-20…24 原写 `7fee7b8`，实际基于 `b4e4114`，已全部更正并加「修订：R1」行。
+- **新增测试**：T24–T31（Reviewer 父目录、盘符根、原子创建瞬间 ACL、槽位并发、跨任务污染、Reviewer 最小可见范围）。
 - 本仓库内容仅为文本与治理记录，不含任何环境整改、插件安装或真实业务代码。
 
 > 三条工作线**互不背书**：V1.3.4 未冻结不阻塞环境调查；环境 ENV-G4 `PASS` 不放行真实业务写入；RUNTIME-001 的只读隔离 PASS 也不等于可写隔离成立。
@@ -175,6 +185,7 @@
 - **OS 级隔离负向测试计划**：`runtime-001/07_identity/RUNTIME-22_OS级隔离负向测试计划.md`
 - **权限变更与回滚审批材料**：`runtime-001/07_identity/RUNTIME-23_权限变更与回滚审批材料.md`
 - **路线 C 可行性结论**：`runtime-001/07_identity/RUNTIME-24_路线C可行性结论.md`
+- **R1 定向修订摘要（两页）**：`runtime-001/07_identity/RUNTIME-002-R1_修订摘要.md`
 - 整改技术方案：`runtime-001/00_baseline/RUNTIME-00_整改技术方案.md`
 - 权限隔离验证：`runtime-001/01_isolation/RUNTIME-01_权限隔离实现与验证.md`
 - 独立 Reviewer：`runtime-001/02_reviewer/RUNTIME-02_独立Reviewer通道.md`

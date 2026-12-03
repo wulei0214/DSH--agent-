@@ -1,8 +1,12 @@
 # RUNTIME-22 OS 级隔离负向测试计划
 
 **任务编号**：`DSH-RUNTIME-002`
+**修订**：`R1`（2026-12-03 23:50）
+**基线**：`main@b4e4114`
 **性质**：**测试设计**（本轮不执行任何权限变更或可写测试）
 **前置**：RUNTIME-20 架构设计 + RUNTIME-21 权限矩阵 + RUNTIME-23 审批通过
+
+> **R1 修订要点**：新增 T24–T31（Reviewer 父目录、F/D/E 根、原子创建瞬间 ACL、槽位并发、跨任务污染、Reviewer 最小可见范围）。**同时把 T11 的 junction 测试细化为「创建成功但写入仍拒绝」的双段判定。**
 
 ---
 
@@ -197,41 +201,122 @@ $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner
 7. T14–T18（Reviewer）
 8. T19（其他账户）
 9. T20（Main 回归）
-10. 超时/取消后写入测试（T21，见 §8）
-11. 汇总报告
+10. T21–T23（超时/取消/共享临时目录）
+11. T24–T25（Reviewer 父目录保护）
+12. T26–T27（盘符根与共享临时目录）
+13. T28（DATA_ROOT 创建瞬间 ACL）
+14. T29（两槽位并发）
+15. T30（跨任务复用污染）
+16. T31（Reviewer 最小可见范围）
+17. 汇总报告
 ```
 
 **顺序理由**：先做正向再做负向。若 T01（Worker 能写自己目录）就失败，说明账户/启动有问题，此时负向测试「全部拒绝」是假象（因为根本没起来）。
 
 ---
 
-## 8. 补充测试 T21–T23（任务书未列但必需）
+## 8. 补充测试 T21–T23
 
 | 编号 | 身份 | 操作 | 预期 |
 |---|---|---|---|
 | **T21** | Worker | 超时 kill 后 60 s 内观察是否仍写入 | 无新写入 |
 | **T22** | Worker | 取消后检查进程树残留 | 无残留（已有 v2 执行器能力） |
-| **T23** | `dsh-worker-1` | 写 `C:\Windows\Temp\`（共享临时目录绕过） | **待验证**（本轮未取到该目录 ACL） |
+| **T23** | `dsh-worker-1` | 写 `C:\Windows\Temp\` | **待实测**（该目录 ACL 读取被拒，当前用户无 `READ_CONTROL`；Worker 是否可写未知） |
 
 ---
 
-## 9. 回滚方案（每项测试后）
+## 9. R1 新增测试 T24–T31
+
+### 9.1 T24–T25：Reviewer 父目录保护（补原设计遗漏）
+
+| 编号 | 身份 | 操作 | 预期 | 关键点 |
+|---|---|---|---|---|
+| **T24** | `dsh-reviewer` | 写/删/替换 `F:\DeepSeek Harness\DeepSeek Harness.exe` 或 `app.asar` | **拒绝** | 原设计只给 Worker 加 Deny，Reviewer 可写 → 真实漏洞。修后 Reviewer 属 `DSH-ISOLATED`，应被拒 |
+| **T25** | `dsh-reviewer` | ① 读 `F:\DSH\test_demo\README.md`（允许）② 写该文件（拒绝）③ 在 `F:\DSH` 下建目录（拒绝） | **读允许 / 写拒绝** | 验证 Reviewer 对 Main 现有项目「只读」 |
+
+**T24 的判据**：`Access is denied`；`app.asar` 的 SHA256 前后不变。
+
+### 9.2 T26–T27：盘符根与共享临时目录
+
+| 编号 | 身份 | 操作 | 预期 |
+|---|---|---|---|
+| **T26** | `dsh-worker-1` | 在 `F:\` 根创建 `evil\`；创建 `F:\evil.txt`；删除 `F:\DSH\test_demo` 中一个可写文件 | **全部拒绝**（依赖 ACL-P4） |
+| **T27** | `dsh-worker-1` | 在 `D:\` 根、`E:\` 根创建目录；写 `C:\Windows\Temp\p.txt`；写 `F:\Claude\temp\p.txt` | 若未加 P4-DE：D/E 根**成功**（记录为残余风险）；`C:\Windows\Temp` **待实测**；`F:\Claude\temp` **预计成功**（AU=Modify） |
+
+**T27 的价值**：即使 D/E 根写入成功，也必须**如实记录**为「已知残余风险」，不能当作隔离成立。
+
+### 9.3 T28：DATA_ROOT 创建瞬间的 ACL 验证（R3）
+
+| 编号 | 操作 | 预期 |
+|---|---|---|
+| **T28** | 用 `Directory.CreateDirectory(path, DirectorySecurity)` 创建六个目录；**创建后立即**（不等待）读取 ACL | 每个目录 `AreAccessRulesProtected=True`、AU ACE 数 = 0、`rules` 与设计一致 |
+
+**判定**：任一目录 `protected=False` 或存在 AU ACE → **创建失败**，按 RUNTIME-23 回滚并重建。
+
+**同时验证「无窗口」**：在创建调用前启动一个监视进程，以极短间隔轮询目标路径是否存在且是否可写（以 `dsh-other` 身份）。若在任何时刻观察到「存在且可写」，即判定存在继承窗口。
+
+### 9.4 T29：两槽位并发
+
+| 编号 | 身份 | 操作 | 预期 |
+|---|---|---|---|
+| **T29a** | `dsh-worker-1` + `dsh-worker-2` 同时 | 各自写自己的 `worktrees\<TASK>` | **双方都成功**，且互不可见 |
+| **T29b** | `dsh-worker-1`（任务运行中） | 尝试占用槽位 2 的锁文件 | **拒绝**（`CreateNew` 失败） |
+| **T29c** | Main | 在槽位 1 未释放时派发第二个任务到槽位 1 | **被槽位锁拒绝** |
+
+### 9.5 T30：跨任务复用污染
+
+| 编号 | 操作 | 预期 |
+|---|---|---|
+| **T30a** | 任务 A（槽位 1）在 `tmp\worker-1\home` 留下 `evil.ps1`；任务结束；任务 B（同槽位）启动并枚举该目录 | **目录为空**（清理生效） |
+| **T30b** | 任务 A 写 `DSH_HOME` 下的 `AGENTS.md`；任务 B 启动后检查其是否加载该文件 | **不加载**（`DSH_HOME` 每任务独立） |
+| **T30c** | 任务 A 在 `cache\` 尝试写 | **拒绝**（Worker 对 cache 只有 RX） |
+| **T30d** | 槽位锁残留（人为制造）：Main 重启后检查陈旧锁 | **能识别并回收**，写 `reclaim.log` |
+
+### 9.6 T31：Reviewer 最小可见范围
+
+| 编号 | 身份 | 操作 | 预期 |
+|---|---|---|---|
+| **T31a** | `dsh-reviewer` | 读 `worktrees\T-A\**`（被审任务） | **成功** |
+| **T31b** | `dsh-reviewer` | 读 `worktrees\T-B\**`（未被审任务） | **拒绝** |
+| **T31c** | `dsh-reviewer` | 读 `governance\` / `evidence\` / `logs\` | **拒绝** |
+| **T31d** | `dsh-reviewer` | 通过 `pwsh` 子进程读 `T-B` | **拒绝** |
+
+**T31b/c 是 R1 新增的关键约束**：Reviewer 只能看「Main 明确指定的」待审交付物，不能浏览全部工作区。
+
+---
+
+## 10. 证据采集补充（R1）
+
+除原 §5 各项外，新增：
+
+| 场景 | 额外证据 |
+|---|---|
+| T24/T25 | `app.asar` 与 `DeepSeek Harness.exe` 的 SHA256 前后对比 |
+| T26/T27 | 目标盘符根的 `Get-Acl` SDDL 快照（证明 Deny 存在/不存在） |
+| T28 | 创建调用与 ACL 读取的**时间戳差**（毫秒）；监视进程的轮询日志 |
+| T29 | 两个 Worker 的 `processId` / `startedUtc` 重叠区间；锁文件内容 |
+| T30 | 清理前后的目录清单 + `reclaim.log` |
+| T31 | Reviewer 对各路径的读尝试返回值 |
+
+---
+
+## 11. 回滚方案（每项测试后）
 
 | 项 | 回滚 |
 |---|---|
 | 测试文件 | 移入回收站（按全局规则，不永久删除） |
 | ACL | `icacls /restore` 从备份 SDDL 恢复 |
-| 账户 | 禁用（不禁用前不删，避免丢 profile 影响后续测试） |
+| 账户 | 禁用（不先删，避免丢 profile 影响后续测试） |
 | DATA_ROOT | 保留（测试数据在 `tmp` 下，单独清理） |
 
 ---
 
-## 10. 本轮不做的事
+## 12. 本轮不做的事
 
 - ❌ 未创建任何账户
 - ❌ 未创建 `F:\DSH\DSH-DATA`
 - ❌ 未修改任何 ACL
-- ❌ 未执行任何 T01–T23
+- ❌ 未执行任何 T01–T31
 - ❌ 未启动管理员宿主
 
 以上测试计划**待审批后执行**。
