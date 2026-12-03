@@ -244,6 +244,8 @@ CleanupUnitVerification=PASS
 | 字节数 | **31,071** |
 | SHA256 | **`7004C225BEF609D06442BE1324618ADC3ED106633417887A7E0A2A70FF6E0E28`** |
 | Parser | **PARSE OK** |
+| 仓库 blob 复核 | `git cat-file blob` 实测 **31,071 B**、**`7004C225…0E28`**，与工作副本一致（`crlf_count=0`） |
+| 检出差异说明 | 在 Windows 上 `git clone` 检出后文件会变成 **31,789 B / `3CA31D16…EA6E`**——这是 `.gitattributes` + `core.autocrlf` 的 LF→CRLF 转换（718 行 × 1 字节），**不是内容差异**；引用身份时以仓库 blob 为准 |
 | P/Invoke 编译 | **OK**（`CREATE_SUSPENDED=4`） |
 
 **测试项（脚本内 `Add-Result` id，共 12 个）**：
