@@ -2,7 +2,7 @@
 
 **任务编号**：`DSH-RUNTIME-002-R3`
 **基线（本轮实际检查版本）**：`main@273fade`
-**本轮提交 SHA**：提交后回填（见文末）
+**本轮提交 SHA**：`6fa548874b2705546de49e67ffa51d1a5e3028cd`
 **执行主体**：DSH Main Orchestrator（继续原根会话）
 **执行时间**：2026-12-04 00:20 – 01:10（Asia/Shanghai）
 **测试环境**：Windows 11 build 22631 / `DESKTOP-V42JQB9` / `wu'lei`（非提权，Medium IL）/ PowerShell 5.1 / DSH `0.2.2-rc.5`
