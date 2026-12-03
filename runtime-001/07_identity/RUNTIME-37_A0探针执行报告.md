@@ -1,8 +1,8 @@
-# RUNTIME-30 A0 探针执行报告
+# RUNTIME-37 A0 探针执行报告
 
 **任务编号**：`DSH-RUNTIME-002`
 **阶段**：`A0`（负责人有条件批准）
-**基线**：`main@1d203df`
+**基线**：`main@1d203df`（提交 `9716c12`）
 **执行时间**：2026-12-04 01:20–01:40（Asia/Shanghai）
 **执行身份**：`DESKTOP-V42JQB9\wu'lei`（**非提权**，Medium IL，Administrators deny-only）
 **结论**：**`A0 = BLOCKED`（受阻于「创建账户需要管理员权限」），已准备一键可执行脚本 + 机制预演全部通过**
@@ -158,7 +158,7 @@ cd F:\DSH\test_demo\runtime-001\impl
 | **T-STDIO-02** | `CreatePipe` + `STARTF_USESTDHANDLES` | **BLOCKED**（脚本已就绪） | 依赖账户 |
 | **T-JOB-01** | `TerminateJobObject` | **BLOCKED**（机制已验证） | 同账户预演 R3 已证机制 |
 | **T-JOB-02** | 三层树完整回收 | **BLOCKED**（模式已验证） | R3/R4 已证「挂起模式必需」 |
-| **T-JOB-03** | Main 崩溃后 Job 回收 | **UNVERIFIED** | `KILL_ON_JOB_CLOSE` 已证不可靠；需独立守护设计（见 RUNTIME-31） |
+| **T-JOB-03** | Main 崩溃后 Job 回收 | **UNVERIFIED** | `KILL_ON_JOB_CLOSE` 已证不可靠；需独立守护设计（见 `RUNTIME-30_Worker生命周期保护与崩溃回收设计.md`） |
 | **T-REC-01** | PID 三元组 | **BLOCKED**（逻辑已验证） | R5 已证逻辑 |
 | **T-INHERIT-01** | 新账户是否继承 AU 权限 | **BLOCKED** | 依赖账户；预期「能写」 |
 
@@ -185,6 +185,6 @@ cd F:\DSH\test_demo\runtime-001\impl
    .\a0-probe-run.ps1
    ```
 3. 把 `A0_DONE=1 evidence=…` 那一行与 `evidence\a0-probe\<stamp>\` 目录回传；
-4. Main 复核该证据、更新门禁、然后提交 **A1** 审批（见 `RUNTIME-31`）。
+4. Main 复核该证据、更新门禁、然后提交 **A1** 审批（见 `RUNTIME-38`）。
 
 **A0 完成后本项停止，不自动创建 A1 的账户或组。**
