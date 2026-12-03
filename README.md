@@ -52,7 +52,7 @@
 - **A0 = BLOCKED**：本会话是非提权进程（`isAdmin=False`、Medium IL、Administrators deny-only），`New-LocalUser` 与 `net user /add` 均被拒（Win32 5），`dsh-probe` **未能创建**。
 - **机制预演 5/5 PASS**（同账户，非跨账户）：`R1` `CreateProcessWithLogonW` 调用链可达（不存在账户 → `win32=1326` ERROR_LOGON_FAILURE，证明机制通、只缺账户）；`R2` .NET 带凭据重载在凭据阶段即抛 `Win32Exception`；`R3` **挂起→入 Job→恢复→`TerminateJobObject`** 整树回收 `aliveAfter=0`；`R4` 反证「先恢复后入 Job」有 4 个子进程逃出 Job 存活；`R5` PID 三元组可在存活时采集。
 - **一键 A0 脚本已就绪**：`runtime-001/impl/a0-probe-run.ps1` —— 在**管理员 PowerShell 5.1** 中运行即自动建账户→跑 T-CROSS/T-STDIO/T-JOB/T-REC/T-INHERIT→**自动禁用并删除账户**→留证；未提权时输出 `A0_ABORT=NOT_ELEVATED` 并 `exit 3`（已实测，不产生任何副作用）。
-- **A1 审批材料已提交**：`runtime-001/07_identity/RUNTIME-38_A1审批材料.md` —— 最小闭环压缩为 **3 账户**（`dsh-worker-1` + `dsh-reviewer` + 现有 Main），一次性管理员操作约 10 秒。
+- **A1 审批材料已提交**：`runtime-001/07_identity/RUNTIME-38_A1审批材料.md` —— 对齐 `RUNTIME-34` 定稿：`DSH-ISOLATED` + `DSH-WORKERS` 两组 + **3 账户**（`dsh-worker-1`、`dsh-worker-2`、`dsh-reviewer`），一次性管理员操作约 10 秒。
 - **边界**：A0 即使通过也**不等于隔离成立**（新标准账户继承 `F:\DSH` 的 `Authenticated Users: Modify`，A0 是受控测试身份）；`KILL_ON_JOB_CLOSE` 已证不可靠，机制③仍 UNVERIFIED。
 - **本轮零系统变更**：未建账户/组、未改任何 ACL、未建 DATA_ROOT、未写凭据、无残留进程。
 
