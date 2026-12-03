@@ -188,3 +188,68 @@ cd F:\DSH\test_demo\runtime-001\impl
 4. Main 复核该证据、更新门禁、然后提交 **A1** 审批（见 `RUNTIME-38`）。
 
 **A0 完成后本项停止，不自动创建 A1 的账户或组。**
+
+---
+
+## 7. 追加状态核查（2026-12-04 01:35–01:40）
+
+负责人尝试执行 A0 后，Main 复核系统状态，发现以下事实：
+
+| 项 | 观测值 | 时间 |
+|---|---|---|
+| `C:\Users\dsh-probe` **存在** | `True`；`Get-Acl` → `UnauthorizedAccessException`（属主为已删除账户的 SID，当前用户无读权限） | 创建于 **01:35:24** |
+| `dsh-probe` 账户 | **不存在**（`Get-LocalUser` 为空） | 复核时 |
+| `dsh*` 账户数 | **0** | 复核时 |
+| A0 证据目录 | **不存在**（`evidence\a0-probe\` 下只有 01:26 的 `rehearsal-*`） | 复核时 |
+| 残留探针进程 | 无 | 复核时 |
+
+### 7.1 判读
+
+- **账户确实被创建过并登录过**（profile 目录被创建只在首次登录发生时）；
+- **账户随后被删除**；
+- **但没有任何 A0 测试证据产出**——`results.jsonl` / `summary.json` 均未生成。
+
+因此有三种可能，需负责人确认是哪一种：
+
+| 可能 | 特征 | 影响 |
+|---|---|---|
+| (a) 运行了 `a0-probe-run.ps1`，在建账户后被终止性错误中断，随后手工删了账户 | 有 profile、无证据、无账户 | A0 仍未执行 |
+| (b) 手工执行了 `net user /add` → `runas` → `net user /delete` | 同上 | 未跑任何 A0 测试 |
+| (c) 运行了脚本但证据目录被写到了别处 | 未发现任何 `results.jsonl`（全盘搜索仅 01:26 的 rehearsal） | 证据缺失 |
+
+### 7.2 结论
+
+**A0 仍为 `BLOCKED`，无一条跨账户测试被实际执行。** 本轮新增的只是系统残留，不是验证结果。
+
+### 7.3 待清理（需管理员，当前会话无权）
+
+```powershell
+takeown /F C:\Users\dsh-probe /R /D Y
+icacls C:\Users\dsh-probe /grant *S-1-5-32-544:F /T
+Remove-Item C:\Users\dsh-probe -Recurse -Force
+```
+
+清理后复核：`Test-Path C:\Users\dsh-probe` 应为 `False`。
+
+### 7.4 正确执行方式（关键）
+
+A0 脚本必须在 **管理员 PowerShell** 中运行。若当前处于 `cmd.exe`（提示符形如 `C:\Users\wu'lei>`），
+**不要**直接粘贴 PowerShell 表达式（如 `Write-Output ('A0_DONE=1 evidence=' + $runDir)`）——
+那是脚本内部源码，不是可执行命令，cmd 会报 `'Write-Output' 不是内部或外部命令`。
+
+正确入口：
+
+```bat
+:: 在 cmd.exe 中输入（会弹 UAC）
+powershell -NoProfile -Command "Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass' -Verb RunAs"
+```
+
+在弹出的管理员 PowerShell 中：
+
+```powershell
+cd F:\DSH\test_demo\runtime-001\impl
+powershell -NoProfile -ExecutionPolicy Bypass -File .\a0-probe-run.ps1
+```
+
+成功时最后一行应为 `A0_DONE=1 evidence=F:\DSH\test_demo\runtime-001\evidence\a0-probe\<UTC时间戳>`。
+把该行与对应目录回传即可。
