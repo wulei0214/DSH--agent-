@@ -85,7 +85,7 @@ Invoke-IsolatedWorker.ps1 -TaskId 'R3-REV' -Mode read-only `
 | J1 | 非归档文档基线统一 `main@273fade` | PASS |
 
 ```text
-TOTAL=21 PASS=21 FAIL=0
+> R3 当时实际输出：`TOTAL=21 PASS=21 FAIL=0`（后续版本已扩充）
 ```
 
 ### 2.3 局限（必须声明）

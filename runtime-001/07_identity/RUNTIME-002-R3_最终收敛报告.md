@@ -249,7 +249,7 @@ D 盘无任何 DSH 数据/备份         = 合规
 | `RUNTIME-31_旧结论冲突扫描报告.md` | 14 处冲突与修复明细 |
 | `RUNTIME-32_R3独立审查报告.md` | 三通道审查 + BLOCKED 如实记录 |
 | `RUNTIME-002-R3_最终收敛报告.md` | 本文件 |
-| `impl/Test-R3Conformance.ps1` | 21 项确定性核验脚本 |
+| `impl/Test-R3Conformance.ps1` | 确定性核验脚本（项数随检查项增减，以脚本为准） |
 
 ### 9.2 修订
 

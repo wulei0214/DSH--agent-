@@ -15,7 +15,7 @@
 |---|---|---|
 | **`DESIGN_ACCEPTED_FOR_APPROVAL`** | **YES** | 39/39 一致性核验 PASS；R3.1 五项缺陷全修 |
 | **`TEST_PLAN_COMPLETE`** | **YES** | RUNTIME-22（T32–T39）+ RUNTIME-30（T-HB-01~06）+ RUNTIME-29 总表 |
-| **`CODE_FIXES_VERIFIED`** | **YES** | 核验脚本 21 → **39 项**，自测 39/39 |
+| **`CODE_FIXES_VERIFIED`** | **YES** | 核验脚本自测全 PASS（项数以脚本实际输出为准；R3.1 时为 41 项） |
 | **`ENVIRONMENT_VERIFIED`** | **NO** | 跨账户/ACL/DATA_ROOT 全部 `NOT RUN` |
 | **`IMPLEMENTATION_AUTHORIZED`** | **NO** | A1/A2/A3/A5/A6/A7 全 PENDING |
 | **`INDEPENDENT_SEMANTIC_REVIEW`** | **BLOCKED（双重）** | ① provider 故障 ② 读取隔离需独立账户而 A1 暂缓 |
@@ -66,7 +66,7 @@ inJob                      = False     ← 不在 Main 的 Job 中
 
 ---
 
-## 4. 一致性核验（39 项，全 PASS）
+## 4. 一致性核验（项数以脚本实际输出为准）
 
 | 分组 | 来源 | 项数 |
 |---|---|---|
@@ -76,7 +76,7 @@ inJob                      = False     ← 不在 Main 的 Job 中
 | **合计** | | **39** |
 
 ```text
-TOTAL=39 PASS=39 FAIL=0
+> R3.1 实际运行输出：`TOTAL=41 PASS=41 FAIL=0`（后续 R3.2 扩至 51 项）
 ```
 
 ### 4.1 脚本自身发现并修正的真缺陷
@@ -159,7 +159,7 @@ F:\ SDDL 未变                   scratch 已清理
 | `RUNTIME-30_Worker生命周期保护与崩溃回收设计.md` | 修订（心跳迁移/§9 P-A·P-B/§10 测试） |
 | `RUNTIME-002-R3_最终收敛报告.md` | 修订（A8 表述） |
 | `README.md` | 修订（槽位池/Reviewer 组） |
-| `impl/Test-R3Conformance.ps1` | 修订（21 → 39 项） |
+| `impl/Test-R3Conformance.ps1` | 修订（项数随检查项增减，以脚本为准） |
 | `RUNTIME-33_R3.1缺陷修复报告.md` | **新增** |
 | `RUNTIME-34_A1-A8唯一裁定表.md` | **新增** |
 | `RUNTIME-35_风险清单B-1至B-13.md` | **新增** |

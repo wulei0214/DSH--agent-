@@ -211,24 +211,23 @@ else if (now - tsUtc > 90s)   → 触发
 
 ---
 
-## 8. 设计定稿要点（供实施）
+## 8. 设计定稿要点（R3.2-03 废止旧版，仅保留指针）
 
-```text
-派发时：
-  1. 创建 Job（CreateJobObjectW）
-  2. 以 WMI 启动看门狗，传入 jobName/taskId/workerPidPlaceholder/heartbeatPath
-  3. CreateProcessWithLogonW 启动 Worker
-  4. AssignProcessToJobObject(job, worker)
-  5. 通知看门狗实际 workerPid（写 control 文件）
-  6. 执行器循环：更新心跳（写入 logs\heartbeat\<TASK>-attempt<N>.json）、等待退出、超时则 TerminateJobObject + taskkill
+> **⚠ 本节旧流程已废止（R3.2-03）**
+>
+> 旧版曾写「1. Main 创建 Job（`CreateJobObjectW`）→ 2. WMI 启动看门狗 → 4. Main 调 `AssignProcessToJobObject`」。
+> 该写法**已作废**，原因：
+>
+> 1. **WMI 路径不支持句柄继承** → Main 创建的 Job 句柄**无法传给**看门狗（RUNTIME-30 §9.2 机制②已排除）；
+> 2. 若 Main 持有 Job，则 **Main 崩溃后 Job 归属不确定**（Main 在某个 Job 中，实测 `main_in_job=True`），回收责任落在已死的进程上；
+> 3. 与 §9.3 机制③冲突。
+>
+> **唯一候选流程 = §9.3 机制③（看门狗自建 Job）**。本节不再复述命令，避免出现相互竞争的流程。
 
-看门狗：
-  轮询 Main PID + 读取 logs\heartbeat\<TASK>-attempt<N>.json 的 tsUtc
-  任一异常 → TerminateJobObject + taskkill /T /F → 写审计
-  正常结束（done flag）或超 MaxLifetime → 退出
-```
+**证据要求（保留）**：看门狗每次动作必须写 `F:\DSH\DSH-DATA\logs\watchdog\<TASK>.json`，含触发原因、时间、PID、命令、结果。
 
-**证据要求**：看门狗每次动作必须写 `F:\DSH\DSH-DATA\logs\watchdog\<TASK>.json`，含触发原因、时间、PID、命令、结果。
+**唯一权威流程见 §9.3。** 任何文档若出现「Main 创建 Job 后传给看门狗」的表述，一律以 §9.3 为准。
+
 
 ---
 
@@ -359,3 +358,95 @@ inJob               = False     ← WMI 进程不在 Main 的 Job 中
 | **T-HB-06** | Main | 停止写心跳 → 看门狗 90s 内触发 | **触发** | **NOT RUN** |
 
 **判定**：任一项 T-HB-01~04 出现「写入成功」→ **FAIL**，B-11 必须从「设计已缓解」退回「未解决」。
+
+---
+
+## 11. 机制③跨账户访问权限验证方案（R3.2-03）
+
+### 11.1 三个命题必须独立取证
+
+任务书要求分开，本表固定区分：
+
+| 命题 | 证据方式 | 当前状态 |
+|---|---|---|
+| **命题 1：看门狗不在 Main 的普通进程树** | `Win32_Process.ParentProcessId` → 应为 `WmiPrvSE` | **VERIFIED**（`child_parent_name=WmiPrvSE`） |
+| **命题 2：看门狗不属于 Main 的 Job** | `IsProcessInJob(watchdog, NULL)` → `False` | **VERIFIED**（R3.1 实测 `inJob=False`） |
+| **命题 3：看门狗能操作 Worker 所在的 Job** | 需 `OpenProcess` + `AssignProcessToJobObject` + `TerminateJobObject` **跨账户成功** | **UNVERIFIED** |
+
+> **不得用命题 1 的证据代替命题 2，也不得用命题 2 的证据代替命题 3。** 三者是不同机制。
+
+### 11.2 命题 3 的验证清单（T-JOB-05~09）
+
+| 编号 | 步骤 | 预期 | 状态 |
+|---|---|---|---|
+| **T-JOB-05** | 看门狗创建 Job，对**跨账户** Worker 执行 `OpenProcess(PROCESS_SET_QUOTA\|PROCESS_TERMINATE)` | 句柄非零 | **NOT RUN** |
+| **T-JOB-06** | `AssignProcessToJobObject(job, workerHandle)` | 返回 `True` | **NOT RUN** |
+| **T-JOB-07** | Worker 处于 `CREATE_SUSPENDED`，assign 后检查其是否在 Job 内（`IsProcessInJob(worker)=True`）**且在 resume 之前** | `True` | **NOT RUN** |
+| **T-JOB-08** | `ResumeThread` 后 Worker 正常执行 | 正常 | **NOT RUN** |
+| **T-JOB-09** | `TerminateJobObject(job, 1)` → 跨账户 Worker 及其子进程全部退出 | 全退出 | **NOT RUN** |
+| **T-JOB-10** | `Stop-Process -Force` 杀 Main → 看门狗仍存活并成功 `TerminateJobObject` | 看门狗存活 + Worker 退出 | **NOT RUN** |
+
+### 11.3 同账户 `OpenProcess` 实测（R3.2-03 新增）
+
+**实测（非破坏性，子进程已 kill）**：
+
+| 目标 | 请求权 | 结果 |
+|---|---|---|
+| 自有父进程（`powershell`） | `PROCESS_SET_QUOTA\|PROCESS_TERMINATE` | **handle=2256（成功）** |
+| `explorer.exe`（同账户） | 同上 | **handle=2604（成功）** |
+| `winlogon.exe`（SYSTEM） | 同上 | **handle=0，err=5（拒绝，符合预期）** |
+| **WMI 创建的进程**（模拟 Worker 位置） | 同上 | **handle=1728（成功）** |
+
+**结论（仅限同账户）**：`wu'lei` 对**同账户**的其他进程（含 WMI 创建的）可取得 `PROCESS_SET_QUOTA`。
+
+**但这不能证明跨账户**：Worker 是 `dsh-worker-N`（不同 SID），其进程安全描述符默认不含 `wu'lei`。
+
+### 11.3.1 跨账户 `OpenProcess` 的权限分析（理论，未实测）
+
+| 项 | 分析 |
+|---|---|
+| 看门狗身份 | 与 Main 同账户（`wu'lei`）、Medium IL、无调试特权 |
+| Worker 身份 | `dsh-worker-N`（不同 SID） |
+| 需要的访问权 | `PROCESS_SET_QUOTA`（assign 必需）+ `PROCESS_TERMINATE` |
+| 能否获得 | **关键问题**：同账户看门狗对**其他账户**的进程默认**没有** `PROCESS_SET_QUOTA`。Windows 的进程安全描述符默认只给「创建者、该账户本人、SYSTEM、Administrators」 |
+| **推论** | 若 Worker 由 **Main**（`wu'lei`）通过 `CreateProcessWithLogonW` 创建，则 **返回的句柄属于 Main**，Main 可 assign；但**看门狗不是创建者**，它 `OpenProcess` 未必能拿到 `PROCESS_SET_QUOTA` |
+| **这直接影响机制③的可行性** | **可能不成立** |
+
+### 11.4 若 T-JOB-05 失败，机制③必须修正
+
+| 备选 | 说明 | 需要 |
+|---|---|---|
+| **③-a** Main 创建 Worker 后，把 Worker PID 交给看门狗；看门狗用 `PROCESS_ALL_ACCESS` 尝试；若失败 → 不可行 | 需实测 | — |
+| **③-b** 看门狗**先**创建 Job，Main 拿到 Job 名后由 Main 自己 assign（Main 是 Worker 创建者，有句柄） | Job 仍由看门狗持有（Main 只是临时打开） | 命名 Job + DACL |
+| **③-c** Worker 由**看门狗**用 `CreateProcessWithLogonW` 创建（看门狗持有凭据） | 看门狗成为创建者，天然可 assign | 看门狗需持有槽位凭据 → **增加凭据暴露面** |
+
+**倾向**：③-b 最平衡（Main 有句柄可 assign，看门狗持 Job 可 terminate）。
+
+**③-b 的关键优势（R3.2-03 分析）**：
+
+| 事实 | 含义 |
+|---|---|
+| Main 用 `CreateProcessWithLogonW` 创建 Worker → **返回的句柄归 Main**，含全部权限 | Main **不需要** `OpenProcess` 就能 assign（T-JOB-05 的跨账户 `OpenProcess` 问题**在 ③-b 中不存在**） |
+| 看门狗与 Main **同账户**（`wu'lei`） | 看门狗创建的**命名 Job** 的默认 DACL 含创建者 `wu'lei` → **Main 可 `OpenJobObject`** |
+| Job 句柄始终由看门狗持有 | Main 崩溃 → Job 不销毁 → 看门狗可 `TerminateJobObject` |
+
+**③-b 的唯一前提**：看门狗创建**命名 Job**（非匿名），并确认其默认 DACL 允许同账户的 Main 打开。
+
+**仍须实测**：T-JOB-11（Main 能否 `OpenJobObject(ASSIGN_PROCESS)` 打开看门狗创建的命名 Job）。
+
+**结论：机制③的可行性**取决于两项实测：
+1. T-JOB-11：`OpenJobObject` 同账户打开命名 Job 的权限
+2. T-JOB-05：③-a 路线下跨账户 `OpenProcess(PROCESS_SET_QUOTA)`（若采用 ③-a）
+
+**当前一律标 `UNVERIFIED`，不得标「已验证可实施」。**
+
+### 11.5 补充测试 T-JOB-11（③-b 路径）
+
+| 编号 | 步骤 | 预期 | 状态 |
+|---|---|---|---|
+| **T-JOB-11** | 看门狗创建**命名 Job** → Main 用 `OpenJobObject(JOB_OBJECT_ASSIGN_PROCESS)` 打开 | 句柄非零 | **NOT RUN** |
+| **T-JOB-12** | Main 用自己持有的 Worker 句柄 `AssignProcessToJobObject` | `True` | **NOT RUN** |
+| **T-JOB-13** | 看门狗对同一 Job 执行 `TerminateJobObject` | `True`，Worker 全退 | **NOT RUN** |
+| **T-JOB-14** | 关闭 Main 侧 Job 句柄后，看门狗句柄仍有效 | 有效 | **NOT RUN** |
+
+**T-JOB-11 若成功 → ③-b 路径可行；若失败 → 只能走 ③-c（看门狗持凭据创建 Worker，代价是凭据暴露面增大）。**

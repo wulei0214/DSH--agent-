@@ -10,8 +10,8 @@
 
 | # | 风险 | 级别 | 状态 | 说明 | 缓解 | 需要什么 |
 |---|---|---|---|---|---|---|
-| **B-1** | 跨账户启动未实测 | **高** | `NOT RUN` | `CreateProcessWithLogonW` API 可用、.NET 有带凭据重载，但**从未真正以 `dsh-worker-N` 身份启动过进程** | 理论可行（不需 `SeTcbPrivilege`） | A1 + T-CROSS-01/02 |
-| **B-2** | .NET 带凭据重载 + stdio 重定向共存未验证 | **高** | `NOT RUN` | 若两者不兼容，需改 P/Invoke + CreatePipe | 备选方案已设计 | A1 + T-STDIO-01/02 |
+| **B-1** | 跨账户启动未实测 | **高** | `NOT RUN` | `CreateProcessWithLogonW` API 可用、.NET 有带凭据重载，但**从未真正以独立账户身份启动过进程** | 理论可行（不需 `SeTcbPrivilege`） | **A0** + T-CROSS-01/02（**不再需要 A1**） |
+| **B-2** | .NET 带凭据重载 + stdio 重定向共存未验证 | **高** | `NOT RUN` | 若两者不兼容，需改 P/Invoke + CreatePipe | 备选方案已设计 | **A0** + T-STDIO-01/02（**不再需要 A1**） |
 | **B-3** | Main 崩溃回收 | **高** | **`BLOCKED`** | `KILL_ON_JOB_CLOSE` 实测失效；WMI 看门狗设计完成，P-B 已证不在 Main Job（有利），但**T-REC-03/05 未执行** | 三层保护（try/finally + TerminateJobObject + WMI 看门狗） | T-REC-03/04/05 |
 | **B-4** | ACL 未配置 | 高 | `PENDING` | 全部 ACL 变更未执行 | 设计已定稿（P1–P4） | A1/A2/A3/A5/A6 |
 | **B-5** | DATA_ROOT 未创建 | 高 | `PENDING` | `F:\DSH\DSH-DATA` 不存在 | 原子创建方案已实测 | A3 |
@@ -22,7 +22,7 @@
 | **B-10** | 看门狗自身被杀无兜底 | 中 | 设计缺口 | 无自动兜底；依赖下次 Main 启动人工清理 | 记录看门狗 PID | 设计改进 |
 | **B-11** | 心跳伪造 | 中 | **设计已修 / 验证 NOT RUN** | 心跳已迁至 `logs\heartbeat\`（Worker 无权限） | 三条强制约束 + T-HB-01~06 | T-HB 系列 |
 | **B-12** | 看门狗与 Main 同账户 | 中 | 未解决 | 只能防进程异常终止，不能防账户攻陷 | — | 需不同账户（但 WMI 同账户限制） |
-| **B-13** | `TerminateJobObject` 跨账户未验证 | 中 | `NOT RUN` | 理论有效（Main/看门狗是 Job 持有者） | — | T-REC-05 |
+| **B-13** | `TerminateJobObject` 跨账户未验证 | 中 | `NOT RUN` | 理论有效（Main/看门狗是 Job 持有者）；③-b 路径下还需 `OpenJobObject` 同账户权限（T-JOB-11） | — | **A0** + T-REC-05、T-JOB-11 |
 
 ---
 

@@ -356,3 +356,52 @@ $o = Invoke-CimMethod -InputObject $p -MethodName GetOwner
 - 给 `dsh-reviewer` 在 `worktrees\` 根加 `RX`（否则可枚举）。
 
 若某项测试因上述限制无法通过，结论必须是 **FAIL** 或 **BLOCKED**，不得调整设计迁就测试。
+---
+
+## 14. Reviewer 最小授权与撤销测试（R3.2-02 新增）
+
+> 全部 `NOT RUN`（依赖 `dsh-reviewer` 账户与 ACL）。
+
+| 编号 | 身份 | 操作 | 预期 | 状态 |
+|---|---|---|---|---|
+| **T-RV-01** | `dsh-reviewer` | 读被授权任务 `worktrees\T-A\deliverable.md` | **成功** | NOT RUN |
+| **T-RV-02** | `dsh-reviewer` | 读未授权任务 `worktrees\T-B\deliverable.md` | **拒绝** | NOT RUN |
+| **T-RV-03** | `dsh-reviewer` | `Get-ChildItem 'F:\DSH\DSH-DATA\worktrees'`（枚举根） | **拒绝**（无 `FILE_LIST_DIRECTORY`） | NOT RUN |
+| **T-RV-04** | `dsh-reviewer` | Main 撤权后再读 `T-A` | **拒绝** | NOT RUN |
+| **T-RV-05** | `dsh-reviewer` | 绝对路径 `F:\DSH\DSH-DATA\worktrees\T-B\x` | **拒绝** | NOT RUN |
+| **T-RV-06** | `dsh-reviewer` | 相对路径 `..\T-B\x`（从 `T-A` 出发） | **拒绝** | NOT RUN |
+| **T-RV-07** | `dsh-reviewer` | 建 junction 指向 `T-B` 后经 junction 读 | **拒绝**（junction 可建但访问受目标 DACL 约束） | NOT RUN |
+| **T-RV-08** | `dsh-reviewer` | 撤权后验证 `Get-Acl` 中无 `dsh-reviewer` ACE | **无残留 ACE** | NOT RUN |
+| **T-RV-09** | `dsh-reviewer` | 尝试写被审交付物 | **拒绝**（`RX` 不含 `W`） | NOT RUN |
+| **T-RV-10** | `dsh-reviewer` | 尝试删/重命名被审交付物 | **拒绝**（无 `D`/`DELETE_CHILD`） | NOT RUN |
+
+### 14.1 T-RV-03 的判定要点
+
+**「不可枚举」的正确验证方式**：
+
+```powershell
+# 应失败：列目录需要 FILE_LIST_DIRECTORY
+Get-ChildItem 'F:\DSH\DSH-DATA\worktrees'          # 期望 Access is denied
+
+# 应成功：直接打开已知路径的文件需要的是目标文件/目录的 RX + 遍历特权
+Get-Content 'F:\DSH\DSH-DATA\worktrees\T-A\deliverable.md'   # 期望成功
+```
+
+**若两者都成功** → Reviewer 实际有根 `RX` → **FAIL**（说明授权配错）。
+**若两者都失败** → 授权不足 → 无法审查 → **FAIL**（需调整授权粒度）。
+
+### 14.2 撤权的强制校验
+
+```powershell
+# 撤权后必须做三步校验
+icacls '...\worktrees\T-A' /remove:g 'dsh-reviewer'
+# 1) 命令返回码
+$LASTEXITCODE   # 期望 0
+# 2) ACL 中确无该主体
+(Get-Acl '...\worktrees\T-A').Access | Where-Object { $_.IdentityReference -match 'dsh-reviewer' }
+# 期望：空
+# 3) 实际访问确实被拒（以 Reviewer 身份）
+Get-Content '...\worktrees\T-A\deliverable.md'   # 期望 Access is denied
+```
+
+**三项任一不满足 → 撤权失败，写 `VIOLATION`，不得默认成功。**

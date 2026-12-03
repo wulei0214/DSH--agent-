@@ -102,7 +102,7 @@ $base = 'main@273fade'
 $mis = @()
 foreach ($k in $docs.Keys) {
   if ($k -like 'RUNTIME-002-R1*') { continue }  # archival
-  if ($docs[$k] -notmatch [regex]::Escape($base) -and $docs[$k] -notmatch [regex]::Escape('main@7e82894') -and $docs[$k] -match '\*\*基线\*\*') { $mis += $k }
+  if ($docs[$k] -notmatch [regex]::Escape($base) -and $docs[$k] -notmatch [regex]::Escape('main@7e82894') -and $docs[$k] -notmatch [regex]::Escape('main@3099cee') -and $docs[$k] -match '\*\*基线\*\*') { $mis += $k }
 }
 Add-Result 'J1' '非归档文档基线统一 main@273fade' ($mis.Count -eq 0) ($mis -join '; ')
 
@@ -178,8 +178,80 @@ $v2 = ($v -match 'BLOCKED（双重）|BLOCKED')
 Add-Result 'V1' 'R3.1 报告含六状态分开' $v1 'RUNTIME-002-R3.1 §0'
 Add-Result 'V2' '独立语义审查记 BLOCKED' $v2 '§0'
 
+# ---------- R3.2 新增检查 ----------
+$r23b = $docs['RUNTIME-23_权限变更与回滚审批材料.md']
+$r21b = $docs['RUNTIME-21_角色目录权限矩阵.md']
+$r30b = $docs['RUNTIME-30_Worker生命周期保护与崩溃回收设计.md']
+$r22b = $docs['RUNTIME-22_OS级隔离负向测试计划.md']
+
+# W: A0 打破循环依赖（R3.2-01）
+$w1 = ($r23b -match 'A0.*跨账户验证身份') -and ($r23b -match 'dsh-probe')
+$w2 = ($r23b -match 'A0 批准 ≠ A1 批准|A0 批准.*不等于.*A1')
+$w3 = ($r23b -match '四阶段审批顺序') -or ($r23b -match '7\.0\.2 四阶段')
+Add-Result 'W1' 'A0 临时验证身份设计存在' $w1 'RUNTIME-23 §7.0'
+Add-Result 'W2' 'A0 ≠ A1 授权表述存在' $w2 'RUNTIME-23 §7.0.3'
+Add-Result 'W3' '四阶段审批顺序存在' $w3 'RUNTIME-23 §7.0.2'
+
+# X: Reviewer 最小授权（R3.2-02）
+$x1 = ($r21b -match '不给 `dsh-reviewer` 任何 ACE')
+$x2 = -not ($r21b -match '`DSH-WORKERS` `RX`、`dsh-reviewer` `RX`')
+$x3 = ($r22b -match 'T-RV-01') -and ($r22b -match 'T-RV-10')
+Add-Result 'X1' 'worktrees 根不给 Reviewer ACE' $x1 'RUNTIME-21 §3.3'
+Add-Result 'X2' '已清除「dsh-reviewer 根 RX」旧表述' $x2 'RUNTIME-21 §3.3'
+Add-Result 'X3' '存在 T-RV-01~10 撤销测试' $x3 'RUNTIME-22 §14'
+
+# Y: Job 机制③统一（R3.2-03）
+$y1 = ($r30b -match '本节旧流程已废止')
+$y2 = ($r30b -match '命题 1.*不在 Main 的普通进程树') -and ($r30b -match '命题 2.*不属于 Main 的 Job') -and ($r30b -match '命题 3.*能操作 Worker 所在的 Job')
+$y3 = ($r30b -match 'UNVERIFIED.*不得标.*已验证可实施|不得标「已验证可实施」')
+$y4 = ($r30b -match 'T-JOB-11')
+Add-Result 'Y1' '§8 旧 Job 流程已废止' $y1 'RUNTIME-30 §8'
+Add-Result 'Y2' '三命题分开取证' $y2 'RUNTIME-30 §11.1'
+Add-Result 'Y3' '机制③标 UNVERIFIED' $y3 'RUNTIME-30 §11.4'
+Add-Result 'Y4' '存在 T-JOB-11 ③-b 测试' $y4 'RUNTIME-30 §11.5'
+
+# Z: 项数引用不得写死（必须有「以脚本为准」表述）（R3.2-04）
+$rm = $readmeText
+$z1 = ($rm -match '以脚本实际输出为准')
+$z2 = ($docs['RUNTIME-002-R3.1_最终报告.md'] -match '以脚本实际输出为准')
+Add-Result 'Z1' 'README 声明项数以脚本为准' $z1 'README'
+Add-Result 'Z2' 'R3.1 报告声明项数以脚本为准' $z2 'RUNTIME-002-R3.1'
+
+# AA: A0 进入唯一裁定表且为可提请状态（R3.2-01）
+$r34b = $docs['RUNTIME-34_A1-A8唯一裁定表.md']
+$aa1 = ($r34b -match 'A0.*跨账户验证身份') -and ($r34b -match 'dsh-probe')
+$aa2 = ($r34b -match '可立即批准.*A0|A0.*可立即批准')
+$aa3 = ($r34b -match '唯一的即时批准请求：A0')
+Add-Result 'AA1' 'A0 已进入唯一裁定表' $aa1 'RUNTIME-34 §1'
+Add-Result 'AA2' 'A0 标为可立即批准' $aa2 'RUNTIME-34 §3'
+Add-Result 'AA3' '明示本轮仅请求 A0' $aa3 'RUNTIME-34 §3'
+
+# AB: R3.2 交付物与六状态（R3.2）
+$r32 = Get-Text (Join-Path $dir 'RUNTIME-002-R3.2_最终报告.md')
+$ab1 = (Test-Path -LiteralPath (Join-Path $dir 'RUNTIME-36_R3.2缺陷修复与一致性收敛报告.md'))
+$ab2 = ($r32 -match 'DESIGN_ACCEPTED_FOR_APPROVAL') -and ($r32 -match 'INDEPENDENT_SEMANTIC_REVIEW') -and ($r32 -match 'ENVIRONMENT_VERIFIED')
+$ab3 = ($r32 -match '唯一的批准请求：A0|仅 A0 可提请')
+Add-Result 'AB1' 'RUNTIME-36 存在' $ab1 'RUNTIME-36'
+Add-Result 'AB2' 'R3.2 报告含六状态' $ab2 'RUNTIME-002-R3.2 §0'
+Add-Result 'AB3' '仅请求 A0' $ab3 'RUNTIME-002-R3.2 §8'
+
 # ---------- output ----------
 $results | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
 $fail = @($results | Where-Object { $_.Result -eq 'FAIL' })
-Write-Output ("TOTAL=" + $results.Count + " PASS=" + (@($results | Where-Object { $_.Result -eq 'PASS' }).Count) + " FAIL=" + $fail.Count)
+$summary = "TOTAL=" + $results.Count + " PASS=" + (@($results | Where-Object { $_.Result -eq 'PASS' }).Count) + " FAIL=" + $fail.Count
+Write-Output $summary
+# 机器可读：把摘要写入 evidence 供报告引用，项数以实际执行为准
+try {
+  $evDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'evidence\conformance'
+  New-Item -ItemType Directory -Force -Path $evDir | Out-Null
+  [ordered]@{
+    generatedUtc = (Get-Date).ToUniversalTime().ToString('o')
+    repoRoot     = $RepoRoot
+    total        = $results.Count
+    pass         = (@($results | Where-Object { $_.Result -eq 'PASS' }).Count)
+    fail         = $fail.Count
+    summary      = $summary
+    checks       = @($results | ForEach-Object { "$($_.Id)=$($_.Result)" })
+  } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evDir 'last-run.json') -Encoding UTF8
+} catch {}
 if ($fail.Count -gt 0) { exit 1 } else { exit 0 }

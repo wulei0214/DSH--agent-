@@ -47,6 +47,16 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### R3.2 审批前最后收敛（2026-12-04 02:25，基线 `3099cee`）
+
+- **唯一入口**：`runtime-001/07_identity/RUNTIME-002-R3.2_最终报告.md`。
+- **打破 A1 循环依赖**：新增 **A0** —— 1 个临时标准账户 `dsh-probe`（**不进任何隔离组、无任何 ACL 授权、不建 DATA_ROOT**），仅用于跨账户启动/stdio/句柄/Job 验证，完成后立即删除。四阶段：批 A0 → 执行验证 → 删账户+提请 A1 → 批 A1 后建组与账户。**A0 批准 ≠ A1 批准。**
+- **Reviewer 权限统一**：`worktrees\` 根**不给 `dsh-reviewer` 任何 ACE**（已清除「根 RX」的矛盾表述）。原理：`SeChangeNotifyPrivilege` 绕过遍历检查 → **可达但不可枚举**。授权须带 `(OI)(CI)`（因 `PROTECTED_DACL` 下子文件不继承），撤权用 `/remove:g` 并三步校验。
+- **Job 机制③统一**：§8 旧流程（Main 建 Job → WMI 看门狗 → Main assign）**已废止**（WMI 不支持句柄继承、Main 崩溃后归属不确定）。**三命题分开**：不在进程树（VERIFIED）／不在 Main Job（VERIFIED）／**能操作 Worker 的 Job（UNVERIFIED）**。新增 ③-b 分析（Main 持 Worker 全权句柄可 assign、看门狗同账户可 `OpenJobObject`）与 T-JOB-05~14。
+- **项数统一**：文档改为「**以脚本实际输出为准**」，脚本自报 `TOTAL=` 并写 `evidence/conformance/last-run.json`。本轮 **`TOTAL=59 PASS=59 FAIL=0`**。
+- **状态**：DESIGN_ACCEPTED_FOR_APPROVAL = YES / TEST_PLAN_COMPLETE = YES / CODE_FIXES_VERIFIED = YES / **ENVIRONMENT_VERIFIED = NO** / **IMPLEMENTATION_AUTHORIZED = NO** / **INDEPENDENT_SEMANTIC_REVIEW = BLOCKED**。
+- **本轮唯一批准请求：A0。**
+
 #### R3.1 定向纠错（2026-12-04 02:15，基线 `7e82894`）
 
 - **唯一入口**：`runtime-001/07_identity/RUNTIME-002-R3.1_最终报告.md`。
@@ -56,7 +66,7 @@
 - **B-11 心跳伪造修复**：心跳从 `tmp\worker-N\`（Worker 可写）迁至 **`logs\heartbeat\`**（Worker 无任何权限、为 `PROTECTED_DACL`），只由 Main 写，新增 T-HB-01~06。
 - **P-B 实测升级**：`IsProcessInJob(wmi_child) = False` → WMI 进程**不在** Main 的 Job 中。双向含义：看门狗在 Main 强杀后可存活（有利）；Worker 用 WMI 也能逃出 Job（**B-9 确认为真实缺口**）。
 - **机制定稿**：看门狗**自建 Job**（机制③），Worker 必须 `CREATE_SUSPENDED` 启动 → assign → resume。
-- **一致性核验**：`Test-R3Conformance.ps1` 从 21 项扩到 **39 项**，39/39 PASS。
+- **一致性核验**：`Test-R3Conformance.ps1` 项数随检查项增减，**以脚本实际输出为准**；R3.1 结束时为 41 项全 PASS，R3.2 扩至 51 项。
 - **状态**：DESIGN_ACCEPTED_FOR_APPROVAL = YES / TEST_PLAN_COMPLETE = YES / CODE_FIXES_VERIFIED = YES / **ENVIRONMENT_VERIFIED = NO** / **IMPLEMENTATION_AUTHORIZED = NO** / **INDEPENDENT_SEMANTIC_REVIEW = BLOCKED（provider + 读取隔离双重阻塞）**。
 
 #### R3 定向收敛（2026-12-04 01:10，基线 `273fade`）
@@ -233,11 +243,14 @@
 - **崩溃回收设计**：`runtime-001/07_identity/RUNTIME-30_Worker生命周期保护与崩溃回收设计.md`
 - **旧结论冲突扫描**：`runtime-001/07_identity/RUNTIME-31_旧结论冲突扫描报告.md`
 - **R3 独立审查**：`runtime-001/07_identity/RUNTIME-32_R3独立审查报告.md`
-- **一致性核验脚本**：`runtime-001/impl/Test-R3Conformance.ps1`（39 项）
+- **一致性核验脚本**：`runtime-001/impl/Test-R3Conformance.ps1`（项数以实际输出为准）
 - **R3.1 唯一入口**：`runtime-001/07_identity/RUNTIME-002-R3.1_最终报告.md`
 - **R3.1 缺陷修复**：`runtime-001/07_identity/RUNTIME-33_R3.1缺陷修复报告.md`
 - **A1–A8 唯一裁定表**：`runtime-001/07_identity/RUNTIME-34_A1-A8唯一裁定表.md`
 - **B-1~B-13 风险清单**：`runtime-001/07_identity/RUNTIME-35_风险清单B-1至B-13.md`
+- **R3.2 唯一入口**：`runtime-001/07_identity/RUNTIME-002-R3.2_最终报告.md`
+- **R3.2 缺陷修复报告**：`runtime-001/07_identity/RUNTIME-36_R3.2缺陷修复与一致性收敛报告.md`
+- **核验结果（机器可读）**：`runtime-001/evidence/conformance/last-run.json`
 - 整改技术方案：`runtime-001/00_baseline/RUNTIME-00_整改技术方案.md`
 - 权限隔离验证：`runtime-001/01_isolation/RUNTIME-01_权限隔离实现与验证.md`
 - 独立 Reviewer：`runtime-001/02_reviewer/RUNTIME-02_独立Reviewer通道.md`

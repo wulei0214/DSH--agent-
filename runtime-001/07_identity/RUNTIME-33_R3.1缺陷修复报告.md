@@ -266,7 +266,7 @@ inJob                      = False        ← WMI 进程不在 Main 的 Job 中
 
 ---
 
-## 6. 一致性核验（33 项）
+## 6. 一致性核验（项数以脚本实际输出为准）
 
 | 分组 | 项数 | 结果 |
 |---|---|---|
@@ -275,7 +275,7 @@ inJob                      = False        ← WMI 进程不在 Main 的 Job 中
 | **合计** | **33** | **33/33 PASS** |
 
 ```text
-TOTAL=33 PASS=33 FAIL=0
+> R3.1 结束时实际输出：`TOTAL=41 PASS=41 FAIL=0`（R3.2 扩至 51 项）
 ```
 
 ### 6.1 新增检查项清单
@@ -382,7 +382,7 @@ scratch 探针                    = 已清理
 | `RUNTIME-30_Worker生命周期保护与崩溃回收设计.md` | §3.2 心跳迁移、§9 新增（P-A/P-B、机制③）、§10 心跳测试 |
 | `RUNTIME-002-R3_最终收敛报告.md` | A8 表述 |
 | `README.md` | 槽位池与 Reviewer 组表述 |
-| `impl/Test-R3Conformance.ps1` | **21 → 33 项** |
+| `impl/Test-R3Conformance.ps1` | 扩增检查项（以脚本实际输出为准） |
 | `RUNTIME-33_R3.1缺陷修复报告.md` | 新增（本文件） |
 
 ---

@@ -71,19 +71,49 @@ F:\DSH\DSH-DATA\
 ### 3.3 `worktrees\`
 
 | 角色 | 对 `worktrees\` 根 | 对 `worktrees\<TASK-ID>\` |
+| 角色 | 对 `worktrees\` 根 | 对 `worktrees\<TASK-ID>\` |
 |---|---|---|
-| Main | FullControl | FullControl |
+| Main | FullControl | FullControl（含授权/撤权） |
 | `DSH-WORKERS`（组） | `RX`（仅遍历） | — |
 | Worker-N（槽位 N） | `RX`（经组） | **RW**（仅自己的任务目录） |
-| 其他 Worker | `RX`（经组） | **—**（PROTECTED_DACL 下无 ACE = 拒绝） |
-| Reviewer | **无 ACE**（不可枚举） | **RX**（只读，仅被审任务） |
+| 其他 Worker | `RX`（经组） | **—**（`PROTECTED_DACL` 下无 ACE = 拒绝） |
+| **Reviewer（`dsh-reviewer`）** | **无任何 ACE（不可枚举）** | **RX**（仅被审任务，且**审查结束即撤销**） |
 | 其他用户 | `—` | `—` |
 
-**实现要点**：
+**实现要点（R3.2-02 定稿）**：
 
-- `worktrees\` 根：`PROTECTED_DACL`，显式给 Main/SYSTEM/BA FullControl、`DSH-WORKERS` `RX`、`dsh-reviewer` `RX`。
-- `worktrees\<TASK-ID>\`：`PROTECTED_DACL`，显式给 Main FullControl、`dsh-worker-N` `Modify`；**不给其他槽位任何 ACE**（PROTECTED_DACL 下无继承即默认拒绝，无需写 Deny）。
-- **关键**：`PROTECTED_DACL` 保证不会从 `worktrees\` 根继承到「组 RX」之外的东西。
+- `worktrees\` 根：`PROTECTED_DACL`，显式给 Main/SYSTEM/BA `FullControl`、`DSH-WORKERS` `RX`。
+  **不给 `dsh-reviewer` 任何 ACE** —— 这是不可枚举的唯一保证。
+- `worktrees\<TASK-ID>\`：`PROTECTED_DACL`，显式给 Main `FullControl`、`dsh-worker-N` `Modify`；
+  **不给其他槽位任何 ACE**（`PROTECTED_DACL` 下无继承即默认拒绝，无需写 Deny）。
+- Reviewer 授权时：对**具体任务目录**追加 `dsh-reviewer:(RX)`（**不带 `(OI)(CI)`**，只给该目录本身与其下已存在文件，见下条说明）。
+- **撤销**：审查结束立即 `icacls '...\worktrees\<TASK>' /remove:g 'dsh-reviewer'`。
+
+### 3.3.1 为什么 Reviewer 对 `worktrees\` 根「无 ACE」仍能到达被审任务
+
+Windows 的路径遍历有两层：
+
+| 层 | 需要什么 | 本例 |
+|---|---|---|
+| **遍历检查**（`FILE_TRAVERSE`） | 沿路径每级目录需 `X` | 标准用户默认持有 **`SeChangeNotifyPrivilege`**（`BYPASS_TRAVERSE_CHECKING`），**绕过** 遍历检查 |
+| **最终访问**（读文件内容） | 目标对象自身 DACL 需 `R` | 由 `worktrees\<TASK>` 上的显式 `RX` 提供 |
+
+**所以**：无需给 Reviewer 根 `RX`，它也能打开 `worktrees\T-A\deliverable.md`；
+而它**无法枚举** `worktrees\`——因为枚举需要根目录的 `FILE_LIST_DIRECTORY`（属于 `R`），该权限未被授予。
+
+**这就是「可达但不可枚举」，是本设计要的效果。**
+
+### 3.3.2 Reviewer 授权的精确形式
+
+| 项 | 值 |
+|---|---|
+| 授权命令 | `icacls 'F:\DSH\DSH-DATA\worktrees\<TASK>' /grant 'dsh-reviewer:(RX)'` |
+| 继承标志 | **无**（不加 `(OI)(CI)`）→ 只作用于该目录本身 |
+| 为什么不加继承 | 加 `(OI)(CI)` 会让子文件也带 ACE；虽然效果相同，但**撤权时要清更多 ACE**，且留下残留风险。父目录的 `RX` 已足够让 Reviewer 读该目录下的文件（因为文件自身继承自 `PROTECTED_DACL` 的父 ACE）——**但注意**：`PROTECTED_DACL` 下子文件不继承父 ACE，所以需**对文件本身也授权**，见下 |
+| **修正** | 因 `worktrees\<TASK>` 是 `PROTECTED_DACL` 且子项不继承，授权**必须**用 `(OI)(CI)` 才能覆盖目录内文件：`icacls '...\worktrees\<TASK>' /grant 'dsh-reviewer:(OI)(CI)(RX)'` |
+| 撤销 | `icacls '...\worktrees\<TASK>' /remove:g 'dsh-reviewer'`（**同时清除继承与显式**） |
+
+**结论**：授权用 `(OI)(CI)(RX)`，撤销用 `/remove:g` 并**校验**返回码与 `Get-Acl` 复查。
 
 ### 3.4 Reviewer 权限的详细设计
 
@@ -419,7 +449,7 @@ AU present? False
 | 路径 | ACE | 说明 |
 |---|---|---|
 | `worktrees\<TASK-ID>` | `wu'lei:F`；`SYSTEM:F`；`Administrators:F`；`dsh-worker-N:M` | 受保护 DACL，**不继承** `worktrees` 的 `DSH-WORKERS:RX` |
-| 同上（Reviewer 审查时增补） | `dsh-reviewer:RX` | 仅被审任务；审查结束不移除（保留可复核性） |
+| 同上（Reviewer 审查时增补） | `dsh-reviewer:(OI)(CI)(RX)` | 仅被审任务；**审查结束立即撤销**（R3.2-02 定稿，不留残留读权） |
 | `tmp\worker-N` | `wu'lei:F`；`SYSTEM:F`；`dsh-worker-N:M` | 受保护 DACL |
 | `tmp\reviewer` | `wu'lei:F`；`SYSTEM:F`；`dsh-reviewer:M` | 受保护 DACL |
 
