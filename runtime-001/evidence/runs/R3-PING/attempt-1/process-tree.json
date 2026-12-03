@@ -1,0 +1,40 @@
+﻿{
+    "dshPid":  4108,
+    "parentPid":  30860,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "startedUtc":  "2026-12-03T16:28:58.4058861Z",
+    "endedUtc":  "2026-12-03T16:30:59.4477024Z",
+    "exitCode":  1,
+    "timedOut":  true,
+    "taskkill":  {
+                     "output":  "SUCCESS: The process with PID 4108 (child process of PID 30860) has been terminated.",
+                     "command":  "taskkill /T /F /PID 4108",
+                     "treeBefore":  [
+
+                                    ],
+                     "issuedAtUtc":  "2026-12-03T16:30:59.4466484Z"
+                 },
+    "childrenAtEnd":  [
+
+                      ],
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "observeSec":  60,
+    "observeSamples":  12,
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "launchStartUtc":  "2026-12-03T16:28:58.4058861Z",
+                        "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                        "capturedWhileAlive":  true,
+                        "observedStartUtc":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  true,
+                        "pidReuseDetected":  false,
+                        "note":  "process exited before post-check; using launch-time identity"
+                    }
+}

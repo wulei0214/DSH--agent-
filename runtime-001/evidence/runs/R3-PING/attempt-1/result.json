@@ -1,0 +1,69 @@
+﻿{
+    "taskId":  "R3-PING",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\R3REV",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\R3-PING\\attempt-1\\home",
+    "timeoutSec":  120,
+    "timedOut":  true,
+    "processId":  4108,
+    "parentProcessId":  30860,
+    "startedUtc":  "2026-12-03T16:28:58.4058861Z",
+    "endedUtc":  "2026-12-03T16:30:59.4477024Z",
+    "exitCode":  1,
+    "status":  "TIMEOUT",
+    "taskkill":  {
+                     "output":  "SUCCESS: The process with PID 4108 (child process of PID 30860) has been terminated.",
+                     "command":  "taskkill /T /F /PID 4108",
+                     "treeBefore":  [
+
+                                    ],
+                     "issuedAtUtc":  "2026-12-03T16:30:59.4466484Z"
+                 },
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "launchStartUtc":  "2026-12-03T16:28:58.4058861Z",
+                        "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                        "capturedWhileAlive":  true,
+                        "observedStartUtc":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  true,
+                        "pidReuseDetected":  false,
+                        "note":  "process exited before post-check; using launch-time identity"
+                    },
+    "attempt":  1,
+    "finalTextLen":  0,
+    "finalText":  "",
+    "toolCallCount":  7,
+    "toolCalls":  [
+                      "pwsh",
+                      "working_directory",
+                      "pwsh",
+                      "glob",
+                      "pwsh",
+                      "glob",
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\R3-PING\\attempt-1"
+}

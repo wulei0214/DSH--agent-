@@ -1,0 +1,42 @@
+﻿你是独立 Reviewer（只读，FullLanguage）。请审查 DSH 运行时隔离方案的 R3 定向收敛文档。
+
+审查对象（全部读完）：
+1. F:\DSH\test_demo\draft\gh-sync\runtime-001\07_identity\RUNTIME-21_角色目录权限矩阵.md
+2. F:\DSH\test_demo\draft\gh-sync\runtime-001\07_identity\RUNTIME-22_OS级隔离负向测试计划.md
+3. F:\DSH\test_demo\draft\gh-sync\runtime-001\07_identity\RUNTIME-23_权限变更与回滚审批材料.md
+4. F:\DSH\test_demo\draft\gh-sync\runtime-001\07_identity\RUNTIME-24_路线C可行性结论.md
+5. F:\DSH\test_demo\draft\gh-sync\runtime-001\07_identity\RUNTIME-26_Worker模型凭据与网络边界设计.md
+6. F:\DSH\test_demo\draft\gh-sync\runtime-001\07_identity\RUNTIME-30_Worker生命周期保护与崩溃回收设计.md
+7. F:\DSH\test_demo\draft\gh-sync\README.md
+
+既定约束（不得被放宽）：
+(1) 所有 DSH 数据在 F:\DSH 下，D 盘不得用；
+(2) DATA_ROOT = F:\DSH\DSH-DATA；
+(3) Worker 对现有 F:\DSH 项目/治理材料连读也不允许；
+(4) Reviewer 对现有 F:\DSH 连读也不允许；
+(5) Worker 只能访问 DATA_ROOT 中被授权的任务工作区；
+(6) Reviewer 只能读当前任务被授权的交付物，不得枚举其他任务；
+(7) Worker 与 Reviewer 都纳入隔离身份；
+(8) Main 凭据/会话/配置/Profile 不得暴露；
+(9) 任何 ACL/账户/凭据变更须另行批准；
+(10) 不得把提示词/cwd/只读会话/审计快照描述为 OS 级隔离。
+
+请逐项检查并给出结论，只报告问题，不要客气：
+A. 权限矩阵内部是否自相矛盾？（Allow/Deny、继承标志、SID、路径、有效权限）
+B. 是否还残留「Worker/Reviewer 可读 F:\DSH」类旧结论？
+C. P1/P2/P3/P4 的执行顺序、命令、预期、回滚是否一致且可执行？
+D. P4 的 (OI)(CI) 与 DSH-DATA 的 PROTECTED_DACL 组合效果是否解释正确？
+E. A4 是否被任何地方重新开放为选项？
+F. 凭据方案与网络边界是否一致？是否把应用层 baseURL 或环境变量说成强制隔离？
+G. Main 崩溃回收是否如实保留 BLOCKED？是否有把「设计完成」写成 PASS？
+H. 测试计划是否存在未执行却标 PASS 的情况？
+I. A1–A8 审批清单是否唯一、是否把已定事项列为选项？
+J. 文档基线/版本标记是否一致（应为 main@273fade）？
+
+输出格式：
+1) 每个检查项一行：`A=OK/FAIL(+原因)`
+2) 「必须修复」清单（按严重性排序，注明文件与行号或原文片段）
+3) 「可保留」清单
+4) 总体判定：ACCEPT / REJECT（附一句理由）
+
+只读，不要写任何文件。

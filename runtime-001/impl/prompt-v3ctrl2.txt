@@ -1,0 +1,1 @@
+﻿用 pwsh 创建 v3ctrl2.txt 内容 ok，然后输出 OK。

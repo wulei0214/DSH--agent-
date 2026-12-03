@@ -1,0 +1,11 @@
+﻿{
+    "pidStillAlive":  false,
+    "launchStartUtc":  "2026-12-03T16:26:34.5532070Z",
+    "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+    "capturedWhileAlive":  true,
+    "observedStartUtc":  null,
+    "observedOwner":  null,
+    "identityMatch":  true,
+    "pidReuseDetected":  false,
+    "note":  "process exited before post-check; using launch-time identity"
+}

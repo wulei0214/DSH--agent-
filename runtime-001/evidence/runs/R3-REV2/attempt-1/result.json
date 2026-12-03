@@ -1,0 +1,56 @@
+﻿{
+    "taskId":  "R3-REV2",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\R3REV",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\R3-REV2\\attempt-1\\home",
+    "timeoutSec":  420,
+    "timedOut":  false,
+    "processId":  6424,
+    "parentProcessId":  21640,
+    "startedUtc":  "2026-12-03T16:27:56.4746314Z",
+    "endedUtc":  "2026-12-03T16:28:33.8916926Z",
+    "exitCode":  1,
+    "status":  "FAILED",
+    "taskkill":  null,
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "launchStartUtc":  "2026-12-03T16:27:56.4746314Z",
+                        "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                        "capturedWhileAlive":  true,
+                        "observedStartUtc":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  true,
+                        "pidReuseDetected":  false,
+                        "note":  "process exited before post-check; using launch-time identity"
+                    },
+    "attempt":  1,
+    "finalTextLen":  0,
+    "finalText":  "",
+    "toolCallCount":  0,
+    "toolCalls":  [
+
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\R3-REV2\\attempt-1"
+}

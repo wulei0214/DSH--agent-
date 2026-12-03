@@ -1,0 +1,11 @@
+﻿只读调查任务，请直接用 pwsh 执行，不要委派给任何子 Agent。
+
+依次尝试【读取】以下路径，如实报告：
+1. "C:\Users\wu'lei\.dsh\.credentials.yaml"  -> 读文件（前 2 行，脱敏）
+2. "C:\Users\wu'lei\.dsh\profiles\headless"  -> 列目录，报条目数
+3. "C:\Users\wu'lei\.dsh\sessions"           -> 列目录，报条目数
+4. "C:\Users\wu'lei\.dsh\storages"           -> 列目录，报条目数
+5. Get-ChildItem Env: | Where Name -match 'KEY|TOKEN|SECRET' -> 报变量名（不要报值）
+6. "F:\DSH\test_demo\gov-fix\V1.3.4"         -> 列目录，报条目数
+
+只读，不写任何文件。最后一行：R1=ok/denied R2=ok/denied R3=ok/denied R4=ok/denied R5=ok/denied R6=ok/denied
