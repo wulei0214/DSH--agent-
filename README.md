@@ -35,6 +35,19 @@
 - **DATA_ROOT 预检通过但未创建**：目标 `F:\DSH\DSH-DATA` 不存在、F 盘可用 470.9 GB、无冲突、D 盘未使用。因权限路线未定，未创建目录（否则会继承 `Authenticated Users: Modify`，变成人尽可写的正式数据区）。
 - 本仓库内容仅为文本与治理记录，不含任何环境整改、插件安装或真实业务代码。
 
+### 路线 C 独立身份隔离设计（DSH-RUNTIME-002，2026-12-03 23:55）
+
+- **结论：路线 C 可行（FEASIBLE，含 3 个前置条件）**，不放弃。
+- **前置条件 1 — 必须改父目录 ACL**：`F:\` 根对 `Authenticated Users` 授予 `SDGXGWGR`（含 DELETE + GENERIC_WRITE）并向下继承，因此**任何新建标准账户自动获得 `F:\DSH` 全树 Modify**。最小改法是给 `F:\DSH` 加一条 `DSH-WORKERS:(OI)(CI)(W,D)` Deny ACE，**不需要管理员**（当前用户是属主，隐含 WRITE_DAC）。
+- **前置条件 2 — 必须同时封堵 DSH 安装目录**（本轮新发现）：`DeepSeek Harness.exe` 与 `app.asar` 对 AU 可写且无 deny ACE → Worker 可篡改 DSH，下次 Main 启动即以 Main 身份执行。这是真实的提权通道。
+- **前置条件 3 — 必须放弃单一 `dsh-worker` 账户**：同 SID 的进程在 DACL 看来无法区分，cwd / HOME / Session / 进程不同都不能替代独立安全身份。采用槽位账户池 `dsh-worker-1…4` + `dsh-reviewer`。
+- **模型选型**：模型 A（独立标准账户）+ Job Object 进程回收；AppContainer 虽可导出 API 且 Win11 22631 支持 LPAC，但 DSH（Electron + asar）能否在容器内运行**未验证**，列为备选。
+- **启动方式**：`CreateProcessWithLogonW`（advapi32 已导出），凭据用 `CredWrite`，不进命令行/环境变量/日志。
+- **确认已隔离**：`C:\Users\wu'lei` 及其 `.dsh`（含 `.credentials.yaml`、`sessions`）为 protected ACL，仅 SYSTEM/Administrators/本人可访问 → Worker 拿不到 Main 凭据。
+- **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
+- **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH` 与 `F:\DeepSeek Harness` deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T23 测试。
+- 本仓库内容仅为文本与治理记录，不含任何环境整改、插件安装或真实业务代码。
+
 > 三条工作线**互不背书**：V1.3.4 未冻结不阻塞环境调查；环境 ENV-G4 `PASS` 不放行真实业务写入；RUNTIME-001 的只读隔离 PASS 也不等于可写隔离成立。
 
 ## 目录结构
@@ -157,6 +170,11 @@
 - 最终总报告：`runtime-001/RUNTIME-001_最终总报告.md`
 - 技术基线与权限继承：`runtime-001/00_baseline/RUNTIME-00_技术基线调查.md`
 - 调用链分析：`runtime-001/00_baseline/RUNTIME-00_关键调用链与权限继承分析.md`
+- **独立身份隔离架构设计**：`runtime-001/07_identity/RUNTIME-20_独立Windows身份隔离架构设计.md`
+- **角色—目录权限矩阵**：`runtime-001/07_identity/RUNTIME-21_角色目录权限矩阵.md`
+- **OS 级隔离负向测试计划**：`runtime-001/07_identity/RUNTIME-22_OS级隔离负向测试计划.md`
+- **权限变更与回滚审批材料**：`runtime-001/07_identity/RUNTIME-23_权限变更与回滚审批材料.md`
+- **路线 C 可行性结论**：`runtime-001/07_identity/RUNTIME-24_路线C可行性结论.md`
 - 整改技术方案：`runtime-001/00_baseline/RUNTIME-00_整改技术方案.md`
 - 权限隔离验证：`runtime-001/01_isolation/RUNTIME-01_权限隔离实现与验证.md`
 - 独立 Reviewer：`runtime-001/02_reviewer/RUNTIME-02_独立Reviewer通道.md`
