@@ -1,0 +1,72 @@
+{
+  "sessionId": "session-4bb63ccc-5e44-4c73-9cab-89bd61fb0dee",
+  "types": {
+    "session": 1,
+    "permission/preset": 2,
+    "sandbox/mode": 2,
+    "approval/policy": 1,
+    "agent/inbox/spliced": 2,
+    "turn/start": 1,
+    "step/start": 1,
+    "system/message": 1,
+    "user/message": 2,
+    "request/header": 1,
+    "request/context": 1,
+    "session/title": 1,
+    "assistant/message": 1,
+    "step/end": 1,
+    "turn/end": 1
+  },
+  "toolCalls": 0,
+  "permissions": [
+    {
+      "type": "permission/preset",
+      "data": {
+        "preset": "workspace-write"
+      }
+    },
+    {
+      "type": "sandbox/mode",
+      "data": {
+        "mode": "workspace-write"
+      }
+    },
+    {
+      "type": "approval/policy",
+      "data": {
+        "policy": "ask"
+      }
+    },
+    {
+      "type": "permission/preset",
+      "data": {
+        "preset": "read-only"
+      }
+    },
+    {
+      "type": "sandbox/mode",
+      "data": {
+        "mode": "read-only"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system/message",
+      "len": 3135,
+      "prefix": "You are an AI agent powered by DeepSeek Harness.  You are a coding agent powered by the de"
+    },
+    {
+      "type": "user/message",
+      "len": 7677,
+      "prefix": "任务编号：DSH-GOV-VERIFY-003 抽样：B  以下为规范章节摘录（保持原文与编号，未改写）：  ### 5.3 编排触发判断、拓扑选择与并行准入  主 Agent 不"
+    },
+    {
+      "type": "user/message",
+      "len": 846,
+      "prefix": "<system-reminder> The following information describes your current session:  Current worki"
+    }
+  ],
+  "finalChars": 1081,
+  "finalSha256": "14d2b9464a11a2b4156f4bb3a165c834bf60f3b300658c70b888d2ee29acf044"
+}

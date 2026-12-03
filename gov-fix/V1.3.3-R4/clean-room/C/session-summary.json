@@ -1,0 +1,75 @@
+{
+  "sessionId": "session-06bb13be-a5db-4e79-863b-d1e267529aab",
+  "types": {
+    "session": 1,
+    "permission/preset": 2,
+    "sandbox/mode": 2,
+    "approval/policy": 1,
+    "agent/inbox/spliced": 2,
+    "turn/start": 1,
+    "step/start": 1,
+    "system/message": 1,
+    "user/message": 2,
+    "request/header": 1,
+    "request/context": 1,
+    "session/title": 1,
+    "assistant/attempt": 2,
+    "llm/retry": 2,
+    "llm/retry-started": 2,
+    "assistant/message": 1,
+    "step/end": 1,
+    "turn/end": 1
+  },
+  "toolCalls": 0,
+  "permissions": [
+    {
+      "type": "permission/preset",
+      "data": {
+        "preset": "workspace-write"
+      }
+    },
+    {
+      "type": "sandbox/mode",
+      "data": {
+        "mode": "workspace-write"
+      }
+    },
+    {
+      "type": "approval/policy",
+      "data": {
+        "policy": "ask"
+      }
+    },
+    {
+      "type": "permission/preset",
+      "data": {
+        "preset": "read-only"
+      }
+    },
+    {
+      "type": "sandbox/mode",
+      "data": {
+        "mode": "read-only"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system/message",
+      "len": 3135,
+      "prefix": "You are an AI agent powered by DeepSeek Harness.  You are a coding agent powered by the de"
+    },
+    {
+      "type": "user/message",
+      "len": 6464,
+      "prefix": "任务编号：DSH-GOV-VERIFY-003 抽样：C  以下为规范章节摘录（保持原文与编号，未改写）：  ### 10.1 任务状态机  以下是本规范的治理状态，不代表 DSH"
+    },
+    {
+      "type": "user/message",
+      "len": 846,
+      "prefix": "<system-reminder> The following information describes your current session:  Current worki"
+    }
+  ],
+  "finalChars": 1426,
+  "finalSha256": "b2450fb05c5e1b425f877736772f87d41a7e3753217d86854f626f394e05e597"
+}

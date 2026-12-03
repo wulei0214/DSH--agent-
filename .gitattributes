@@ -1,3 +1,6 @@
 *.md text eol=lf
 *.diff text eol=lf
+*.jsonl text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
 .gitattributes text eol=lf
