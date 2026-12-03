@@ -1,0 +1,19 @@
+﻿ENV-ACCEPT-001 evidence: baseline commands
+collected_at: 2026-12-03T20:52:33.8219678+08:00
+collector: DSH Main Orchestrator (session-4ab60915-1cbe-4aad-bae9-927dd2ec95d9)
+
+## dsh --version
+0.2.2-rc.5
+## git --version
+git version 2.35.0.windows.1
+## whoami
+desktop-v42jqb9\wu'lei
+## integrity level
+Mandatory Label\Medium Mandatory Level Label            S-1-16-8192
+## workspace git check
+F:\DSH\test_demo is_git_repo=False
+## disks
+C: free=63.6GB used=70.6GB
+D: free=184.2GB used=14.2GB
+E: free=119.8GB used=22.8GB
+F: free=471.4GB used=482.5GB

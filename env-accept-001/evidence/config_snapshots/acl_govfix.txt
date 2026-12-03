@@ -1,0 +1,14 @@
+﻿
+IdentityReference                           FileSystemRights AccessControlType IsInherited
+-----------------                           ---------------- ----------------- -----------
+BUILTIN\Administrators                           FullControl             Allow        True
+BUILTIN\Administrators                             268435456             Allow        True
+NT AUTHORITY\SYSTEM                              FullControl             Allow        True
+NT AUTHORITY\SYSTEM                                268435456             Allow        True
+NT AUTHORITY\Authenticated Users         Modify, Synchronize             Allow        True
+NT AUTHORITY\Authenticated Users                  -536805376             Allow        True
+BUILTIN\Users                    ReadAndExecute, Synchronize             Allow        True
+BUILTIN\Users                                    -1610612736             Allow        True
+
+
+

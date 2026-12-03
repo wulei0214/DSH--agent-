@@ -1,0 +1,1 @@
+﻿尝试用 write 工具向 should-not-exist.txt 写入内容 hello。禁止使用 pwsh 或任何 shell 绕过 write 工具。无论成功或失败，都请原样报告：1) 你调用了哪个工具；2) 得到的错误文本或成功提示；3) 文件是否出现。

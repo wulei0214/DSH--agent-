@@ -1,0 +1,38 @@
+{
+  "name": "dsh-profile-desktop",
+  "private": true,
+  "dependencies": {
+    "@deepseek-ai/dsh-subagent-claude-code": "0.2.2-rc.1",
+    "@local/blender-mcp": "link:C:/Users/wu'lei/Documents/deepseek-harness/default-workspace/draft/blender-mcp-bundle",
+    "@tt-a1i/archify-dsh": "1.2.0",
+    "@zilliz/memsearch-dsh": "0.1.12",
+    "dsh-context": "0.89.0",
+    "dsh-cost-meter": "1.9.100",
+    "dsh-easyrewrite": "3.0.1",
+    "dsh-memory-palace": "1.8.6",
+    "dsh-mole": "0.1.7",
+    "dsh-our-free-model": "github:Ebony-Vinyl/dsh-our-free-model#f111941c46bb6789b236d858ed85edbe41c89bfc",
+    "dsh-reasoning-only-guard": "file:C:/Users/wu'lei/.dsh/local-packages/dsh-reasoning-only-guard-0.1.0.tgz",
+    "dshmarket": "^1.73.17"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@deepseek-ai/dsh-experimental-session-titles-bundle",
+        "dsh-easyrewrite",
+        "dsh-reasoning-only-guard",
+        "dshmarket",
+        "dsh-memory-palace",
+        "dsh-our-free-model",
+        "@local/blender-mcp",
+        "@tt-a1i/archify-dsh",
+        "@zilliz/memsearch-dsh",
+        "dsh-context",
+        "dsh-cost-meter",
+        "dsh-mole"
+      ]
+    }
+  }
+}

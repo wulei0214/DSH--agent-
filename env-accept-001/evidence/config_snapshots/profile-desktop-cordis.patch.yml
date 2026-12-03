@@ -1,0 +1,153 @@
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    purpose: development
+    process: detailed
+    completion: completed
+    usage: detailed
+    developerTools: true
+- id: ui-chat
+  name: "@deepseek-ai/dsh-client-ui-chat"
+  config:
+    transcriptView: detailed
+    performanceUsage: detailed
+- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: true
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      amazee:
+        displayName: amazee.ai
+        apiKeyEnv: AMAZEE_API_KEY
+        api: openai-completions
+        baseURL: https://api.numes.ai/api/v1
+        retryPolicy:
+          mode: always
+          backoff:
+            initialDelayMs: 1000
+            maxDelayMs: 30000
+            jitterRatio: 0.2
+        models:
+          - id: deepseek/deepseek-v4.1-flash:free
+            name: DeepSeek V4.1 Flash (free)
+            contextWindow: 1048576
+            maxTokens: 65536
+          - id: amazon/ergo-1.0:free
+            name: Ergo (free)
+            contextWindow: 1048576
+            maxTokens: 131072
+        headers: {}
+      tengxun:
+        displayName: tengxun_ai
+        apiKeyEnv: TENGXUN_API_KEY
+        api: openai-completions
+        baseURL: https://tokenhub.tencentmaas.com/v1
+        retryPolicy:
+          mode: normal
+          maxRetries: 20
+          backoff:
+            initialDelayMs: 1000
+            maxDelayMs: 30000
+            jitterRatio: 0.2
+        models:
+          - id: kimi-k3.1-pro
+            name: Kimi K3.1 Pro
+            contextWindow: 1024000
+            maxTokens: 1024000
+          - id: minimax-m3.1-flash
+            name: MiniMax-M3.1-Flash
+            contextWindow: 1024000
+            maxTokens: 512000
+          - id: hy3
+            name: Hy3
+            contextWindow: 256000
+            maxTokens: 128000
+          - id: glm-5.3-flashx
+            name: GLM-5.3-FlashX
+            contextWindow: 1024000
+            maxTokens: 128000
+          - id: deepseek/deepseek-flash
+            name: DeepSeek-V4.1-Flash-1017
+            contextWindow: 1024000
+            maxTokens: 384000
+          - id: deepseek-v4-pro-0813
+            name: DeepSeek-V4-Pro 0813 正式版
+            contextWindow: 1024000
+            maxTokens: 384000
+          - id: kimi-k3.1-pro-highspeed
+            name: Kimi K3.1 Pro HighSpeed
+            contextWindow: 1024000
+            maxTokens: 1024000
+          - id: kimi-k3
+            name: Kimi K3
+            contextWindow: 1000000
+            maxTokens: 1024000
+          - id: minimax-m3
+            name: MiniMax-M3
+            contextWindow: 1000000
+            maxTokens: 1000000
+          - id: deepseek-v4-pro-202606
+            name: DeepSeek-V4-Pro 0813 正式版
+            contextWindow: 1024000
+            maxTokens: 384000
+          - id: kimi-k2.7-code-highspeed
+            name: Kimi K2.7 Code HighSpeed
+            contextWindow: 256000
+            maxTokens: 256000
+          - id: kimi-k2.7-code
+            name: Kimi K2.7 Code
+            contextWindow: 256000
+            maxTokens: 256000
+          - id: mimo-v2.6-pro
+            name: MiMo-V2.6-Pro
+            contextWindow: 1024000
+            maxTokens: 128000
+          - id: mimo-v2.6-flash
+            name: MiMo-V2.6-Flash
+            contextWindow: 1024000
+            maxTokens: 128000
+      milionseek:
+        displayName: 100milionseek_ai
+        apiKeyEnv: MILIONSEEK_API_KEY
+        api: openai-completions
+        baseURL: https://100milionseek.top/v1
+        models:
+          - id: deepseek-v4.1-flash-free
+            name: deepseek-v4.1-flash-free
+            contextWindow: 198000
+            maxTokens: 65536
+          - id: jev-1.13-free
+            name: JEV
+- id: llm-retry
+  name: '@deepseek-ai/dsh-llm-retry'
+- id: memory-palace
+  name: dsh-memory-palace
+  config:
+    bridgeBuddyMemory: true
+    buddyWorkspaceMemoryDirs:
+      - .workbuddy/memory
+      - .codebuddy/memory
+    silentPresets:
+      - minimal
+    userMemoryPath: ~/.deepseek-harness/MEMORY.md
+    workspaceMemoryDir: .deepseek-harness/memory
+    userBudgetChars: 8000
+    workspaceBudgetChars: 6000
+    distillDebugLog: false
+    summaryTimeoutMs: 60000
+    reorgCooldownDays: 7
+    subagentLogBudget: 20000
+- id: llm-deepseek
+  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
+  config:
+    baseURL: https://api.deepseek.com
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: amazee
+    model: deepseek/deepseek-v4.1-flash:free
