@@ -25,6 +25,14 @@
 - **门禁变化**：ENV-G1 `FAIL → PARTIAL`、ENV-G5 `BLOCKED → PARTIAL`、ENV-G6 `FAIL → PASS（2 保留）`；ENV-G2/G3 仍 `BLOCKED`，ENV-G8 仍 `NOT_AUTHORIZED`。
 - **可安全使用**：只读 Worker / 独立 Reviewer，无需任何系统变更。
 - **仍 BLOCKED**：可写 Worker 的「只写自己目录」（需管理员，见 `runtime-001/06_gate/RUNTIME-09_系统级变更审批清单.md`）。
+
+### 运行时整改第二阶段（V1.1 指令，2026-12-03 23:40）
+
+- **超时终止缺陷已修复**：弃用 `Process.Kill($true)`（PS 5.1 无此重载），改用 `taskkill /T /F /PID`。实测终止 4 个进程（含 3 个子进程），60 秒观察窗口 12 次采样无残留、无超时后写入。
+- **生命周期台账已整改**：改为事件溯源（执行器在事件发生时写 `lifecycle-events.jsonl`），`REVIEWING` 只能由真实 Reviewer 的 `started` 事件触发；`processId` / `startedUtc` / `endedUtc` 均为真实 DSH 进程证据；非法转换与重复登记一律拒绝并写 `VIOLATION_*` 审计行。
+- **R-AP-03（一次性 ACL）判定不可行**：`grantWrite` 需在同一次 `SetNamedSecurityInfoW` 中写 DACL **和 SACL（Low 完整性标签）**，而写/读 SACL 均需 `SeSecurityPrivilege`，当前账户没有（`Get-Acl -Audit` 与 `icacls /setintegritylevel` 均被拒）。即使一次性预置 ACL 也无法绕开运行时读 SACL。
+- **推荐路线 C：独立 Windows 标准账户 + 目录 DACL** —— 绕开完整性标签，无需常驻高权限进程，隔离强度更高。
+- **DATA_ROOT 预检通过但未创建**：目标 `F:\DSH\DSH-DATA` 不存在、F 盘可用 470.9 GB、无冲突、D 盘未使用。因权限路线未定，未创建目录（否则会继承 `Authenticated Users: Modify`，变成人尽可写的正式数据区）。
 - 本仓库内容仅为文本与治理记录，不含任何环境整改、插件安装或真实业务代码。
 
 > 三条工作线**互不背书**：V1.3.4 未冻结不阻塞环境调查；环境 ENV-G4 `PASS` 不放行真实业务写入；RUNTIME-001 的只读隔离 PASS 也不等于可写隔离成立。

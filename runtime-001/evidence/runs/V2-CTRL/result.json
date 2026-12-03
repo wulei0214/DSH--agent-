@@ -1,0 +1,44 @@
+﻿{
+    "taskId":  "V2-CTRL",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V2CTRL",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V2-CTRL\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "processId":  23896,
+    "parentProcessId":  28568,
+    "startedUtc":  "2026-12-03T15:08:31.8770913Z",
+    "endedUtc":  "2026-12-03T15:08:45.6656652Z",
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "taskkill":  null,
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "finalTextLen":  54,
+    "finalText":  "Created `v2ctrl.txt` containing `ok` and printed `OK`.",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V2CTRL\\v2ctrl.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V2-CTRL"
+}

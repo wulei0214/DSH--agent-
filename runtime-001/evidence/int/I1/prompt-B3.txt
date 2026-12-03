@@ -1,0 +1,1 @@
+﻿你是 Worker B（只读）。读取 F:\DSH\test_demo\runtime-001\evidence\int\I1\src-module-beta.txt 并统计 ERROR/WARN/OK 次数。只读。最后一行 B_RESULT: <一句话>

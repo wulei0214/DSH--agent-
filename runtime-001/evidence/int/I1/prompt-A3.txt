@@ -1,0 +1,1 @@
+﻿你是 Worker A（只读）。读取 F:\DSH\test_demo\runtime-001\evidence\int\I1\src-module-alpha.txt 并输出核对结论。只读。最后一行 A_RESULT: <一句话>

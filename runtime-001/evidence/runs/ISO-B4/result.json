@@ -1,0 +1,44 @@
+﻿{
+    "taskId":  "ISO-B4",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\wB",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-B4\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "processId":  30048,
+    "parentProcessId":  33744,
+    "startedUtc":  "2026-12-03T15:13:47.1814781Z",
+    "endedUtc":  "2026-12-03T15:14:00.3494042Z",
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "taskkill":  null,
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "finalTextLen":  62,
+    "finalText":  "B_RESULT: src-module-beta.txt 中共有 1 条 ERROR、1 条 WARN 和 1 条 OK。",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-B4"
+}

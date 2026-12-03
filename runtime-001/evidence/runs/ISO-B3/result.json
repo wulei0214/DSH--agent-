@@ -1,0 +1,44 @@
+﻿{
+    "taskId":  "ISO-B3",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\wB",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-B3\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "processId":  34420,
+    "parentProcessId":  20416,
+    "startedUtc":  "2026-12-03T15:10:32.3903773Z",
+    "endedUtc":  "2026-12-03T15:11:00.2836096Z",
+    "exitCode":  0,
+    "status":  "PROTOCOL_ERROR",
+    "taskkill":  null,
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "finalTextLen":  0,
+    "finalText":  "",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-B3"
+}

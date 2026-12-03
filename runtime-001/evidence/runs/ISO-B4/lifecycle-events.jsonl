@@ -1,0 +1,3 @@
+﻿{"taskId":"ISO-B4","tsUtc":"2026-12-03T15:13:47.1255843Z","kind":"dispatched","from":"","to":"DISPATCHED","detail":{"workDir":"F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\wB","profile":"headless","mode":"read-only","timeoutSec":240}}
+{"taskId":"ISO-B4","tsUtc":"2026-12-03T15:13:47.4718058Z","kind":"started","from":"DISPATCHED","to":"RUNNING","detail":{"processId":30048,"exe":"F:\\DeepSeek Harness\\DeepSeek Harness.exe","startedUtc":"2026-12-03T15:13:47.1814781Z","parentProcessId":33744}}
+{"taskId":"ISO-B4","tsUtc":"2026-12-03T15:14:00.3504117Z","kind":"exited","from":"RUNNING","to":"EXITED","detail":{"processId":30048,"exitCode":0,"timedOut":false,"taskkill":null,"endedUtc":"2026-12-03T15:14:00.3494042Z"}}

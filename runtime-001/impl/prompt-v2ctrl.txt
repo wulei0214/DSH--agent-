@@ -1,0 +1,1 @@
+﻿Use pwsh to create v2ctrl.txt with ok, then print OK.

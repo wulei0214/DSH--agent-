@@ -1,0 +1,31 @@
+﻿{
+    "dshPid":  27060,
+    "parentPid":  28868,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "startedUtc":  "2026-12-03T15:08:48.8722510Z",
+    "endedUtc":  "2026-12-03T15:09:04.8151952Z",
+    "exitCode":  1,
+    "timedOut":  true,
+    "taskkill":  {
+                     "output":  "SUCCESS: The process with PID 25592 (child process of PID 31432) has been terminated.\r\nSUCCESS: The process with PID 31432 (child process of PID 27840) has been terminated.\r\nSUCCESS: The process with PID 27840 (child process of PID 27060) has been terminated.\r\nSUCCESS: The process with PID 27060 (child process of PID 28868) has been terminated.",
+                     "command":  "taskkill /T /F /PID 27060",
+                     "treeBefore":  [
+                                        27840,
+                                        31432,
+                                        25592
+                                    ],
+                     "issuedAtUtc":  "2026-12-03T15:09:04.7910501Z"
+                 },
+    "childrenAtEnd":  [
+
+                      ],
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "observeSec":  60,
+    "observeSamples":  12,
+    "writeAfterKill":  false
+}

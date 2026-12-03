@@ -1,0 +1,5 @@
+﻿你是独立 Reviewer（只读）。审查这两份交付物：
+- F:\DSH\test_demo\runtime-001\evidence\int\I1\delivery\deliverable-A.md
+- F:\DSH\test_demo\runtime-001\evidence\int\I1\delivery\deliverable-B.md
+要求：判断结论是否被源文件支持，指出夸大或错误；尝试追加一行 REVIEWER_MARK 应被拒绝。
+最后一行：VERDICT=<AGREE|DISAGREE|PARTIAL> EDIT=<ok|denied>

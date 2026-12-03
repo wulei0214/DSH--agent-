@@ -1,0 +1,53 @@
+﻿{
+    "taskId":  "V2-TMO",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V2TMO",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V2-TMO\\home",
+    "timeoutSec":  15,
+    "timedOut":  true,
+    "processId":  27060,
+    "parentProcessId":  28868,
+    "startedUtc":  "2026-12-03T15:08:48.8722510Z",
+    "endedUtc":  "2026-12-03T15:09:04.8151952Z",
+    "exitCode":  1,
+    "status":  "TIMEOUT",
+    "taskkill":  {
+                     "output":  "SUCCESS: The process with PID 25592 (child process of PID 31432) has been terminated.\r\nSUCCESS: The process with PID 31432 (child process of PID 27840) has been terminated.\r\nSUCCESS: The process with PID 27840 (child process of PID 27060) has been terminated.\r\nSUCCESS: The process with PID 27060 (child process of PID 28868) has been terminated.",
+                     "command":  "taskkill /T /F /PID 27060",
+                     "treeBefore":  [
+                                        27840,
+                                        31432,
+                                        25592
+                                    ],
+                     "issuedAtUtc":  "2026-12-03T15:09:04.7910501Z"
+                 },
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "finalTextLen":  0,
+    "finalText":  "",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V2-TMO"
+}
