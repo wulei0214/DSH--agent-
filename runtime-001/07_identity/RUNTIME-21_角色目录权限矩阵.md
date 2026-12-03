@@ -15,7 +15,7 @@
 | 角色 | Windows 身份 | SID 类型 | 说明 |
 |---|---|---|---|
 | **Main** | `DESKTOP-V42JQB9\wu'lei`（当前用户，Administrators deny-only，Medium） | `S-1-5-21-…-1001` | 正式写入、归档、验收、权限管理 |
-| **Worker-A1…A4** | `DESKTOP-V42JQB9\dsh-worker-1` … `-4`（标准用户） | 各自独立 `S-1-5-21-…-10xx` | 槽位账户池，每槽位同时只跑一个任务 |
+| **Worker-1…2（首期）** | `DESKTOP-V42JQB9\dsh-worker-1`、`dsh-worker-2`（标准用户） | 各自独立 `S-1-5-21-…-10xx` | 槽位账户池，每槽位同时只跑一个任务。**`dsh-worker-3/4` 为未批准的扩容方案，不创建** |
 | **Reviewer** | `DESKTOP-V42JQB9\dsh-reviewer`（标准用户） | 独立 `S-1-5-21-…-10xx` | 只读审查 |
 | **其他普通用户** | 任意 AU 成员 | — | 必须**无**任何 DSH-DATA 写权限 |
 
@@ -23,11 +23,11 @@
 
 | 组 | 成员 | 用途 |
 |---|---|---|
-| **`DSH-ISOLATED`** | `dsh-worker-1…4` **+ `dsh-reviewer`** | **统一用于父目录与 DSH 安装目录的 Deny**——这是 R1 的核心修正：Worker 与 Reviewer 都必须被挡在 `F:\DSH` 与 `F:\DeepSeek Harness` 之外 |
-| **`DSH-WORKERS`** | 仅 `dsh-worker-1…4` | 仅用于 `worktrees\` 根目录的「遍历」授权与槽位区分 |
+| **`DSH-ISOLATED`** | 首期 `dsh-worker-1`、`dsh-worker-2` **+ `dsh-reviewer`** | **统一用于父目录与 DSH 安装目录的 Deny**——这是 R1 的核心修正：Worker 与 Reviewer 都必须被挡在 `F:\DSH` 与 `F:\DeepSeek Harness` 之外 |
+| **`DSH-WORKERS`** | 仅首期 `dsh-worker-1`、`dsh-worker-2` | 仅用于 `worktrees\` 根目录的「遍历」授权与槽位区分 |
 
 > **R1 修正说明**：原设计只有 `DSH-WORKERS` 且不含 Reviewer → Reviewer 能写 `F:\DSH` 与 DSH 安装目录，是**真实漏洞**。现改为双层组：
-> - `DSH-ISOLATED` = 所有受隔离身份（4 Worker + 1 Reviewer）→ 父目录/安装目录 Deny 的对象
+> - `DSH-ISOLATED` = 所有受隔离身份（**首期 2 Worker + 1 Reviewer；3/4 为未批准扩容**）→ 父目录/安装目录 Deny 的对象
 > - `DSH-WORKERS` = 仅 Worker → 工作区遍历与槽位授权
 >
 > Reviewer **不属于** `DSH-WORKERS`，因此不会被「槽位工作区」的授权连带。
@@ -42,7 +42,7 @@ F:\DSH\DSH-DATA\
 ├── evidence\      审查报告（reviews/）、复跑与拒绝证据（verify/）
 ├── worktrees\     每任务独立工作区 worktrees\<TASK-ID>\
 ├── logs\          会话事件流、进程树、Reviewer 原始返回
-├── tmp\           每槽位临时目录 tmp\worker-1…4\、tmp\reviewer\
+├── tmp\           每槽位临时目录 tmp\worker-1\、tmp\worker-2\、tmp\reviewer\
 └── cache\         只读共享缓存（Main 写）
 ```
 
@@ -250,7 +250,7 @@ P3（先建受保护 DSH-DATA 与六子目录）
 | 项 | 值 |
 |---|---|
 | 目标 | `F:\`（以及 `D:\`、`E:\` 固定盘根） |
-| 主体（SID） | `DSH-ISOLATED`（含 4 个 Worker ≠ `dsh-worker-1…4` **+ `dsh-reviewer`**） |
+| 主体（SID） | `DSH-ISOLATED`（首期 2 Worker + `dsh-reviewer`；3/4 未批准） |
 | 类型 | **Deny**（Deny 优先于同层 Allow） |
 | 权限掩码 | `WD,AD,D` = `FILE_WRITE_DATA(0x2)` \| `FILE_APPEND_DATA(0x4)` \| `DELETE(0x10000)` = `0x10006` |
 | **继承标志** | **`(OI)(CI)`——容器继承 + 对象继承，默认传播到子容器与子对象** |
@@ -602,7 +602,7 @@ Test-Path 'F:\DSH\DSH-DATA'          # 期望 False（首次实施）；若已�
 
 # 前置检查 2：确认隔离组与账户已按 A1 创建（需 A1 批准）
 Get-LocalGroup -Name 'DSH-ISOLATED','DSH-WORKERS'
-Get-LocalUser  -Name 'dsh-worker-1','dsh-worker-2','dsh-worker-3','dsh-worker-4','dsh-reviewer'
+Get-LocalUser  -Name 'dsh-worker-1','dsh-worker-2','dsh-reviewer'   # 首期 3 账户；3/4 未批准
 
 # 前置检查 3：确认当前 ACL 未含本方案之外的 Deny（避免踩到历史残留）
 foreach ($p in 'F:\','F:\DSH','F:\DeepSeek Harness') {

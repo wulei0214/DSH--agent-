@@ -40,12 +40,24 @@
 - **结论：路线 C 可行（FEASIBLE，含 3 个前置条件）**，不放弃。
 - **前置条件 1 — 必须改父目录 ACL**：`F:\` 根对 `Authenticated Users` 授予 `SDGXGWGR`（含 DELETE + GENERIC_WRITE）并向下继承，因此**任何新建标准账户自动获得 `F:\DSH` 全树 Modify**。最小改法是给 `F:\DSH` 加一条 `DSH-ISOLATED:(OI)(CI)(F)` Deny ACE（**A4 定稿：含读禁止**），**不需要管理员**（当前用户是属主，隐含 WRITE_DAC）。
 - **前置条件 2 — 必须同时封堵 DSH 安装目录**（本轮新发现）：`DeepSeek Harness.exe` 与 `app.asar` 对 AU 可写且无 deny ACE → Worker 可篡改 DSH，下次 Main 启动即以 Main 身份执行。这是真实的提权通道。
-- **前置条件 3 — 必须放弃单一 `dsh-worker` 账户**：同 SID 的进程在 DACL 看来无法区分，cwd / HOME / Session / 进程不同都不能替代独立安全身份。采用槽位账户池 `dsh-worker-1…4` + `dsh-reviewer`。
+- **前置条件 3 — 必须放弃单一 `dsh-worker` 账户**：同 SID 的进程在 DACL 看来无法区分，cwd / HOME / Session / 进程不同都不能替代独立安全身份。采用槽位账户池（**首期 `dsh-worker-1`、`dsh-worker-2` + `dsh-reviewer`，共 3 账户**；`-3/4` 为未批准的扩容方案）。
 - **模型选型**：模型 A（独立标准账户）+ Job Object 进程回收；AppContainer 虽可导出 API 且 Win11 22631 支持 LPAC，但 DSH（Electron + asar）能否在容器内运行**未验证**，列为备选。
 - **启动方式**：`CreateProcessWithLogonW`（advapi32 已导出），凭据用 `CredWrite`，不进命令行/环境变量/日志。
 - **确认已隔离**：`C:\Users\wu'lei` 及其 `.dsh`（含 `.credentials.yaml`、`sessions`）为 protected ACL，仅 SYSTEM/Administrators/本人可访问 → Worker 拿不到 Main 凭据。
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
+
+#### R3.1 定向纠错（2026-12-04 02:15，基线 `7e82894`）
+
+- **唯一入口**：`runtime-001/07_identity/RUNTIME-002-R3.1_最终报告.md`。
+- **C-08 掩码纠错**：`F:\DSH` 的 Deny 从误留的 `(OI)(CI)(W,D)` 改为 **`(OI)(CI)(F)`**（A4 禁读）。
+- **备份时序定稿**：备份根为 `F:\DSH\DSH-DATA\governance\acl-backup`；顺序为 **只读检查 → P3 原子创建 → 校验 → 保存快照 → P1/P2 → P4**。备份必须在 P3 之后（路径依赖）、P1 之前（状态未改）。
+- **首期账户规模统一**：`dsh-worker-1`、`dsh-worker-2`、`dsh-reviewer` **共 3 账户**，并发上限 2；`-3/4` 标为**未批准的扩容方案**。
+- **B-11 心跳伪造修复**：心跳从 `tmp\worker-N\`（Worker 可写）迁至 **`logs\heartbeat\`**（Worker 无任何权限、为 `PROTECTED_DACL`），只由 Main 写，新增 T-HB-01~06。
+- **P-B 实测升级**：`IsProcessInJob(wmi_child) = False` → WMI 进程**不在** Main 的 Job 中。双向含义：看门狗在 Main 强杀后可存活（有利）；Worker 用 WMI 也能逃出 Job（**B-9 确认为真实缺口**）。
+- **机制定稿**：看门狗**自建 Job**（机制③），Worker 必须 `CREATE_SUSPENDED` 启动 → assign → resume。
+- **一致性核验**：`Test-R3Conformance.ps1` 从 21 项扩到 **39 项**，39/39 PASS。
+- **状态**：DESIGN_ACCEPTED_FOR_APPROVAL = YES / TEST_PLAN_COMPLETE = YES / CODE_FIXES_VERIFIED = YES / **ENVIRONMENT_VERIFIED = NO** / **IMPLEMENTATION_AUTHORIZED = NO** / **INDEPENDENT_SEMANTIC_REVIEW = BLOCKED（provider + 读取隔离双重阻塞）**。
 
 #### R3 定向收敛（2026-12-04 01:10，基线 `273fade`）
 
@@ -74,7 +86,7 @@
 
 #### R1 定向修订（2026-12-03 23:50，基线 `b4e4114`）
 
-- **Reviewer 保护补齐**：新增 `DSH-ISOLATED` 组（4 Worker **+ Reviewer**），父目录/安装目录/盘符根的 Deny 对象改为该组。原设计 Reviewer 不在任何 Deny 组内 → 可写 `F:\DSH` 与 `F:\DeepSeek Harness`，属真实漏洞。
+- **Reviewer 保护补齐**：新增 `DSH-ISOLATED` 组（Worker **+ Reviewer**），父目录/安装目录/盘符根的 Deny 对象改为该组（首期 2 Worker + 1 Reviewer）。原设计 Reviewer 不在任何 Deny 组内 → 可写 `F:\DSH` 与 `F:\DeepSeek Harness`，属真实漏洞。
 - **盘符根处理**：实测 `F:\`、`D:\`、`E:\` 三根 AU 掩码均为 `0x1301bf`（含 `FILE_WRITE_DATA`/`FILE_APPEND_DATA`/`DELETE`）。方案 P4（**R3 定稿**）：`DSH-ISOLATED:(OI)(CI)(WD,AD,D)`（**必须带继承**；无继承挡不住删子对象），`F:\` 需管理员。
 - **DATA_ROOT 原子创建**：改用 `Directory.CreateDirectory(path, DirectorySecurity)`，**已实测** `protected=True`、AU ACE 数 0，消除「先建后改」的继承窗口。
 - **槽位复用隔离**：槽位锁（`CreateNew` 互斥）+ 每任务独立 `DSH_HOME` + 任务结束清空 `tmp\worker-N\home`/`temp`，四项可验证释放条件。
@@ -221,7 +233,11 @@
 - **崩溃回收设计**：`runtime-001/07_identity/RUNTIME-30_Worker生命周期保护与崩溃回收设计.md`
 - **旧结论冲突扫描**：`runtime-001/07_identity/RUNTIME-31_旧结论冲突扫描报告.md`
 - **R3 独立审查**：`runtime-001/07_identity/RUNTIME-32_R3独立审查报告.md`
-- **一致性核验脚本**：`runtime-001/impl/Test-R3Conformance.ps1`
+- **一致性核验脚本**：`runtime-001/impl/Test-R3Conformance.ps1`（39 项）
+- **R3.1 唯一入口**：`runtime-001/07_identity/RUNTIME-002-R3.1_最终报告.md`
+- **R3.1 缺陷修复**：`runtime-001/07_identity/RUNTIME-33_R3.1缺陷修复报告.md`
+- **A1–A8 唯一裁定表**：`runtime-001/07_identity/RUNTIME-34_A1-A8唯一裁定表.md`
+- **B-1~B-13 风险清单**：`runtime-001/07_identity/RUNTIME-35_风险清单B-1至B-13.md`
 - 整改技术方案：`runtime-001/00_baseline/RUNTIME-00_整改技术方案.md`
 - 权限隔离验证：`runtime-001/01_isolation/RUNTIME-01_权限隔离实现与验证.md`
 - 独立 Reviewer：`runtime-001/02_reviewer/RUNTIME-02_独立Reviewer通道.md`

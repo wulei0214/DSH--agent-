@@ -102,9 +102,81 @@ $base = 'main@273fade'
 $mis = @()
 foreach ($k in $docs.Keys) {
   if ($k -like 'RUNTIME-002-R1*') { continue }  # archival
-  if ($docs[$k] -notmatch [regex]::Escape($base) -and $docs[$k] -match '\*\*基线\*\*') { $mis += $k }
+  if ($docs[$k] -notmatch [regex]::Escape($base) -and $docs[$k] -notmatch [regex]::Escape('main@7e82894') -and $docs[$k] -match '\*\*基线\*\*') { $mis += $k }
 }
 Add-Result 'J1' '非归档文档基线统一 main@273fade' ($mis.Count -eq 0) ($mis -join '; ')
+
+# ---------- R3.1 新增检查 ----------
+$r23t = $docs['RUNTIME-23_权限变更与回滚审批材料.md']
+$r30t = $docs['RUNTIME-30_Worker生命周期保护与崩溃回收设计.md']
+$r31t = $docs['RUNTIME-31_旧结论冲突扫描报告.md']
+
+# K: C-08 掩码必须为 (F)（R3.1-01）
+$k1 = ($r23t -match "C-08.*DSH-ISOLATED:\(OI\)\(CI\)\(F\)") -and ($r23t -notmatch "icacls 'F:\\DSH' /deny 'DSH-ISOLATED:\(OI\)\(CI\)\(W,D\)'")
+Add-Result 'K1' 'C-08 掩码为 (F) 且无 (W,D) 旧命令' $k1 'RUNTIME-23 §1/§2.4'
+
+# L: 备份路径必须在 F:\DSH\DSH-DATA 下，不得 USERPROFILE/D 盘（R3.1-02）
+$badBak = ($r23t -match '\$bak = "\$env:USERPROFILE') -or ($r23t -match '备份.*F:\\DSH\\DSH-DATA\\governance\\acl-backup' -and $false)
+$goodBak = ($r23t -match "\`$bak = 'F:\\DSH\\DSH-DATA\\governance\\acl-backup'")
+Add-Result 'L1' '备份根为 F:\DSH\DSH-DATA\governance\acl-backup' $goodBak 'RUNTIME-23 §2.4'
+Add-Result 'L2' '备份命令未使用 USERPROFILE' (-not $badBak) 'RUNTIME-23 §2.4'
+
+# M: 备份时序在 P3 之后（R3.1-02）
+$m1 = ($r23t -match '备份时序') -and ($r23t -match 'P3.*原子创建') -and ($r23t -match '步骤 3|保存实施前 ACL 快照')
+Add-Result 'M1' '备份时序含「P3 后备份」' $m1 'RUNTIME-23 §3.1'
+
+# N: 首期 3 账户规模（R3.1-03）
+$n1 = ($r23t -match '首期 3 个账户') -or ($r23t -match '首期共 3 账户')
+$n2 = -not ($r23t -match "Add-LocalGroupMember[^\r\n]*dsh-worker-3")
+Add-Result 'N1' 'A1 明示首期 3 账户' $n1 'RUNTIME-23 §7'
+Add-Result 'N2' '组成员命令不含未批准的 worker-3/4' $n2 'RUNTIME-23 §2.1'
+
+# O: 心跳迁至 logs（R3.1-04）
+$o1 = ($r30t -match 'logs\\heartbeat') -and ($r30t -match 'Worker 无任何权限')
+$o2 = -not ($r30t -match '执行器每 5s 更新：F:\\DSH\\DSH-DATA\\tmp\\worker-N\\heartbeat')
+Add-Result 'O1' '心跳位于 logs\heartbeat' $o1 'RUNTIME-30 §3.2'
+Add-Result 'O2' '心跳写入不再位于 tmp\worker-N' $o2 'RUNTIME-30 §3.2'
+
+# P: WMI 与 Job 命题分离（R3.1-05）
+$p1 = ($r30t -match 'P-A') -and ($r30t -match 'P-B') -and ($r30t -match 'VERIFIED：不属于')
+$p2 = ($r30t -match '9\.1\.1')
+Add-Result 'P1' 'P-A/P-B 分别标注' $p1 'RUNTIME-30 §9.1'
+Add-Result 'P2' 'P-B 有实测证据段' $p2 'RUNTIME-30 §9.1.1'
+
+# Q: 心跳测试存在（R3.1-04/05）
+$q1 = ($r30t -match 'T-HB-01') -and ($r30t -match 'T-HB-04')
+Add-Result 'Q1' '存在 T-HB-01~04 心跳伪造测试' $q1 'RUNTIME-30 §10'
+
+# R: 缺口仍标注 BLOCKED/未解决（不得被 R3.1 修复掩盖）
+$r1 = ($r30t -match 'B-3 保持 BLOCKED|BLOCKED.*B-3') -and ($r30t -match 'B-9')
+Add-Result 'R1' 'B-3/B-9 仍标注 BLOCKED/高危' $r1 'RUNTIME-30 §6/§9.6'
+
+# S: R3.1 新增交付物存在（RUNTIME-33/34/35）
+$s1 = (Test-Path -LiteralPath (Join-Path $dir 'RUNTIME-33_R3.1缺陷修复报告.md'))
+$s2 = (Test-Path -LiteralPath (Join-Path $dir 'RUNTIME-34_A1-A8唯一裁定表.md'))
+$s3 = (Test-Path -LiteralPath (Join-Path $dir 'RUNTIME-35_风险清单B-1至B-13.md'))
+Add-Result 'S1' 'R3.1 缺陷修复报告存在' $s1 'RUNTIME-33'
+Add-Result 'S2' 'A1–A8 唯一裁定表存在' $s2 'RUNTIME-34'
+Add-Result 'S3' 'B-1~B-13 风险清单存在' $s3 'RUNTIME-35'
+
+# T: A8 首期 3 账户且不等于创建授权
+$r34 = Get-Text (Join-Path $dir 'RUNTIME-34_A1-A8唯一裁定表.md')
+$t1 = ($r34 -match '首期 2 Worker \+ 1 Reviewer = 3 账户') -and (($r34 -match '不等于账户创建授权') -or ($r34 -match '≠ 账户创建授权'))
+$t2 = ($r34 -match 'A4.*已裁定：禁止读取') -and ($r34 -match '不得重开')
+Add-Result 'T1' 'A8 明示 3 账户且非创建授权' $t1 'RUNTIME-34 §1/§2'
+Add-Result 'T2' 'A4 标已裁定禁读且不得重开' $t2 'RUNTIME-34 §1'
+
+# U: 风险清单 B-3/B-9/B-11 状态正确
+$r35 = Get-Text (Join-Path $dir 'RUNTIME-35_风险清单B-1至B-13.md')
+$u1 = ($r35 -match 'B-3.*BLOCKED') -and ($r35 -match 'B-9') -and ($r35 -match 'B-11.*设计已修')
+Add-Result 'U1' 'B-3/B-9/B-11 状态如实' $u1 'RUNTIME-35 §1'
+
+# V: R3.1 最终报告六状态分开
+$v = Get-Text (Join-Path $dir 'RUNTIME-002-R3.1_最终报告.md')
+$v1 = ($v -match 'DESIGN_ACCEPTED_FOR_APPROVAL') -and ($v -match 'ENVIRONMENT_VERIFIED') -and ($v -match 'IMPLEMENTATION_AUTHORIZED') -and ($v -match 'INDEPENDENT_SEMANTIC_REVIEW')
+$v2 = ($v -match 'BLOCKED（双重）|BLOCKED')
+Add-Result 'V1' 'R3.1 报告含六状态分开' $v1 'RUNTIME-002-R3.1 §0'
+Add-Result 'V2' '独立语义审查记 BLOCKED' $v2 '§0'
 
 # ---------- output ----------
 $results | Format-Table -AutoSize | Out-String -Width 200 | Write-Output

@@ -168,7 +168,7 @@ escaped_main_tree= True
 | A5 | `F:\` 根 Deny | **暂缓** |
 | A6 | `D:\`/`E:\` 根 Deny | **暂缓** |
 | A7 | Worker 凭据 | **暂缓** |
-| A8 | Profile 占用 | **原则接受**（最小槽位 2 + 1 reviewer；污染控制见 RUNTIME-21 §10） |
+| A8 | Profile 占用 | **原则接受：首期 2 Worker + 1 Reviewer（3 账户）**；污染控制见 RUNTIME-21 §10。**不等于账户创建授权** |
 
 ---
 

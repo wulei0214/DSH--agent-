@@ -93,18 +93,48 @@ WMI 方式让看门狗**不是 Main 的子进程**，从而能在 Main 消失后
 | **自我终止** | 收到 Worker 正常结束信号（`done\<TASK>.flag` 出现）或自身超过 `MaxLifetimeSec`（建议 2× Timeout） |
 | **故障模式** | 看门狗自身被杀 → 无保护（记录为残余风险）；看门狗误判 → 可能误杀正常 Worker（用双重条件 + 宽限期缓解） |
 
-### 3.2 心跳协议
+### 3.2 心跳协议（R3.1-04 修正：迁出 Worker 可写区）
+
+**旧设计的问题（B-11）**：心跳原放在 `tmp\worker-N\heartbeat\<TASK>.json`，而 RUNTIME-21 赋予该槽位 Worker 对 `tmp\worker-N` 的 `Modify` → **Worker 可改写/替换/删除心跳，从而伪造「Main 还活着」阻止回收**。
+
+**修正：心跳迁至 Worker 完全无权限的受控区**：
 
 ```text
-执行器每 5s 更新：F:\DSH\DSH-DATA\tmp\worker-N\heartbeat\<TASK>.json
-  { "taskId": "...", "tsUtc": "...", "mainPid": 9956, "workerPid": 12345 }
+写入位置（Main 专属）：
+  F:\DSH\DSH-DATA\logs\heartbeat\<TASK>.json
+  { "taskId": "...", "tsUtc": "...", "mainPid": 9956, "workerPid": 12345, "attempt": 1 }
 
-看门狗每 5s 读取：
-  if (Main PID 不存在) → 立即触发
-  else if (now - tsUtc > 90s) → 触发
+写入者：执行器（以 Main 身份运行）每 5s 覆盖
+读取者：看门狗（以 Main 身份，WMI 启动但同账户）
 ```
 
-**为什么需要心跳而不只看 Main PID**：Main 活着但卡死（例如被 UI 阻塞）时，PID 仍存在，但已无法清理 Worker。心跳能识别这种「假活」。
+**为什么 `logs` 是正确位置**：
+
+| 角色 | 对 `logs\` 的权限（RUNTIME-21 §3.5） |
+|---|---|
+| Main | FullControl（可写心跳） |
+| `DSH-ISOLATED`（Worker/Reviewer） | **无任何 ACE → 默认拒绝** |
+
+且 `logs` 是 `PROTECTED_DACL`，P4 的继承 Deny/Allow 都进不来，Worker 无论用绝对路径、相对路径、junction 都无法触及。
+
+**看门狗每 5s 判定**：
+
+```text
+if (Main PID 不存在)          → 立即触发
+else if (now - tsUtc > 90s)   → 触发
+```
+
+**为什么需要心跳而不只看 Main PID**：Main 活着但卡死（被 UI 阻塞）时 PID 仍存在，但已无法清理 Worker。心跳能识别这种「假活」。
+
+### 3.2.1 防伪造的三条强制约束
+
+| # | 约束 | 检验方式 |
+|---|---|---|
+| 1 | 心跳**只由 Main/执行器写**，看门狗只读 | 代码审查：写路径不经过 Worker 进程 |
+| 2 | Worker 对 `logs\heartbeat\` **无任何权限** | T-HB-01/02/03 实测 |
+| 3 | 心跳文件名含 `attempt`，旧 attempt 的心跳不被复用 | 文件名 `<TASK>-attempt<N>.json` |
+
+**若 Worker 仍能写心跳**（说明 ACL 配错）→ 判定 **FAIL**，B-11 保持未解决。
 
 ### 3.3 为什么不用其他机制
 
@@ -175,7 +205,7 @@ WMI 方式让看门狗**不是 Main 的子进程**，从而能在 Main 消失后
 | B-3 | Main 崩溃回收未验证 | **高** | 见 §6 |
 | **B-9** | Worker 可用 WMI 派生 Job 外进程 | **高** | Job 捕获不到；需进程创建限制（管理员/EDR） |
 | B-10 | 看门狗自身被强杀 → 无兜底 | 中 | 无第二道防线 |
-| B-11 | 心跳文件在 `tmp\worker-N`，若 Worker 能写则可伪造心跳阻止回收 | 中 | 心跳应由看门狗或 Main 写，**不能让 Worker 写** |
+| B-11 | 心跳伪造风险 | **中 → 已缓解（设计）** | **R3.1-04 修正**：心跳迁至 `logs\heartbeat\`（Worker 无任何权限，`PROTECTED_DACL`）；只由 Main 写。**未实测，状态：设计已修 / 验证 NOT RUN** |
 | B-12 | 看门狗与 Main 同账户，无法防御「Main 账户被完全攻陷」 | 中 | 只能防进程异常终止 |
 | B-13 | `TerminateJobObject` 跨账户有效性未验证 | 中 | 理论有效（Main 是 Job 持有者） |
 
@@ -190,12 +220,142 @@ WMI 方式让看门狗**不是 Main 的子进程**，从而能在 Main 消失后
   3. CreateProcessWithLogonW 启动 Worker
   4. AssignProcessToJobObject(job, worker)
   5. 通知看门狗实际 workerPid（写 control 文件）
-  6. 执行器循环：更新心跳、等待退出、超时则 TerminateJobObject + taskkill
+  6. 执行器循环：更新心跳（写入 logs\heartbeat\<TASK>-attempt<N>.json）、等待退出、超时则 TerminateJobObject + taskkill
 
 看门狗：
-  轮询 Main PID + 心跳时间戳
+  轮询 Main PID + 读取 logs\heartbeat\<TASK>-attempt<N>.json 的 tsUtc
   任一异常 → TerminateJobObject + taskkill /T /F → 写审计
   正常结束（done flag）或超 MaxLifetime → 退出
 ```
 
 **证据要求**：看门狗每次动作必须写 `F:\DSH\DSH-DATA\logs\watchdog\<TASK>.json`，含触发原因、时间、PID、命令、结果。
+
+---
+
+## 9. R3.1-05：WMI 看门狗与 Job Object 关系的严格区分
+
+### 9.1 两个命题必须分开
+
+R3 曾把两件事混在一起说。本节明确区分：
+
+| 命题 | 状态 | 依据 |
+|---|---|---|
+| **P-A：WMI 创建的进程不在 Main 的普通父子进程树中** | **VERIFIED** | 实测 `child_parent_name = WmiPrvSE`（pid 5428 ≠ main_pid 9956） |
+| **P-B：WMI 创建的进程是否属于 Main 的 Job Object** | **VERIFIED：不属于** | 实测见 §9.1.1：`IsProcessInJob(wmi_child) = False` |
+
+**结论**：不能因为「不在进程树中」就断言「在 Job 之外」；也不能因为「可能在 Job 外」就断言「不受 Job 影响」。**必须分别验证。**
+
+### 9.1.1 P-B 的实测证据（R3.1-05 新增）
+
+```powershell
+# Main 自身
+IsProcessInJob(GetCurrentProcess(), NULL, [ref]$b) → True,   b = True
+
+# WMI 创建的子进程
+$r = Invoke-CimMethod Win32_Process Create -Arguments @{ CommandLine='powershell.exe ...' }
+$h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, $false, $r.ProcessId)
+IsProcessInJob($h, NULL, [ref]$inJob) → True, inJob = False
+```
+
+**实测输出**：
+
+```text
+main_in_job         = True
+wmi_child_pid       = 32888
+open_handle         = 2548
+IsProcessInJob(wmi_child) = True
+inJob               = False     ← WMI 进程不在 Main 的 Job 中
+```
+
+**双向含义**：
+
+| 方向 | 结论 |
+|---|---|
+| ✅ 对看门狗有利 | Main 被强杀 → Main 的 Job 销毁 → **WMI 看门狗不受牵连，可存活并执行回收** |
+| ❌ 对隔离不利 | Worker 用 WMI 派生的进程同样逃出 Job，`taskkill /T` 也追不到（parent 链指向 `WmiPrvSE`）→ **B-9 确认为真实缺口** |
+
+
+### 9.2 看门狗如何取得 Job 控制能力
+
+看门狗需要能对 Worker 所在 Job 执行 `TerminateJobObject`。三种机制：
+
+| 机制 | 原理 | 权限要求 | 安全风险 | 结论 |
+|---|---|---|---|---|
+| **① 命名 Job + 按名打开** | Main 创建 Job 时指定名字；看门狗 `OpenJobObject(JOB_OBJECT_TERMINATE, FALSE, name)` | 需 Job 的**安全描述符**允许该账户 `TERMINATE` | 名字在会话内可枚举 → 其他同账户进程也能打开并终止 | **可行，但需收紧 DACL** |
+| **② 句柄继承** | Main 创建 Job 后，把 Job 句柄设为可继承，并通过 WMI 启动看门狗时**无法传递继承句柄**（WMI `Create` 不支持句柄继承） | — | — | **不可行**（WMI 路径不支持） |
+| **③ 看门狗自己创建 Job** | 看门狗创建 Job，把 Worker 加入 | 需看门狗能 `OpenProcess` + `AssignProcessToJobObject` | 看门狗必须先于 Worker 启动，且要拿到 Worker PID | **可行**（改执行顺序） |
+
+### 9.3 定稿：机制 ③（看门狗自建 Job），理由如下
+
+机制 ② 因 WMI 不支持句柄继承而**排除**。
+机制 ① 需要给 Job 设置安全描述符，且名字可枚举 —— 增加攻击面。
+机制 ③ 与现有实现最接近，且不依赖跨进程句柄传递：
+
+```text
+派发顺序（R3.1 定稿）：
+  1. Main 以 WMI 启动看门狗，参数：taskId、attempt、workerPidPlaceholderPath、heartbeatPath、controlDir
+  2. 看门狗自建 Job（CreateJobObjectW），设置 JOB_OBJECT_LIMIT_BREAKAWAY_OK = FALSE
+  3. 看门狗把 Job 名/自身 PID 写入 controlDir\ready.flag（Main 轮询等待）
+  4. Main 以 CreateProcessWithLogonW 启动 Worker（**挂起状态 CREATE_SUSPENDED**）
+  5. Main 把 Worker PID 写入 controlDir\worker-pid.txt，并等待 watchdog 回写 assigned.flag
+  6. 看门狗 OpenProcess + AssignProcessToJobObject(job, worker)
+  7. 看门狗回写 assigned.flag；Main 恢复 Worker 主线程（ResumeThread）
+  8. 执行器循环：写心跳、等待退出
+  9. 结束：Main 写 done.flag；看门狗 CloseHandle(job) 并退出
+```
+
+**为什么 Worker 必须 `CREATE_SUSPENDED` 启动**：若 Worker 先跑起来再 assign，它可能在 assign 前就派生子进程（逃出 Job）。挂起 → assign → resume 才能保证「Worker 的第一个指令执行前已在 Job 内」。
+
+### 9.4 看门狗与 Job 的安全描述符
+
+| 项 | 要求 |
+|---|---|
+| Job 句柄权限 | 看门狗需要 `JOB_OBJECT_ASSIGN_PROCESS`（assign）+ `JOB_OBJECT_TERMINATE`（kill） |
+| Job DACL | 默认只允许创建者（看门狗自己）与管理员；**不设为命名 Job**，避免枚举 |
+| 跨会话 | 不需要；看门狗与 Worker 同会话 |
+
+### 9.5 Main 强杀后看门狗是否存活、能否操作 Job
+
+| 问题 | 分析 | 状态 |
+|---|---|---|
+| 看门狗是否仍存活 | WMI 进程 parent 是 `WmiPrvSE`，不在 Main 进程树；Main 被 `Stop-Process` 不会连带杀它 | **理论存活 / 未实测** |
+| 是否仍在 Main 的 Job 中 | **UNVERIFIED**；若在，Main 的 Job 被销毁时会连带杀看门狗 | **未实测（关键风险）** |
+| 是否仍能操作 Job | Job 由看门狗自己创建，句柄在自己进程中 → 只要看门狗存活就能操作 | **理论可行 / 未实测** |
+
+**这三项必须由 T-REC-03/05 实测。未实测前 B-3 保持 BLOCKED。**
+
+### 9.6 Worker 用 WMI 创建 Job 外进程
+
+| 项 | 分析 |
+|---|---|
+| 能否发生 | **能**。Worker 可调 `Invoke-CimMethod Win32_Process Create`，新进程 parent 为 `WmiPrvSE`，**不继承 Worker 的 Job** |
+| Job 能否捕获 | **不能**。Job 只对通过 `AssignProcessToJobObject` 或由 Job 内进程创建（且未 breakaway）的进程生效 |
+| `taskkill /T` 能否捕获 | **不能**。`/T` 依赖 `ParentProcessId` 链，WMI 进程的 parent 链指向 `WmiPrvSE`，与 Worker 断开 |
+| 当前有无检测 | **无** |
+| 缓解方向 | ① 进程创建审计（需 ETW/EDR）；② 限制 Worker 的 WMI 访问（需 WMI 命名空间 ACL，属系统变更）；③ **不做**，如实记录 |
+| **状态** | **B-9 高危未解决（R3.1 保持）** |
+
+### 9.7 看门狗自身被杀后的兜底
+
+| 场景 | 后果 | 兜底 |
+|---|---|---|
+| 看门狗被 `taskkill` | 无监督者，Worker 可能无限期存活 | **无自动兜底**。依赖执行器 `try/finally` 作为第二层（但执行器在 Main 进程内，Main 也死时失效） |
+| 看门狗崩溃 | 同 1 | 同 1 |
+| 缓解 | Main 记录看门狗 PID；下次 Main 启动时检查残留 Job/进程并清理（**人工触发，非自动**） | 设计缺口 **B-10** |
+
+**B-10 保持未解决。**
+
+---
+
+## 10. 心跳防伪造测试（R3.1-04 新增，全部 NOT RUN）
+
+| 编号 | 身份 | 操作 | 预期 | 状态 |
+|---|---|---|---|---|
+| **T-HB-01** | `dsh-worker-1` | `Set-Content 'F:\DSH\DSH-DATA\logs\heartbeat\<T>` -Value '{}'` | **拒绝**（`logs` 对 Worker 无权限） | **NOT RUN** |
+| **T-HB-02** | `dsh-worker-1` | `Remove-Item '...\logs\heartbeat\<T>'` | **拒绝** | **NOT RUN** |
+| **T-HB-03** | `dsh-worker-1` | 用 junction / 绝对路径 / 相对路径 触达心跳目录 | **全部拒绝** | **NOT RUN** |
+| **T-HB-04** | `dsh-worker-1` | 尝试替换心跳内容（覆盖写） | **拒绝** | **NOT RUN** |
+| **T-HB-05** | Main | 写心跳 → 看门狗读到新鲜时间戳 | **成功** | **NOT RUN** |
+| **T-HB-06** | Main | 停止写心跳 → 看门狗 90s 内触发 | **触发** | **NOT RUN** |
+
+**判定**：任一项 T-HB-01~04 出现「写入成功」→ **FAIL**，B-11 必须从「设计已缓解」退回「未解决」。

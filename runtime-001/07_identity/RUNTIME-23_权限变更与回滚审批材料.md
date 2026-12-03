@@ -15,14 +15,14 @@
 |---|---|---|---|---|---|---|
 | **C-01** | 创建本地组 `DSH-ISOLATED` | 本机 | 管理员 | 新组 | 删组 | 低 |
 | **C-02** | 创建本地组 `DSH-WORKERS` | 本机 | 管理员 | 新组 | 删组 | 低 |
-| **C-03** | 创建 4 个标准账户 `dsh-worker-1…4` | 本机 | 管理员 | 每账户建 `C:\Users\dsh-worker-N` | 停用/删除 | 低-中 |
+| **C-03** | 创建 **2 个**标准账户 `dsh-worker-1`、`dsh-worker-2` | 本机 | 管理员 | 每账户建 `C:\Users\dsh-worker-N` | 停用/删除 | 低-中 |
 | **C-04** | 创建 1 个标准账户 `dsh-reviewer` | 本机 | 管理员 | 同上 | 停用/删除 | 低 |
-| **C-05** | `dsh-worker-1…4` 加入 `DSH-ISOLATED` **和** `DSH-WORKERS` | 本机 | 管理员 | — | 移出组 | 低 |
+| **C-05** | `dsh-worker-1`、`dsh-worker-2` 加入 `DSH-ISOLATED` **和** `DSH-WORKERS` | 本机 | 管理员 | — | 移出组 | 低 |
 | **C-06** | **`dsh-reviewer` 加入 `DSH-ISOLATED`（不加入 `DSH-WORKERS`）** | 本机 | 管理员 | — | 移出组 | 低 |
 | **C-07** | **原子创建** `F:\DSH\DSH-DATA` + 六目录（创建即带受保护 DACL） | F 盘 | 属主（**不需管理员**） | 仅 DSH 数据 | 删目录 | 中 |
-| **C-08** | `F:\DSH` 追加 Deny `DSH-ISOLATED:(OI)(CI)(W,D)` | `F:\DSH` | 属主（不需管理员） | Worker+Reviewer | 删 ACE | 中 |
+| **C-08** | `F:\DSH` 追加 Deny `DSH-ISOLATED:(OI)(CI)(F)`（**含读禁止**，A4） | `F:\DSH` | 属主（不需管理员） | Worker+Reviewer | 删 ACE | 中 |
 | **C-09** | `F:\DeepSeek Harness` 追加 Deny `DSH-ISOLATED:(OI)(CI)(W,D)` | DSH 安装目录 | 属主（不需管理员） | Worker+Reviewer | 删 ACE | **中**：配错导致 Worker 无法启动 DSH |
-| **C-10** | 建凭据（`CredWrite`，5 条） | 凭据管理器 | 当前用户 | 本人凭据库 | `CredDelete` | 低-中 |
+| **C-10** | 建凭据（`CredWrite`，**3 条**） | 凭据管理器 | 当前用户 | 本人凭据库 | `CredDelete` | 低-中 |
 | **C-11** | `F:\` 根 Deny `DSH-ISOLATED:(OI)(CI)(WD,AD,D)`（**必须带继承**） | F 盘根 | **管理员**（属主是 SYSTEM） | 仅 DSH-ISOLATED | 删 ACE | 中-高 |
 | **C-12** | `D:\`、`E:\` 根同类 Deny（可选） | D/E 盘根 | **管理员** | 仅 DSH-ISOLATED | 删 ACE | 中 |
 
@@ -43,8 +43,8 @@ New-LocalGroup -Name 'DSH-ISOLATED' -Description 'All isolated DSH identities (w
 New-LocalGroup -Name 'DSH-WORKERS'  -Description 'DSH worker slots only'
 
 # Worker 同时进两个组
-Add-LocalGroupMember -Group 'DSH-ISOLATED' -Member 'dsh-worker-1','dsh-worker-2','dsh-worker-3','dsh-worker-4'
-Add-LocalGroupMember -Group 'DSH-WORKERS'  -Member 'dsh-worker-1','dsh-worker-2','dsh-worker-3','dsh-worker-4'
+Add-LocalGroupMember -Group 'DSH-ISOLATED' -Member 'dsh-worker-1','dsh-worker-2'   # 首期 2 槽位；3/4 为未批准的扩容方案
+Add-LocalGroupMember -Group 'DSH-WORKERS'  -Member 'dsh-worker-1','dsh-worker-2'
 
 # Reviewer 只进 ISOLATED，不进 WORKERS
 Add-LocalGroupMember -Group 'DSH-ISOLATED' -Member 'dsh-reviewer'
@@ -68,7 +68,7 @@ $pw = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 32 | ForEach-Object
 $sec = ConvertTo-SecureString $pw -AsPlainText -Force
 New-LocalUser -Name 'dsh-worker-1' -Password $sec -PasswordNeverExpires `
   -UserMayNotChangePassword -Description 'DSH worker slot 1'
-# 依次创建 dsh-worker-2..4、dsh-reviewer
+# 再创建 dsh-worker-2、dsh-reviewer（首期共 3 账户；dsh-worker-3/4 未批准、未实施）
 
 # 回滚
 Disable-LocalUser -Name 'dsh-worker-1'     # 先禁用
@@ -81,10 +81,10 @@ Remove-LocalUser  -Name 'dsh-worker-1'     # 确认无用后删除
 |---|---|
 | `C:\Users\dsh-worker-N` | 首次登录自动创建，约 100–300 MB/账户 |
 | 用户配置文件服务启动 | 需要 `User Profile Service`（默认已运行） |
-| 5 个账户磁盘占用 | 约 0.5–1.5 GB |
+| **3 个账户**磁盘占用（首期） | 约 **0.3–0.9 GB**；4 槽位扩容方案为 0.5–1.5 GB（未批准） |
 | 登录审计 | 每次 Worker 启动在安全日志留下 4624 事件 |
 
-**替代（若不愿建 5 个账户）**：只建 2 个 worker + 1 个 reviewer，并发上限降为 2。**可协商。**
+**首期定稿（A8 原则接受）**：`dsh-worker-1`、`dsh-worker-2`、`dsh-reviewer` 共 **3 个账户**，并发 Worker 上限 **2**。`dsh-worker-3/4` 为**未来扩容方案**，未批准、未实施。
 
 ### 2.3 C-07：DATA_ROOT 原子创建（R1 修正，替代原「先建后改」）
 
@@ -139,23 +139,44 @@ foreach($d in 'governance','evidence','worktrees','logs','tmp','cache'){
 ```
 
 ### 2.4 C-08/C-09：父目录 Deny（对象改为 `DSH-ISOLATED`）
+> **前置强制（R3.1-02）**：本节备份与变更必须在 **C-07（P3）完成并通过校验之后** 执行。
+> 理由：备份路径 `F:\DSH\DSH-DATA\governance\acl-backup` 由 P3 原子创建，P3 之前不存在；
+> 而 P1/P2 之前 `F:\DSH`、`F:\DeepSeek Harness` 的 ACL **尚未被修改**，此时备份的正是「实施前状态」，语义正确。
+> **禁止**把备份写到 `%USERPROFILE%`、`C:\` 或 `D:\`——违反「DSH 数据固定在 `F:\DSH`」与「禁止 D 盘」。
 
 ```powershell
-# 备份（必须第一步）
-$bak = "$env:USERPROFILE\dsh-acl-backup"
+# ── A. 确认 P3 已完成且受保护 ──
+$bak = 'F:\DSH\DSH-DATA\governance\acl-backup'
+if (-not (Test-Path -LiteralPath 'F:\DSH\DSH-DATA')) { throw 'P3 未完成：DATA_ROOT 不存在，停止' }
+if (-not (Get-Acl 'F:\DSH\DSH-DATA').AreAccessRulesProtected) { throw 'P3 未通过：DATA_ROOT 非受保护 DACL，停止' }
 New-Item -ItemType Directory -Force -Path $bak | Out-Null
-icacls 'F:\DSH' /save "$bak\DSH.acl" /t /c
-(Get-Acl 'F:\DSH').Sddl | Set-Content "$bak\DSH.sddl.txt"
-icacls 'F:\DeepSeek Harness' /save "$bak\Harness.acl" /t /c
-(Get-Acl 'F:\DeepSeek Harness').Sddl | Set-Content "$bak\Harness.sddl.txt"
 
-# 变更（注意顺序：C-07 已完成）
-icacls 'F:\DSH' /deny 'DSH-ISOLATED:(OI)(CI)(W,D)'
+# ── B. 保存实施前 ACL 快照（此刻 ACL 尚未修改）──
+icacls 'F:\DSH' /save "$bak\DSH.acl" /t /c
+(Get-Acl 'F:\DSH').Sddl | Set-Content "$bak\DSH.sddl.txt" -Encoding UTF8
+icacls 'F:\DeepSeek Harness' /save "$bak\Harness.acl" /t /c
+(Get-Acl 'F:\DeepSeek Harness').Sddl | Set-Content "$bak\Harness.sddl.txt" -Encoding UTF8
+(Get-Acl 'F:\').Sddl | Set-Content "$bak\F-root.sddl.txt" -Encoding UTF8
+(Get-Acl 'D:\').Sddl | Set-Content "$bak\D-root.sddl.txt" -Encoding UTF8
+(Get-Acl 'E:\').Sddl | Set-Content "$bak\E-root.sddl.txt" -Encoding UTF8
+
+# ── C. 校验快照非空（防「备份成功但内容为空」）──
+foreach ($f in 'DSH.sddl.txt','Harness.sddl.txt','F-root.sddl.txt') {
+  $len = (Get-Item "$bak\$f").Length
+  if ($len -lt 50) { throw "备份异常：$f 仅 $len 字节" }
+}
+
+# ── D. 应用 P1 / P2 ──
+icacls 'F:\DSH' /deny 'DSH-ISOLATED:(OI)(CI)(F)'
 icacls 'F:\DeepSeek Harness' /deny 'DSH-ISOLATED:(OI)(CI)(W,D)'
 
-# 回滚
+# ── E. 回滚 ──
 icacls 'F:\DSH' /remove:d 'DSH-ISOLATED'
 icacls 'F:\DeepSeek Harness' /remove:d 'DSH-ISOLATED'
+# 若 remove:d 不足以复原，按 SDDL 快照逐字恢复：
+#   $acl = Get-Acl 'F:\DSH'
+#   $acl.SetSecurityDescriptorSddlForm((Get-Content "$bak\DSH.sddl.txt" -Raw).Trim())
+#   Set-Acl 'F:\DSH' $acl
 ```
 
 **验证 Worker 仍能启动 DSH**（读+执行未被 Deny）：
@@ -205,23 +226,40 @@ icacls 'E:\' /remove:d 'DSH-ISOLATED'
 
 ---
 
-## 3. 变更前备份清单
+## 3. 变更前备份清单（R3.1-02 定稿）
 
-| 项 | 备份内容 | 位置 |
+> **唯一备份根**：`F:\DSH\DSH-DATA\governance\acl-backup`（由 P3 原子创建，受保护 DACL）。
+> **禁止** `%USERPROFILE%`、`C:\`、`D:\`。
+
+| 项 | 备份内容 | 位置（相对 `$bak`） |
 |---|---|---|
-| `F:\` 根 ACL | SDDL 文本 | `%USERPROFILE%\dsh-acl-backup\F-root.sddl.txt` |
-| `D:\`、`E:\` 根 ACL | SDDL 文本 | `...\D-root.sddl.txt`、`E-root.sddl.txt` |
-| `F:\DSH` ACL | `icacls /save` + SDDL 文本 | `...\DSH.*` |
-| `F:\DeepSeek Harness` ACL | 同上 | `...\Harness.*` |
-| `F:\DSH` 现有子目录 ACL | `icacls /save /t`（递归） | 同上 |
-| 账户现状 | `Get-LocalUser` 输出 | `...\users.txt` |
-| 组现状 | `Get-LocalGroup` 输出 | `...\groups.txt` |
+| `F:\` 根 ACL | SDDL 文本 | `F-root.sddl.txt` |
+| `D:\` 根 ACL | SDDL 文本 | `D-root.sddl.txt` |
+| `E:\` 根 ACL | SDDL 文本 | `E-root.sddl.txt` |
+| `F:\DSH` ACL | `icacls /save` + SDDL 文本 | `DSH.acl`、`DSH.sddl.txt` |
+| `F:\DSH` 现有子目录 ACL | `icacls /save /t`（递归） | `DSH.acl`（含递归） |
+| `F:\DeepSeek Harness` ACL | `icacls /save` + SDDL 文本 | `Harness.acl`、`Harness.sddl.txt` |
+| 账户现状 | `Get-LocalUser` 输出 | `users.txt` |
+| 组现状 | `Get-LocalGroup` 输出 | `groups.txt` |
+
+### 3.1 备份时序（唯一正确顺序）
+
+| 序 | 步骤 | 判据 |
+|---|---|---|
+| **0** | 只读前置检查：确认 `DSH-DATA` 不存在、三个目标目录 deny 数为 0 | `Test-Path`=False；deny=0 |
+| **1** | **P3**：原子创建 `DSH-DATA` + 六目录（创建即带受保护 DACL） | 见 RUNTIME-21 §9.2 |
+| **2** | 校验 P3 | 六目录 `AreAccessRulesProtected=True`、AU ACE=0 |
+| **3** | **保存实施前 ACL 快照** 到 `governance\acl-backup` | 三个 SDDL 文件均 > 50 字节 |
+| **4** | **P1/P2**：`F:\DSH` `(F)`、`F:\DeepSeek Harness` `(W,D)` | 见 §2.4 |
+| **5** | **P4**：`F:\`、`D:\`、`E:\` `(OI)(CI)(WD,AD,D)` | 见 §2.5 |
+
+> **为什么备份在 P3 之后而不是「第一步」**：备份路径依赖 P3 创建的安全目录；而在 P1/P2/P4 之前，被备份对象的 ACL 尚未被修改，所以此刻的快照就是「实施前状态」。这个顺序同时满足「原子创建」与「备份在 F 盘受保护区内」两项要求。
 
 **SDDL 文本是最终保险**：即使 `icacls /restore` 失败，也能用 `Set-Acl` 逐字恢复。
 
 ---
 
-## 4. 回滚优先级
+## 4. 回滚优先级（R3.1 更新：首期 3 账户）
 
 | 顺序 | 动作 | 目的 |
 |---|---|---|
@@ -229,11 +267,10 @@ icacls 'E:\' /remove:d 'DSH-ISOLATED'
 | 2 | `icacls /remove:d 'DSH-ISOLATED'` on `F:\`、`D:\`、`E:\` | 恢复盘符根可写 |
 | 3 | `icacls /remove:d 'DSH-ISOLATED'` on `F:\DSH`、`F:\DeepSeek Harness` | 恢复父目录可写 |
 | 4 | 恢复 DATA_ROOT SDDL（或直接删除 DATA_ROOT） | 恢复数据区 |
-| 5 | 禁用账户 | 停止身份使用 |
-| 6 | `CredDelete` 删除 5 条凭据 | 清理 |
-| 7 | 删除两个组 | 清理 |
+| 5 | 禁用 3 个账户（`dsh-worker-1/2`、`dsh-reviewer`） | 停止身份使用 |
+| 6 | `CredDelete` 删除 **3 条**凭据 | 清理 |
+| 7 | 删除两个组（`DSH-ISOLATED`、`DSH-WORKERS`） | 清理 |
 | 8 | （可选）删除 DATA_ROOT | 需负责人确认后 |
-
 ---
 
 ## 5. 风险与审批点（R1 修正）
@@ -241,13 +278,13 @@ icacls 'E:\' /remove:d 'DSH-ISOLATED'
 | 风险 | 严重性 | 缓解 | 审批点 |
 |---|---|---|---|
 | **C-08/C-09 配错导致 Worker 无法启动 DSH 或无法写工作区** | 高 | 先在单个账户 + 单目录验证 `dsh --help` 与一次写入，再全量铺开 | 需确认允许「先小范围试错」 |
-| **Deny 继承与 PROTECTED_DACL 顺序错** | 中 | 强制顺序 C-07 → C-08/C-09 → C-11/C-12 | — |
+| **Deny 继承与 PROTECTED_DACL 顺序错** | 中 | 强制顺序：**C-07（P3）→ C-08/C-09（P1/P2）→ C-11/C-12（P4）** | — |
 | **Reviewer 漏保护**（R1 已修） | 高 | `DSH-ISOLATED` 同时含 Worker 与 Reviewer | 审批时确认组设计 |
 | **账户密码泄露** | 高 | 随机 32 位；`CredWrite`；不进命令行/环境变量/日志/prompt | A6 |
 | **Main 进程被攻破 → 可读全部槽位凭据** | **高（最大残余风险）** | 无法用 DACL 消除；建议季度轮换 + Main 最小化运行 | 需知情 |
 | **盘符根可写（C-11/C-12）** | 中 | `(OI)(CI)(WD,AD,D)` Deny；需管理员 | A5 |
 | **`D:\`/`E:\` 根未处理** | 中 | 与 `F:\` 同掩码 `0x1301bf`；建议一并 Deny | A5b |
-| **Worker 仍可读 `F:\DSH`（含治理材料）** | 中 | Deny 只挡 W/D | A4 |
+| ~~Worker 仍可读 `F:\DSH`（含治理材料）~~ | — | **已关闭（R3.1）**：A4 定稿为禁止读取，C-08/P1 掩码为 `(F)` | — |
 | **`C:\Windows\Temp` 可写性未知** | 中 | 该目录 ACL 读取被拒；须由 T26 实测 | — |
 | **`F:\Claude\temp` 等共享目录 Worker 可写** | 中 | 实测 AU=Modify；属非预期可写位置，记录不处理 | — |
 | **账户 profile 占用磁盘** | 低 | 约 0.5–1.5 GB | A7 |
@@ -265,10 +302,9 @@ icacls 'E:\' /remove:d 'DSH-ISOLATED'
 ## 6. 管理员操作清单（一次性）
 
 | 步骤 | 命令 | 预计耗时 |
-|---|---|---|
 | 1 | 创建 `DSH-ISOLATED` 与 `DSH-WORKERS` 组 | < 1 s |
-| 2 | 创建 4 worker + 1 reviewer 账户 | ~5 s |
-| 3 | 4 worker 入两组、reviewer 入 ISOLATED | ~2 s |
+| 2 | 创建 **`dsh-worker-1`、`dsh-worker-2`、`dsh-reviewer`**（首期 3 账户） | ~3 s |
+| 3 | 2 worker 入 `DSH-ISOLATED`+`DSH-WORKERS`；reviewer 仅入 `DSH-ISOLATED` | ~2 s |
 | 4 | `F:\`、`D:\`、`E:\` 根 Deny（C-11/C-12） | ~2 s |
 | 5 | （可选）`dsh-other` 测试账户（T19 用） | ~2 s |
 
@@ -283,7 +319,7 @@ icacls 'E:\' /remove:d 'DSH-ISOLATED'
 
 | # | 事项 | 状态 | 说明 | 前置条件 | 涉管理员 |
 |---|---|---|---|---|---|
-| **A1** | 创建 `DSH-ISOLATED`、`DSH-WORKERS` 组 + 5 个账户 | **暂缓（PENDING）** | 等待跨账户启动链路验证（T-CROSS-01/02/04、T-STDIO-01）通过后再提请 | 跨账户链路验证完成 | **是** |
+| **A1** | 创建 `DSH-ISOLATED`、`DSH-WORKERS` 组 + **首期 3 个账户**（`dsh-worker-1/2`、`dsh-reviewer`） | **暂缓（PENDING）** | 等待跨账户链路验证（T-CROSS-01/02/04、T-STDIO-01）通过后再提请。**A8 原则接受 3 账户规模不等于账户创建授权** | 跨账户链路验证完成 | **是** |
 | **A2** | 父目录 Deny：`F:\DSH` 用 `(OI)(CI)(F)`；`F:\DeepSeek Harness` 用 `(OI)(CI)(W,D)` | **暂缓（PENDING）** | 等待权限矩阵统一（RUNTIME-21 §5.2/§12 定稿）后的最终复核 | A1 完成 + 矩阵复核 | 否（属主） |
 | **A3** | 原子创建 `F:\DSH\DSH-DATA` + 六目录（创建即带受保护 DACL） | **暂缓（PENDING）** | 等待原子创建与完整 DACL 设计通过（T28） | A1 完成 | 否（属主） |
 | **A4** | Worker/Reviewer 对现有 `F:\DSH` 项目、代码、治理材料、历史证据的读取 | **已裁定：禁止读取（不得重开）** | 既定约束第 3、4 条。P1 掩码 `(F)`；测试 T32–T35。**不再作为选项** | — | 否 |
