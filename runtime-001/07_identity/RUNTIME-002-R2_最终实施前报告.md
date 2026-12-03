@@ -2,7 +2,7 @@
 
 **任务编号**：`DSH-RUNTIME-002-R2`
 **基线**：`main@2805f7e`
-**本轮提交 SHA**：见文末（提交后回填）
+**本轮提交 SHA**：`108d20c597e8eb122b246a26d06db47e0dd669f1`
 **执行主体**：DSH Main Orchestrator（继续原根会话）
 **时间**：2026-12-03 23:54 – 2026-12-04 00:40（Asia/Shanghai）
 **测试环境**：Windows 11 build 22631 / `DESKTOP-V42JQB9` / 用户 `wu'lei`（非提权，Medium IL）/ PowerShell 5.1 / DSH `0.2.2-rc.5`
@@ -173,7 +173,7 @@ D:\、E:\ ACL 未变                    = 是
 ## 8. 提交信息
 
 - 基线：`main@2805f7e`
-- 本轮提交：见 `git log` 最新一条
+- 本轮提交：`108d20c`（`main@2805f7e` → `main@108d20c`）
 - 新增文档：RUNTIME-25、26、27、28、29、本报告
 - 修订文档：RUNTIME-20、21、22、23、24
 - 代码：`impl/Invoke-IsolatedWorker.ps1`（v3）、`impl/Register-WorkerLifecycle.ps1`（v3）
