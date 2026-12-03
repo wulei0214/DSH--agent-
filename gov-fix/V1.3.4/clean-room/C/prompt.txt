@@ -1,0 +1,137 @@
+任务编号：DSH-GOV-VERIFY-003
+抽样：C
+
+以下为规范章节摘录（保持原文与编号，未改写）：
+
+### 10.1 任务状态机
+
+以下是本规范的治理状态，不代表 DSH 原生工具使用相同枚举。
+
+| 状态 | 定义 | 状态责任 |
+|---|---|---|
+| `PENDING` | 已登记，前置条件未满足 | Main |
+| `READY` | 前置条件已满足，可派发 | Main |
+| `DISPATCHED` | 已向指定 Agent 派发 | Main |
+| `RUNNING` | Agent 正在执行 | Worker / Main 记录 |
+| `SUBMITTED` | Worker 已提交交付物，待检查 | Worker 提交，Main 更新 |
+| `VERIFYING` | 主 Agent 或 Reviewer 正在独立验收 | Main |
+| `REWORK` | 验收不通过，退回整改 | Main |
+| `ACCEPTED` | 单任务验收通过（尚未集成） | 仅 Main |
+| `MERGED` | 已合并入集成分支且集成验证通过 | Main（依据 Integration 证据） |
+| `BLOCKED` | 依赖、资料、环境或决策导致无法继续 | Main |
+| `FAILED` | 本次执行失败，未形成可接受交付 | Main |
+| `CANCELLED` | 经授权取消 | Main / 项目负责人 |
+| `ROLLED_BACK` | 已合并或已验收的变更被回退 | Main（依据 Integration 证据） |
+
+**依赖产物可用性补充规则**：前置任务处于 `ACCEPTED` 仅表示它的交付通过了单项验收，不代表其代码已经进入下游任务的工作目录。若下游任务依赖前置任务产生的代码、迁移或配置，必须先由 Integration Agent 合并到约定基线，或通过明确的 stacked branch / 提交 SHA / 补丁交付将产物提供给下游 Worker，并记录其精确版本。没有拿到依赖产物的任务仍保持 `PENDING`，不得只因前置任务显示 `ACCEPTED` 就启动。
+
+**合法流转：**
+
+| 从 | 到 | 触发条件 | 必要证据 |
+|---|---|---|---|
+| PENDING | READY | 前置任务均已验收，契约已冻结，且本任务依赖的文件/提交/数据/环境产物已实际可访问 | 台账记录依赖产物路径、SHA/版本和可用性 |
+| READY | DISPATCHED | 任务包通过 7.5 自检 | 派发记录 |
+| DISPATCHED | RUNNING | Agent 确认开工 | 启动结果 |
+| RUNNING | SUBMITTED | Worker 提交交付报告 | 交付报告 |
+| RUNNING | BLOCKED | Worker 明确提交且字段完整的 `status=BLOCKED` | 阻塞记录 |
+| RUNNING | FAILED | 执行阶段发生结构化交付协议失败（`PROTOCOL_ERROR`），或主 Agent 判定超时、超预算 | 报告、日志、协议错误记录 |
+| SUBMITTED | VERIFYING | 主 Agent 开始验收 | 验证 Worktree 记录 |
+| VERIFYING | ACCEPTED | 满足 11.4 全部条件；或按 `PARTIAL` 规则对已分割部分独立验收通过 | 验收表（附录 C）；分割验收另附 `split_from` 与剩余任务 |
+| VERIFYING | REWORK | 任一强制项未通过 | 整改单 |
+| VERIFYING | FAILED | 交付协议失败（`PROTOCOL_ERROR`，见下文）或验收认定交付不成立 | 协议错误记录、原始回合与工具调用记录 |
+| REWORK | RUNNING | 原 Worker 或新 Worker 重新执行 | 整改任务记录 |
+| ACCEPTED | MERGED | Integration 完成合并并验证；存在 `split_from` 剩余任务时，剩余任务须先验收 | 集成测试结果；剩余任务验收记录 |
+| MERGED / ACCEPTED | ROLLED_BACK | 按 14.1 回退 | 回退提交和复验 |
+| 任意未验收的非终态（不含 `ACCEPTED`） | CANCELLED | 负责人或主 Agent（经授权）取消 | 取消记录 |
+| 任意未验收的非终态（不含 `ACCEPTED`） | BLOCKED | 依赖、资料、环境或决策导致无法继续；`VERIFYING` 仅限外部阻塞，验收不通过须走 `REWORK` | 阻塞记录；`VERIFYING` 另附外部原因证据 |
+| BLOCKED | READY | 阻塞解除；原阻塞不在 `VERIFYING` | 解除依据 |
+| BLOCKED | VERIFYING | 阻塞发生在 `VERIFYING`，交付物与任务范围未变 | 阻塞解除依据、交付物哈希未变 |
+| FAILED | READY | 分析原因后重派（重派次数计入台账） | 失败分析记录 |
+
+**非法流转（禁止）：**
+- `RUNNING → ACCEPTED`、`SUBMITTED → ACCEPTED`（跳过 VERIFYING）；
+- `SUBMITTED → REWORK`（必须先进入 `VERIFYING`，由 Main 验收后决定）；
+- `ACCEPTED → RUNNING`、`ACCEPTED → BLOCKED`、`ACCEPTED → READY`、`ACCEPTED → REWORK`（已验收任务不得借阻塞/就绪通道回流执行；发现问题须**新建缺陷任务**或按 14.1 回退，并保留原验收记录）；
+- `VERIFYING → BLOCKED` 用于规避 `REWORK`（交付物不满足强制验收项却以阻塞代替整改），或 `VERIFYING → BLOCKED` 后经 `BLOCKED → READY → DISPATCHED → RUNNING` 重开而不回到 `VERIFYING`；
+- 任何由 Worker 自行设置为 `ACCEPTED` / `MERGED`。
+
+`ACCEPTED` 不是终态，但在验收后只允许两条路径：`ACCEPTED → MERGED`（正常集成）或按 14.1 批准的 `ACCEPTED → ROLLED_BACK`（回退）。`ACCEPTED → BLOCKED` 与 `ACCEPTED → READY` 被禁止，因此 `BLOCKED → READY → DISPATCHED → RUNNING` 不能成为已验收任务的重开通道；已验收任务需要取消时，按新建缺陷任务或回退处理。
+
+`VERIFYING → BLOCKED` 只用于外部阻塞：阻塞解除后必须走 `BLOCKED → VERIFYING`，回到原验收；不得借 `BLOCKED → READY → DISPATCHED → RUNNING` 重开任务。验收发现交付物不满足强制项的，一律 `VERIFYING → REWORK`。
+
+**Worker 自报状态与治理状态的映射：**
+
+| Worker 报告 | 主 Agent 处理 |
+|---|---|
+| `COMPLETE` | 置为 `SUBMITTED`，进入验收 |
+| `PARTIAL` | 置为 `SUBMITTED`；进入 `VERIFYING` 后由 Main 决定：原任务范围内仍有强制验收项未完成的转 `REWORK`；交付物可独立分割且任务契约明确允许独立验收的，对已分割部分独立验收，并为剩余工作**新建 TASK_ID** |
+| `BLOCKED` | 置为 `BLOCKED`，按 12.2 处理 |
+| `FAILED` | 置为 `FAILED`，分析原因后重派、降级或升级决策 |
+
+`PARTIAL` 的合法路径固定为 `PARTIAL → SUBMITTED → VERIFYING`，再由 Main 在 `VERIFYING` 决定 `ACCEPTED`（仅限可独立验收的已分割部分）或 `REWORK`（原任务范围仍有强制项未完成）。不得静默缩小原任务范围，不得从 `SUBMITTED` 直跳 `REWORK`，也不得把不完整交付直接设为 `ACCEPTED`。分割验收成立时，原任务仅就已验收部分置 `ACCEPTED`（任务契约必须明确允许独立验收），剩余工作新建 TASK_ID 并以 `split_from=<原 TASK_ID>` 关联；两者分别验收、分别记录，原任务在剩余任务完成并集成前不得 `MERGED`。
+
+Worker 报告 `COMPLETE`（自认为已按任务完成）不等于治理状态 `ACCEPTED`；只有主 Agent 完成独立验收后，才可设置 `ACCEPTED`。Worker 仅在所有任务要求完成且证据齐全时，才允许报告 `COMPLETE`。
+
+**结构化交付协议失败（强制补充）**：若 Worker 回合结束但调用方收到 `null`、空值、不可解析内容，或缺少必填 `status` 字段，必须登记为 `PROTOCOL_ERROR`（执行回合可另记 `COMPLETED`，但任务交付不成立）。状态处置统一为：`RUNNING` 阶段发生协议失败时允许 `RUNNING → FAILED`；`VERIFYING` 阶段发现协议失败时允许 `VERIFYING → FAILED`。必须保留原始回合、工具调用记录和解析错误；不得自动推断为 `BLOCKED`，不得直接启动 Recovery。失败分析完成后，按 `FAILED → READY` 的合法路径重派。只有 Worker 明确提交且字段完整的 `status=BLOCKED` 才能登记 `BLOCKED` 并启动阻塞解除流程；协议失败率只按明确样本分母统计。
+
+**终态**为 `MERGED`、`CANCELLED`、`ROLLED_BACK`。批次只有一个任务分支、无需集成时，`MERGED` 指已合并到约定的交付分支并通过验证。
+
+
+### 11.3 验收独立性、对抗式审查与反作弊
+
+1. **基线测试**：派单前在任务基线上运行相关测试并记录已有失败项，随任务包下发；验收时区分新引入回归与历史失败。
+2. **关键测试独立复跑**：L1 及以上由 Main 在验证 Worktree、被提交 SHA 上自行复跑关键测试；L2 由 Main 与独立 Reviewer 双方核实。
+3. **反作弊规则**：不得删除、跳过、禁用测试，弱化断言、放宽超时、降低覆盖阈值或关闭 lint。确需修改既有测试，交付报告单独列明原因并经 Main（L2 经负责人）批准；Main 核对测试文件 diff。
+4. **Flaky 测试**：复跑结果不一致时登记并单独跟踪，不得忽略；是否阻塞按严重度决定。
+5. **Reviewer 独立性**：L2 及以上必须有未参与实现的 Reviewer；L1 建议使用，不用须在台账注明理由；L0 可抽检。
+
+#### 11.3.1 多视角对抗式审查（Adversarial Review）
+
+以下任务，除常规独立 Reviewer 外，**必须**采用 2–3 个相互独立的只读审查视角：
+- 认证/授权；
+- 隐私/敏感数据；
+- 支付/资金；
+- 数据库迁移/数据回填；
+- 跨模块架构调整；
+- 插件/工具权限；
+- 工作区隔离或安全控制变更。
+
+「2–3 个视角」是审查视角数量，不是领域配额；每个视角可覆盖多个领域，不要求每个领域单独派一名 Reviewer。任务命中多个领域时，审查任务包必须列出覆盖矩阵（领域 → 视角），由 2–3 个视角合计覆盖全部命中领域；无法覆盖的领域须在报告中列为未覆盖区域。
+
+其他 L2 任务**建议**使用上述视角，是否采用记入台账；不得把“必须”与“建议”理解为同一适用范围。
+
+建议审查视角按任务选择：
+- **安全与权限挑战者**：寻找权限提升、数据泄露、身份混淆、工具绕过、信任边界缺陷；
+- **架构与依赖挑战者**：挑战契约假设、模块边界、状态一致性、兼容性、隐藏依赖；
+- **回滚与故障挑战者**：检查中断、部分完成、重试、迁移回退、并发冲突、恢复和数据完整性；
+- 必要时增加**业务边界/反例挑战者**：寻找需求解释偏差、异常流程和负向场景。
+
+执行要求：
+1. 每位 Reviewer 获得相同的版本化审查材料和独立任务包；在各自首轮提交前，不向其他 Reviewer 展示对方结论，避免群体锚定；
+2. Reviewer 必须采用 3.9 的只读权限方案。若 OS/guard 只读未验证，审查结论只能标记为“逻辑独立审查”，不能标记“技术只读审查”；
+3. 每份报告使用结构化字段：`review_id`、视角、检查基线 SHA、审查范围、`verdict`、`risks[]`、`assumptions_challenged[]`、`edge_cases[]`、`evidence[]`、置信度、未覆盖区域；
+4. Main 对风险逐条建立 disposition：`FIX_REQUIRED`（必须修复，未完成不得验收）、`NOT_A_BUG`（必须提供证据并经 Main 裁决）、`OPEN`（尚未关闭）、`ACCEPTED_RISK`（必须明确风险接受主体与批准证据）；每项必须有责任任务/证据和理由；
+5. 不得以多数票覆盖单项 S1/S2 风险。任何一位 Reviewer 提出有证据的 S1/S2，必须调查，并按 4.3 修复（S1）或修复/由项目负责人书面接受 S2 风险后再验收；意见冲突需追加证据或第三方裁决；
+6. 多位 Reviewer 不能互相代替：最终验收权仍属于 Main，S1/S2 的风险接受权属于项目负责人。
+
+**风险处置权限**：S1 不得以风险接受方式绕过必须修复的要求；S2 只有项目负责人书面接受风险后，才能按 11.4 继续验收；Main 不得代替项目负责人接受 S1/S2 风险；S3/S4 按 4.3 既有规则处理。
+
+#### 11.3.2 多样性探索（Diverse Exploration）
+
+对方案比较、复杂根因排查、架构替代设计或不确定性较高的调查，可以由 2–4 个 Researcher 沿互相区分的方向并行探索。每份输出必须包含证据、反证、置信度（High/Medium/Low 或经项目定义的标尺）、依赖假设、尚未验证的问题和可复现实验。Main 汇总时保留分歧，不得把低置信度推断写成事实；探索输出不是批准的架构决定，也不代替契约冻结。
+
+插件式 `orchestrate_review` / `orchestrate_explore` 只是可选实现模式，不是规范要求安装的工具。若插件未通过 8.7、只读角色未通过 3.9 或子 Agent 的权限受限语义不明，则用已批准的 DSH 原生只读 Worker 逐个/并行完成，或降低到串行人工复核。
+
+### 11.3.3 Reviewer 输出汇总与审计
+
+所有审查报告由 Main 归档写入 `DATA_ROOT\<项目>\evidence\reviews\<TASK-ID>\`（§2.2.1 白名单 W2）；Reviewer / 探索 Agent 只产出报告内容，不自行写入。只读准入探针、工具拒绝事件链、文件快照等验证证据归 W3，不得与 W2 混用。Main 的逐项裁决写入 `DATA_ROOT\<项目>\governance\reports\`（W1）。归档审查者身份、模型路由（声明/实际）、Session ID、插件版本、提示词版本、审查视角和事件时间。插件自动汇总不能替代 Main 逐条裁决。
+
+
+| G12 对抗式审查（适用时） | §11.3.1 强制清单中的任务（认证/授权、隐私/敏感数据、支付/资金、数据库迁移/数据回填、跨模块架构调整、插件/工具权限、工作区隔离或安全控制变更）完成独立多视角报告与逐项风险裁决；Reviewer 权限边界可证明；风险关闭按 4.3/11.3.1/11.4 判定：`FIX_REQUIRED` 未完成或 `OPEN` 视为未关闭；`NOT_A_BUG` 须证据充分并经 Main 裁决后才可关闭；`ACCEPTED_RISK` 仅在满足 4.3、11.3.1、11.4 授权要求后才视为完成风险处置；S1 不得以普通风险接受关闭，S2 必须有项目负责人书面证据 | 存在未关闭的 S1/S2（含未经授权接受的风险）时不得 ACCEPTED |
+【返回格式】请只返回以下四项，总长度不超过 800 字：
+1. 可执行性：YES / NO / 有条件（写明所依赖的条件）。
+2. 具体歧义或矛盾：逐条列出，每条引用章节号及原文片段；没有则写“无”。
+3. 当前环境下的阻断点：哪些条款在当前环境只能标记为 BLOCKED / NOT TESTED，逐条引用章节号；只登记，不给整改方案。
+4. 反馈分类：把第 2 项的每条标为 TEXT_DEFECT（无法执行 / 内部矛盾 / 导致误执行的歧义）或 DESIGN_PROPOSAL（设计偏好）。
+
+不要调用任何工具，不要读写任何文件，不要访问网络。

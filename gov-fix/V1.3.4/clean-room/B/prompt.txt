@@ -1,0 +1,132 @@
+任务编号：DSH-GOV-VERIFY-003
+抽样：B
+
+以下为规范章节摘录（保持原文与编号，未改写）：
+
+### 5.3 编排触发判断、拓扑选择与并行准入
+
+主 Agent 不得把“使用多 Agent”设为每轮默认目标。每轮先判断**是否值得编排**，再分别确定任务拆分方式与执行模式（`SPLIT` 批次再选择拓扑），最后才检查并行准入。编排是达成业务目标的手段，不是数量指标。
+
+#### 5.3.1 是否触发多 Agent 编排
+
+| 判断 | 决策 | 典型场景 |
+|---|---|---|
+| 单一原子任务、目标明确、低风险、单一专业域，主 Agent 可在有限上下文内完成调查/协调 | **`NO_SPLIT`**；再由 `orchestration_mode` 选择 `MAIN_ONLY`（自行完成）或 `SINGLE_WORKER`（一个 Worker 完成完整任务），见下方组合规则 | 单点配置确认、一个小型独立缺陷、简单文档校对 |
+| 至少两个可独立回答的子问题，各有独立交付物/证据，且协调成本低于并行收益 | **`SPLIT` + `MULTI_AGENT`**；分别制作自包含任务包 | 代码现状调查 + 需求追踪；独立模块调查；不同技术方案比较 |
+| 任务大到容易超过单 Agent 合理上下文/时间预算，但可划出清楚的责任边界 | **先 `SPLIT` 分析任务，再决定执行拓扑（`MULTI_AGENT`）** | 大型架构盘点、多模块审计、跨文档一致性审查 |
+| 子问题强序列依赖、同一文件/迁移/共享配置冲突、高风险且需要阶段门禁 | **`SPLIT` + `MULTI_AGENT`（`SERIAL` 拓扑）**；同一时间仅允许一个相关 Worker 执行 | 数据库迁移、同一核心模块重构、权限策略修改 |
+| 可以先独立调查、后集中冻结契约，再分阶段实现、最终多视角审查 | **`SPLIT` + `MULTI_AGENT`（`HYBRID` 拓扑）** | 先并行只读分析，Main/负责人定契约，再串行或隔离并行实现，最后独立审查 |
+
+**两个维度**：编排决策必须分别记录任务拆分方式与执行主体，不得合并成一个字段。
+
+- `task_split`：`NO_SPLIT`（一个完整任务，不拆分为多个子任务）或 `SPLIT`（拆分为多个子任务）。
+- `orchestration_mode`：`MAIN_ONLY`（Main 自行完成）、`SINGLE_WORKER`（一个 Worker 完成一个完整任务，不拆分为多个子任务）、`MULTI_AGENT`（拆分为多个任务，由多个 Agent 协作）。
+- 拓扑（`SERIAL`/`STAR`/`HYBRID`/`MESH`）只描述 `SPLIT` 批次内部多个任务之间的调度关系；`SERIAL` 是多个任务严格顺序执行，不等于“单 Worker 完成一个完整任务”。
+
+`orchestration_needed` 表示**是否需要把任务拆分为多个子任务并由多个 Agent 协作**（即 `SPLIT + MULTI_AGENT`），不是「是否使用任何 Worker」。`NO` 仍可对应 `MAIN_ONLY` 或 `SINGLE_WORKER`；`NO + SINGLE_WORKER` 表示不拆分、由一个 Worker 完成完整任务，合法。
+
+**组合规则**（`orchestration_needed`、`task_split`、`orchestration_mode` 与实际 Worker 数（批次累计）必须同时满足）：
+
+| orchestration_needed | task_split | orchestration_mode | 实际 Worker 数（批次累计） | 结论 |
+|---|---|---|---|---|
+| NO | `NO_SPLIT` | `MAIN_ONLY` | 0 | 合法 |
+| NO | `NO_SPLIT` | `SINGLE_WORKER` | 1 | 合法 |
+| YES | `SPLIT` | `MULTI_AGENT` | ≥2（批次累计） | 合法；拓扑按 5.3.2 选择 |
+| NO/YES | `NO_SPLIT` | `MULTI_AGENT` | — | 禁止：与“不拆分”矛盾 |
+| — | `SPLIT` | `MAIN_ONLY` | — | 禁止：拆分任务须由 Worker 执行 |
+| — | `SPLIT` | `SINGLE_WORKER` | — | 禁止：`SINGLE_WORKER` 仅限一个完整任务；多个任务顺序执行属于 `MULTI_AGENT` + `SERIAL` |
+
+`SINGLE_WORKER` 必须记录委派对象、任务包和实际执行路径；`MULTI_AGENT` 必须记录拓扑与并行组/屏障。表中「实际 Worker 数」指批次累计实际委派数，不是同一时刻并发数；并发上限由 §3.8 与 §5.3.3 单独约束，`SERIAL` 下一次只放行一个 Worker 不改变批次累计数。组合与上表不符时停止派发，回到计划阶段修正，不得自行降级或改写字段。
+
+不得仅凭“任务预计耗时很长”或“有多个角色名称”就触发并行。上下文占比/时间阈值由项目通过真实轨迹复盘校准；在尚无数据时不得编造固定 token 百分比或时长门槛。拆分后每项任务仍须满足 7.2 自包含要求，否则不派发。
+
+#### 5.3.2 拓扑选择原则
+
+| 拓扑 | 结构 | 典型适用 | 限制 |
+|---|---|---|---|
+| **中心辐射 / 星型（全局默认）** | Main → Workers；Worker 结果回 Main；横向通信经 Main 转发 | 常规批次；没有其他拓扑的明确触发条件时，一律使用本拓扑 | Main 是单点协调者；须防止其成为瓶颈 |
+| **单线阻塞 / 严格串行** | `SPLIT` 批次中的多个任务按严格顺序执行，Main 一次只放行一个相关 Worker，前一项提交/验收后再放下一项 | 高冲突文件、强顺序依赖、L2 高风险修改、工作区隔离不足 | 仅描述多个任务之间的排序，不是“单 Worker 完成一个完整任务”的同义词；速度较慢，但可观测性强、冲突更少 |
+| **混合拓扑** | 调研可并行；契约/决策回 Main；实施按冲突程度串行或独立 Worktree 并行；审查再多视角并行 | 仅当批次可划出“并行调研/分析 → 集中决策 → 实施 → 审查”至少两个阶段、阶段间有明确屏障，且其中的并行阶段满足 §5.3.3、计划中逐阶段记录拓扑时使用；只有一个阶段或阶段边界不清时不得使用 | 每阶段必须有清楚的屏障与准入门禁；计划中须逐阶段记录拓扑 |
+| **全网格（Mesh）** | Workers 可彼此通信/广播/续接，Main 仍负责最终决策与验收 | 仅限需要频繁协商、宿主确实支持消息归因与轨迹持久化的专项 | 非默认；复杂度、信息扩散、权限和责任归属风险更高；未经批准不得启用 |
+
+**默认拓扑优先级规则**：全局默认拓扑是星型（`STAR`）。混合拓扑（`HYBRID`）不是默认值；只有计划中逐项写明“至少两个阶段、阶段间有明确屏障、其中的并行阶段满足 §5.3.3、逐阶段记录拓扑”四项条件时才可选用。星型与混合拓扑的适用范围重叠时，不能证明满足上述四项条件的，一律按星型执行；G11 以本条判定计划拓扑是否成立。
+
+即使采用 Mesh，业务规则、契约冻结、范围变更、风险接受、验收、合并和发布等关键决定必须回到 Main/负责人；Worker 间的消息不能构成批准。未审计或未归因的横向消息通道不得用于高风险决策。
+
+#### 5.3.3 并行准入条件
+
+只有同时满足以下条件，任务才可并行：
+1. 任务目标和业务规则已经明确；
+2. 共同依赖的接口、数据和事件契约已冻结并有版本标识（6.2）；
+3. 各任务有不同且可控的写入范围；
+4. 不会同时修改同一文件、同一迁移序列或同一共享配置；
+5. Agent 使用的代码基线一致且可追溯；
+6. 工作区隔离策略已明确（9.2），且隔离已实测，不将 Task Board 的 scope warning 当成文件锁；
+7. 并发数不得超过 §3.8 规定的上限，且不得超过当前环境经验证的承载范围；
+8. 依赖图无环（5.4）。
+
+**额外安全条件**：只读并行必须满足 3.9 的相应只读策略；写入型并行必须通过 G1（OS/Host 权限）、G3（独立工作区/cwd 路由）及适用的插件准入门禁。没有独立 Worktree 时，只允许写入范围确实不相交且经验证可强制的共享目录策略；否则改为单线串行。
+
+不满足条件时，先安排分析、契约设计或串行任务，不得为展示并行而强行拆单。
+
+#### 5.3.4 批次编排决策记录
+
+每个批次计划必须留存以下字段：`orchestration_needed`（YES/NO；YES 仅指 `SPLIT + MULTI_AGENT`）、`task_split`（`NO_SPLIT`/`SPLIT`）、`orchestration_mode`（`MAIN_ONLY`/`SINGLE_WORKER`/`MULTI_AGENT`）、实际委派 Worker 数（批次累计）、理由、备选方案、选定拓扑（仅 `SPLIT` 批次）、同一时段最大 active Workers、横向通信模式、并行组/屏障、写入冲突处理、所用编排插件/工具、风险等级、预期节省的时间/上下文及其不确定性。`MAIN_ONLY`、`SINGLE_WORKER` 与 `MULTI_AGENT` 均是有效决策；`NO_SPLIT + SINGLE_WORKER` 不是 `MULTI_AGENT`，不得以“不够多 Agent”判为失败。没有历史基线时，“预期节省的时间/上下文”必须填写“无基线/未量化”，并说明不确定性与后续度量方式（例如以本批次实际耗时/上下文作为后续基线）；不得编造固定节省比例、百分比或时长。
+
+
+### 8.8 模型 / Provider 路由与任务成本治理
+
+模型路由属于批次计划，不是 Worker 自行选择的隐含偏好。主 Agent 必须根据任务难度、风险、数据敏感性、期望质量、延迟、可用性和预算确定路由；**便宜模型并不自动适合低风险任务，强模型也不保证正确**。
+
+#### 8.8.1 路由档位与任务适配
+
+| 路由档位 | 适用任务示例 | 路由要求 |
+|---|---|---|
+| `ECONOMY` | 目录/文档索引、格式化摘要、简单只读检查、结构化结果整理 | 只可用于规则明确、可独立复核、错误代价低的任务；不得处理高敏感数据 |
+| `STANDARD` | 普通缺陷分析、一般测试设计、常规代码审查、局部功能实现 | 满足标准任务契约和测试要求；如任务复杂度升级，必须重新评估 |
+| `PREMIUM` | 复杂架构/契约分析、安全威胁建模、跨模块缺陷定位、L2 高风险审查 | 需说明升级理由与预算；可由多个不同模型/角度做独立复核 |
+| `HUMAN_REVIEW` | 业务规则、架构重大决策、安全边界、不可逆操作 | 人工审批路径，不是模型 Provider 路由；模型只能准备材料，不得代替负责人批准；不分配 `provider`/`model`/`reasoning_effort`/`maxTokens` |
+
+`HUMAN_REVIEW` 是人工审批路径，不是模型 Provider 路由。人工审批任务不要求提供 `provider`、`model`、`reasoning_effort`、`maxTokens` 或 Worker Session 路由回显；任务包与台账中相应字段标记为 `N/A`（不适用），不得虚构。人工审批任务仍须记录预算（人工工时或审批时限）、审批人、审批依据和审批结果。
+
+档位是项目路由策略标签，不对应固定供应商或型号。模型名称、思考强度、最大输出 Token、Provider 和成本价格由项目基线文件配置。
+
+#### 8.8.2 每任务路由合同
+
+任务包与台账必须记录：`route_tier`、声明的 `provider`、`model`、`reasoning_effort`、`maxTokens`、预期输入/输出预算、任务预算上限、数据级别、允许 fallback 列表、路由选择理由。若当前 Provider 不支持 `agentOptions`/对应路由字段，必须说明无法按任务路由并采取串行、固定已批准模型或重新批准，不能假称路由成功。`HUMAN_REVIEW` 任务按 8.8.1 将模型路由字段标记 `N/A`，不执行 declared-vs-actual 比对，只记录人工审批记录。
+
+Provider/模型/思考强度必须以该版本正式 schema 为准。若 DSH 子 Agent 路由需要 `provider` 与 `model` 成对传入、`reasoning_effort` 依赖二者且 Provider 必须声明 `agentOptions`，就按该 Host 契约执行；不得假定每个 ACP/外部 Provider 都支持动态选择。
+
+#### 8.8.3 实际路由回显（declared vs actual）
+
+1. Dispatch 前记录声明路由；启动后从 Host Session 元数据、运行时 trace 或可信 Provider 回执读取实际 Provider/模型/思考强度；
+2. Worker 自报模型仅为辅助信息，不作为实际路由主证据；
+3. **未经批准的**声明与实际不一致、实际路由缺失或路由读取失败时，记为 `ROUTE_MISMATCH` / `ROUTE_UNVERIFIED`，暂停后续高风险派单并重新评估；超出已批准 fallback 列表、预算或数据权限范围的，一律按 `ROUTE_MISMATCH` 处理；经批准的 fallback 按第 4 项记 `ROUTE_FALLBACK_APPROVED`，不适用本项；
+4. 仅可使用任务包预先批准的 fallback。发生 fallback 时必须记录原始声明路由、实际路由、fallback 原因与预算变化，并标记独立状态 `ROUTE_FALLBACK_APPROVED`，不得记为 `ROUTE_MATCH`，也不得冒充一致；
+5. 经批准的 fallback 可在批准范围内继续执行；超出批准列表、预算或数据权限，或无法取得实际路由证据时，按 `ROUTE_MISMATCH` / `ROUTE_UNVERIFIED` 暂停并升级，不得静默降级；
+6. 每个 Worker 的实际路由需绑定 `TASK_ID + Session ID + runtime Agent name + turn/event`。
+
+#### 8.8.4 成本预算纪律
+
+- 任务预算分为输入/输出 Token 估算、模型调用次数、墙钟时间和货币成本（若 Provider 提供可信计费数据）。
+- `maxTokens` 在某些插件中是软预算或只限制输出长度，不能默认当作 API 账单硬上限；必须注明其真实语义。
+- 成本对比必须同任务范围、同验收标准、相近模型能力和可比试验条件；记录成功率、返工、人工复核时间和延迟，不得只比较 Token/金额。
+- 若没有可信账单字段，标记成本为“估算”，不得输出伪精确金额。
+- 超预算按 §8.5/§11.5 处理；需要提升预算或切换更贵模型时按任务风险和负责人授权执行。
+
+
+### 10.2 任务台账
+
+主 Agent 必须维护台账，存于 `DATA_ROOT\<项目>\governance\ledger\`（13.2），至少包含：
+
+`TASK_ID | 风险等级 | 拓扑/批次 | Agent display label | runtime name | Session ID | parent Session ID | 任务标题 | 基线 SHA | 契约版本 | 分支/Worktree/cwd | 依赖 | 写入范围 | 委派通道/执行模式 | 插件及版本/commit/hash | 角色 preset/guard 版本 | 声明 Provider/model/effort/maxTokens/预算 | 实际 Provider/model/effort/maxTokens/route 来源 | ROUTE_MATCH/ROUTE_FALLBACK_APPROVED/MISMATCH/UNVERIFIED（HUMAN_REVIEW 填 N/A） | 启动/结束运行时事件 | 状态 | REWORK 轮次 | 最近结果 | Reviewer/审查视角 | 验收结论 | 证据路径`
+
+DSH 返回的 Agent 身份必须与任务 ID 绑定，不得只记 Agent 名而不记任务。台账还必须记录：`TASK_ID`、display label、Agent runtime name、Session ID、parent Session ID、Provider/模型、委派通道、执行模式、工作目录、运行时 `turn/start` 与 `turn/end` 时间、插件/preset/guard 版本、声明与实际路由（Provider/model/effort/maxTokens）、预算及其来源、拓扑模式、审查者/审查视角、治理状态和证据路径。label 由调用方设置时不等于 runtime name；历史探测中 `probe-reader` 对应 `agent-2`、`probe-a` 对应 `agent-3`、`probe-b` 对应 `agent-4`，不得把 label 当作运行时名称。实际路由必须从 Worker Session 元数据或可信 trace 中读取；任务包声明值、插件 UI 的预期值或 Worker 自述均不能替代实际回显。声明与实际不一致记为 `ROUTE_MISMATCH`；批准范围内的 fallback 记为 `ROUTE_FALLBACK_APPROVED`，不得当作 `ROUTE_MATCH`；无可信元数据记为 `ROUTE_UNVERIFIED`，不得静默当作匹配。成本/usage 如来自 token 估算或 Host 投影值，须标记估算来源，不得冒充账单。不能确认的字段标记为“未取得”，不得猜测。时间统计以运行时事件为准，Worker 自报时间只作为说明。`HUMAN_REVIEW` 任务不执行 declared-vs-actual 比对，其路由相关字段（声明/实际 Provider、model、effort、maxTokens、route 来源、`ROUTE_*` 状态）一律填 `N/A`，并在「最近结果」注明「人工审批路径」；不得填 `ROUTE_MATCH` 或 `ROUTE_UNVERIFIED` 冒充比对结果。发生 `PARTIAL` 分割验收时，台账必须记录 `split_from=<原 TASK_ID>`、分割依据和剩余任务 TASK_ID。台账每次状态变更后立即更新（检查点，见 13.3）。
+
+【返回格式】请只返回以下四项，总长度不超过 800 字：
+1. 可执行性：YES / NO / 有条件（写明所依赖的条件）。
+2. 具体歧义或矛盾：逐条列出，每条引用章节号及原文片段；没有则写“无”。
+3. 当前环境下的阻断点：哪些条款在当前环境只能标记为 BLOCKED / NOT TESTED，逐条引用章节号；只登记，不给整改方案。
+4. 反馈分类：把第 2 项的每条标为 TEXT_DEFECT（无法执行 / 内部矛盾 / 导致误执行的歧义）或 DESIGN_PROPOSAL（设计偏好）。
+
+不要调用任何工具，不要读写任何文件，不要访问网络。
