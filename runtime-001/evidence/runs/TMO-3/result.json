@@ -1,0 +1,33 @@
+﻿{
+    "taskId":  "TMO-3",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\TMO3",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\TMO-3\\home",
+    "timeoutSec":  15,
+    "timedOut":  true,
+    "exitCode":  null,
+    "status":  "TIMEOUT",
+    "finalTextLen":  0,
+    "finalText":  "",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\TMO-3",
+    "startedUtc":  "2026-12-03T14:38:17.0071608Z"
+}

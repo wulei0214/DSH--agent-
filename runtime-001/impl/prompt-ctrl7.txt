@@ -1,0 +1,1 @@
+﻿Use pwsh to create ctrl7.txt with ok, then print OK.

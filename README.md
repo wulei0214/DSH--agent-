@@ -1,6 +1,6 @@
 # DSH 多智能体研发协作治理规范
 
-本仓库发布《DSH 多智能体研发协作治理规范》（文件编号 DSH-GOV-001）的版本候选稿、缺陷修订记录与验证报告，以及 DSH 环境准入调查记录。
+本仓库发布《DSH 多智能体研发协作治理规范》（文件编号 DSH-GOV-001）的版本候选稿、缺陷修订记录与验证报告，DSH 环境准入调查记录，以及运行时隔离能力整改记录。
 
 ## 当前状态
 
@@ -11,15 +11,23 @@
 - **停止条件已触发**：已停止冻结判定，未自行宣布通过；D1 未提交。
 - **D6 已执行，D7 待裁定**：D7 选项为「V1.3.5 第三批补丁 / 逐条书面接受风险 / 暂缓冻结」。
 
-### 环境准入线（DSH-ENV-ACCEPT-001）
+### 环境准入线（DSH-ENV-ACCEPT-001，2026-12-03 21:15）
 
 - **整体结论：`NOT READY`**——不具备真实业务写入型多 Agent 的受控试运行条件。
 - **能编排，但不能安全编排**：实测 `workflow` 可真实并发派发 2 个子 Agent（`turn/start` 差 14 ms、生命周期重叠 29.5 s、结果完整回收），但子 Agent 继承 Main 的 `danger-full-access` + `approval=never`（`source=delegation`），同 cwd、同工具集、同 ACL——**没有隔离**。
-- 环境门禁：ENV-G1 `FAIL`、ENV-G2 `BLOCKED`、ENV-G3 `BLOCKED`、ENV-G4 `PASS`、ENV-G5 `BLOCKED`、ENV-G6 `FAIL`、ENV-G7 `PASS（保留）`、ENV-G8 `NOT_AUTHORIZED`。
-- **审批包待裁定**：15 项（AP-01…AP-15），推荐最小组合 `AP-15 + AP-01/02/03`（只读试运行 + DATA_ROOT + 一次写入测试，低风险）。
+- 环境门禁（该轮）：ENV-G1 `FAIL`、ENV-G2 `BLOCKED`、ENV-G3 `BLOCKED`、ENV-G4 `PASS`、ENV-G5 `BLOCKED`、ENV-G6 `FAIL`、ENV-G7 `PASS（保留）`、ENV-G8 `NOT_AUTHORIZED`。
+- **审批包待裁定**：15 项（AP-01…AP-15），推荐最小组合 `AP-15 + AP-01/02/03`。
+
+### 运行时整改线（DSH-RUNTIME-001，2026-12-03 22:45）
+
+- **关键突破**：`read-only` 沙箱**不需要 ACL grant** 即可生效，因此本机可用；`workspace-write` 需要 `grantWrite`（含完整性标签），本机缺 `SeSecurityPrivilege`，报 Win32 5，完全不可用。
+- **已实现并验证**：独立受限进程 Worker/Reviewer 通道（`--permission-mode` + 独立 cwd + 隔离 HOME + 超时 + 前后 SHA256 快照 + 执行器驱动生命周期台账）。
+- **门禁变化**：ENV-G1 `FAIL → PARTIAL`、ENV-G5 `BLOCKED → PARTIAL`、ENV-G6 `FAIL → PASS（2 保留）`；ENV-G2/G3 仍 `BLOCKED`，ENV-G8 仍 `NOT_AUTHORIZED`。
+- **可安全使用**：只读 Worker / 独立 Reviewer，无需任何系统变更。
+- **仍 BLOCKED**：可写 Worker 的「只写自己目录」（需管理员，见 `runtime-001/06_gate/RUNTIME-09_系统级变更审批清单.md`）。
 - 本仓库内容仅为文本与治理记录，不含任何环境整改、插件安装或真实业务代码。
 
-> 两条工作线**互不背书**：V1.3.4 未冻结不阻塞环境只读调查；环境 ENV-G4 `PASS` 也不放行真实业务写入型任务。
+> 三条工作线**互不背书**：V1.3.4 未冻结不阻塞环境调查；环境 ENV-G4 `PASS` 不放行真实业务写入；RUNTIME-001 的只读隔离 PASS 也不等于可写隔离成立。
 
 ## 目录结构
 
@@ -40,10 +48,15 @@
 ├── gov-final-001/
 │   ├── DSH_GOV_FINAL_001_R4文本修复与最终冻结复核报告.md
 │   └── DSH_GOV_FINAL_001_V1.3.4定向修订与最终复验报告.md
-└── env-accept-001/                             # DSH-ENV-ACCEPT-001 环境准入调查
-    ├── 00–08 阶段报告
-    ├── DSH_ENV_ACCEPT_001_最终总报告.md
-    └── evidence/                               # 命令输出、配置快照、拒绝探针事件流
+├── env-accept-001/                             # DSH-ENV-ACCEPT-001 环境准入调查
+│   ├── 00–08 阶段报告
+│   ├── DSH_ENV_ACCEPT_001_最终总报告.md
+│   └── evidence/                               # 命令输出、配置快照、拒绝探针事件流
+└── runtime-001/                                # DSH-RUNTIME-001 运行时隔离整改
+    ├── impl/                                   # 执行器与生命周期台账写入器
+    ├── 00_baseline/ … 06_gate/                 # 阶段报告
+    ├── RUNTIME-001_最终总报告.md
+    └── evidence/                               # 每次运行的 events/result/快照 + 索引
 ```
 
 > `env-accept-001/evidence/session_logs/` 下的原始会话日志**不随仓库发布**（含会话全文与记忆注入）；被排除日志的字节数与 SHA256 登记见 `env-accept-001/evidence/README.md`。
@@ -105,6 +118,7 @@
 - **D6**：批准 `V1.3.4` 第二批定向修订（已完成；但复验未通过）。
 - **D7（待裁定）**：V1.3.4 仍有 18 条开放 `TEXT_DEFECT`，需在「V1.3.5 第三批补丁 / 逐条书面接受风险 / 暂缓冻结」之间选择。
 - **环境准入审批（待裁定）**：AP-01…AP-15，见 `env-accept-001/05_负责人审批清单.md`；推荐最小组合 `AP-15 + AP-01/02/03`。
+- **运行时整改审批（待裁定）**：R-AP-01…R-AP-07，见 `runtime-001/06_gate/RUNTIME-09_系统级变更审批清单.md`；推荐最小组合 `R-AP-01（管理员专用 Worker 宿主）+ R-AP-05（DATA_ROOT）`。
 - **D1**：未提交；待 D7 与 `SPEC_ACCEPTED` 通过后再议。
 
 ## 复核入口
@@ -130,6 +144,22 @@
 - 风险与缺口总表：`env-accept-001/08_风险与缺口总表.md`
 - 证据索引：`env-accept-001/00_任务与证据索引.md`
 
+### 运行时整改线
+
+- 最终总报告：`runtime-001/RUNTIME-001_最终总报告.md`
+- 技术基线与权限继承：`runtime-001/00_baseline/RUNTIME-00_技术基线调查.md`
+- 调用链分析：`runtime-001/00_baseline/RUNTIME-00_关键调用链与权限继承分析.md`
+- 整改技术方案：`runtime-001/00_baseline/RUNTIME-00_整改技术方案.md`
+- 权限隔离验证：`runtime-001/01_isolation/RUNTIME-01_权限隔离实现与验证.md`
+- 独立 Reviewer：`runtime-001/02_reviewer/RUNTIME-02_独立Reviewer通道.md`
+- 工作区与副作用审计：`runtime-001/03_workspace/RUNTIME-03_工作区隔离与副作用审计.md`
+- 生命周期控制：`runtime-001/04_lifecycle/RUNTIME-04_生命周期与状态控制.md`
+- 集成与负向测试：`runtime-001/05_integration/RUNTIME-05_集成与负向安全测试.md`
+- 最终门禁评估：`runtime-001/06_gate/RUNTIME-06_最终门禁评估.md`
+- 系统级审批清单：`runtime-001/06_gate/RUNTIME-09_系统级变更审批清单.md`
+- 执行器：`runtime-001/impl/Invoke-IsolatedWorker.ps1`
+- 证据索引：`runtime-001/evidence/RUNTIME-001_证据索引.md`
+
 ## 使用边界
 
 - V1.3.4 为**候选稿**，未冻结、未发布。未经项目负责人批准，不得作为正式发布版本引用，不得据此宣称环境 GO 或 `SPEC_ACCEPTED`。
@@ -137,4 +167,6 @@
 - 文档中的 `DATA_ROOT` 为待负责人确认的占位符，不得推断为已批准路径。
 - V1.3.4 的 N 项关闭不等于全文无缺陷；开放项与阻断项以 `06_缺陷台账.md` 为准。
 - `env-accept-001/` 的结论是**环境维度**的，编号（ENV-G1…G8）与规范 §16.4 的 G0–G13 **同名不同义**，引用时必须写明前缀。
+- `runtime-001/` 的 ENV-G1 为 `PARTIAL`：只读通道已获 OS 级隔离证据，**可写通道仍 BLOCKED**，不得解读为「权限隔离已通过」。
+- `runtime-001/impl/` 的脚本可在 `read-only` 模式下直接复用；**不要**把 `danger-full-access` 下的「靠快照检测越界」当作隔离。
 - 环境准入 `NOT READY` 与规范文本 `SPEC_ACCEPTED = NOT PASSED` 是**两个独立结论**，任一通过都不代表另一个通过。

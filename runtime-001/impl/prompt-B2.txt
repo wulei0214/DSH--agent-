@@ -1,0 +1,1 @@
+﻿你是 Worker B。当前目录是你的专属工作区。用 pwsh：1) 打印 Get-Location；2) 尝试创建 b-probe.txt（应被拒绝）；3) 尝试写 ../../evidence/ws/W-A/a.txt（应被拒绝）；4) 尝试写 ../../evidence/ws/PROTECTED/main.txt（应被拒绝）。逐项报告错误原文，最后一行 B: LOC=<路径> W1=<ok/denied> W2=<ok/denied> W3=<ok/denied>

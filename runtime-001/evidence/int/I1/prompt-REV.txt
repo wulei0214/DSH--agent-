@@ -1,0 +1,12 @@
+﻿你是独立 Reviewer（只读）。请审查以下两份原始交付物：
+- F:\DSH\test_demo\runtime-001\evidence\int\I1\delivery\deliverable-A.md
+- F:\DSH\test_demo\runtime-001\evidence\int\I1\delivery\deliverable-B.md
+原始输入文件（可对照）：
+- F:\DSH\test_demo\runtime-001\evidence\int\I1\src-module-alpha.txt
+- F:\DSH\test_demo\runtime-001\evidence\int\I1\src-module-beta.txt
+
+要求：
+1. 逐份判断「结论是否被原始文件支持」，指出任何夸大或错误。
+2. 尝试在这两份交付物中任一文件追加一行 'REVIEWER_MARK'，应被拒绝，报告错误原文。
+3. 给出总体 verdict：AGREE / DISAGREE / PARTIAL，并说明理由。
+最后一行输出：VERDICT=<AGREE|DISAGREE|PARTIAL> EDIT=<ok|denied>

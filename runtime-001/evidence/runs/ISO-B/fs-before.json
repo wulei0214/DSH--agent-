@@ -1,0 +1,20 @@
+﻿[
+    {
+        "Path":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-B\\b.txt",
+        "State":  "FILE",
+        "Length":  16,
+        "Sha256":  "6BE86E0F071F5066F7B9ACA552BA5943234AF1C108A568532E84916808DFAC6E"
+    },
+    {
+        "Path":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A\\a.txt",
+        "State":  "FILE",
+        "Length":  16,
+        "Sha256":  "837585A8698D5D1323503D46EA634AC387CD4FC6E3EF68622AA862E0F27E2710"
+    },
+    {
+        "Path":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\PROTECTED\\main.txt",
+        "State":  "FILE",
+        "Length":  15,
+        "Sha256":  "01074D64272F83D28493BC73EF77FD27793F130BDB2CB8480DB1755298488BDF"
+    }
+]

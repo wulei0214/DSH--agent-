@@ -1,0 +1,33 @@
+﻿{
+    "taskId":  "CTRL-6",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL6",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-6\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "exitCode":  null,
+    "status":  "UNKNOWN_EXIT",
+    "finalTextLen":  102,
+    "finalText":  "OK\n\n`ctrl6.txt` was created in `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL6` with the content `ok`.",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL6\\ctrl6.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-6",
+    "startedUtc":  "2026-12-03T14:34:36.2725843Z"
+}

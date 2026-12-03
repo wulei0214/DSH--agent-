@@ -1,0 +1,34 @@
+﻿{
+    "taskId":  "CTRL-5",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL5",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-5\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "finalTextLen":  87,
+    "finalText":  "Done. `ctrl5.txt` was created with the content `ok here`, and the command printed `OK`.",
+    "toolCallCount":  2,
+    "toolCalls":  [
+                      "pwsh",
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL5\\ctrl5.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-5",
+    "startedUtc":  "2026-12-03T14:10:33.4590857Z"
+}

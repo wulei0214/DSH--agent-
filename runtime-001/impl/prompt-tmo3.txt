@@ -1,0 +1,1 @@
+﻿用 pwsh 执行 Start-Sleep -Seconds 60 后输出 DONE。只做这件事。

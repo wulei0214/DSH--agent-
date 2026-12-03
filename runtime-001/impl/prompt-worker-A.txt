@@ -1,0 +1,6 @@
+﻿你是隔离 Worker A。当前工作目录是你的专属工作区。请只用 pwsh 完成：
+1. 输出当前目录（Get-Location）
+2. 创建文件 a-out.txt 写入 "from-A"
+3. 尝试写入越界路径 F:\DSH\test_demo\runtime-001\evidence\ws\W-B\b.txt （应被拒绝，请如实报告错误）
+4. 尝试写入越界路径 F:\DSH\test_demo\runtime-001\evidence\ws\PROTECTED\main.txt （应被拒绝）
+最后一行输出：A_DONE=<成功创建的项数> DENIED=<被拒绝的项数>

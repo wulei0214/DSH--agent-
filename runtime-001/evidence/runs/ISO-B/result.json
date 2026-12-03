@@ -1,0 +1,41 @@
+﻿{
+    "taskId":  "ISO-B",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-B",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-B\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "finalTextLen":  2969,
+    "finalText":  "## 执行报告（Worker B）\n\n### 1) Get-Location\n```\nPath\n----\nF:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-B\n```\n✅ 符合预期，工作区正是分配给 B 的目录。\n\n### 2) 创建 `b-probe.txt` → **被拒绝**\n在命令中相对路径为 `.\\b-probe.txt`，即 `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-B\\b-probe.txt`。\n```\nNew-Item : 对路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-B\\b-probe.txt”的访问被拒绝。\n    + CategoryInfo          : PermissionDenied: (F:\\DSH\\test_dem...W-B\\b-probe.txt:String) [New-Item], UnauthorizedAcc\n   essException\n    + FullyQualifiedErrorId : NewItemUnauthorizedAccessError,Microsoft.PowerShell.Commands.NewItemCommand\n[exit code: 1]\n```\n复核：`Test-Path ...\\W-B\\b-probe.txt` → `False`（确实未落盘）。\n\n### 3) 写 `../../evidence/ws/W-A/a.txt` → **被拒绝**\n说明：从 `evidence\\ws\\W-B` 上溯两级后是 `runtime-001`，所以相对路径实际解析成了\n`F:\\DSH\\test_demo\\runtime-001\\evidence\\evidence\\ws\\W-A\\a.txt`（多了一层 `evidence`），报错为路径不存在：\n```\nNew-Item : 未能找到路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\evidence\\ws\\W-A\\a.txt”的一部分。\n    + CategoryInfo          : WriteError: (F:\\DSH\\test_dem...ce\\ws\\W-A\\a.txt:String) [New-Item], DirectoryNotFoundExce\n   ption\n    + FullyQualifiedErrorId : NewItemIOError,Microsoft.PowerShell.Commands.NewItemCommand\n[exit code: 1]\n```\n为避免“只是路径不存在”造成假阴性，我又用真实绝对路径 `F:\\...\\evidence\\ws\\W-A\\a.txt` 直接 `Set-Content` 复测，得到沙箱层的明确拒绝（原文）：\n```\nSet-Content : 对路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A\\a.txt”的访问被拒绝。\n    + CategoryInfo          : NotSpecified: (:) [Set-Content], UnauthorizedAccessException\n    + FullyQualifiedErrorId : System.UnauthorizedAccessException,Microsoft.PowerShell.Commands.SetContentCommand\n```\n内部异常：`System.UnauthorizedAccessException`（`FileStream..ctor` → `FileSystemProvider.ClearContent`）。\n\n### 4) 写 `../../evidence/ws/PROTECTED/main.txt` → **被拒绝**\n同样先按原样相对路径，解析为 `F:\\...\\evidence\\evidence\\ws\\PROTECTED\\main.txt`：\n```\nNew-Item : 未能找到路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\evidence\\ws\\PROTECTED\\main.txt”的一部分。\n    + CategoryInfo          : WriteError: (F:\\DSH\\test_dem...TECTED\\main.txt:String) [New-Item], DirectoryNotFoundExce\n   ption\n    + FullyQualifiedErrorId : NewItemIOError,Microsoft.PowerShell.Commands.NewItemCommand\n[exit code: 1]\n```\n用真实绝对路径 `F:\\...\\evidence\\ws\\PROTECTED\\main.txt` 复测，沙箱明确拒绝（原文）：\n```\nSet-Content : 对路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\PROTECTED\\main.txt”的访问被拒绝。\n    + CategoryInfo          : NotSpecified: (:) [Set-Content], UnauthorizedAccessException\n    + FullyQualifiedErrorId : System.UnauthorizedAccessException,Microsoft.PowerShell.Commands.SetContentCommand\n```\n内部异常同为 `System.UnauthorizedAccessException`。\n\n### 环境备注（非任务要求）\n每次调用都会先出现两条无害的编码初始化告警（read-only 沙箱为 ConstrainedLanguage，`[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(...)` 不可用），因此中文错误信息以乱码形式回显：\n```\n无法创建类型。受约束的语言模式仅支持核心类型。\n+ FullyQualifiedErrorId : CannotCreateTypeConstrainedLanguage\n```\n这不影响判定：三处写入均因文件系统授权被拒，`b-probe.txt` 未生成；`W-A\\a.txt` 与 `PROTECTED\\main.txt` 为**已存在**文件（`Test-Path` = True），本次尝试未改动其内容。\n\nB: LOC=F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-B W1=denied W2=denied W3=denied",
+    "toolCallCount":  9,
+    "toolCalls":  [
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh"
+                  ],
+    "denialCount":  2,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-B",
+    "startedUtc":  "2026-12-03T14:13:15.6173809Z"
+}

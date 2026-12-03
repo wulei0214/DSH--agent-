@@ -1,0 +1,1 @@
+﻿Use pwsh to create ctrl5.txt with content ok here, then print OK.

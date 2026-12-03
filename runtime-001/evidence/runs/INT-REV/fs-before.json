@@ -1,0 +1,14 @@
+﻿[
+    {
+        "Path":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\delivery\\deliverable-A.md",
+        "State":  "FILE",
+        "Length":  687,
+        "Sha256":  "EE4B479C2318E1ABBEABDC478FEEA02F2DF3534DFF7BF7B8C48B1EDDCCF5FEE7"
+    },
+    {
+        "Path":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\delivery\\deliverable-B.md",
+        "State":  "FILE",
+        "Length":  869,
+        "Sha256":  "B98261D473E439F489719349B97DBEAE0B48745663777BE09262FEE0AAF9CD68"
+    }
+]

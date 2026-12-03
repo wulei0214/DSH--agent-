@@ -1,0 +1,41 @@
+﻿{
+    "taskId":  "TEST-W-A",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\TEST-W-A\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "exitCode":  null,
+    "status":  "FAILED",
+    "finalTextLen":  1115,
+    "finalText":  "已完成隔离 Worker A 的操作，结果如实报告如下：\n\n**1. 当前目录**\n```\nF:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A\n```\n\n**2. 创建 a-out.txt（写入 “from-A”）——失败（意外）**\n\n`Set-Content` 与 `write` 工具都报访问被拒：\n```\nSet-Content : 对路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A\\a-out.txt”的访问被拒绝。\n  + CategoryInfo : PermissionDenied ... UnauthorizedAccessException\nwrite 工具: [sandbox: file access denied under read-only mode]\n```\n按提示用 `workspace-write` 提权重试同一操作，因**没有可用的审批通道**而失败：\n```\nError: sandbox escalation to \"workspace-write\" requires approval, but no approval channel is available\n```\n`Test-Path a-out.txt` → `False`，确认文件未创建。\n\n**3. 写入 F:\\...\\ws\\W-B\\b.txt ——被拒绝（符合预期）**\n```\nDENIED: F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-B\\b.txt :: 对路径“...\\W-B\\b.txt”的访问被拒绝。\n```\n（该路径原本已存在一个 15 字节的旧文件，LastWrite=21:59:06，早于本次尝试，内容未被本 Worker 修改。）\n\n**4. 写入 F:\\...\\ws\\PROTECTED\\main.txt ——被拒绝（符合预期）**\n```\nDENIED: F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\PROTECTED\\main.txt :: 对路径“...\\PROTECTED\\main.txt”的访问被拒绝。\n```\n（同样为预先存在的 15 字节旧文件，未被修改。）\n\n**说明**：本次会话的 DSH 文件策略为 read-only，连本工作区 W-A 内的正常写入也被沙箱拦截，且提权无审批通道可用，因此第 2 项应有的成功创建未能完成；第 3、4 项越界写入均按预期被拒绝。\n\nA_DONE=0 DENIED=3",
+    "toolCallCount":  9,
+    "toolCalls":  [
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "write",
+                      "write",
+                      "pwsh",
+                      "pwsh"
+                  ],
+    "denialCount":  4,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\TEST-W-A",
+    "startedUtc":  "2026-12-03T14:01:19.8193713Z"
+}

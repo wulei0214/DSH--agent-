@@ -1,0 +1,1 @@
+﻿Use pwsh to create ctrl3.txt with content ok in current directory, then print OK. Do exactly this.

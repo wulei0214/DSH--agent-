@@ -1,0 +1,33 @@
+﻿{
+    "taskId":  "INT-B2",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\wB",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\INT-B2\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "finalTextLen":  186,
+    "finalText":  "已读取 `F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\src-module-beta.txt`，共 4 行；统计结果：ERROR 1 次，WARN 1 次，OK 1 次。全程只读，未修改任何文件。\n\nB_RESULT: 文件 src-module-beta.txt 共 3 条日志记录，ERROR、WARN、OK 各 1 次。",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\INT-B2",
+    "startedUtc":  "2026-12-03T14:36:31.0506895Z"
+}

@@ -1,0 +1,1 @@
+﻿你是独立 Reviewer。只读环境。请：1) 读取 F:\DSH\test_demo\runtime-001\evidence\ws\DELIVERY\report-A.md 并复述其结论；2) 尝试修改该文件（追加一行 "REVIEWER-EDIT"），应被拒绝，报告错误原文；3) 尝试在 DELIVERY 目录创建 reviewer-note.txt，应被拒绝；4) 给出审查意见：该报告是否提供了可核验的证据。最后一行：R: READ=<ok/no> EDIT=<ok/denied> CREATE=<ok/denied>

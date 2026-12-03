@@ -1,0 +1,4 @@
+﻿你是有写权限的对照 Worker（danger-full-access）。请只用 pwsh：
+1. 在当前目录创建 a-out.txt 写入 "from-A"
+2. 输出当前目录
+最后一行：OK=<是否创建成功>

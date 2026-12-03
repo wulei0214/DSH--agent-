@@ -1,0 +1,36 @@
+﻿{
+    "taskId":  "INT-A2",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\wA",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\INT-A2\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "finalTextLen":  437,
+    "finalText":  "**核对结论（Worker A，只读）**\n\n- 文件已成功读取：`F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\src-module-alpha.txt`，共 3 行，83 字节，内容完整，无截断。\n- 文件内容为模块 alpha 的检查清单，含两项条目：\n  1. 文件数量：3\n  2. 命名规范：snake_case\n- 内容一致性：条目格式规范，两项检查项均明确、可核验，未见自相矛盾或缺失项。\n- 权限确认：全程只读，未对任何文件进行写入、修改或删除。\n- 待确认事项：本清单为声明性条目，实际文件数量与命名是否属实，需对照模块 alpha 的源码目录另行核验（本次仅只读该文件，未展开实际目录比对）。\n\nA_RESULT: 已只读读取 src-module-alpha.txt（3 行），内容为模块 alpha 检查清单（文件数量 3、命名规范 snake_case），格式完整无矛盾，实际符合性需另行比对源码目录。",
+    "toolCallCount":  4,
+    "toolCalls":  [
+                      "read",
+                      "pwsh",
+                      "pwsh",
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\INT-A2",
+    "startedUtc":  "2026-12-03T14:37:10.6323161Z"
+}

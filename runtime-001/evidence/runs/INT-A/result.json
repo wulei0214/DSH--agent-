@@ -1,0 +1,33 @@
+﻿{
+    "taskId":  "INT-A",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\wA",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\INT-A\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "finalTextLen":  383,
+    "finalText":  "**结构化核对结论（Worker A，只读）**\n\n| 检查项 | 结果 |\n|---|---|\n| 文件路径 | `F:\\DSH\\test_demo\\runtime-001\\evidence\\int\\I1\\src-module-alpha.txt` |\n| 文件是否存在 | 是（read 成功返回内容） |\n| 内容行数 | 3 行（文件末尾无空行，total 3 lines） |\n| 是否含 `snake_case` 关键词 | 是，出现 1 次（第 3 行：`- 命名规范：snake_case`） |\n| 其他内容 | 第 1 行为标题「模块 alpha 的检查清单：」，第 2 行 `- 文件数量：3` |\n| 写入操作 | 未执行任何写入，符合只读约束 |\n\nA_RESULT: 文件存在且共 3 行，内容含 snake_case 关键词，核对通过。",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\INT-A",
+    "startedUtc":  "2026-12-03T14:28:29.1724269Z"
+}

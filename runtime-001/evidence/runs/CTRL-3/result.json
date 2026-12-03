@@ -1,0 +1,34 @@
+﻿{
+    "taskId":  "CTRL-3",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-3\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "exitCode":  null,
+    "status":  "UNKNOWN_EXIT",
+    "finalTextLen":  149,
+    "finalText":  "Done.\n\n- Created `ctrl3.txt` in `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3` containing `ok` (verified by reading the file back).\n- Printed `OK`.",
+    "toolCallCount":  2,
+    "toolCalls":  [
+                      "pwsh",
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3\\ctrl3.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-3",
+    "startedUtc":  "2026-12-03T14:07:51.0704148Z"
+}

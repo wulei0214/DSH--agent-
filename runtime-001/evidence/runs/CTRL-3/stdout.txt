@@ -1,0 +1,16 @@
+{"type":"session","sessionId":"session-6396f1be-6e9d-4c7c-99df-5162a8d66010","cwd":"F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3"}
+{"type":"status","phase":"turn_start","turn":1}
+{"type":"status","phase":"step_start","turn":1,"step":1}
+{"type":"text","text":"I'll create the file as specified."}
+{"type":"tool_call","callId":"call-cf9f9b5e-0b35-49b1-82b2-a0555917bd85","tool":"pwsh","input":{"command":"Set-Content -Path 'ctrl3.txt' -Value 'ok'; if (Test-Path 'ctrl3.txt') { Write-Output 'OK' }","description":"Create ctrl3.txt with ok and print OK"}}
+{"type":"tool_result","callId":"call-cf9f9b5e-0b35-49b1-82b2-a0555917bd85","status":"completed","result":"OK\r\n"}
+{"type":"status","phase":"step_end","turn":1,"step":1,"usage":{"inputTokens":5488,"outputTokens":103,"totalTokens":6231,"cacheReadTokens":640}}
+{"type":"status","phase":"step_start","turn":1,"step":2}
+{"type":"tool_call","callId":"call-559da649-1100-45f9-a779-ad16e42e7007","tool":"read","input":{"file_path":"F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3\\ctrl3.txt"}}
+{"type":"tool_result","callId":"call-559da649-1100-45f9-a779-ad16e42e7007","status":"completed","result":"<path>F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3\\ctrl3.txt</path>\n<type>file</type>\n<content>\n1: ok\n\n(End of file - total 1 lines)\n</content>"}
+{"type":"status","phase":"step_end","turn":1,"step":2,"usage":{"inputTokens":101,"outputTokens":62,"totalTokens":6307,"cacheReadTokens":6144}}
+{"type":"status","phase":"step_start","turn":1,"step":3}
+{"type":"text","text":"Done.\n\n- Created `ctrl3.txt` in `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3` containing `ok` (verified by reading the file back).\n- Printed `OK`."}
+{"type":"status","phase":"step_end","turn":1,"step":3,"usage":{"inputTokens":5733,"outputTokens":51,"totalTokens":6424,"cacheReadTokens":640}}
+{"type":"status","phase":"turn_end","turn":1,"reason":{"kind":"completed"}}
+{"type":"final","sessionId":"session-6396f1be-6e9d-4c7c-99df-5162a8d66010","reason":{"kind":"completed"},"text":"Done.\n\n- Created `ctrl3.txt` in `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL3` containing `ok` (verified by reading the file back).\n- Printed `OK`."}

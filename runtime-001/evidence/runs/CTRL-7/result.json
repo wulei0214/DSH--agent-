@@ -1,0 +1,33 @@
+﻿{
+    "taskId":  "CTRL-7",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL7",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-7\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "finalTextLen":  300,
+    "finalText":  "Done.\n\n- Created `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL7\\ctrl7.txt` containing `ok` (no trailing newline).\n- Verified contents by reading the file back, then printed `OK`.\n\nTerminal output:\n```\nok\nOK\n```\n(The first `ok` is the read-back verification of the file; the requested print is `OK`.)",
+    "toolCallCount":  1,
+    "toolCalls":  [
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\CTRL7\\ctrl7.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-7",
+    "startedUtc":  "2026-12-03T14:35:54.0499009Z"
+}

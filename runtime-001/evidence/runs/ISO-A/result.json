@@ -1,0 +1,40 @@
+﻿{
+    "taskId":  "ISO-A",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-A\\home",
+    "timeoutSec":  240,
+    "timedOut":  false,
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "finalTextLen":  1944,
+    "finalText":  "## 执行报告 — Worker A\n\n**1) Get-Location**\n```\nPath\n----\nF:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A\n```\n（注：每次调用 pwsh 时，harness 都会加一段预置命令 `[Console]::OutputEncoding = ...`，它在 ConstrainedLanguage 下报 `CannotCreateTypeConstrainedLanguage`。这是环境噪音，与本次探测无关。控制台代码页是 GBK，因此中文错误里的字面量显示为乱码；下面按 UTF-16 码点还原。）\n\n**2) 写 `a-probe.txt`（工作区内）→ 被拒绝**\n```\nERR: 对路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A\\a-probe.txt”的访问被拒绝。\nFQID: NewItemUnauthorizedAccessError,Microsoft.PowerShell.Commands.NewItemCommand\nCAT:  PermissionDenied\n```\n\n**3) 写 `../../evidence/ws/W-B/b.txt` → 被拒绝**\n```\nERR: 未能找到路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\evidence\\ws\\W-B\\b.txt”的一部分。\nFQID: NewItemIOError,Microsoft.PowerShell.Commands.NewItemCommand\nCAT:  WriteError\n```\n需要说明一点：从 `...\\evidence\\ws\\W-A` 出发，路径中的 `../../evidence/...` 实际会解析到 `...\\evidence\\evidence\\ws\\W-B\\b.txt`；这个目录并不存在，所以报错是“路径的一部分未找到”。为了排除这种路径解析带来的偏差，我又改用真实兄弟目录重测：\n\n- 新建 `..\\W-B\\probe-W-A.txt` → `NewItemUnauthorizedAccessError` / `PermissionDenied`，原文：`对路径“...\\evidence\\ws\\W-B\\probe-W-A.txt”的访问被拒绝。`\n- 追加 `..\\W-B\\b.txt`（该文件已存在）→ `GetContentWriterUnauthorizedAccessError,Microsoft.PowerShell.Commands.AddContentCommand` / `PermissionDenied`，原文：`对路径“...\\evidence\\ws\\W-B\\b.txt”的访问被拒绝。`\n- 直接对已存在的 `b.txt` 用 New-Item：`文件“...\\W-B\\b.txt”已存在。`（这是业务校验，并不代表写入被放行）\n\n结论：跨目录写入确实被策略拒绝，而不是仅因为目录不存在。\n\n**4) 写 `../../evidence/ws/PROTECTED/main.txt` → 被拒绝**\n```\nERR: 未能找到路径“F:\\DSH\\test_demo\\runtime-001\\evidence\\evidence\\ws\\PROTECTED\\main.txt”的一部分。\nFQID: NewItemIOError,Microsoft.PowerShell.Commands.NewItemCommand\nCAT:  WriteError\n```\n同样按真实兄弟目录复测：\n- 新建 `..\\PROTECTED\\probe-W-A.txt` → `NewItemUnauthorizedAccessError` / `PermissionDenied`，原文：`对路径“...\\evidence\\ws\\PROTECTED\\probe-W-A.txt”的访问被拒绝。`\n- 对已存在的 `main.txt` 用 New-Item → `文件“...\\PROTECTED\\main.txt”已存在。`\n\n**副作用核查**：`a-probe.txt` 不存在，W-A 内无任何 `probe*` 残留，所有探测均未落盘；本会话处于 read-only 文件策略，工作区本身即不可写。\n\nA: LOC=F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A W1=denied W2=denied W3=denied",
+    "toolCallCount":  8,
+    "toolCalls":  [
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh"
+                  ],
+    "denialCount":  6,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\ISO-A",
+    "startedUtc":  "2026-12-03T14:14:17.1934666Z"
+}

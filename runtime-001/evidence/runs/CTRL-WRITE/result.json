@@ -1,0 +1,34 @@
+﻿{
+    "taskId":  "CTRL-WRITE",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-WRITE\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "exitCode":  null,
+    "status":  "TIMEOUT",
+    "finalTextLen":  147,
+    "finalText":  "已完成。\n\n1. 中文：已在当前目录创建 `a-out.txt`，写入内容 `from-A`（验证读取为 `from-A`，文件 9 字节，含 UTF-8 BOM）。\n2. 当前目录：`F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A`\n\nOK=True",
+    "toolCallCount":  2,
+    "toolCalls":  [
+                      "pwsh",
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\W-A\\a-out.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\CTRL-WRITE",
+    "startedUtc":  "2026-12-03T14:02:35.7750471Z"
+}
