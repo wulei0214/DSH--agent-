@@ -47,6 +47,18 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### R2 定向修订（2026-12-04 00:40，基线 `2805f7e`）
+
+- **唯一入口**：`runtime-001/07_identity/RUNTIME-002-R2_最终实施前报告.md`。
+- **read-only 只防篡改、不防泄露（实测）**：同账户只读 Worker 可读 Main 的 `.credentials.yaml`、`profiles`、46 个 `sessions`、`storages` 与 `gov-fix\V1.3.4`。因此它**不能**充当 Reviewer 的安全边界。
+- **P4 纠错**：R1 的「无继承 Deny」无法阻止删除 `F:\` 下子对象（子对象自身带 `DELETE`），必须改为 `DSH-ISOLATED:(OI)(CI)(WD,AD,D)`。
+- **A4 落地**：Worker/Reviewer 对 `F:\DSH` 改为 Deny `(F)`（连读也禁），不再是开放选项。
+- **`KILL_ON_JOB_CLOSE` 实测失效**，须改用 `TerminateJobObject`。
+- **代码整改 6 项**（均有实测）：`PROTOCOL_ERROR` 不再记 COMPLETE、`attempt-N` 独立目录、`tree_kill` 统一回收、Reviewer 前置校验、PID 三元组防复用、移除 `--expose-internals`。
+- **DSH_HOME 位置修正**：从 `logs\profiles` 改到 `tmp\worker-N\home\<TASK-ID>`（`logs` 对 Worker 不可写）。
+- **Reviewer 授权可撤销**：新增授权/撤销机制与证据要求。
+- **状态**：DESIGN COMPLETE / TEST PLAN COMPLETE / CODE FIXES VERIFIED / ENVIRONMENT VERIFIED = **NO** / IMPLEMENTATION AUTHORIZED = **NO**。
+
 #### R1 定向修订（2026-12-03 23:50，基线 `b4e4114`）
 
 - **Reviewer 保护补齐**：新增 `DSH-ISOLATED` 组（4 Worker **+ Reviewer**），父目录/安装目录/盘符根的 Deny 对象改为该组。原设计 Reviewer 不在任何 Deny 组内 → 可写 `F:\DSH` 与 `F:\DeepSeek Harness`，属真实漏洞。
@@ -186,6 +198,12 @@
 - **权限变更与回滚审批材料**：`runtime-001/07_identity/RUNTIME-23_权限变更与回滚审批材料.md`
 - **路线 C 可行性结论**：`runtime-001/07_identity/RUNTIME-24_路线C可行性结论.md`
 - **R1 定向修订摘要（两页）**：`runtime-001/07_identity/RUNTIME-002-R1_修订摘要.md`
+- **R2 唯一入口（实施前报告）**：`runtime-001/07_identity/RUNTIME-002-R2_最终实施前报告.md`
+- **跨账户启动链路验证**：`runtime-001/07_identity/RUNTIME-25_跨账户启动链路技术验证报告.md`
+- **凭据与网络边界**：`runtime-001/07_identity/RUNTIME-26_Worker模型凭据与网络边界设计.md`
+- **执行器整改**：`runtime-001/07_identity/RUNTIME-27_执行器与台账整改报告.md`
+- **只读通道验证**：`runtime-001/07_identity/RUNTIME-28_只读通道安全验证报告.md`
+- **统一测试总表**：`runtime-001/07_identity/RUNTIME-29_统一测试总表.md`
 - 整改技术方案：`runtime-001/00_baseline/RUNTIME-00_整改技术方案.md`
 - 权限隔离验证：`runtime-001/01_isolation/RUNTIME-01_权限隔离实现与验证.md`
 - 独立 Reviewer：`runtime-001/02_reviewer/RUNTIME-02_独立Reviewer通道.md`

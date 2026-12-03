@@ -194,11 +194,27 @@ switch ($Action) {
     Add-LedgerRow -TaskId $tid -Role 'worker' -FromState 'DISPATCHED' -ToState 'RUNNING' `
       -Kind 'started' -Evidence $RunDir -Detail $procDetail | Out-Null
 
-    $terminal = if ($exited.detail.timedOut) { 'TIMEOUT' } else {
-      if ($exited.detail.exitCode -eq 0) { 'COMPLETE' } else { 'FAILED' }
+    # FIX-B (R2-04-1): the terminal state comes from the executor's own verdict
+    # (result.json status), never from exitCode alone. A protocol failure with
+    # exit 0 must NOT be recorded as COMPLETE.
+    $taskStatus = $null
+    $resFile = Join-Path $RunDir 'result.json'
+    if (Test-Path -LiteralPath $resFile) {
+      try { $taskStatus = (Get-Content -LiteralPath $resFile -Raw | ConvertFrom-Json).status } catch { $taskStatus = $null }
+    }
+    if (-not $taskStatus) {
+      throw ('result.json status unavailable in ' + $RunDir + '; refusing to guess the terminal state')
+    }
+    $terminal = switch ($taskStatus) {
+      'COMPLETE'       { 'COMPLETE' }
+      'TIMEOUT'        { 'TIMEOUT' }
+      'FAILED'         { 'FAILED' }
+      'PROTOCOL_ERROR' { 'FAILED' }
+      'UNKNOWN_EXIT'   { 'FAILED' }
+      default          { 'FAILED' }
     }
     Add-LedgerRow -TaskId $tid -Role 'worker' -FromState 'RUNNING' -ToState $terminal `
-      -Kind 'exited' -Evidence $RunDir -Detail $procDetail | Out-Null
+      -Kind 'exited' -Evidence $RunDir -Detail ($procDetail + @{ resultStatus = $taskStatus }) | Out-Null
 
     Write-Output ("registered worker " + $tid + " terminal=" + $terminal + " pid=" + $procDetail.processId)
   }
@@ -235,6 +251,18 @@ switch ($Action) {
       $rterm = if ($exited.detail.exitCode -eq 0) { 'COMPLETE' } else { 'FAILED' }
       Add-LedgerRow -TaskId $rid -Role 'reviewer' -FromState 'RUNNING' -ToState $rterm `
         -Kind 'reviewer_exited' -Evidence $RunDir -Detail $procDetail | Out-Null
+    }
+
+    # FIX-D (R2-04-4): refuse to open REVIEWING unless the reviewed task was
+    # actually dispatched AND reached COMPLETE in this ledger.
+    $rowsPre = Get-LedgerRows
+    $reviewedRows = @($rowsPre | Where-Object { $_.taskId -eq $ReviewedTaskId -and $_.kind -notlike 'VIOLATION*' })
+    if ($reviewedRows.Count -eq 0) {
+      throw ('reviewed task ' + $ReviewedTaskId + ' was never dispatched (no ledger history); refuse to open REVIEWING')
+    }
+    $reviewedState = $reviewedRows[-1].to
+    if ($reviewedState -ne 'COMPLETE') {
+      throw ('reviewed task ' + $ReviewedTaskId + ' is in state ' + $reviewedState + ', not COMPLETE; refuse to open REVIEWING')
     }
 
     # only now does the reviewed task enter REVIEWING

@@ -1,0 +1,22 @@
+﻿{
+    "dshPid":  22136,
+    "parentPid":  30976,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "startedUtc":  "2026-12-03T16:00:18.3297771Z",
+    "endedUtc":  "2026-12-03T16:01:55.4880104Z",
+    "exitCode":  0,
+    "timedOut":  false,
+    "taskkill":  null,
+    "childrenAtEnd":  [
+
+                      ],
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "observeSec":  0,
+    "observeSamples":  0,
+    "writeAfterKill":  false
+}

@@ -1,0 +1,31 @@
+﻿{
+    "dshPid":  28948,
+    "parentPid":  32412,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "startedUtc":  "2026-12-03T16:04:18.5564192Z",
+    "endedUtc":  "2026-12-03T16:04:36.3886813Z",
+    "exitCode":  0,
+    "timedOut":  false,
+    "taskkill":  null,
+    "childrenAtEnd":  [
+
+                      ],
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "observeSec":  0,
+    "observeSamples":  0,
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "expectedStartUtc":  "2026-12-03T16:04:18.5564192Z",
+                        "observedStartUtc":  null,
+                        "expectedOwner":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  false,
+                        "pidReuseDetected":  false
+                    }
+}

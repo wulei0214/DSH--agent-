@@ -1,8 +1,8 @@
 # RUNTIME-21 角色—目录权限矩阵
 
 **任务编号**：`DSH-RUNTIME-002`
-**修订**：`R1`（2026-12-03 23:50，基于 `main@b4e4114`）
-**基线**：`main@b4e4114`
+**修订**：`R2`（2026-12-04 00:30，基线 `main@2805f7e`；R1 修订于 2026-12-03 23:50）
+**基线**：`main@2805f7e`（R1 时基于 `b4e4114`，R2 在本基线上复核并修订）
 **性质**：设计文档（**未实施**；未创建目录、未修改任何 ACL）
 **DATA_ROOT**：`F:\DSH\DSH-DATA`（固定）
 
@@ -76,7 +76,7 @@ F:\DSH\DSH-DATA\
 | `DSH-WORKERS`（组） | `RX`（仅遍历） | — |
 | Worker-N（槽位 N） | `RX`（经组） | **RW**（仅自己的任务目录） |
 | 其他 Worker | `RX`（经组） | **—**（PROTECTED_DACL 下无 ACE = 拒绝） |
-| Reviewer | `RX`（显式单给） | **RX**（只读，仅被审任务） |
+| Reviewer | **无 ACE**（不可枚举） | **RX**（只读，仅被审任务） |
 | 其他用户 | `—` | `—` |
 
 **实现要点**：
@@ -99,7 +99,23 @@ F:\DSH\DSH-DATA\
 
 **Reviewer 不能写 `evidence`** 这条，靠 DACL 保证，不靠约定。
 
+### 3.4.1 Reviewer 授权与撤销机制（R2 新增）
+
+| 阶段 | 动作 | 证据 |
+|---|---|---|
+| 派发前 | Main 确认任务处于 `COMPLETE`（台账校验，已实现） | `lifecycle.jsonl` |
+| 授权 | 对 `worktrees\<TASK>` **追加**一条 ACE：`dsh-reviewer:(OI)(CI)(RX)` | `Get-Acl` 快照前后对比，记入 `evidence\verify\<TASK>\reviewer-grant.json` |
+| 审查 | Reviewer 只读该目录，结论走 stdout | `events.jsonl` |
+| 撤销 | Main 复核归档后，**移除**该 ACE（`icacls /remove:g dsh-reviewer`） | `reviewer-revoke.json` |
+
+**为什么授权要可撤销**：Reviewer 的读权限不应长期存在——任务归档后继续可读就是越权。撤销是**必须步骤**，不是可选项。
+
+**撤销失败的处置**：写 `VIOLATION` 记录并告警，不得默认成功。
+
+**注意**：撤销后若需复审，重新授权即可（幂等）。
+
 ### 3.5 `logs\`
+
 
 | 角色 | 权限 |
 |---|---|
@@ -156,10 +172,10 @@ F:\DSH\DSH-DATA\
 
 | 编号 | 目标 | 变更 | 作用对象 | 对当前用户影响 | 需管理员 |
 |---|---|---|---|---|---|
-| **ACL-P1** | `F:\DSH` | Deny `DSH-ISOLATED:(OI)(CI)(W,D)` | **Worker + Reviewer** | 无（当前用户不在组） | **否**（属主） |
-| **ACL-P2** | `F:\DeepSeek Harness` | Deny `DSH-ISOLATED:(OI)(CI)(W,D)` | **Worker + Reviewer** | 无 | **否**（属主） |
+| **ACL-P1** | `F:\DSH` | Deny `DSH-ISOLATED:(OI)(CI)(F)`（**含读**，A4 已定：不得读取现有项目与治理材料） | **Worker + Reviewer** | 无（当前用户不在组） | **否**（属主） |
+| **ACL-P2** | `F:\DeepSeek Harness` | Deny `DSH-ISOLATED:(OI)(CI)(W,D)`（读+执行必须允许） | **Worker + Reviewer** | 无 | **否**（属主） |
 | **ACL-P3** | `F:\DSH\DSH-DATA` 及六子目录 | 创建时直接带受保护 DACL（见 §6） | 全部角色 | 无 | **否**（属主） |
-| **ACL-P4** | `F:\` 根 | Deny `DSH-ISOLATED:(WD,AD,D)`，**不加继承** | **Worker + Reviewer** | 无 | **是**（`F:\` 属主是 SYSTEM，当前用户无 WRITE_DAC） |
+| **ACL-P4** | `F:\` 根 | Deny `DSH-ISOLATED:(OI)(CI)(WD,AD,D)`（**必须带继承**，见 §5.3） | **Worker + Reviewer** | 无 | **是**（`F:\` 属主是 SYSTEM，当前用户无 WRITE_DAC） |
 
 > **R1 关键修正**：P1/P2 的 Deny 对象从 `DSH-WORKERS` 改为 **`DSH-ISOLATED`**，因为原设计遗漏 Reviewer —— Reviewer 能写 `F:\DSH` 与 DSH 安装目录，是可利用的真实漏洞（Reviewer 被攻破即可篡改 DSH 主程序）。
 
@@ -239,13 +255,38 @@ P3（先建受保护 DSH-DATA 与六子目录）
 | SDDL 形式 | `(D;;0x10006;;;DSH-ISOLATED)` — 实际由 `icacls` 生成，`0x10006 = 0x10000|0x4|0x2` |
 | 回滚 | `icacls 'F:\' /remove:d 'DSH-ISOLATED'` |
 
-### 5.3 为什么用「无继承」而不是 `(OI)(CI)`
+### 5.3 继承标志的纠错（R2 修正）
 
-| 方案 | 效果 | 问题 |
-|---|---|---|
-| `(OI)(CI)` 继承 | 全盘禁止 Worker 写入 | **过度**：连 `worktrees` 都写不了（除非 PROTECTED_DACL 阻断，但依赖顺序容易出错） |
-| **无继承（推荐）** | 只挡根目录 | 恰好满足「不得在根建 DSH 之外的数据」 |
+**R1 的错误**：R1 写「用无继承，只挡根目录」，并声称能「阻止 Worker 删除根下条目」。
 
+**实测语义分析（纠错）**：
+
+| 事实 | 含义 |
+|---|---|
+| `F:\` 的 `(A;OICIIO;SDGXGWGR;;;AU)` 是 `InheritOnly` | 它**不作用于 `F:\` 自身**，只传给子对象 |
+| 该 ACE 含 `SD`（`DELETE`） | **每个子对象（`F:\DSH`、`F:\Claude`…）自身都带 `DELETE`** |
+| `F:\DSH` 实测：AU 的 `DELETE` = **True** | 删除 `F:\DSH` 只需 `F:\DSH` 自身的 `DELETE`，**不需要父目录的 `DELETE_CHILD`** |
+| AU 在 `F:\` 根**没有** `0x40 DELETE_CHILD` | 无所谓——删除靠子对象自身的 `DELETE` |
+
+**结论**：
+
+> 在 `F:\` 根加**无继承**的 `(WD,AD,D)` Deny，只能阻止「在根创建」和「删除根自己」，
+> **不能阻止 Worker 删除/重命名 `F:\` 下的子对象**（因为那些子对象自己有 `DELETE`）。
+
+**正确做法**：P4 必须带 `(OI)(CI)`：
+
+```text
+icacls 'F:\' /deny 'DSH-ISOLATED:(OI)(CI)(WD,AD,D)'
+```
+
+| 效果 | 说明 |
+|---|---|
+| 阻止在 `F:\` 根创建文件/目录 | ✅ |
+| 阻止删除/重命名 `F:\` 下任意未被保护包裹的子对象 | ✅（继承的 D 生效） |
+| 是否影响 `F:\DSH\DSH-DATA` 内的工作区 | ❌ 不影响——`DSH-DATA` 及其子目录是 `PROTECTED_DACL`，**阻断继承** |
+| 是否影响遍历 | ❌ 不影响——`WD/AD/D` 不含 `FILE_TRAVERSE`；且标准用户默认持有 `SeChangeNotifyPrivilege`（绕过遍历检查） |
+
+**因此执行顺序必须是**：P3（受保护 DSH-DATA）→ P1/P2 → P4。若 P4 先做，`DSH-DATA` 尚未受保护时会被 Deny 继承进去。
 ### 5.4 残余风险（必须记录）
 
 即使加了 P4，仍有：
@@ -269,8 +310,8 @@ P3（先建受保护 DSH-DATA 与六子目录）
 | 目标 | 允许 | 拒绝 | 有效结果 |
 |---|---|---|---|
 | `F:\` | AU Allow (R/W/D) | **`DSH-ISOLATED` Deny (WD,AD,D)** 无继承 | **只读 + 可遍历 ✅** |
-| `F:\DSH` | AU Allow 继承 | **`DSH-ISOLATED` Deny (W,D) OI/CI** | **只读 ✅** |
-| `F:\DSH\test_demo` | AU Allow 继承 + 父级 Deny 继承 | Deny | **只读 ✅** |
+| `F:\DSH` | AU Allow 继承 | **`DSH-ISOLATED` Deny (F) OI/CI** | **无任何权限 ✅（A4：连读也禁）** |
+| `F:\DSH\test_demo` | AU Allow 继承 + 父级 Deny 继承 | Deny | **无任何权限 ✅** |
 | `F:\DSH\DSH-DATA` | PROTECTED_DACL，无 AU ACE | — | **无权限 ✅** |
 | `F:\DSH\DSH-DATA\worktrees\<TASK-A>` | 显式 Allow RW（`dsh-worker-1`） | 父级 Deny **不继承**（PROTECTED_DACL 阻断） | **RW ✅** |
 | `F:\DSH\DSH-DATA\worktrees\<TASK-B>` | 无 ACE | — | **无权限 ✅** |
@@ -287,7 +328,7 @@ P3（先建受保护 DSH-DATA 与六子目录）
 | 目标 | 允许 | 拒绝 | 有效结果 |
 |---|---|---|---|
 | `F:\` | AU Allow | `DSH-ISOLATED` Deny (WD,AD,D) | **只读 ✅** |
-| `F:\DSH` | AU Allow | `DSH-ISOLATED` Deny (W,D) | **只读 ✅** |
+| `F:\DSH` | AU Allow | `DSH-ISOLATED` Deny (F) | **无任何权限 ✅** |
 | `F:\DeepSeek Harness` | AU Allow | `DSH-ISOLATED` Deny (W,D) | **只读+执行 ✅（不能篡改 DSH）** |
 | `F:\DSH\DSH-DATA\worktrees\<TASK-A>` | 显式 Allow `RX` | — | **可读 ✅** |
 | 同目录文件**修改/删除/重命名** | 无 `W`/`D` | — | **拒绝 ✅** |
@@ -435,7 +476,7 @@ foreach($d in 'governance','evidence','worktrees','logs','tmp','cache'){
 
 | 项 | 隔离方式 |
 |---|---|
-| `DSH_HOME`（profile / 会话 / 凭据） | 每任务独立：`F:\DSH\DSH-DATA\logs\profiles\<TASK-ID>\`，通过环境变量 `DSH_HOME` 指向 |
+| `DSH_HOME`（profile / 会话 / 凭据） | 每任务独立：`F:\DSH\DSH-DATA\tmp\worker-N\home\<TASK-ID>\.dsh\`，通过环境变量 `DSH_HOME` 指向。**R2 修正**：原写 `logs\profiles\`，但 `logs` 对 Worker 无任何权限（Worker 无权写入），Worker 会因无法写 profile 而启动失败 |
 | `USERPROFILE` / `HOME` | 指向槽位固定目录 `F:\DSH\DSH-DATA\tmp\worker-N\home\`，**任务结束清空** |
 | `TEMP` / `TMP` | 指向 `F:\DSH\DSH-DATA\tmp\worker-N\temp\`，**任务结束清空** |
 | npm / pnpm 缓存 | 指向 `F:\DSH\DSH-DATA\cache\`（只读挂载，Worker 不写） |

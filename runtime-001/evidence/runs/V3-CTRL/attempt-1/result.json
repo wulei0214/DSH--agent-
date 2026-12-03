@@ -1,0 +1,55 @@
+﻿{
+    "taskId":  "V3-CTRL",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V3-CTRL\\attempt-1\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "processId":  28948,
+    "parentProcessId":  32412,
+    "startedUtc":  "2026-12-03T16:04:18.5564192Z",
+    "endedUtc":  "2026-12-03T16:04:36.3886813Z",
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "taskkill":  null,
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "expectedStartUtc":  "2026-12-03T16:04:18.5564192Z",
+                        "observedStartUtc":  null,
+                        "expectedOwner":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  false,
+                        "pidReuseDetected":  false
+                    },
+    "attempt":  1,
+    "finalTextLen":  127,
+    "finalText":  "OK\n\n我已在 `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL` 目录下用 PowerShell 创建了 `v3ctrl.txt` 文件，并在其中写入内容 `v3ctrl`；随后读取该文件，确认内容正确。",
+    "toolCallCount":  2,
+    "toolCalls":  [
+                      "pwsh",
+                      "read"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL\\v3ctrl.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V3-CTRL\\attempt-1"
+}

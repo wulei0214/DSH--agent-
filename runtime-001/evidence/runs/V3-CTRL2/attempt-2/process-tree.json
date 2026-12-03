@@ -1,0 +1,33 @@
+﻿{
+    "dshPid":  25120,
+    "parentPid":  28500,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "startedUtc":  "2026-12-03T16:05:28.8963419Z",
+    "endedUtc":  "2026-12-03T16:05:54.3042900Z",
+    "exitCode":  0,
+    "timedOut":  false,
+    "taskkill":  null,
+    "childrenAtEnd":  [
+
+                      ],
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "observeSec":  0,
+    "observeSamples":  0,
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "launchStartUtc":  "2026-12-03T16:05:28.8963419Z",
+                        "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                        "capturedWhileAlive":  true,
+                        "observedStartUtc":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  true,
+                        "pidReuseDetected":  false,
+                        "note":  "process exited before post-check; using launch-time identity"
+                    }
+}

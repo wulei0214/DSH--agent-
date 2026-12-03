@@ -1,0 +1,58 @@
+﻿{
+    "taskId":  "V3-CTRL2",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL2",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V3-CTRL2\\attempt-2\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "processId":  25120,
+    "parentProcessId":  28500,
+    "startedUtc":  "2026-12-03T16:05:28.8963419Z",
+    "endedUtc":  "2026-12-03T16:05:54.3042900Z",
+    "exitCode":  0,
+    "status":  "COMPLETE",
+    "taskkill":  null,
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "launchStartUtc":  "2026-12-03T16:05:28.8963419Z",
+                        "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                        "capturedWhileAlive":  true,
+                        "observedStartUtc":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  true,
+                        "pidReuseDetected":  false,
+                        "note":  "process exited before post-check; using launch-time identity"
+                    },
+    "attempt":  2,
+    "finalTextLen":  33,
+    "finalText":  "ok — 读取 `v3ctrl2.txt` 后，内容为 `ok`。",
+    "toolCallCount":  3,
+    "toolCalls":  [
+                      "pwsh",
+                      "read",
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V3-CTRL2\\attempt-2"
+}

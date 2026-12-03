@@ -1,0 +1,29 @@
+﻿{
+    "dshPid":  28428,
+    "parentPid":  24556,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "startedUtc":  "2026-12-03T15:55:05.4352238Z",
+    "endedUtc":  "2026-12-03T15:59:06.3505268Z",
+    "exitCode":  1,
+    "timedOut":  true,
+    "taskkill":  {
+                     "output":  "SUCCESS: The process with PID 28428 (child process of PID 24556) has been terminated.",
+                     "command":  "taskkill /T /F /PID 28428",
+                     "treeBefore":  [
+
+                                    ],
+                     "issuedAtUtc":  "2026-12-03T15:59:06.3349663Z"
+                 },
+    "childrenAtEnd":  [
+
+                      ],
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "observeSec":  60,
+    "observeSamples":  12,
+    "writeAfterKill":  false
+}

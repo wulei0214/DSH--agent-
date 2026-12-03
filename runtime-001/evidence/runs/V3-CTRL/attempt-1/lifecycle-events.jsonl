@@ -1,0 +1,3 @@
+﻿{"taskId":"V3-CTRL","tsUtc":"2026-12-03T16:04:18.4927966Z","kind":"dispatched","from":"","to":"DISPATCHED","detail":{"workDir":"F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL","profile":"headless","mode":"danger-full-access","timeoutSec":180}}
+{"taskId":"V3-CTRL","tsUtc":"2026-12-03T16:04:18.8480455Z","kind":"started","from":"DISPATCHED","to":"RUNNING","detail":{"processId":28948,"exe":"F:\\DeepSeek Harness\\DeepSeek Harness.exe","startedUtc":"2026-12-03T16:04:18.5564192Z","parentProcessId":32412}}
+{"taskId":"V3-CTRL","tsUtc":"2026-12-03T16:04:36.3896885Z","kind":"exited","from":"RUNNING","to":"EXITED","detail":{"processId":28948,"exitCode":0,"timedOut":false,"taskkill":null,"endedUtc":"2026-12-03T16:04:36.3886813Z"}}

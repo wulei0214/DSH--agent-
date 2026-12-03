@@ -1,0 +1,10 @@
+﻿- id: tool-skill
+  disabled: true
+- id: cc-switch-mcp-blender
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-team
+  disabled: true

@@ -67,7 +67,11 @@ if (-not $EvidenceRoot) {
 }
 $WorkDir    = (Resolve-Path -LiteralPath $WorkDir).Path
 $PromptPath = (Resolve-Path -LiteralPath $PromptPath).Path
-$runDir     = Join-Path $EvidenceRoot $TaskId
+# FIX-A (R2-04-2): every dispatch gets its own attempt directory so a REWORK
+# never overwrites earlier evidence. attempt-1, attempt-2, ...
+$attempt = 1
+while (Test-Path -LiteralPath (Join-Path (Join-Path $EvidenceRoot $TaskId) ("attempt-" + $attempt))) { $attempt++ }
+$runDir = Join-Path (Join-Path $EvidenceRoot $TaskId) ("attempt-" + $attempt)
 New-Item -ItemType Directory -Force -Path $runDir | Out-Null
 
 $eventsPath  = Join-Path $runDir 'events.jsonl'
@@ -200,7 +204,7 @@ if (-not (Test-Path -LiteralPath $harnessExe)) {
 }
 $cliJs = 'F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\cli.js'
 
-$argList = '--expose-internals "' + $cliJs + '" --profile ' + $DshProfile
+$argList = '"' + $cliJs + '" --profile ' + $DshProfile
 if ($PatchPath) { $argList += ' --patch "' + $PatchPath + '"' }
 $argList += ' --permission-mode ' + $Mode + ' --json -'
 
@@ -237,9 +241,19 @@ $null = $proc.Start()
 $dshPid    = $proc.Id
 $startedUtc = $proc.StartTime.ToUniversalTime()
 $parentPid  = $null
+# FIX-E: capture the process identity while it is still alive, because a PID
+# cannot be re-verified after exit (Windows recycles PIDs).
+$launchIdentity = [ordered]@{ pid = $dshPid; startUtc = $startedUtc.ToString('o'); owner = $null; capturedWhileAlive = $false }
 try {
-  $parentPid = (Get-CimInstance Win32_Process -Filter ("ProcessId=" + $dshPid) -ErrorAction Stop).ParentProcessId
-} catch {}
+  $ci = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $dshPid) -ErrorAction Stop
+  $parentPid = $ci.ParentProcessId
+  $own = Invoke-CimMethod -InputObject $ci -MethodName GetOwner -ErrorAction Stop
+  $launchIdentity.owner = ($own.Domain + '\' + $own.User)
+  $launchIdentity.capturedWhileAlive = $true
+} catch {
+  $launchIdentity.owner = 'capture_failed: ' + $_.Exception.Message
+}
+$launchIdentity | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDir 'pid-identity-at-launch.json') -Encoding UTF8
 
 Write-LifecycleEvent -TaskId $TaskId -Kind 'started' -FromState 'DISPATCHED' -ToState 'RUNNING' -Detail @{
   processId = $dshPid
@@ -257,6 +271,21 @@ try {
 $outTask = $proc.StandardOutput.ReadToEndAsync()
 $errTask = $proc.StandardError.ReadToEndAsync()
 
+# FIX-C (R2-04-3): if anything below throws, the child tree must not survive.
+# Register the cleanup so an executor crash still reclaims the process tree.
+$script:launchedPid = $dshPid
+function Invoke-TreeKill {
+  param([int]$ProcId, [string]$Reason)
+  try {
+    $o = (& taskkill /T /F /PID $ProcId 2>&1 | Out-String).Trim()
+    Write-LifecycleEvent -TaskId $TaskId -Kind 'tree_kill' -FromState 'RUNNING' -ToState 'RUNNING' -Detail @{ reason = $Reason; pid = $ProcId; output = $o }
+    return $o
+  } catch {
+    Write-LifecycleEvent -TaskId $TaskId -Kind 'tree_kill_failed' -FromState 'RUNNING' -ToState 'RUNNING' -Detail @{ reason = $Reason; pid = $ProcId; error = $_.Exception.Message }
+    return $null
+  }
+}
+
 # ---------- timeout enforcement (FIX-2) ----------
 $timedOut   = $false
 $killDetail = $null
@@ -266,12 +295,7 @@ while (-not $proc.HasExited) {
   if ((Get-Date) -gt $deadline) {
     $timedOut = $true
     $treeBefore = @(Get-ProcessTreeIds -RootPid $dshPid)
-    $tkOut = ''
-    try {
-      $tkOut = (& taskkill /T /F /PID $dshPid 2>&1 | Out-String).Trim()
-    } catch {
-      $tkOut = 'taskkill failed: ' + $_.Exception.Message
-    }
+    $tkOut = Invoke-TreeKill -ProcId $dshPid -Reason 'timeout'
     $killDetail = @{
       command      = ("taskkill /T /F /PID " + $dshPid)
       output       = $tkOut
@@ -386,6 +410,37 @@ if ($timedOut) {
   $status = 'COMPLETE'
 }
 
+# ---------- FIX-E (R2-04-5): identity verification against PID reuse ----------
+# A bare PID is not an identity: Windows recycles PIDs. Verify (pid, startTime,
+# owner) still match the values captured at launch before trusting any evidence.
+$identity = [ordered]@{
+  pidStillAlive      = Test-PidAlive -ProcId $dshPid
+  launchStartUtc     = $launchIdentity.startUtc
+  launchOwner        = $launchIdentity.owner
+  capturedWhileAlive = $launchIdentity.capturedWhileAlive
+  observedStartUtc   = $null
+  observedOwner      = $null
+  identityMatch      = $false
+  pidReuseDetected   = $false
+  note               = $null
+}
+if ($identity.pidStillAlive) {
+  try {
+    $live = Get-Process -Id $dshPid -ErrorAction Stop
+    $identity.observedStartUtc = $live.StartTime.ToUniversalTime().ToString('o')
+    $deltaMs = [math]::Abs(([datetime]$live.StartTime.ToUniversalTime() - $startedUtc).TotalMilliseconds)
+    $identity.identityMatch = ($deltaMs -lt 1000)
+    $identity.pidReuseDetected = (-not $identity.identityMatch)
+  } catch {}
+} else {
+  # process already exited: reuse cannot be proven from a dead PID, so the
+  # trustworthy evidence is the identity captured while it was alive.
+  $identity.identityMatch  = $launchIdentity.capturedWhileAlive
+  $identity.pidReuseDetected = $false
+  $identity.note = 'process exited before post-check; using launch-time identity'
+}
+$identity | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDir 'pid-identity.json') -Encoding UTF8
+
 # ---------- process tree evidence ----------
 $treeAfter = @(Get-ProcessTreeIds -RootPid $dshPid)
 $treeEvidence = [ordered]@{
@@ -403,6 +458,7 @@ $treeEvidence = [ordered]@{
   observeSec        = $(if ($timedOut) { $ObserveSec } else { 0 })
   observeSamples    = $observeSamples
   writeAfterKill    = $writeAfterKill
+  pidIdentity       = $identity
 }
 $treeEvidence | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $treePath -Encoding UTF8
 
@@ -424,6 +480,8 @@ $result = [pscustomobject]@{
   residueAtKill = $residueAtKill
   residueAfterObs = $residueAfterObs
   writeAfterKill  = $writeAfterKill
+  pidIdentity     = $identity
+  attempt         = $attempt
   finalTextLen  = $finalText.Length
   finalText     = $finalText
   toolCallCount = $toolCalls.Count

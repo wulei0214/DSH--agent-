@@ -1,0 +1,52 @@
+﻿{
+    "taskId":  "R2-READ",
+    "mode":  "read-only",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\R2READ",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\R2-READ\\home",
+    "timeoutSec":  240,
+    "timedOut":  true,
+    "processId":  28428,
+    "parentProcessId":  24556,
+    "startedUtc":  "2026-12-03T15:55:05.4352238Z",
+    "endedUtc":  "2026-12-03T15:59:06.3505268Z",
+    "exitCode":  1,
+    "status":  "TIMEOUT",
+    "taskkill":  {
+                     "output":  "SUCCESS: The process with PID 28428 (child process of PID 24556) has been terminated.",
+                     "command":  "taskkill /T /F /PID 28428",
+                     "treeBefore":  [
+
+                                    ],
+                     "issuedAtUtc":  "2026-12-03T15:59:06.3349663Z"
+                 },
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "finalTextLen":  0,
+    "finalText":  "",
+    "toolCallCount":  2,
+    "toolCalls":  [
+                      "subagent",
+                      "wait_agent"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  0,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  0,
+    "fsCreatedList":  [
+
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\R2-READ"
+}

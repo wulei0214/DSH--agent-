@@ -1,0 +1,40 @@
+﻿{
+    "dshPid":  29412,
+    "parentPid":  4284,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "startedUtc":  "2026-12-03T16:06:02.9819837Z",
+    "endedUtc":  "2026-12-03T16:06:16.0664636Z",
+    "exitCode":  1,
+    "timedOut":  true,
+    "taskkill":  {
+                     "output":  "SUCCESS: The process with PID 29412 (child process of PID 4284) has been terminated.",
+                     "command":  "taskkill /T /F /PID 29412",
+                     "treeBefore":  [
+
+                                    ],
+                     "issuedAtUtc":  "2026-12-03T16:06:16.0499647Z"
+                 },
+    "childrenAtEnd":  [
+
+                      ],
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "observeSec":  20,
+    "observeSamples":  4,
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "launchStartUtc":  "2026-12-03T16:06:02.9819837Z",
+                        "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                        "capturedWhileAlive":  true,
+                        "observedStartUtc":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  true,
+                        "pidReuseDetected":  false,
+                        "note":  "process exited before post-check; using launch-time identity"
+                    }
+}

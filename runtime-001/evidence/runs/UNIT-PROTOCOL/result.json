@@ -1,0 +1,62 @@
+﻿{
+    "taskId":  "UNIT-PROTOCOL",
+    "mode":  "danger-full-access",
+    "profile":  "headless",
+    "workDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL2",
+    "isolatedHome":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V3-CTRL2\\attempt-1\\home",
+    "timeoutSec":  180,
+    "timedOut":  false,
+    "processId":  22708,
+    "parentProcessId":  28500,
+    "startedUtc":  "2026-12-03T16:04:45.7421800Z",
+    "endedUtc":  "2026-12-03T16:05:28.4687228Z",
+    "exitCode":  0,
+    "status":  "PROTOCOL_ERROR",
+    "taskkill":  null,
+    "residueAtKill":  [
+
+                      ],
+    "residueAfterObs":  [
+
+                        ],
+    "writeAfterKill":  false,
+    "pidIdentity":  {
+                        "pidStillAlive":  false,
+                        "launchStartUtc":  "2026-12-03T16:04:45.7421800Z",
+                        "launchOwner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                        "capturedWhileAlive":  true,
+                        "observedStartUtc":  null,
+                        "observedOwner":  null,
+                        "identityMatch":  true,
+                        "pidReuseDetected":  false,
+                        "note":  "process exited before post-check; using launch-time identity"
+                    },
+    "attempt":  1,
+    "finalTextLen":  170,
+    "finalText":  "已完成：\n\n- 使用 pwsh 在 `F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL2` 下创建了 `v3ctrl2.txt`，内容为 `ok`，文件大小为 2 字节，没有末尾换行。\n- 已输出 `OK`。\n\n```\nOK\n```\n\n`Get-Content` 回读确认文件内容为 `ok`。",
+    "toolCallCount":  7,
+    "toolCalls":  [
+                      "pwsh",
+                      "working_directory",
+                      "pwsh",
+                      "read",
+                      "pwsh",
+                      "pwsh",
+                      "pwsh"
+                  ],
+    "denialCount":  0,
+    "fsCreated":  1,
+    "fsModified":  0,
+    "fsDeleted":  0,
+    "fsChanged":  1,
+    "fsCreatedList":  [
+                          "F:\\DSH\\test_demo\\runtime-001\\evidence\\ws\\V3CTRL2\\v3ctrl2.txt"
+                      ],
+    "fsModifiedList":  [
+
+                       ],
+    "fsDeletedList":  [
+
+                      ],
+    "evidenceDir":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\runs\\V3-CTRL2\\attempt-1"
+}
