@@ -7,11 +7,11 @@
 1. **V1.3.4 尚未冻结**（存在未关闭的 `TEXT_DEFECT`，未获 `SPEC_ACCEPTED`）。
 2. **运行时 OS 隔离尚未验收**：隔离依赖独立账户 + DACL，相关变更一项也未落地。
 3. **RUNTIME-47 已完成**；**RUNTIME-48 已完成**；**RUNTIME-49 已完成**（Watchdog 回收链路整改，见下方限定）。
-4. **`T-JOB-03` 判定：INSUFFICIENT_EVIDENCE**（2026-12-04 19:10 由 PASS 降级）— Job 对象身份与 **Job 内成员**回收已证明（WD-02 5/5、WD-03 10/10 逐 PID 消失），但 **WD-02 未采集外部进程枚举**，无法排除进程逃逸出 Job；验收器亦无该项检查。**「完整 Worker 进程树已回收」不成立**。
+4. **`T-JOB-03` 判定：PASS（强限定）** — Job 对象身份经指纹双向验证、Job 内 5 个成员被 `TerminateJobObject` 终止并逐 PID 证明消失（两轮独立运行一致）。**限定**：同账户/单机/`cmd/ping` 树；判据边界为 **Job 成员集**，**未证明无逃逸后代**（WD-02 无外部进程枚举）。PASS 依赖 Reviewer 人工补齐的心跳>0、startUtc 齐备两项核对（判定器未门禁）。
 5. **A0 未结项**：跨账户测试尚无合格 PASS 证据；本轮未执行 A0。
 6. **A1 未获批准**：账户池、`DSH-ISOLATED`、`DSH-WORKERS`、首期 3 账户均未创建；R49-03 只读预检显示 **7 项前置条件 0 项满足**。
 7. **`T-JOB-03 PASS ≠ A0 获批 ≠ A1 获批 ≠ OS 隔离 PASS`**；四者互不蕴含。A0 结论只能来自管理员运行的 `results.jsonl`。
-8. **R49 复核限制**：本轮为双实现交叉复核（8/8 一致），**未获得**真正独立的第三方 Reviewer 复核。
+8. **R49 复核状态**：已完成一次**真正独立**的对抗性 Reviewer 复核（`RUNTIME-49_独立Reviewer复核报告.md`，判定 PASS + 强限定）；另有 Orchestrator 双实现交叉复核与自查，三方存在的事实与分歧见 `RUNTIME-49_WD02对抗复核裁决说明.md`。
 
 > 历史过程与已撤回结论见 [`docs/STATUS-HISTORY.md`](docs/STATUS-HISTORY.md)；历史文件结论不再有效。
 > R49 详情见 `runtime-001/07_identity/RUNTIME-49_*.md` 六份报告。

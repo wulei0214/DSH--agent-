@@ -1,7 +1,18 @@
 # RUNTIME-49 独立复核报告
 
+> # ⚠ 标题更正声明
+>
+> **本报告不是独立 Reviewer 复核。** 它由 Main Orchestrator 撰写，内容是**双实现交叉复核**
+> （第一判定器 + 不复用其代码的第二判定器，8/8 一致）。
+>
+> 真正的独立 Reviewer 复核已于 2026-12-04 19:17 完成，见
+> **`RUNTIME-49_独立Reviewer复核报告.md`**（22 KB / 314 行，总判定 PASS + 强限定）。
+>
+> 本报告保留作为过程记录，其中 §0 所述「无真正独立 Reviewer」在**成文时**为真，
+> 现已被后者补齐。三方结论的裁决见 `RUNTIME-49_WD02对抗复核裁决说明.md`。
+
 **复核对象**：`T-JOB-03`（Main 崩溃后 Worker 进程树回收）
-**复核范围**：`runtime-001/impl/watchdog/` 5 + 1 个脚本；`runtime-001/evidence/a0-r49/20261204T091114Z-*` 8 个用例；根因实验 `runtime-001/evidence/a0-r49-rca/`
+**复核范围**：`runtime-001/impl/watchdog/` 5 + 1 个脚本；`runtime-001/evidence/a0-r49/` 8 个用例；根因实验 `runtime-001/evidence/a0-r49-rca/`
 **复核时间**：2026-12-04 17:00–17:20（Asia/Shanghai）
 
 ---

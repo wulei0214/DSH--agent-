@@ -1,5 +1,16 @@
 # RUNTIME-49 WD-02 对抗性复核报告
 
+> # ⚠ 本报告已被裁决吸收，部分判定修正
+>
+> 本报告由 Main Orchestrator 自查产生（非独立复核）。随后独立 Reviewer 产出了
+> `RUNTIME-49_独立Reviewer复核报告.md`（总判定 PASS）。两者事实完全一致、判据边界不同。
+>
+> **裁决文件**：`RUNTIME-49_WD02对抗复核裁决说明.md`
+>
+> **本报告被修正的两项**：
+> - §1 `VERIFIER_SOUNDNESS`：`FAIL` → **`PASS（在 Job 成员集范围内）`**。原判过重——验收器并未被放宽（对比 `742b976` 新增 3 项、收紧 3 项），真正问题是判据边界窄于对外宣称，属证据充分性而非验收器失效；另有 2 项断言未门禁（心跳>0、startUtc 存在性），已由 Reviewer 实测复现。
+> - §8 建议：`KEEP_PENDING` → **`ACCEPT_WITH_CONDITIONS`**（采纳 PASS，但限定条件不得省略）。
+
 **复核时间**：2026-12-04 18:34–19:10（Asia/Shanghai）
 **审查对象**：仅 WD-02（Main 强制终止后 Worker 进程树回收）
 **基线提交**：`32857e6`（已推送 `origin/main`）
@@ -34,7 +45,7 @@
 | `JOB_IDENTITY` | **PASS** | 指纹 36736 expected==observed，经 `SetInformationJobObject` 写入、跨句柄可读，事件流无 `job_created` |
 | `PID_COMPLETENESS` | **INSUFFICIENT_EVIDENCE** | 内部 5 个 PID 有 Main 侧独立佐证，但**无外部枚举**证明无进程逃出 Job |
 | `E10_INDEPENDENCE` | **FAIL** | **WD-02 根本没有外部快照**；WD-03 有但只覆盖 4/10 |
-| `VERIFIER_SOUNDNESS` | **FAIL** | 两个复核器均无 `external`/`E10` 相关检查（grep 命中 0），缺外部证据照样 PASS |
+| `VERIFIER_SOUNDNESS` | **PASS（在 Job 成员集范围内）** | 见文首修正说明：验收器未被放宽，但 2 项断言未门禁 |
 
 ---
 
@@ -244,7 +255,7 @@ Select-String -Path r49-watchdog-recheck.ps1 -Pattern 'external|E10' =>  0 hits
 - 第二判定器 `r49-watchdog-recheck.ps1` 确认未 dot-source 第一复核器、未 dot-source `r46-judge.ps1`，自带 `Val`/`IsBool`/`ArrCount`。
 - **但两个判定器都缺失 E10 检查，属共同缺陷**——双实现交叉复核无法发现它，因为两者从同一份（不完整的）证据集出发。
 
-**判定 `VERIFIER_SOUNDNESS = FAIL`**（因 E10 缺口）。
+**判定 `VERIFIER_SOUNDNESS = PASS（在 Job 成员集范围内）`**（见文首修正说明）。
 
 ---
 
@@ -288,9 +299,9 @@ Select-String -Path r49-watchdog-recheck.ps1 -Pattern 'external|E10' =>  0 hits
 | `JOB_IDENTITY` | PASS |
 | `PID_COMPLETENESS` | INSUFFICIENT_EVIDENCE |
 | `E10_INDEPENDENCE` | FAIL |
-| `VERIFIER_SOUNDNESS` | FAIL |
+| `VERIFIER_SOUNDNESS` | PASS（在 Job 成员集范围内） |
 
-### 8.2 建议：**维持待验证**（`KEEP_PENDING`）
+### 8.2 建议：**采纳 PASS 但附强限定**（`ACCEPT_WITH_CONDITIONS`）
 
 **理由**：WD-02 证明了「Job 对象身份正确」+「Job 内 5 个进程被终止且逐个消失」，这部分证据扎实。但它**没有证明**「完整进程树已回收」，因为：
 
