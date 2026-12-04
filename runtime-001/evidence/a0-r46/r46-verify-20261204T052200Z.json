@@ -1,0 +1,371 @@
+﻿{
+    "check":  "RUNTIME-46/47 evidence consistency",
+    "stampUtc":  "20261204T052200Z",
+    "harness":  "F:\\DSH\\test_demo\\runtime-001\\impl\\a0-probe-run.ps1",
+    "judgeLibrary":  "F:\\DSH\\test_demo\\runtime-001\\impl\\r46-judge.ps1",
+    "partA_historicalReJudgment":  [
+                                       {
+                                           "run":  "20261203T174143Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "owner was never recorded: cross-account identity is unproven",
+                                                                            "evidence":  {
+
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "owner was never recorded",
+                                                                            "evidence":  {
+
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "owner was never recorded",
+                                                                            "evidence":  {
+
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "assignOk was never recorded",
+                                                                          "evidence":  {
+
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "missing fields: assignOk, resumeOk, terminateJobOk, ownerIsProbe, jobPidListOk, jobPidsBefore, jobPidsAfter, pidsStillAliveAfterKill",
+                                                                          "evidence":  {
+                                                                                           "disqualifiers":  [
+
+                                                                                                             ],
+                                                                                           "missingFields":  [
+                                                                                                                 "assignOk",
+                                                                                                                 "resumeOk",
+                                                                                                                 "terminateJobOk",
+                                                                                                                 "ownerIsProbe",
+                                                                                                                 "jobPidListOk",
+                                                                                                                 "jobPidsBefore",
+                                                                                                                 "jobPidsAfter",
+                                                                                                                 "pidsStillAliveAfterKill"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "identity triple was never recorded",
+                                                                          "evidence":  {
+
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "missing fields: profileDirsLeft, removed, failedDirs, deferred, remainingDirs",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+
+                                                                                                               ],
+                                                                                             "missingFields":  [
+                                                                                                                   "profileDirsLeft",
+                                                                                                                   "removed",
+                                                                                                                   "failedDirs",
+                                                                                                                   "deferred",
+                                                                                                                   "remainingDirs"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T174635Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T174727Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T175422Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T043633Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "no waitResult: the termination state was never observed",
+                                                                            "evidence":  {
+
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "FAIL",
+                                                                            "reason":  "owner is null or not dsh-probe: a captured marker alone cannot prove cross-account stdio",
+                                                                            "evidence":  {
+                                                                                             "owner":  null
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "FAIL",
+                                                                            "reason":  "owner is null or not dsh-probe: a captured marker alone cannot prove cross-account stdio",
+                                                                            "evidence":  {
+                                                                                             "owner":  null
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "FAIL",
+                                                                          "reason":  "owner is null or not dsh-probe",
+                                                                          "evidence":  {
+                                                                                           "owner":  null
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "missing fields: resumeOk, terminateJobOk, ownerIsProbe, jobPidListOk, jobPidsBefore, jobPidsAfter, pidsStillAliveAfterKill",
+                                                                          "evidence":  {
+                                                                                           "disqualifiers":  [
+
+                                                                                                             ],
+                                                                                           "missingFields":  [
+                                                                                                                 "resumeOk",
+                                                                                                                 "terminateJobOk",
+                                                                                                                 "ownerIsProbe",
+                                                                                                                 "jobPidListOk",
+                                                                                                                 "jobPidsBefore",
+                                                                                                                 "jobPidsAfter",
+                                                                                                                 "pidsStillAliveAfterKill"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "pid + startUtc + owner captured while alive",
+                                                                          "evidence":  {
+                                                                                           "owner":  "DESKTOP-V42JQB9\\dsh-probe"
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "missing fields: removed, deferred, remainingDirs ; observable disqualifier: profileDirsLeft=1, failedDirs non-empty",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+                                                                                                                   "profileDirsLeft=1",
+                                                                                                                   "failedDirs non-empty"
+                                                                                                               ],
+                                                                                             "missingFields":  [
+                                                                                                                   "removed",
+                                                                                                                   "deferred",
+                                                                                                                   "remainingDirs"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T044120Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "NOT_VERIFIED",
+                                                                            "reason":  "WAIT_TIMEOUT (258): the process did not exit within the budget",
+                                                                            "evidence":  {
+                                                                                             "waitResult":  258
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "FAIL",
+                                                                            "reason":  "owner is null or not dsh-probe: a captured marker alone cannot prove cross-account stdio",
+                                                                            "evidence":  {
+                                                                                             "owner":  null
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "FAIL",
+                                                                            "reason":  "owner is null or not dsh-probe: a captured marker alone cannot prove cross-account stdio",
+                                                                            "evidence":  {
+                                                                                             "owner":  null
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "assign + inJob + terminate + WAIT_OBJECT_0 + owner=dsh-probe",
+                                                                          "evidence":  {
+
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "missing fields: resumeOk, terminateJobOk, ownerIsProbe, jobPidListOk, jobPidsBefore, jobPidsAfter, pidsStillAliveAfterKill",
+                                                                          "evidence":  {
+                                                                                           "disqualifiers":  [
+
+                                                                                                             ],
+                                                                                           "missingFields":  [
+                                                                                                                 "resumeOk",
+                                                                                                                 "terminateJobOk",
+                                                                                                                 "ownerIsProbe",
+                                                                                                                 "jobPidListOk",
+                                                                                                                 "jobPidsBefore",
+                                                                                                                 "jobPidsAfter",
+                                                                                                                 "pidsStillAliveAfterKill"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "pid + startUtc + owner captured while alive",
+                                                                          "evidence":  {
+                                                                                           "owner":  "DESKTOP-V42JQB9\\dsh-probe"
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "missing fields: removed, deferred, remainingDirs ; observable disqualifier: profileDirsLeft=2, failedDirs non-empty",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+                                                                                                                   "profileDirsLeft=2",
+                                                                                                                   "failedDirs non-empty"
+                                                                                                               ],
+                                                                                             "missingFields":  [
+                                                                                                                   "removed",
+                                                                                                                   "deferred",
+                                                                                                                   "remainingDirs"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T045503Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "NOT_VERIFIED",
+                                                                            "reason":  "WAIT_TIMEOUT (258): the process did not exit within the budget",
+                                                                            "evidence":  {
+                                                                                             "waitResult":  258
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "FAIL",
+                                                                            "reason":  "owner is null or not dsh-probe: a captured marker alone cannot prove cross-account stdio",
+                                                                            "evidence":  {
+                                                                                             "owner":  null
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "FAIL",
+                                                                            "reason":  "owner is null or not dsh-probe: a captured marker alone cannot prove cross-account stdio",
+                                                                            "evidence":  {
+                                                                                             "owner":  null
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "assign + inJob + terminate + WAIT_OBJECT_0 + owner=dsh-probe",
+                                                                          "evidence":  {
+
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "missing fields: resumeOk, terminateJobOk, ownerIsProbe, jobPidListOk, jobPidsBefore, jobPidsAfter, pidsStillAliveAfterKill",
+                                                                          "evidence":  {
+                                                                                           "disqualifiers":  [
+
+                                                                                                             ],
+                                                                                           "missingFields":  [
+                                                                                                                 "resumeOk",
+                                                                                                                 "terminateJobOk",
+                                                                                                                 "ownerIsProbe",
+                                                                                                                 "jobPidListOk",
+                                                                                                                 "jobPidsBefore",
+                                                                                                                 "jobPidsAfter",
+                                                                                                                 "pidsStillAliveAfterKill"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "pid + startUtc + owner captured while alive",
+                                                                          "evidence":  {
+                                                                                           "owner":  "DESKTOP-V42JQB9\\dsh-probe"
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "missing fields: removed, deferred, remainingDirs ; observable disqualifier: profileDirsLeft=1, failedDirs non-empty",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+                                                                                                                   "profileDirsLeft=1",
+                                                                                                                   "failedDirs non-empty"
+                                                                                                               ],
+                                                                                             "missingFields":  [
+                                                                                                                   "removed",
+                                                                                                                   "deferred",
+                                                                                                                   "remainingDirs"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "rehearsal-20261203T172616Z",
+                                           "tests":  {
+
+                                                     }
+                                       }
+                                   ],
+    "partB_harnessAssertions":  {
+                                    "no_keepaccount_bypass":  true,
+                                    "finally_cleanup_unconditional":  true,
+                                    "cross01_requires_wait_object_0":  true,
+                                    "cross01_rejects_259":  true,
+                                    "cross01_requires_zero_exit":  true,
+                                    "stdio_requires_owner":  true,
+                                    "stdio_requires_normal_exit_and_zero":  true,
+                                    "stdio02_requires_owner_and_exit":  true,
+                                    "job02_uses_queryinformationjobobject":  true,
+                                    "job02_no_image_name_count":  true,
+                                    "job02_no_fixed_sleep_as_proof":  true,
+                                    "job02_unreadable_list_is_not_verified":  true,
+                                    "job02_checks_still_alive_pids":  true,
+                                    "resume_thread_result_validated":  true
+                                },
+    "partB_allPassed":  true
+}

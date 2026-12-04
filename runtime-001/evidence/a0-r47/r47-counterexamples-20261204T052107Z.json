@@ -1,0 +1,199 @@
+﻿{
+    "check":  "RUNTIME-47 counter-examples",
+    "stampUtc":  "20261204T052107Z",
+    "judgeLibrary":  "F:\\DSH\\test_demo\\runtime-001\\impl\\r46-judge.ps1",
+    "totalCases":  21,
+    "passedCases":  21,
+    "allPassed":  true,
+    "results":  [
+                    {
+                        "case":  "JOB02-01",
+                        "target":  "T-JOB-02",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "PID list present but terminateJobOk=false",
+                        "reason":  "terminateJobOk=false: TerminateJobObject failed"
+                    },
+                    {
+                        "case":  "JOB02-02",
+                        "target":  "T-JOB-02",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "PIDs still present in the job after TerminateJobObject",
+                        "reason":  "jobPidsAfter still contains 1 pid(s)"
+                    },
+                    {
+                        "case":  "JOB02-03",
+                        "target":  "T-JOB-02",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "resumeOk=true but assignOk=false",
+                        "reason":  "assignOk=false: the process was not placed in the job"
+                    },
+                    {
+                        "case":  "JOB02-04",
+                        "target":  "T-JOB-02",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "ownerIsProbe=false",
+                        "reason":  "ownerIsProbe is not true"
+                    },
+                    {
+                        "case":  "JOB02-05",
+                        "target":  "T-JOB-02",
+                        "expected":  "NOT_VERIFIED",
+                        "actual":  "NOT_VERIFIED",
+                        "ok":  true,
+                        "note":  "jobPidListOk=false: PID list unreadable",
+                        "reason":  "jobPidListOk=false: QueryInformationJobObject could not read the job PID list"
+                    },
+                    {
+                        "case":  "JOB02-06",
+                        "target":  "T-JOB-02",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "jobPidsBefore empty: no tree was exercised",
+                        "reason":  "jobPidsBefore is empty: the job never contained a process tree, so nothing was exercised"
+                    },
+                    {
+                        "case":  "JOB02-07",
+                        "target":  "T-JOB-02",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "pidsStillAliveAfterKill not empty",
+                        "reason":  "pidsStillAliveAfterKill is not empty: 102"
+                    },
+                    {
+                        "case":  "JOB02-08",
+                        "target":  "T-JOB-02",
+                        "expected":  "NOT_VERIFIED",
+                        "actual":  "NOT_VERIFIED",
+                        "ok":  true,
+                        "note":  "resumeOk=false: process never resumed",
+                        "reason":  "resumeOk=false: the process was never resumed, so no tree was created"
+                    },
+                    {
+                        "case":  "JOB02-09",
+                        "target":  "T-JOB-02",
+                        "expected":  "INSUFFICIENT_EVIDENCE",
+                        "actual":  "INSUFFICIENT_EVIDENCE",
+                        "ok":  true,
+                        "note":  "PID list / alive fields missing",
+                        "reason":  "missing fields: jobPidsBefore, jobPidsAfter, pidsStillAliveAfterKill"
+                    },
+                    {
+                        "case":  "JOB02-10",
+                        "target":  "T-JOB-02",
+                        "expected":  "PASS",
+                        "actual":  "PASS",
+                        "ok":  true,
+                        "note":  "all conditions satisfied",
+                        "reason":  "job tree reclaimed: before=3 after=0"
+                    },
+                    {
+                        "case":  "CLEAN-01",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "failedDirs not empty",
+                        "reason":  "failedDirs is not empty: C:\\Users\\dsh-probe"
+                    },
+                    {
+                        "case":  "CLEAN-02",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "DEFERRED",
+                        "actual":  "DEFERRED",
+                        "ok":  true,
+                        "note":  "deferred non-empty: postponed to reboot",
+                        "reason":  "cleanup postponed: C:\\Users\\dsh-probe (released on reboot)"
+                    },
+                    {
+                        "case":  "CLEAN-03",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "remainingDirs not empty",
+                        "reason":  "remainingDirs is not empty: C:\\Users\\dsh-probe"
+                    },
+                    {
+                        "case":  "CLEAN-04",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "accountDeleted=false",
+                        "reason":  "accountDeleted is not true"
+                    },
+                    {
+                        "case":  "CLEAN-05",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "profileDirsLeft=1",
+                        "reason":  "profileDirsLeft=1: profile folder(s) still in the dsh-probe* namespace"
+                    },
+                    {
+                        "case":  "CLEAN-06",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "INSUFFICIENT_EVIDENCE",
+                        "actual":  "INSUFFICIENT_EVIDENCE",
+                        "ok":  true,
+                        "note":  "removed/failedDirs/deferred/remainingDirs missing",
+                        "reason":  "missing fields: removed, failedDirs, deferred, remainingDirs"
+                    },
+                    {
+                        "case":  "CLEAN-07",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "PASS",
+                        "actual":  "PASS",
+                        "ok":  true,
+                        "note":  "account deleted, nothing left",
+                        "reason":  "account deleted and no profile folder remains"
+                    },
+                    {
+                        "case":  "CLEAN-08",
+                        "target":  "A0-CLEANUP",
+                        "expected":  "DEFERRED",
+                        "actual":  "DEFERRED",
+                        "ok":  true,
+                        "note":  "deferral is not completion",
+                        "reason":  "cleanup postponed: C:\\Users\\dsh-probe -\u003e a0-stale-... (released on reboot)"
+                    },
+                    {
+                        "case":  "CROSS-01",
+                        "target":  "T-CROSS-01",
+                        "expected":  "NOT_VERIFIED",
+                        "actual":  "NOT_VERIFIED",
+                        "ok":  true,
+                        "note":  "WAIT_TIMEOUT / 259 is STILL_ACTIVE",
+                        "reason":  "WAIT_TIMEOUT (258): the process did not exit within the budget"
+                    },
+                    {
+                        "case":  "STDIO-01",
+                        "target":  "T-STDIO-01",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "ok":  true,
+                        "note":  "marker captured but owner=null",
+                        "reason":  "owner is null or not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                    },
+                    {
+                        "case":  "STDIO-02",
+                        "target":  "T-STDIO-02",
+                        "expected":  "PASS",
+                        "actual":  "PASS",
+                        "ok":  true,
+                        "note":  "all stdio conditions satisfied",
+                        "reason":  "marker + owner=dsh-probe + normal exit + exit code 0"
+                    }
+                ]
+}

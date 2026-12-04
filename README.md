@@ -47,6 +47,18 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### 验证器判定闭环与重跑准备（2026-12-04 13:26，基线 `c19fefe`）
+
+- **判定逻辑抽出为共享纯函数** `impl/r46-judge.ps1`：重判器与反例测试走**同一条代码路径**，反例断言的是最终 verdict 而非源码关键词。
+- **R47-01 T-JOB-02**：PASS 需八项同时成立（`assignOk`/`resumeOk`/`terminateJobOk`/`ownerIsProbe`/`jobPidListOk`/`jobPidsBefore` 非空/`jobPidsAfter` 空/`pidsStillAliveAfterKill` 空）；字段存在**不再**等同于值正确；四态区分 INSUFFICIENT / NOT_VERIFIED / FAIL / PASS。
+- **R47-02 A0-CLEANUP**：PASS 需六项字段齐全且 `accountDeleted=true`、`profileDirsLeft=0`、`failedDirs`/`deferred`/`remainingDirs` 全空；**延迟清理判 `DEFERRED`，绝不当 PASS**；字段缺失时仍报告 `disqualifiers`。
+- **R47-03 反例测试 21/21 PASS**（覆盖任务书 12 项 + 9 项加固），证据 `evidence/a0-r47/`。
+- **R47-04 执行器复核**：静态 32 项 + 行为 6 项全 PASS；**负向自检**（反转断言）证明校验器可被证伪（`allPassed=False`、exit 1）。
+- **修复一处真实缺陷**：复核脚本 `-not @(...)` 对单元素数组是单值运算，导致汇总恒为 PASS；已改按 `Count` 判定。
+- **历史证据终判**：`T-CROSS-01` = INSUFFICIENT/NOT_VERIFIED；`T-STDIO-01/02`、`T-JOB-01`(第一轮) = **FAIL**（`owner=null` 已记录即"已观测不满足"）；`T-JOB-02` = INSUFFICIENT；`A0-CLEANUP` = INSUFFICIENT（缺字段，且 `profileDirsLeft>0` 已排除 PASS）。**A0 仍未结项**。
+- **A0 已具备重跑条件**；`T-JOB-03` 仍 **BLOCKED**；A1 仍**未获批准**。
+- **R47 测试 PASS ≠ A0 实测 PASS**：A0 结论只能来自管理员实际运行产生的 `results.jsonl`。
+
 #### A0 结项结论撤回 + v10 判据修复（2026-12-04 13:12，基线 `876f3f6`）
 
 - **⛔ A0「通过」结论已撤回**：按 R46 新判据重判三轮历史证据，`T-CROSS-01`（`WAIT_TIMEOUT`、`259=STILL_ACTIVE`）、`T-STDIO-01/02`（`owner=null`）、`T-JOB-02`（仅数 `cmd.exe`、无 Job PID 列表）**均不满足 PASS**。A0 **未结项**，须用 v10 重跑。
