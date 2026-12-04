@@ -1,0 +1,78 @@
+{
+    "schema":  1,
+    "role":  "main",
+    "runTag":  "run.state",
+    "mode":  "kill",
+    "mainPid":  29604,
+    "mainTriple":  {
+                       "pid":  29604,
+                       "startUtc":  "2026-12-04T09:12:00.7043157Z",
+                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                       "capturedWhileAlive":  true
+                   },
+    "jobName":  "Local\\DSH-WD-ff938c09-c061-422f-a022-98b59c2255f2",
+    "jobOwned":  true,
+    "jobFingerprint":  {
+                           "requested":  17378,
+                           "setOk":  true,
+                           "setWin32":  203,
+                           "readBackOk":  true,
+                           "readBackLimitFlags":  8,
+                           "readBackActiveProcessLimit":  17378
+                       },
+    "workers":  [
+                    {
+                        "pid":  7776,
+                        "tid":  29660,
+                        "triple":  {
+                                       "pid":  7776,
+                                       "startUtc":  "2026-12-04T09:12:01.8426678Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "heartbeatCount":  3,
+    "heartbeatTimeline":  [
+                              {
+                                  "n":  1,
+                                  "t":  "2026-12-04T09:12:02.2682504Z"
+                              },
+                              {
+                                  "n":  2,
+                                  "t":  "2026-12-04T09:12:02.5926270Z"
+                              },
+                              {
+                                  "n":  3,
+                                  "t":  "2026-12-04T09:12:02.9186644Z"
+                              }
+                          ],
+    "lastHeartbeatUtc":  "2026-12-04T09:12:02.9186644Z",
+    "shutdownRequested":  false,
+    "finishedUtc":  null,
+    "result":  "INCOMPLETE",
+    "failure":  null,
+    "watchdogExtraArgs":  [
+                              "-InjectUnreadableList"
+                          ],
+    "watchdogPid":  33048,
+    "mainJobMembership":  [
+                              {
+                                  "t":  "2026-12-04T09:12:02.2276902Z",
+                                  "workerPid":  7776,
+                                  "jobPidListOk":  true,
+                                  "jobPids":  [
+                                                  7776,
+                                                  33748,
+                                                  29120,
+                                                  29360,
+                                                  27944
+                                              ],
+                                  "workerInJob":  true,
+                                  "descendantCount":  5
+                              }
+                          ]
+}

@@ -1,0 +1,66 @@
+{
+    "schema":  1,
+    "jobId":  "7109ab3c-ab5c-4f8f-8610-d04c38e6f9f6",
+    "stage":  "SHUTDOWN_REQUESTED",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T09:26:05.9888248Z",
+    "heartbeatUtc":  "2026-12-04T09:26:14.7770109Z",
+    "mainPid":  25328,
+    "mainStartUtc":  "2026-12-04T09:26:04.9369053Z",
+    "watchdogPid":  32068,
+    "watchdogStartUtc":  "2026-12-04T09:26:06.0925810Z",
+    "workers":  [
+                    {
+                        "pid":  7968,
+                        "tid":  3084,
+                        "triple":  {
+                                       "pid":  7968,
+                                       "startUtc":  "2026-12-04T09:26:06.1589587Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T09:26:06.1233843Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=32068 extra="
+                   },
+                   {
+                       "t":  "2026-12-04T09:26:06.6699782Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=7968 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T09:26:06.7407805Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=normal"
+                   },
+                   {
+                       "t":  "2026-12-04T09:26:07.4271079Z",
+                       "actor":  "main",
+                       "kind":  "heartbeat_delay_injected",
+                       "detail":  "ms=1500"
+                   },
+                   {
+                       "t":  "2026-12-04T09:26:14.7947864Z",
+                       "actor":  "main",
+                       "kind":  "shutdown_requested",
+                       "detail":  "normal close"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobFingerprint":  12948,
+    "jobName":  "Local\\DSH-WD-7109ab3c-ab5c-4f8f-8610-d04c38e6f9f6",
+    "watchdogResult":  "PASS",
+    "watchdogStageFinal":  "CLOSED"
+}

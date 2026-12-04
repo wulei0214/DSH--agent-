@@ -1,0 +1,54 @@
+{
+    "schema":  1,
+    "jobId":  "5f9d184f-f0a6-4abe-bd44-c4bf4938e20c",
+    "stage":  "RUNNING",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T09:11:24.7240933Z",
+    "heartbeatUtc":  "2026-12-04T09:11:25.9648110Z",
+    "mainPid":  13224,
+    "mainStartUtc":  "2026-12-04T09:11:23.7506408Z",
+    "watchdogPid":  5204,
+    "watchdogStartUtc":  "2026-12-04T09:11:24.8350644Z",
+    "workers":  [
+                    {
+                        "pid":  32320,
+                        "tid":  20716,
+                        "triple":  {
+                                       "pid":  32320,
+                                       "startUtc":  "2026-12-04T09:11:24.8977883Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T09:11:24.8557200Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=5204 extra="
+                   },
+                   {
+                       "t":  "2026-12-04T09:11:25.2150241Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=32320 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T09:11:25.2861238Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=kill"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobFingerprint":  2595,
+    "jobName":  "Local\\DSH-WD-5f9d184f-f0a6-4abe-bd44-c4bf4938e20c",
+    "watchdogResult":  "PASS",
+    "watchdogStageFinal":  "RECLAIMED"
+}

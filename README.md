@@ -6,12 +6,15 @@
 
 1. **V1.3.4 尚未冻结**（存在未关闭的 `TEXT_DEFECT`，未获 `SPEC_ACCEPTED`）。
 2. **运行时 OS 隔离尚未验收**：隔离依赖独立账户 + DACL，相关变更一项也未落地。
-3. **RUNTIME-47 已完成**；**RUNTIME-48 已完成**（严格类型判定 + 凭据调查 + 状态收敛）。
-4. **A0 未结项**：跨账户测试尚无合格 PASS 证据；`T-JOB-03`（Main 崩溃回收）仍 **BLOCKED**。
-5. **A1 未获批准**：账户池、`DSH-ISOLATED`、`DSH-WORKERS`、首期 3 账户均未创建。
-6. **R48 验证器 PASS ≠ A0 PASS ≠ OS 隔离 PASS ≠ A1 获批**；A0 结论只能来自管理员运行的 `results.jsonl`。
+3. **RUNTIME-47 已完成**；**RUNTIME-48 已完成**；**RUNTIME-49 已完成**（Watchdog 回收链路整改，见下方限定）。
+4. **`T-JOB-03` 判定：PASS（限定范围）** — 同账户、单机、`cmd/ping` Worker 下，Main 崩溃后 Worker 进程树可被证明回收（WD-02 5/5、WD-03 10/10 逐 PID 消失）。**跨账户与 OS 隔离仍未验证**。
+5. **A0 未结项**：跨账户测试尚无合格 PASS 证据；本轮未执行 A0。
+6. **A1 未获批准**：账户池、`DSH-ISOLATED`、`DSH-WORKERS`、首期 3 账户均未创建；R49-03 只读预检显示 **7 项前置条件 0 项满足**。
+7. **`T-JOB-03 PASS ≠ A0 获批 ≠ A1 获批 ≠ OS 隔离 PASS`**；四者互不蕴含。A0 结论只能来自管理员运行的 `results.jsonl`。
+8. **R49 复核限制**：本轮为双实现交叉复核（8/8 一致），**未获得**真正独立的第三方 Reviewer 复核。
 
 > 历史过程与已撤回结论见 [`docs/STATUS-HISTORY.md`](docs/STATUS-HISTORY.md)；历史文件结论不再有效。
+> R49 详情见 `runtime-001/07_identity/RUNTIME-49_*.md` 六份报告。
 
 ## 目录结构
 

@@ -1,0 +1,90 @@
+{
+    "schema":  1,
+    "role":  "watchdog",
+    "runTag":  "20261204T091114Z-WD-07-residual-pid",
+    "watchdogPid":  6408,
+    "watchdogTriple":  {
+                           "startUtc":  "2026-12-04T09:12:07.1956776Z",
+                           "pid":  6408,
+                           "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                           "capturedWhileAlive":  true
+                       },
+    "jobOwned":  true,
+    "jobIdentity":  {
+                        "attemptCount":  1,
+                        "opened":  true,
+                        "openWin32":  0,
+                        "fingerprintExpected":  4242,
+                        "fingerprintObserved":  4242,
+                        "fingerprintOk":  true,
+                        "proven":  true,
+                        "error":  null
+                    },
+    "stageFinal":  "RECLAIMED",
+    "mainLost":  true,
+    "normalClose":  false,
+    "selfInJob":  false,
+    "injections":  {
+                       "noJobControl":  false,
+                       "unreadableList":  false
+                   },
+    "reclaim":  {
+                    "reason":  "synthetic residual-pid case",
+                    "jobHandlePresent":  true,
+                    "identityProven":  true,
+                    "identityError":  null,
+                    "jobPidListOk":  true,
+                    "jobPidsBefore":  [
+                                          11111,
+                                          22222
+                                      ],
+                    "jobPidsBeforeCount":  2,
+                    "pidsBeforeTriples":  [
+                                              {
+                                                  "pid":  11111,
+                                                  "startUtc":  "2026-12-04T00:00:00.0000000Z",
+                                                  "owner":  "X\\Y",
+                                                  "capturedWhileAlive":  true
+                                              },
+                                              {
+                                                  "pid":  22222,
+                                                  "startUtc":  "2026-12-04T00:00:01.0000000Z",
+                                                  "owner":  "X\\Y",
+                                                  "capturedWhileAlive":  true
+                                              }
+                                          ],
+                    "terminateJobOk":  true,
+                    "terminateWin32":  0,
+                    "jobPidsAfter":  [
+                                         22222
+                                     ],
+                    "jobPidsAfterCount":  1,
+                    "jobEmptyObserved":  false,
+                    "jobEmptyPollCount":  5,
+                    "pidsStillAlive":  [
+                                           22222
+                                       ],
+                    "perPidGone":  [
+                                       {
+                                           "pid":  11111,
+                                           "gone":  true,
+                                           "timedOut":  false,
+                                           "checks":  1,
+                                           "aliveAfterReclaim":  false
+                                       },
+                                       {
+                                           "pid":  22222,
+                                           "gone":  false,
+                                           "timedOut":  true,
+                                           "checks":  80,
+                                           "aliveAfterReclaim":  true
+                                       }
+                                   ],
+                    "error":  "timeout waiting for empty job"
+                },
+    "failure":  null,
+    "result":  "FAIL",
+    "events":  [
+
+               ]
+}

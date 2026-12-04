@@ -1,0 +1,5 @@
+WATCHDOG_RESULT=PASS
+WATCHDOG_STAGE=RECLAIMED
+WATCHDOG_PID=5204
+WATCHDOG_SELF_IN_JOB=False
+evidence=F:\DSH\test_demo\draft\gh-sync\runtime-001\evidence\a0-r49\20261204T091114Z-WD-02-main-killed\run.state.watchdog-verdict.json

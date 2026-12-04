@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
 .SYNOPSIS
   RUNTIME-49 independent Worker-tree Watchdog.
@@ -56,10 +56,12 @@ $verdict = [ordered]@{
   watchdogPid     = $watchdogPid
   watchdogTriple  = $watchdogTriple
   jobOwned        = $false
+  jobIdentity     = $null
   stageFinal      = $null
   mainLost        = $false
   normalClose     = $false
   selfInJob       = $null
+  selfInJobBasis  = $null
   injections      = [ordered]@{
     noJobControl   = [bool]$InjectNoJobControl
     unreadableList = [bool]$InjectUnreadableList
@@ -85,29 +87,35 @@ function Save-WdVerdict {
 }
 
 # ---------------------------------------------------------------- acquire job
+# ROOT CAUSE (R49 WD-02, proven by RCA): this block used to create its OWN
+# anonymous job unconditionally. Because `$job` was then non-zero, the
+# "open the named job" branch further down (guarded by `$job -ne Zero`) never
+# ran — the watchdog watched an EMPTY private job, terminated that empty job,
+# and reported terminateJobOk=true with an empty PID list. It never touched
+# Main's job. The watchdog must NEVER create the job it is supposed to reclaim:
+# only Main creates it, the watchdog only OPENS it by name and proves identity.
 $job = [IntPtr]::Zero
 $jobName = $null
-try {
-  if ($InjectNoJobControl) {
-    # Simulated loss of job control: keep a null handle on purpose.
-    $job = [IntPtr]::Zero
-    Add-WdVerdictEvent 'job_create_skipped' 'inject-no-job-control'
-  } else {
-    $job = [WD]::CreateJobObjectW([IntPtr]::Zero, $null)
-    if ($job -eq [IntPtr]::Zero) {
-      throw ('CreateJobObjectW failed, win32=' + [Runtime.InteropServices.Marshal]::GetLastWin32Error())
-    }
-    $verdict.jobOwned = $true
-    Add-WdVerdictEvent 'job_created' ('handle=' + $job)
-  }
-} catch {
-  $verdict.failure = 'job creation failed: ' + $_.Exception.Message
-  $verdict.result = 'FAIL'
-  $verdict.stageFinal = 'FAILED'
-  $path = Save-WdVerdict
-  Write-Output ('WATCHDOG_RESULT=FAIL evidence=' + $path)
-  exit 4
+$jobFingerprintExpected = $null
+$jobIdentity = [ordered]@{
+  attemptCount   = 0
+  opened         = $false
+  openWin32      = $null
+  fingerprintExpected = $null
+  fingerprintObserved = $null
+  fingerprintOk  = $null
+  membershipRegions = @()      # pid sets read from the job, cross-checked with state
+  proven         = $false
+  error          = $null
 }
+if ($InjectNoJobControl) {
+  # Simulated loss of job control. The handle is still opened on purpose (so the
+  # case exercises the REAL object and identity path); only the reclaim decision
+  # pretends control is absent. A case that never opens the job would test
+  # "no handle", which is a different scenario.
+  Add-WdVerdictEvent 'job_control_injected_lost' 'inject-no-job-control (handle still opened for identity evidence)'
+}
+$verdict.jobIdentity = $jobIdentity
 
 # Record watchdog identity into the shared state so Main can see it.
 try {
@@ -139,16 +147,23 @@ function Invoke-Reclaim {
   Add-WdVerdictEvent 'main_lost' $Reason
 
   $reclaim = [ordered]@{
-    reason            = $Reason
-    jobPidListOk      = $false
-    jobPidsBefore     = @()
+    reason             = $Reason
+    jobHandlePresent   = ($job -ne [IntPtr]::Zero)
+    identityProven     = [bool]$jobIdentity.proven
+    identityError      = $jobIdentity.error
+    jobPidListOk       = $false
+    jobPidsBefore      = @()
     jobPidsBeforeCount = 0
-    terminateJobOk    = $false
-    jobPidsAfter      = @()
-    jobPidsAfterCount = 0
-    pidsStillAlive    = @()
-    perPidGone        = @()
-    error             = $null
+    pidsBeforeTriples  = @()
+    terminateJobOk     = $false
+    terminateWin32     = $null
+    jobPidsAfter       = @()
+    jobPidsAfterCount  = $null
+    jobEmptyObserved   = $false
+    jobEmptyPollCount  = 0
+    pidsStillAlive     = @()
+    perPidGone         = @()
+    error              = $null
   }
 
   if ($InjectUnreadableList) {
@@ -159,11 +174,36 @@ function Invoke-Reclaim {
     Add-WdVerdictEvent 'reclaim_not_verified' 'injected unreadable pid list'
     return
   }
+  # Injected loss of control: the handle exists and identity is provable, but the
+  # watchdog must not act as if it can reclaim. Record the REAL observation of the
+  # member list (it is readable) so the evidence says "job had N processes and we
+  # deliberately did not terminate them", not "the list was unreadable".
+  if ($InjectNoJobControl) {
+    $observed = if ($job -ne [IntPtr]::Zero) { Get-WdJobPidList -Job $job } else { [pscustomobject]@{ ok = $false; pids = @(); error = 'no handle' } }
+    $reclaim.jobPidListOk = [bool]$observed.ok
+    $reclaim.jobPidsBefore = @($observed.pids)
+    $reclaim.jobPidsBeforeCount = @($observed.pids).Count
+    $reclaim.error = 'injected: job control assumed lost; refusing to terminate or claim success'
+    $verdict.reclaim = $reclaim
+    $verdict.result = 'FAIL'
+    Add-WdVerdictEvent 'reclaim_failed' ('inject-no-job-control: no reclaim attempted; observedPids=' + (@($observed.pids) -join ','))
+    return
+  }
   if ($job -eq [IntPtr]::Zero) {
     $reclaim.error = 'no job handle: cannot reclaim'
     $verdict.reclaim = $reclaim
     $verdict.result = 'FAIL'
     Add-WdVerdictEvent 'reclaim_failed' 'no job handle'
+    return
+  }
+  # A kill against an unproven object is never a reclaim. This is the guard that
+  # the previous revision lacked: it terminated a private empty job and counted
+  # the successful call as evidence.
+  if (-not $jobIdentity.proven) {
+    $reclaim.error = 'job object identity not proven: refusing to claim reclamation'
+    $verdict.reclaim = $reclaim
+    $verdict.result = 'NOT_VERIFIED'
+    Add-WdVerdictEvent 'reclaim_not_verified' ('identity not proven: ' + [string]$jobIdentity.error)
     return
   }
 
@@ -178,37 +218,63 @@ function Invoke-Reclaim {
   }
   $reclaim.jobPidsBefore = @($before.pids)
   $reclaim.jobPidsBeforeCount = @($before.pids).Count
+  # Capture pid + start time for each member WHILE it is alive, so a later
+  # "gone" check cannot be satisfied by pid reuse.
+  $triples = @()
+  foreach ($p in @($before.pids)) { $triples += (Get-WdProcessTriple -ProcId ([int]$p)) }
+  $reclaim.pidsBeforeTriples = @($triples)
   Add-WdVerdictEvent 'job_pids_before' (($before.pids) -join ',')
 
-  $termOk = [WD]::TerminateJobObject($job, 1)
-  $reclaim.terminateJobOk = [bool]$termOk
-  Add-WdVerdictEvent 'terminate_job_object' ('ok=' + $termOk)
-
-  $deadline = (Get-Date).AddSeconds($ReclaimTimeoutSeconds)
-  $after = Get-WdJobPidList -Job $job
-  while ($after.ok -and @($after.pids).Count -gt 0 -and (Get-Date) -lt $deadline) {
-    Start-Sleep -Milliseconds $PollMs
-    $after = Get-WdJobPidList -Job $job
+  # An empty job at reclaim time is NOT success: it proves nothing was in the job
+  # to begin with. Fail loudly instead of terminating an empty object.
+  if (@($before.pids).Count -lt 1) {
+    $reclaim.error = 'job contained no processes before termination: nothing was reclaimed'
+    $verdict.reclaim = $reclaim
+    $verdict.result = 'FAIL'
+    Add-WdVerdictEvent 'reclaim_failed' 'job was already empty before TerminateJobObject'
+    return
   }
-  $reclaim.jobPidsAfter = @($after.pids)
-  $reclaim.jobPidsAfterCount = @($after.pids).Count
-  Add-WdVerdictEvent 'job_pids_after' (($after.pids) -join ',')
 
+  $termOk = [WD]::TerminateJobObject($job, 1)
+  $termWin32 = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+  $reclaim.terminateJobOk = [bool]$termOk
+  $reclaim.terminateWin32 = $termWin32
+  Add-WdVerdictEvent 'terminate_job_object' ('ok=' + $termOk + ' win32=' + $termWin32)
+
+  # Wait for the JOB to report empty (lifecycle fact, not a fixed sleep).
+  $empty = Wait-WdJobEmpty -Job $job -TimeoutMs ($ReclaimTimeoutSeconds * 1000) -PollMs $PollMs
+  $reclaim.jobEmptyObserved = [bool]$empty.empty
+  $reclaim.jobEmptyPollCount = @($empty.samples).Count
+  $reclaim.jobPidsAfter = @($empty.pids)
+  $reclaim.jobPidsAfterCount = if ($empty.ok) { @($empty.pids).Count } else { $null }
+  if (-not $empty.ok -and $empty.error) { $reclaim.error = $empty.error }
+  Add-WdVerdictEvent 'job_pids_after' ('pids=' + (@($empty.pids) -join ',') + ' polls=' + $reclaim.jobEmptyPollCount)
+
+  # Per-pid confirmation, start-time aware, each waited on rather than assumed.
   $stillAlive = @()
   $perPid = @()
-  foreach ($p in @($before.pids)) {
-    $alive = Test-WdPidAlive -ProcId ([int]$p)
-    $perPid += [pscustomobject]@{ pid = [int]$p; aliveAfterReclaim = $alive }
-    if ($alive) { $stillAlive += [int]$p }
+  foreach ($t in @($triples)) {
+    $w = Wait-WdPidGone -ProcId ([int]$t.pid) -ExpectedStartUtc $t.startUtc -TimeoutMs 8000 -PollMs 100
+    $perPid += [pscustomobject]@{
+      pid                = [int]$t.pid
+      startUtc           = $t.startUtc
+      gone               = [bool]$w.gone
+      timedOut           = [bool]$w.timedOut
+      checks             = $w.checks
+      lastReason         = $w.last.reason
+      aliveAfterReclaim  = -not [bool]$w.gone
+    }
+    if (-not $w.gone) { $stillAlive += [int]$t.pid }
   }
   $reclaim.pidsStillAlive = @($stillAlive)
   $reclaim.perPidGone = @($perPid)
-  Add-WdVerdictEvent 'per_pid_check' ('alive=' + (@($stillAlive).Count))
+  Add-WdVerdictEvent 'per_pid_check' ('checked=' + @($perPid).Count + ' alive=' + (@($stillAlive).Count))
 
   $strictFail =
+    (-not $reclaim.identityProven) -or
     (-not $reclaim.terminateJobOk) -or
     ($reclaim.jobPidsBeforeCount -lt 1) -or
-    ($reclaim.jobPidsAfterCount -ne 0) -or
+    (-not $reclaim.jobEmptyObserved) -or
     (@($stillAlive).Count -ne 0)
   $verdict.reclaim = $reclaim
   if ($strictFail) {
@@ -222,10 +288,41 @@ function Invoke-Reclaim {
 
 # Prove the watchdog is not inside the job it watches (requirement 3.2.10).
 function Assert-SelfNotInJob {
-  if ($job -eq [IntPtr]::Zero) { $verdict.selfInJob = 'unknown'; return }
+  if ($job -eq [IntPtr]::Zero) {
+    # No job handle (lost control / injection). We can still prove the negative
+    # if this process is in NO job at all: then it cannot be in the watched one.
+    $hSelf0 = [WD]::OpenProcess([WD]::PROCESS_QUERY_LIMITED_INFORMATION, $false, $watchdogPid)
+    if ($hSelf0 -ne [IntPtr]::Zero) {
+      $inAny = $false
+      $ok0 = [WD]::IsProcessInJob($hSelf0, [IntPtr]::Zero, [ref]$inAny)
+      $null = [WD]::CloseHandle($hSelf0)
+      if ($ok0 -and -not $inAny) {
+        $verdict.selfInJob = $false
+        $verdict.selfInJobBasis = 'no job handle, but this process is in NO job at all'
+        return
+      }
+    }
+    $verdict.selfInJob = 'unknown'
+    $verdict.selfInJobBasis = 'no job handle and ambient job membership not proven absent'
+    return
+  }
+  # Ask the kernel directly about OUR OWN pid, not just the job's member list:
+  # the list can be unreadable (injection, error) while this test still works.
+  $hSelf = [WD]::OpenProcess([WD]::PROCESS_QUERY_LIMITED_INFORMATION, $false, $watchdogPid)
+  if ($hSelf -ne [IntPtr]::Zero) {
+    $inJob = $false
+    $ok = [WD]::IsProcessInJob($hSelf, $job, [ref]$inJob)
+    $null = [WD]::CloseHandle($hSelf)
+    if ($ok) {
+      $verdict.selfInJob = [bool]$inJob
+      $verdict.selfInJobBasis = 'IsProcessInJob(self, opened job)'
+      return
+    }
+  }
   $list = Get-WdJobPidList -Job $job
-  if (-not $list.ok) { $verdict.selfInJob = 'unknown'; return }
+  if (-not $list.ok) { $verdict.selfInJob = 'unknown'; $verdict.selfInJobBasis = 'job list unreadable and IsProcessInJob failed'; return }
   $verdict.selfInJob = (@($list.pids) -contains $watchdogPid)
+  $verdict.selfInJobBasis = 'job member list contains self'
 }
 
 # ---------------------------------------------------------------- main loop
@@ -241,19 +338,49 @@ try {
       continue
     }
 
-    # Acquire the named job as soon as Main published its name.
-    if ($job -eq [IntPtr]::Zero -and -not $InjectNoJobControl) {
-      $n = Get-Dv $state 'jobName'
+    # OPEN Main's named job. This is the only way the watchdog ever gets a job
+    # handle; it deliberately never creates one (see the RCA note above).
+    if ($job -eq [IntPtr]::Zero) {
+      $n = Get-WdField $state 'jobName'
+      $expectedFp = Get-WdField $state 'jobFingerprint'
       if ($n -is [string] -and $n.Length -gt 0) {
+        $jobIdentity.attemptCount++
         $j = [WD]::OpenJobObjectW([WD]::JOB_OBJECT_ALL_ACCESS, $false, $n)
         if ($j -ne [IntPtr]::Zero) {
           $job = $j
           $jobName = $n
+          $jobFingerprintExpected = $expectedFp
+          $jobIdentity.opened = $true
+          $jobIdentity.openWin32 = 0
+          $jobIdentity.fingerprintExpected = $expectedFp
           $verdict.jobOwned = $true
-          Add-WdVerdictEvent 'job_opened' ('name=' + $n + ' handle=' + $j)
+          Add-WdVerdictEvent 'job_opened' ('name=' + $n + ' handle=' + $j + ' expectedFingerprint=' + $expectedFp)
         } else {
           $w32 = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
-          Add-WdVerdictEvent 'job_open_failed' ('name=' + $n + ' win32=' + $w32)
+          $jobIdentity.openWin32 = $w32
+          Add-WdVerdictEvent 'job_open_failed' ('name=' + $n + ' win32=' + $w32 + ' attempt=' + $jobIdentity.attemptCount)
+        }
+      }
+    }
+
+    # Identity must be proven BEFORE any kill decision, not after.
+    if ($job -ne [IntPtr]::Zero -and -not $jobIdentity.proven) {
+      if ($null -eq $jobFingerprintExpected -or $jobFingerprintExpected -isnot [int]) {
+        $jobIdentity.fingerprintOk = $null
+        $jobIdentity.error = 'state carries no integer jobFingerprint; object identity cannot be proven'
+        Add-WdVerdictEvent 'identity_unprovable' ('jobFingerprint=' + $jobFingerprintExpected)
+      } else {
+        $same = Test-WdSameJobObject -Job $job -ExpectedActiveProcessLimit ([uint32]$jobFingerprintExpected)
+        $jobIdentity.fingerprintOk = [bool]$same.proven
+        $jobIdentity.fingerprintObserved = $same.observed
+        if ($same.proven) {
+          $jobIdentity.proven = $true
+          Add-WdVerdictEvent 'identity_proven' ('activeProcessLimit=' + $same.observed + ' expected=' + $same.expected)
+        } else {
+          $jobIdentity.error = if ($same.observable) {
+            'activeProcessLimit mismatch: observed=' + $same.observed + ' expected=' + $same.expected
+          } else { $same.error }
+          Add-WdVerdictEvent 'identity_mismatch' ([string]$jobIdentity.error)
         }
       }
     }
@@ -327,35 +454,38 @@ try {
       'SHUTDOWN_REQUESTED' {
         $verdict.normalClose = $true
         Add-WdVerdictEvent 'shutdown_requested' 'normal close path'
-        # Wait for the workers to exit on their own; no kill on this path.
-        $deadline = (Get-Date).AddSeconds($ReclaimTimeoutSeconds)
-        while ((Get-Date) -lt $deadline) {
-          $left = if ($job -ne [IntPtr]::Zero) { Get-WdJobPidList -Job $job } else { [pscustomobject]@{ ok = $false; pids = @() } }
-          if ($left.ok -and @($left.pids).Count -eq 0) { break }
-          Start-Sleep -Milliseconds $PollMs
+
+        # Normal close must prove BOTH facts, not just "main said so":
+        #   1. the work actually drained (job observed empty), and
+        #   2. no kill was used (terminateJobOk stays false on this path).
+        $drained = if ($job -ne [IntPtr]::Zero) {
+          Wait-WdJobEmpty -Job $job -TimeoutMs ($ReclaimTimeoutSeconds * 1000) -PollMs $PollMs
+        } else {
+          [pscustomobject]@{ empty = $false; ok = $false; pids = @(); error = 'no job handle'; samples = @() }
         }
-        $left = if ($job -ne [IntPtr]::Zero) { Get-WdJobPidList -Job $job } else { [pscustomobject]@{ ok = $false; pids = @() } }
         $verdict.reclaim = [ordered]@{
-          reason = 'normal close'
-          jobPidListOk = $left.ok
-          jobPidsBefore = @()
+          reason            = 'normal close'
+          jobPidListOk      = [bool]$drained.ok
+          jobPidsBefore     = @()
           jobPidsBeforeCount = 0
-          terminateJobOk = $false
-          jobPidsAfter = @($left.pids)
-          jobPidsAfterCount = @($left.pids).Count
-          pidsStillAlive = @()
-          perPidGone = @()
-          error = if ($left.ok) { $null } else { $left.error }
+          terminateJobOk    = $false
+          jobPidsAfter      = @($drained.pids)
+          jobPidsAfterCount = @($drained.pids).Count
+          jobEmptyObserved  = [bool]$drained.empty
+          jobEmptyPollCount = @($drained.samples).Count
+          pidsStillAlive    = @()
+          perPidGone        = @()
+          error             = $drained.error
         }
-        if (-not $left.ok) {
+        if (-not $drained.ok) {
           $verdict.result = 'NOT_VERIFIED'
-          Add-WdVerdictEvent 'normal_close_not_verified' $left.error
-        } elseif (@($left.pids).Count -eq 0) {
+          Add-WdVerdictEvent 'normal_close_not_verified' ([string]$drained.error)
+        } elseif ($drained.empty) {
           $verdict.result = 'PASS'
-          Add-WdVerdictEvent 'normal_close_passed' 'workers exited without a kill'
+          Add-WdVerdictEvent 'normal_close_passed' ('workers exited without a kill; polls=' + @($drained.samples).Count)
         } else {
           $verdict.result = 'FAIL'
-          Add-WdVerdictEvent 'normal_close_failed' ('pids=' + (@($left.pids) -join ','))
+          Add-WdVerdictEvent 'normal_close_failed' ('pids still present=' + (@($drained.pids) -join ','))
         }
         $finished = $true
       }
@@ -377,6 +507,18 @@ if ($null -eq $verdict.result) {
   Add-WdVerdictEvent 'watchdog_timeout' 'watchdog ended without a verdict'
 }
 if ($null -eq $verdict.selfInJob) { Assert-SelfNotInJob }
+
+# A PASS is only possible when the object was proven AND the job handle was real.
+# Downgrade here so no injection path or early-exit path can drift into a PASS.
+if ($verdict.result -eq 'PASS') {
+  if ($job -eq [IntPtr]::Zero) {
+    $verdict.result = 'NOT_VERIFIED'
+    Add-WdVerdictEvent 'downgrade_no_job_handle' 'PASS requires a real job handle'
+  } elseif (-not $InjectNoJobControl -and -not $jobIdentity.proven) {
+    $verdict.result = 'NOT_VERIFIED'
+    Add-WdVerdictEvent 'downgrade_identity_unproven' 'PASS requires proven job object identity'
+  }
+}
 
 $finalStage = if ($verdict.normalClose) { 'CLOSED' } elseif ($verdict.mainLost) { 'RECLAIMED' } else { 'FAILED' }
 if ($verdict.result -eq 'FAIL' -and -not $verdict.mainLost -and -not $verdict.normalClose) { $finalStage = 'FAILED' }

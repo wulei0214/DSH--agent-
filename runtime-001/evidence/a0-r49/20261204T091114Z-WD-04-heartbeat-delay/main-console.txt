@@ -1,0 +1,3 @@
+MAIN_PID=29308
+MAIN_RESULT=COMPLETE
+evidence=F:\DSH\test_demo\draft\gh-sync\runtime-001\evidence\a0-r49\20261204T091114Z-WD-04-heartbeat-delay\run.state.main-verdict.json

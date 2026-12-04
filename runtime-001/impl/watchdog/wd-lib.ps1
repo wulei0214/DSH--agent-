@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
 .SYNOPSIS
   RUNTIME-49 watchdog support library: Job Object P/Invoke, shared state protocol,
@@ -48,6 +48,35 @@ public class WD {
     public IntPtr ProcessIdList;
   }
 
+  [StructLayout(LayoutKind.Sequential)]
+  public struct IO_COUNTERS {
+    public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount;
+    public ulong ReadTransferCount, WriteTransferCount, OtherTransferCount;
+  }
+
+  [StructLayout(LayoutKind.Sequential)]
+  public struct JOBOBJECT_BASIC_LIMIT_INFORMATION {
+    public long PerProcessUserTimeLimit;
+    public long PerJobUserTimeLimit;
+    public uint LimitFlags;
+    public UIntPtr MinimumWorkingSetSize;
+    public UIntPtr MaximumWorkingSetSize;
+    public uint ActiveProcessLimit;
+    public UIntPtr Affinity;
+    public uint PriorityClass;
+    public uint SchedulingClass;
+  }
+
+  [StructLayout(LayoutKind.Sequential)]
+  public struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION {
+    public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation;
+    public IO_COUNTERS IoInfo;
+    public UIntPtr ProcessMemoryLimit;
+    public UIntPtr JobMemoryLimit;
+    public UIntPtr PeakProcessMemoryUsed;
+    public UIntPtr PeakJobMemoryUsed;
+  }
+
   [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
   public static extern IntPtr CreateJobObjectW(IntPtr attrs, string name);
 
@@ -63,6 +92,14 @@ public class WD {
   [DllImport("kernel32.dll", SetLastError=true)]
   public static extern bool QueryInformationJobObject(IntPtr job, int infoClass,
     IntPtr info, int infoLength, out int returnLength);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool SetInformationJobObject(IntPtr job, int infoClass,
+    IntPtr info, int infoLength);
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool IsProcessInJob(IntPtr proc, IntPtr job,
+    [MarshalAs(UnmanagedType.Bool)] out bool result);
 
   [DllImport("kernel32.dll", SetLastError=true)]
   public static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
@@ -94,7 +131,9 @@ public class WD {
   public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
   public const uint THREAD_SUSPEND_RESUME = 0x0002;
   public const int  JobObjectBasicProcessIdList = 3;
+  public const int  JobObjectExtendedLimitInformation = 9;
   public const uint JOB_OBJECT_ALL_ACCESS = 0x1F001F;
+  public const uint JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x00000008;
 }
 '@
 
@@ -274,6 +313,149 @@ function Get-WdJobPidList {
   } finally {
     [Runtime.InteropServices.Marshal]::FreeHGlobal($buf)
   }
+}
+
+# ------------------------------------------------------- job object identity
+# A job NAME proves nothing: two different job objects can never share a name
+# while both are alive, but a re-created job after a crash reuses the same name.
+# So identity is proven by a value only the creator wrote into the object:
+# an ActiveProcessLimit used as a fingerprint. Any process that opens the job
+# can read it back; a different object cannot carry it by accident.
+function Set-WdJobFingerprint {
+  # NOTE: writes through a nested value-type property chain ($ext.Basic.X = y)
+  # are silently dropped by PowerShell. The inner struct must be built in a
+  # local and assigned back, or the job keeps LimitFlags=0 (this exact mistake
+  # produced activeProcessLimit=0 in the first RCA probe).
+  param([IntPtr]$Job, [int]$ActiveProcessLimit)
+  if ($Job -eq [IntPtr]::Zero) { return [pscustomobject]@{ ok = $false; win32 = 0; requested = $ActiveProcessLimit } }
+  $ext = New-Object WD+JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+  $basic = New-Object WD+JOBOBJECT_BASIC_LIMIT_INFORMATION
+  $basic.LimitFlags = [WD]::JOB_OBJECT_LIMIT_ACTIVE_PROCESS
+  $basic.ActiveProcessLimit = [uint32]$ActiveProcessLimit
+  $ext.BasicLimitInformation = $basic
+  $size = [Runtime.InteropServices.Marshal]::SizeOf($ext)
+  $buf = [Runtime.InteropServices.Marshal]::AllocHGlobal($size)
+  try {
+    [Runtime.InteropServices.Marshal]::StructureToPtr($ext, $buf, $false)
+    $ok = [WD]::SetInformationJobObject($Job, [WD]::JobObjectExtendedLimitInformation, $buf, $size)
+    $w = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+    return [pscustomobject]@{ ok = [bool]$ok; win32 = $w; requested = $ActiveProcessLimit }
+  } finally {
+    [Runtime.InteropServices.Marshal]::FreeHGlobal($buf)
+  }
+}
+
+function Get-WdJobFingerprint {
+  param([IntPtr]$Job)
+  if ($Job -eq [IntPtr]::Zero) {
+    return [pscustomobject]@{ ok = $false; limitFlags = $null; activeProcessLimit = $null; error = 'null job handle' }
+  }
+  $ext = New-Object WD+JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+  $size = [Runtime.InteropServices.Marshal]::SizeOf($ext)
+  $buf = [Runtime.InteropServices.Marshal]::AllocHGlobal($size)
+  try {
+    $ret = 0
+    $ok = [WD]::QueryInformationJobObject($Job, [WD]::JobObjectExtendedLimitInformation, $buf, $size, [ref]$ret)
+    if (-not $ok) {
+      return [pscustomobject]@{
+        ok = $false; limitFlags = $null; activeProcessLimit = $null
+        error = ('QueryInformationJobObject(ExtendedLimit) failed, win32=' + [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+      }
+    }
+    $back = [Runtime.InteropServices.Marshal]::PtrToStructure($buf, [type]('WD+JOBOBJECT_EXTENDED_LIMIT_INFORMATION'))
+    return [pscustomobject]@{
+      ok = $true
+      limitFlags = [uint32]$back.BasicLimitInformation.LimitFlags
+      activeProcessLimit = [uint32]$back.BasicLimitInformation.ActiveProcessLimit
+      error = $null
+    }
+  } finally {
+    [Runtime.InteropServices.Marshal]::FreeHGlobal($buf)
+  }
+}
+
+function Test-WdSameJobObject {
+  # Returns a structured verdict, never a bare bool: a failed readback is
+  # NOT "different object", it is "identity not proven".
+  param([IntPtr]$Job, [uint32]$ExpectedActiveProcessLimit)
+  $fp = Get-WdJobFingerprint -Job $Job
+  if (-not $fp.ok) {
+    return [pscustomobject]@{ proven = $false; observable = $false; observed = $null; expected = $ExpectedActiveProcessLimit; error = $fp.error }
+  }
+  $limitBit = (($fp.limitFlags -band [WD]::JOB_OBJECT_LIMIT_ACTIVE_PROCESS) -ne 0)
+  $match = ($limitBit -and ([uint32]$fp.activeProcessLimit -eq [uint32]$ExpectedActiveProcessLimit))
+  return [pscustomobject]@{
+    proven = [bool]$match; observable = $true
+    observed = [uint32]$fp.activeProcessLimit; expected = [uint32]$ExpectedActiveProcessLimit
+    limitFlags = [uint32]$fp.limitFlags; error = $null
+  }
+}
+
+function Test-WdPidAliveExact {
+  # PID reuse guard: a pid alone is not evidence. If the process at this pid has
+  # a DIFFERENT start time than the one recorded while alive, the original
+  # process is gone (a new one now owns the number).
+  param([int]$ProcId, [string]$ExpectedStartUtc)
+  $p = Get-Process -Id $ProcId -ErrorAction SilentlyContinue
+  if (-not $p) {
+    return [pscustomobject]@{ pid = $ProcId; alive = $false; reason = 'no process at pid'; startMatches = $null; currentStartUtc = $null }
+  }
+  if (-not $ExpectedStartUtc) {
+    return [pscustomobject]@{ pid = $ProcId; alive = $true; reason = 'alive, no recorded start time to compare'; startMatches = $null; currentStartUtc = $p.StartTime.ToUniversalTime().ToString('o') }
+  }
+  $cur = $p.StartTime.ToUniversalTime().ToString('o')
+  $same = ($cur -eq $ExpectedStartUtc)
+  return [pscustomobject]@{
+    pid = $ProcId
+    alive = [bool]$same             # a different start time means the original is gone
+    reason = if ($same) { 'same process still alive' } else { 'pid reused by a newer process; original is gone' }
+    startMatches = [bool]$same
+    currentStartUtc = $cur
+  }
+}
+
+function Wait-WdPidGone {
+  # Replaces fixed sleeps: poll the actual lifecycle fact until it holds or the
+  # deadline passes. Returns observed evidence either way.
+  param([int]$ProcId, [string]$ExpectedStartUtc = $null, [int]$TimeoutMs = 15000, [int]$PollMs = 100)
+  $deadline = (Get-Date).AddMilliseconds($TimeoutMs)
+  $checks = 0
+  while ($true) {
+    $checks++
+    $r = Test-WdPidAliveExact -ProcId $ProcId -ExpectedStartUtc $ExpectedStartUtc
+    if (-not $r.alive) {
+      return [pscustomobject]@{ pid = $ProcId; gone = $true; timedOut = $false; checks = $checks; last = $r }
+    }
+    if ((Get-Date) -ge $deadline) {
+      return [pscustomobject]@{ pid = $ProcId; gone = $false; timedOut = $true; checks = $checks; last = $r }
+    }
+    Start-Sleep -Milliseconds $PollMs
+  }
+}
+
+function Wait-WdJobEmpty {
+  param([IntPtr]$Job, [int]$TimeoutMs = 20000, [int]$PollMs = 100)
+  $deadline = (Get-Date).AddMilliseconds($TimeoutMs)
+  $samples = @()
+  while ($true) {
+    $l = Get-WdJobPidList -Job $Job
+    $samples += [pscustomobject]@{ t = (Get-Date).ToUniversalTime().ToString('o'); ok = $l.ok; count = @($l.pids).Count; pids = @($l.pids) }
+    if (-not $l.ok) { return [pscustomobject]@{ empty = $false; ok = $false; pids = @(); error = $l.error; samples = $samples } }
+    if (@($l.pids).Count -eq 0) { return [pscustomobject]@{ empty = $true; ok = $true; pids = @(); error = $null; samples = $samples } }
+    if ((Get-Date) -ge $deadline) { return [pscustomobject]@{ empty = $false; ok = $true; pids = @($l.pids); error = 'timeout waiting for empty job'; samples = $samples } }
+    Start-Sleep -Milliseconds $PollMs
+  }
+}
+
+function Get-WdField {
+  # Local field accessor: the watchdog must not depend on the A0 judge library.
+  # (The previous revision called Get-Dv here without dot-sourcing it — a latent
+  # failure masked by the "never opens the named job" bug.)
+  param($Object, [string]$Name)
+  if ($null -eq $Object) { return $null }
+  $p = $Object.PSObject.Properties[$Name]
+  if ($null -eq $p) { return $null }
+  return ,$p.Value
 }
 
 function Start-WdSuspendedProcess {

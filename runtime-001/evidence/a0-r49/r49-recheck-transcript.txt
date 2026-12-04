@@ -1,0 +1,231 @@
+# RUNTIME-49 双实现复核 transcript
+
+## run 20261204T091114Z
+
+RECHECK_CASE=20261204T091114Z-WD-01-normal-exit
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=31388 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=33389 observed=33389 (must be equal non-zero ints)
+  [PASS] E_normal_close_no_kill :: terminateJobOk=False jobPidsAfterCount=0 jobEmptyObserved=True jobPidListOk=True
+  [N/A] F_reclaim_conditions :: not a main-lost case
+  [N/A] G_per_pid_gone :: not a main-lost case
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=25836 heartbeats=13
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T091114Z-WD-02-main-killed
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=5204 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=2595 observed=2595 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [PASS] F_reclaim_conditions :: listOk=True identityProven=True terminate=True beforeCount=5 afterCount=0 emptyObserved=True stillAlive=0
+  [PASS] G_per_pid_gone :: entries=5 beforeCount=5 bad=0 missing=
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=13224 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T091114Z-WD-03-multi-descendants
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=21176 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=10213 observed=10213 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [PASS] F_reclaim_conditions :: listOk=True identityProven=True terminate=True beforeCount=10 afterCount=0 emptyObserved=True stillAlive=0
+  [PASS] G_per_pid_gone :: entries=10 beforeCount=10 bad=0 missing=
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=31504 heartbeats=4
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=2 entriesWithWorkerInJob=2
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T091114Z-WD-04-heartbeat-delay
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=19520 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=48077 observed=48077 (must be equal non-zero ints)
+  [PASS] E_normal_close_no_kill :: terminateJobOk=False jobPidsAfterCount=0 jobEmptyObserved=True jobPidListOk=True
+  [N/A] F_reclaim_conditions :: not a main-lost case
+  [N/A] G_per_pid_gone :: not a main-lost case
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=29308 heartbeats=22
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T091114Z-WD-05-no-job-control
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=26176 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=25440 observed=25440 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [NOT_VERIFIED] F_reclaim_conditions :: injected loss of control: no reclaim performed, none proven
+  [N/A] G_per_pid_gone :: no reclaim attempted by design (injNoJob=True injUnread=False)
+  [PASS] H_no_false_success :: selfResult=FAIL terminateJobOk=False
+  [PASS] I_main_evidence :: mainPid=27672 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=NOT_VERIFIED
+FIRST_VERIFIER_VERDICT=NOT_VERIFIED
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T091114Z-WD-06-unreadable-list
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=33048 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=17378 observed=17378 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [NOT_VERIFIED] F_reclaim_conditions :: injected unreadable list: reclamation not provable
+  [N/A] G_per_pid_gone :: no reclaim attempted by design (injNoJob=False injUnread=True)
+  [PASS] H_no_false_success :: selfResult=NOT_VERIFIED terminateJobOk=False
+  [PASS] I_main_evidence :: mainPid=29604 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=NOT_VERIFIED
+FIRST_VERIFIER_VERDICT=NOT_VERIFIED
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T091114Z-WD-07-residual-pid
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=6408 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=
+  [PASS] D_job_object_identity :: opened=True proven=True expected=4242 observed=4242 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [FAIL] F_reclaim_conditions :: listOk=True identityProven=True terminate=True beforeCount=2 afterCount=1 emptyObserved=False stillAlive=1
+  [FAIL] G_per_pid_gone :: entries=2 beforeCount=2 bad=1 missing=
+  [N/A] H_no_false_success :: not an injection case
+  [INSUFFICIENT_EVIDENCE] I_main_evidence :: main verdict file absent (expected in force-kill cases)
+  [N/A] J_main_saw_worker_in_job :: main verdict file absent
+RECHECK_VERDICT=FAIL
+FIRST_VERIFIER_VERDICT=FAIL
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T091114Z-WD-08-watchdog-killed
+  [LOST] A_raw_watchdog_verdict :: no watchdog verdict file exists
+  [PASS] I_main_evidence :: mainPid=2516 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=LOST
+FIRST_VERIFIER_VERDICT=LOST
+RECHECK_AGREES=True
+
+## run 20261204T092535Z
+
+RECHECK_CASE=20261204T092535Z-WD-01-normal-exit
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=24072 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=1931 observed=1931 (must be equal non-zero ints)
+  [PASS] E_normal_close_no_kill :: terminateJobOk=False jobPidsAfterCount=0 jobEmptyObserved=True jobPidListOk=True
+  [N/A] F_reclaim_conditions :: not a main-lost case
+  [N/A] G_per_pid_gone :: not a main-lost case
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=12640 heartbeats=13
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T092535Z-WD-02-main-killed
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=28628 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=36736 observed=36736 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [PASS] F_reclaim_conditions :: listOk=True identityProven=True terminate=True beforeCount=5 afterCount=0 emptyObserved=True stillAlive=0
+  [PASS] G_per_pid_gone :: entries=5 beforeCount=5 bad=0 missing=
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=6192 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T092535Z-WD-03-multi-descendants
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=18148 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=45772 observed=45772 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [PASS] F_reclaim_conditions :: listOk=True identityProven=True terminate=True beforeCount=10 afterCount=0 emptyObserved=True stillAlive=0
+  [PASS] G_per_pid_gone :: entries=10 beforeCount=10 bad=0 missing=
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=11108 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=2 entriesWithWorkerInJob=2
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T092535Z-WD-04-heartbeat-delay
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=32068 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=12948 observed=12948 (must be equal non-zero ints)
+  [PASS] E_normal_close_no_kill :: terminateJobOk=False jobPidsAfterCount=0 jobEmptyObserved=True jobPidListOk=True
+  [N/A] F_reclaim_conditions :: not a main-lost case
+  [N/A] G_per_pid_gone :: not a main-lost case
+  [N/A] H_no_false_success :: not an injection case
+  [PASS] I_main_evidence :: mainPid=25328 heartbeats=21
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=PASS
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T092535Z-WD-05-no-job-control
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=26092 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=56641 observed=56641 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [NOT_VERIFIED] F_reclaim_conditions :: injected loss of control: no reclaim performed, none proven
+  [N/A] G_per_pid_gone :: no reclaim attempted by design (injNoJob=True injUnread=False)
+  [PASS] H_no_false_success :: selfResult=FAIL terminateJobOk=False
+  [PASS] I_main_evidence :: mainPid=10652 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=NOT_VERIFIED
+FIRST_VERIFIER_VERDICT=NOT_VERIFIED
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T092535Z-WD-06-unreadable-list
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=12256 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] D_job_object_identity :: opened=True proven=True expected=29957 observed=29957 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [NOT_VERIFIED] F_reclaim_conditions :: injected unreadable list: reclamation not provable
+  [N/A] G_per_pid_gone :: no reclaim attempted by design (injNoJob=False injUnread=True)
+  [PASS] H_no_false_success :: selfResult=NOT_VERIFIED terminateJobOk=False
+  [PASS] I_main_evidence :: mainPid=23420 heartbeats=2
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=NOT_VERIFIED
+FIRST_VERIFIER_VERDICT=NOT_VERIFIED
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T092535Z-WD-07-residual-pid
+  [PASS] A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] B_watchdog_identity :: pid=17056 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] C_watchdog_not_in_watched_job :: selfInJob=False basis=
+  [PASS] D_job_object_identity :: opened=True proven=True expected=4242 observed=4242 (must be equal non-zero ints)
+  [N/A] E_normal_close_no_kill :: not a normal-close case
+  [FAIL] F_reclaim_conditions :: listOk=True identityProven=True terminate=True beforeCount=2 afterCount=1 emptyObserved=False stillAlive=1
+  [FAIL] G_per_pid_gone :: entries=2 beforeCount=2 bad=1 missing=
+  [N/A] H_no_false_success :: not an injection case
+  [INSUFFICIENT_EVIDENCE] I_main_evidence :: main verdict file absent (expected in force-kill cases)
+  [N/A] J_main_saw_worker_in_job :: main verdict file absent
+RECHECK_VERDICT=FAIL
+FIRST_VERIFIER_VERDICT=FAIL
+RECHECK_AGREES=True
+
+RECHECK_CASE=20261204T092535Z-WD-08-watchdog-killed
+  [LOST] A_raw_watchdog_verdict :: no watchdog verdict file exists
+  [PASS] I_main_evidence :: mainPid=26364 heartbeats=3
+  [PASS] J_main_saw_worker_in_job :: membershipEntries=1 entriesWithWorkerInJob=1
+RECHECK_VERDICT=LOST
+FIRST_VERIFIER_VERDICT=LOST
+RECHECK_AGREES=True

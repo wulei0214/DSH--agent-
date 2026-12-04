@@ -1,0 +1,49 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T091114Z-WD-07-residual-pid",
+    "stampUtc":  "2026-12-04T09:12:07.2152271Z",
+    "evidence":  {
+                     "watchdogVerdict":  "20261204T091114Z-WD-07-residual-pid.watchdog-verdict.json",
+                     "mainVerdict":  null,
+                     "stateFile":  null
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=20261204T091114Z-WD-07-residual-pid.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=6408 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis="
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=4242 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_conditions":  {
+                                                "verdict":  "FAIL",
+                                                "reason":  "before=NONEMPTY after=NONEMPTY alive=NONEMPTY terminate=True emptyObserved=False identity=True failed=jobPidsAfter,jobEmptyObserved,pidsStillAlive"
+                                            },
+                     "per_pid_gone":  {
+                                          "verdict":  "FAIL",
+                                          "reason":  "entries=2 pidsBefore=2 notGone=1 uncovered=0"
+                                      },
+                     "main_evidence":  {
+                                           "verdict":  "INSUFFICIENT_EVIDENCE",
+                                           "reason":  "main verdict file missing (expected when Main was force-killed)"
+                                       }
+                 },
+    "problems":  [
+                     "reclaim conditions failed: jobPidsAfter,jobEmptyObserved,pidsStillAlive",
+                     "not every captured pid proven gone"
+                 ],
+    "verdict":  "FAIL"
+}

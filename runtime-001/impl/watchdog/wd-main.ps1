@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
 .SYNOPSIS
   RUNTIME-49 demo "Main": creates a NAMED job, launches a suspended worker tree,
@@ -23,7 +23,11 @@ param(
   [double]$LeaseSeconds = 3,
   [int]$HeartbeatMs = 300,
   [int]$WorkerCount = 1,
-  [switch]$InjectHeartbeatDelay
+  [switch]$InjectHeartbeatDelay,
+  # Extra args handed to the Watchdog process (fault injection for WD-05/06).
+  # Injection MUST happen from the start: the named job dies with its last
+  # handle, so a watchdog started after Main's death can never open it (win32=2).
+  [string[]]$WatchdogExtraArgs = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,9 +49,11 @@ $mainVerdict = [ordered]@{
   mainTriple        = $mainTriple
   jobName           = $jobName
   jobOwned          = $false
+  jobFingerprint    = $null
   workers           = @()
   heartbeatCount    = 0
   heartbeatTimeline = @()
+  lastHeartbeatUtc  = $null
   shutdownRequested = $false
   finishedUtc       = $null
   result            = 'INCOMPLETE'
@@ -71,10 +77,33 @@ if ($job -eq [IntPtr]::Zero) {
 }
 $mainVerdict.jobOwned = $true
 
+# Object identity: publish a value only THIS job object carries, so the watchdog
+# can prove it opened the same object and not a same-named re-creation.
+# A dedicated number per run; 1..64 keeps it far away from any real limit use.
+$jobFingerprint = Get-Random -Minimum 100 -Maximum 60000
+$fpSet = Set-WdJobFingerprint -Job $job -ActiveProcessLimit $jobFingerprint
+$fpBack = Get-WdJobFingerprint -Job $job
+$mainVerdict.jobFingerprint = [ordered]@{
+  requested = $jobFingerprint
+  setOk = [bool]$fpSet.ok
+  setWin32 = $fpSet.win32
+  readBackOk = [bool]$fpBack.ok
+  readBackLimitFlags = $fpBack.limitFlags
+  readBackActiveProcessLimit = $fpBack.activeProcessLimit
+}
+if (-not $fpSet.ok -or -not $fpBack.ok -or ([uint32]$fpBack.activeProcessLimit -ne [uint32]$jobFingerprint)) {
+  $mainVerdict.failure = 'job fingerprint could not be established; identity would be unprovable'
+  $mainVerdict.result = 'FAIL'
+  $path = Save-MainVerdict
+  Write-Output ('MAIN_RESULT=FAIL evidence=' + $path)
+  exit 4
+}
+
 # ---------------------------------------------------------------- state + watchdog
 $null = New-WdState -StateFile $StateFile -JobId $jobId -LeaseSeconds $LeaseSeconds
 Set-WdStage -StateFile $StateFile -Stage 'CREATED' -Fields @{
   mainPid = $mainPid; mainStartUtc = $mainTriple.startUtc; jobName = $jobName
+  jobFingerprint = $jobFingerprint
 } | Out-Null
 
 $wdExe = (Get-Command powershell.exe).Source
@@ -86,13 +115,23 @@ $wdArgs = @(
   '-EvidenceDir', $EvidenceDir,
   '-LeaseSeconds', $LeaseSeconds
 )
+if ($WatchdogExtraArgs) { $wdArgs += $WatchdogExtraArgs }
+$mainVerdict.watchdogExtraArgs = @($WatchdogExtraArgs)
 $wd = Start-Process -FilePath $wdExe -ArgumentList $wdArgs -PassThru -WindowStyle Hidden `
         -RedirectStandardOutput $wdConsole -RedirectStandardError ($wdConsole + '.err')
 $mainVerdict.watchdogPid = $wd.Id
-Add-WdEvent -StateFile $StateFile -Actor 'main' -Kind 'watchdog_started' -Detail ('pid=' + $wd.Id)
+Add-WdEvent -StateFile $StateFile -Actor 'main' -Kind 'watchdog_started' -Detail ('pid=' + $wd.Id + ' extra=' + (@($WatchdogExtraArgs) -join ' '))
 
 # ---------------------------------------------------------------- workers
-$workerCmd = '/c "start /b cmd /c start /b cmd /c ping -n 60 127.0.0.1 > nul & ping -n 60 127.0.0.1 > nul"'
+# The worker tree is a plain cmd/start/ping tree under the current user (no
+# accounts, no ACLs, no model calls). Its lifetime differs by scenario:
+#   normal -> short-lived, so it can exit on its own and prove "no kill needed"
+#   kill   -> long-lived, so it is still running when Main is force-killed
+$workerCmd = if ($Mode -eq 'normal') {
+  '/c "start /b cmd /c start /b cmd /c ping -n 3 127.0.0.1 > nul & ping -n 3 127.0.0.1 > nul"'
+} else {
+  '/c "start /b cmd /c start /b cmd /c ping -n 600 127.0.0.1 > nul & ping -n 600 127.0.0.1 > nul"'
+}
 for ($i = 0; $i -lt $WorkerCount; $i++) {
   $p = Start-WdSuspendedProcess -CommandLine $workerCmd -WorkDir $env:SystemRoot
   if (-not $p.launched) {
@@ -126,17 +165,43 @@ $state = Read-WdState -StateFile $StateFile
 $state.workers = @($mainVerdict.workers)
 Write-WdState -StateFile $StateFile -State $state
 
+# Main-side proof that the worker is really inside the job we created (before
+# any crash, while everything is observable). Recorded per worker.
+$mainMembershipProof = @()
+foreach ($w in @($mainVerdict.workers)) {
+  $l = Get-WdJobPidList -Job $job
+  $mainMembershipProof += [pscustomobject]@{
+    t = (Get-Date).ToUniversalTime().ToString('o')
+    workerPid = $w.pid
+    jobPidListOk = $l.ok
+    jobPids = @($l.pids)
+    workerInJob = (@($l.pids) -contains [int]$w.pid)
+    descendantCount = @($l.pids).Count
+  }
+}
+$mainVerdict.mainJobMembership = @($mainMembershipProof)
+$path = Save-MainVerdict
+
 # ---------------------------------------------------------------- run
 Set-WdStage -StateFile $StateFile -Stage 'RUNNING' -Fields @{} | Out-Null
 Add-WdEvent -StateFile $StateFile -Actor 'main' -Kind 'running' ('mode=' + $Mode)
 
 $runUntil = (Get-Date).AddSeconds($RunSeconds)
 $hbIndex = 0
+$lastVerdictSave = Get-Date
 while ((Get-Date) -lt $runUntil) {
   $null = Update-WdHeartbeat -StateFile $StateFile
   $hbIndex++
   $mainVerdict.heartbeatCount = $hbIndex
   $mainVerdict.heartbeatTimeline += [pscustomobject]@{ n = $hbIndex; t = (Get-Date).ToUniversalTime().ToString('o') }
+  $mainVerdict.lastHeartbeatUtc = (Get-Date).ToUniversalTime().ToString('o')
+  # Persist the heartbeat count so an external observer (and the test driver)
+  # can prove Main was alive before it was killed. Without this, a kill test
+  # would leave heartbeatCount=0 and be indistinguishable from "never started".
+  if (((Get-Date) - $lastVerdictSave).TotalMilliseconds -ge 250) {
+    $null = Save-MainVerdict
+    $lastVerdictSave = Get-Date
+  }
   if ($InjectHeartbeatDelay -and $hbIndex -eq 3) {
     Add-WdEvent -StateFile $StateFile -Actor 'main' -Kind 'heartbeat_delay_injected' ('ms=' + [int]($LeaseSeconds * 500))
     Start-Sleep -Milliseconds ([int]($LeaseSeconds * 500))
@@ -157,6 +222,16 @@ if ($Mode -eq 'normal') {
     if ($s.stage -eq 'CLOSED' -or $s.watchdogResult) { break }
     Start-Sleep -Milliseconds 150
   }
+  # Final membership snapshot: proves the workers exited on their own (empty job
+  # BEFORE any handle is closed), so "normal close" is a fact, not an assumption.
+  $finalList = if ($job -ne [IntPtr]::Zero) { Get-WdJobPidList -Job $job } else { [pscustomobject]@{ ok = $false; pids = @(); error = 'null handle' } }
+  $mainVerdict.finalJobPidList = [ordered]@{
+    observedUtc = (Get-Date).ToUniversalTime().ToString('o')
+    ok = $finalList.ok
+    pids = @($finalList.pids)
+    count = @($finalList.pids).Count
+    error = $finalList.error
+  }
   $mainVerdict.finishedUtc = (Get-Date).ToUniversalTime().ToString('o')
   $mainVerdict.result = 'COMPLETE'
   if ($job -ne [IntPtr]::Zero) { $null = [WD]::CloseHandle($job) }
@@ -165,6 +240,7 @@ if ($Mode -eq 'normal') {
   $mainVerdict.result = 'AWAITING_KILL'
   $path = Save-MainVerdict
   Write-Output ('MAIN_PID=' + $mainPid)
+  Write-Output ('MAIN_HEARTBEATS=' + $hbIndex)
   Write-Output ('MAIN_RESULT=AWAITING_KILL evidence=' + $path)
   while ($true) { Start-Sleep -Seconds 1 }
 }

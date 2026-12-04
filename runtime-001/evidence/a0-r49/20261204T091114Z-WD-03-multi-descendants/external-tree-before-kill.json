@@ -1,0 +1,30 @@
+{
+    "observedUtc":  "2026-12-04T09:11:35.0213665Z",
+    "heartbeats":  3,
+    "processes":  [
+                      {
+                          "pid":  30788,
+                          "parent":  31504,
+                          "name":  "cmd.exe",
+                          "created":  "\/Date(1796375493390)\/"
+                      },
+                      {
+                          "pid":  19616,
+                          "parent":  5972,
+                          "name":  "cmd.exe",
+                          "created":  "\/Date(1796375493451)\/"
+                      },
+                      {
+                          "pid":  26256,
+                          "parent":  31504,
+                          "name":  "cmd.exe",
+                          "created":  "\/Date(1796375493720)\/"
+                      },
+                      {
+                          "pid":  31536,
+                          "parent":  4000,
+                          "name":  "cmd.exe",
+                          "created":  "\/Date(1796375493798)\/"
+                      }
+                  ]
+}

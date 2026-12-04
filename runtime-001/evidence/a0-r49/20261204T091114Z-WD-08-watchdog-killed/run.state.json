@@ -1,0 +1,52 @@
+{
+    "schema":  1,
+    "jobId":  "24c6ffdf-c76c-4f4e-8739-f3d425c47017",
+    "stage":  "RUNNING",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T09:12:08.7658689Z",
+    "heartbeatUtc":  "2026-12-04T09:12:10.0070546Z",
+    "mainPid":  2516,
+    "mainStartUtc":  "2026-12-04T09:12:07.7977464Z",
+    "watchdogPid":  15312,
+    "watchdogStartUtc":  "2026-12-04T09:12:08.8702322Z",
+    "workers":  [
+                    {
+                        "pid":  32272,
+                        "tid":  2892,
+                        "triple":  {
+                                       "pid":  32272,
+                                       "startUtc":  "2026-12-04T09:12:08.9356572Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T09:12:08.9011525Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=15312 extra="
+                   },
+                   {
+                       "t":  "2026-12-04T09:12:09.2714074Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=32272 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T09:12:09.3382253Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=kill"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobFingerprint":  10157,
+    "jobName":  "Local\\DSH-WD-24c6ffdf-c76c-4f4e-8739-f3d425c47017"
+}

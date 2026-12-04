@@ -1,0 +1,52 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T092535Z-WD-05-no-job-control",
+    "stampUtc":  "2026-12-04T09:26:21.6543678Z",
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=26092 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=56641 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_conditions":  {
+                                                "verdict":  "NOT_VERIFIED",
+                                                "reason":  "injection: no reclaim performed (terminateJobOk=False identityProven=True jobPidListOk=True observedBefore=NONEMPTY)"
+                                            },
+                     "fault_injection_no_false_success":  {
+                                                              "verdict":  "PASS",
+                                                              "reason":  "behaviour only (not reclamation): selfResult=FAIL terminateJobOk=False"
+                                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "state.stage=RUNNING watchdogResult=FAIL watchdogStageFinal=RECLAIMED"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "reason":  "mainPid=10652 heartbeats=3"
+                                       }
+                 },
+    "problems":  [
+                     "injection case: reclamation not proven (by design)"
+                 ],
+    "verdict":  "NOT_VERIFIED"
+}

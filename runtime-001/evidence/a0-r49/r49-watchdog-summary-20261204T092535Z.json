@@ -1,0 +1,85 @@
+{
+    "check":  "RUNTIME-49 watchdog reliability tests",
+    "stampUtc":  "20261204T092535Z",
+    "evidenceRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49",
+    "total":  8,
+    "passed":  8,
+    "allPassed":  true,
+    "driverProblems":  [
+
+                       ],
+    "results":  [
+                    {
+                        "case":  "WD-01",
+                        "expected":  "PASS",
+                        "actual":  "PASS",
+                        "verifierExit":  0,
+                        "ok":  true,
+                        "note":  "normal close, no kill",
+                        "dir":  "20261204T092535Z-WD-01-normal-exit"
+                    },
+                    {
+                        "case":  "WD-02",
+                        "expected":  "PASS",
+                        "actual":  "PASS",
+                        "verifierExit":  0,
+                        "ok":  true,
+                        "note":  "lease expiry -\u003e reclaim (identity proven)",
+                        "dir":  "20261204T092535Z-WD-02-main-killed"
+                    },
+                    {
+                        "case":  "WD-03",
+                        "expected":  "PASS",
+                        "actual":  "PASS",
+                        "verifierExit":  0,
+                        "ok":  true,
+                        "note":  "multi-level tree, all pids gone",
+                        "dir":  "20261204T092535Z-WD-03-multi-descendants"
+                    },
+                    {
+                        "case":  "WD-04",
+                        "expected":  "PASS",
+                        "actual":  "PASS",
+                        "verifierExit":  0,
+                        "ok":  true,
+                        "note":  "delay \u003c lease, no kill (injected=",
+                        "dir":  "20261204T092535Z-WD-04-heartbeat-delay"
+                    },
+                    {
+                        "case":  "WD-05",
+                        "expected":  "NOT_VERIFIED",
+                        "actual":  "NOT_VERIFIED",
+                        "verifierExit":  5,
+                        "ok":  true,
+                        "note":  "control lost: reclamation not proven, no false claim",
+                        "dir":  "20261204T092535Z-WD-05-no-job-control"
+                    },
+                    {
+                        "case":  "WD-06",
+                        "expected":  "NOT_VERIFIED",
+                        "actual":  "NOT_VERIFIED",
+                        "verifierExit":  5,
+                        "ok":  true,
+                        "note":  "opened job, list unreadable: downgraded, no reclaim claimed",
+                        "dir":  "20261204T092535Z-WD-06-unreadable-list"
+                    },
+                    {
+                        "case":  "WD-07",
+                        "expected":  "FAIL",
+                        "actual":  "FAIL",
+                        "verifierExit":  4,
+                        "ok":  true,
+                        "note":  "residual pid must be rejected",
+                        "dir":  "20261204T092535Z-WD-07-residual-pid"
+                    },
+                    {
+                        "case":  "WD-08",
+                        "expected":  "LOST",
+                        "actual":  "LOST",
+                        "verifierExit":  7,
+                        "ok":  true,
+                        "note":  "watchdog killed: reclamation guarantee lost",
+                        "dir":  "20261204T092535Z-WD-08-watchdog-killed"
+                    }
+                ]
+}

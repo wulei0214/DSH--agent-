@@ -1,0 +1,22 @@
+{
+    "observedUtc":  "2026-12-04T09:11:41.6346863Z",
+    "checks":  [
+                   {
+                       "pid":  30788,
+                       "alive":  false
+                   },
+                   {
+                       "pid":  19616,
+                       "alive":  false
+                   },
+                   {
+                       "pid":  26256,
+                       "alive":  false
+                   },
+                   {
+                       "pid":  31536,
+                       "alive":  false
+                   }
+               ],
+    "stillAlive":  0
+}

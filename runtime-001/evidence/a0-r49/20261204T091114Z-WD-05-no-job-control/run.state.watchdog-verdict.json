@@ -1,0 +1,102 @@
+{
+    "schema":  1,
+    "role":  "watchdog",
+    "runTag":  "run.state",
+    "watchdogPid":  26176,
+    "watchdogTriple":  {
+                           "pid":  26176,
+                           "startUtc":  "2026-12-04T09:11:54.6437308Z",
+                           "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                           "capturedWhileAlive":  true
+                       },
+    "jobOwned":  true,
+    "jobIdentity":  {
+                        "attemptCount":  1,
+                        "opened":  true,
+                        "openWin32":  0,
+                        "fingerprintExpected":  25440,
+                        "fingerprintObserved":  25440,
+                        "fingerprintOk":  true,
+                        "membershipRegions":  [
+
+                                              ],
+                        "proven":  true,
+                        "error":  null
+                    },
+    "stageFinal":  "RECLAIMED",
+    "mainLost":  true,
+    "normalClose":  false,
+    "selfInJob":  false,
+    "selfInJobBasis":  "IsProcessInJob(self, opened job)",
+    "injections":  {
+                       "noJobControl":  true,
+                       "unreadableList":  false
+                   },
+    "reclaim":  {
+                    "reason":  "lease expired (age=3.2s, mainPid alive=False)",
+                    "jobHandlePresent":  true,
+                    "identityProven":  true,
+                    "identityError":  null,
+                    "jobPidListOk":  true,
+                    "jobPidsBefore":  [
+                                          20632,
+                                          33116,
+                                          29848,
+                                          32148,
+                                          32156
+                                      ],
+                    "jobPidsBeforeCount":  5,
+                    "pidsBeforeTriples":  [
+
+                                          ],
+                    "terminateJobOk":  false,
+                    "terminateWin32":  null,
+                    "jobPidsAfter":  [
+
+                                     ],
+                    "jobPidsAfterCount":  null,
+                    "jobEmptyObserved":  false,
+                    "jobEmptyPollCount":  0,
+                    "pidsStillAlive":  [
+
+                                       ],
+                    "perPidGone":  [
+
+                                   ],
+                    "error":  "injected: job control assumed lost; refusing to terminate or claim success"
+                },
+    "failure":  null,
+    "result":  "FAIL",
+    "events":  [
+                   {
+                       "t":  "2026-12-04T09:11:55.5918243Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_control_injected_lost",
+                       "detail":  "inject-no-job-control (handle still opened for identity evidence)"
+                   },
+                   {
+                       "t":  "2026-12-04T09:11:55.7056868Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_opened",
+                       "detail":  "name=Local\\DSH-WD-777aa6df-fc0f-49b4-9d1f-f107ec458a45 handle=2628 expectedFingerprint=25440"
+                   },
+                   {
+                       "t":  "2026-12-04T09:11:55.7477902Z",
+                       "actor":  "watchdog",
+                       "kind":  "identity_proven",
+                       "detail":  "activeProcessLimit=25440 expected=25440"
+                   },
+                   {
+                       "t":  "2026-12-04T09:11:59.0698352Z",
+                       "actor":  "watchdog",
+                       "kind":  "main_lost",
+                       "detail":  "lease expired (age=3.2s, mainPid alive=False)"
+                   },
+                   {
+                       "t":  "2026-12-04T09:11:59.0904199Z",
+                       "actor":  "watchdog",
+                       "kind":  "reclaim_failed",
+                       "detail":  "inject-no-job-control: no reclaim attempted; observedPids=20632,33116,29848,32148,32156"
+                   }
+               ]
+}
