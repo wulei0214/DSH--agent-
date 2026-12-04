@@ -1,0 +1,51 @@
+{
+    "schema":  1,
+    "jobId":  "ff8e1685-a400-41d6-8ade-1d43e9980cde",
+    "stage":  "CREATED",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T06:36:37.7410882Z",
+    "heartbeatUtc":  "2026-12-04T06:36:40.4130234Z",
+    "mainPid":  26116,
+    "mainStartUtc":  "2026-12-04T06:36:36.6242636Z",
+    "watchdogPid":  29820,
+    "watchdogStartUtc":  "2026-12-04T06:36:37.8613830Z",
+    "workers":  [
+                    {
+                        "pid":  29872,
+                        "tid":  29876,
+                        "triple":  {
+                                       "pid":  29872,
+                                       "startUtc":  "2026-12-04T06:36:37.9366243Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T06:36:37.8933905Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=29820"
+                   },
+                   {
+                       "t":  "2026-12-04T06:36:38.4159297Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=29872 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T06:36:38.4416342Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=kill"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobName":  "Local\\DSH-WD-ff8e1685-a400-41d6-8ade-1d43e9980cde"
+}

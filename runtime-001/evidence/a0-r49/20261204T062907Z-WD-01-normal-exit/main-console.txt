@@ -1,0 +1,3 @@
+MAIN_PID=14400
+MAIN_RESULT=COMPLETE
+evidence=F:\DSH\test_demo\runtime-001\evidence\a0-r49\20261204T062907Z-WD-01-normal-exit\run.state.main-verdict.json

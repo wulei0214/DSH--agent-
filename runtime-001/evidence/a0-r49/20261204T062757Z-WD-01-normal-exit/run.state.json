@@ -1,0 +1,67 @@
+{
+    "schema":  1,
+    "jobId":  "a77648de-dd22-475e-ab37-6a8e25341ef5",
+    "stage":  "SHUTDOWN_REQUESTED",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T06:27:58.6833172Z",
+    "heartbeatUtc":  "2026-12-04T06:28:23.6178999Z",
+    "mainPid":  24224,
+    "mainStartUtc":  "2026-12-04T06:27:57.7407780Z",
+    "watchdogPid":  23648,
+    "watchdogStartUtc":  "2026-12-04T06:27:58.8664209Z",
+    "workers":  [
+                    {
+                        "pid":  14292,
+                        "tid":  15264,
+                        "assigned":  false,
+                        "resumed":  false,
+                        "triple":  {
+                                       "pid":  14292,
+                                       "startUtc":  "2026-12-04T06:27:58.9409987Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   }
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T06:27:58.8955994Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=23648"
+                   },
+                   {
+                       "t":  "2026-12-04T06:27:59.2437697Z",
+                       "actor":  "main",
+                       "kind":  "worker_launched_suspended",
+                       "detail":  "pid=14292 tid=15264"
+                   },
+                   {
+                       "t":  "2026-12-04T06:27:59.2802316Z",
+                       "actor":  "main",
+                       "kind":  "handover",
+                       "detail":  "workers=1"
+                   },
+                   {
+                       "t":  "2026-12-04T06:28:19.3686390Z",
+                       "actor":  "main",
+                       "kind":  "handover_incomplete",
+                       "detail":  "pending=1"
+                   },
+                   {
+                       "t":  "2026-12-04T06:28:19.3893853Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=normal"
+                   },
+                   {
+                       "t":  "2026-12-04T06:28:23.6350037Z",
+                       "actor":  "main",
+                       "kind":  "shutdown_requested",
+                       "detail":  "normal close"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null
+}

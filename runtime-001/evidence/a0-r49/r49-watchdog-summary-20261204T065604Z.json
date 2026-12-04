@@ -1,0 +1,19 @@
+{
+    "check":  "RUNTIME-49 watchdog reliability tests",
+    "stampUtc":  "20261204T065604Z",
+    "evidenceRoot":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\a0-r49",
+    "total":  1,
+    "passed":  0,
+    "allPassed":  false,
+    "results":  [
+                    {
+                        "case":  "WD-02",
+                        "expected":  "PASS",
+                        "actual":  "LOST",
+                        "verifierExit":  7,
+                        "ok":  false,
+                        "note":  "lease expiry -\u003e reclaim",
+                        "dir":  "20261204T065604Z-WD-02-main-killed"
+                    }
+                ]
+}

@@ -1,0 +1,5 @@
+WATCHDOG_RESULT=PASS
+WATCHDOG_STAGE=CLOSED
+WATCHDOG_PID=21828
+WATCHDOG_SELF_IN_JOB=False
+evidence=F:\DSH\test_demo\runtime-001\evidence\a0-r49\20261204T063614Z-WD-01-normal-exit\run.state.watchdog-verdict.json

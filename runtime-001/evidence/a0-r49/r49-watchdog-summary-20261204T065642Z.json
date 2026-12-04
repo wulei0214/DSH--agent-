@@ -1,0 +1,28 @@
+{
+    "check":  "RUNTIME-49 watchdog reliability tests",
+    "stampUtc":  "20261204T065642Z",
+    "evidenceRoot":  "F:\\DSH\\test_demo\\runtime-001\\evidence\\a0-r49",
+    "total":  2,
+    "passed":  0,
+    "allPassed":  false,
+    "results":  [
+                    {
+                        "case":  "WD-02",
+                        "expected":  "PASS",
+                        "actual":  "FAIL",
+                        "verifierExit":  4,
+                        "ok":  false,
+                        "note":  "lease expiry -\u003e reclaim",
+                        "dir":  "20261204T065642Z-WD-02-main-killed"
+                    },
+                    {
+                        "case":  "WD-03",
+                        "expected":  "PASS",
+                        "actual":  "FAIL",
+                        "verifierExit":  4,
+                        "ok":  false,
+                        "note":  "multi-level tree, all pids gone",
+                        "dir":  "20261204T065642Z-WD-03-multi-descendants"
+                    }
+                ]
+}

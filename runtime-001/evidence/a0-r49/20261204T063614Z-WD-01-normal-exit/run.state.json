@@ -1,0 +1,59 @@
+{
+    "schema":  1,
+    "jobId":  "265dcb8a-21f8-4e52-98b8-ffc3273c25a5",
+    "stage":  "SHUTDOWN_REQUESTED",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T06:36:16.6356182Z",
+    "heartbeatUtc":  "2026-12-04T06:36:21.9516250Z",
+    "mainPid":  26704,
+    "mainStartUtc":  "2026-12-04T06:36:15.3881513Z",
+    "watchdogPid":  21828,
+    "watchdogStartUtc":  "2026-12-04T06:36:16.8772403Z",
+    "workers":  [
+                    {
+                        "pid":  25644,
+                        "tid":  11724,
+                        "triple":  {
+                                       "pid":  25644,
+                                       "startUtc":  "2026-12-04T06:36:17.0087928Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T06:36:16.9356948Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=21828"
+                   },
+                   {
+                       "t":  "2026-12-04T06:36:17.6560717Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=25644 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T06:36:17.7014699Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=normal"
+                   },
+                   {
+                       "t":  "2026-12-04T06:36:21.9679385Z",
+                       "actor":  "main",
+                       "kind":  "shutdown_requested",
+                       "detail":  "normal close"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobName":  "Local\\DSH-WD-265dcb8a-21f8-4e52-98b8-ffc3273c25a5",
+    "watchdogResult":  "PASS",
+    "watchdogStageFinal":  "CLOSED"
+}

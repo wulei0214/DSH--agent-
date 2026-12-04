@@ -1,0 +1,90 @@
+{
+    "schema":  1,
+    "role":  "main",
+    "runTag":  "run.state",
+    "mode":  "normal",
+    "mainPid":  664,
+    "mainTriple":  {
+                       "pid":  664,
+                       "startUtc":  "2026-12-04T06:32:44.0656039Z",
+                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                       "capturedWhileAlive":  true
+                   },
+    "jobName":  "Local\\DSH-WD-eafd4bbe-acad-4c88-81ba-eb9e14dcb3c6",
+    "jobOwned":  true,
+    "workers":  [
+                    {
+                        "pid":  7648,
+                        "tid":  1628,
+                        "triple":  {
+                                       "pid":  7648,
+                                       "startUtc":  "2026-12-04T06:32:45.1480684Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "heartbeatCount":  13,
+    "heartbeatTimeline":  [
+                              {
+                                  "n":  1,
+                                  "t":  "2026-12-04T06:32:45.5190336Z"
+                              },
+                              {
+                                  "n":  2,
+                                  "t":  "2026-12-04T06:32:45.8360852Z"
+                              },
+                              {
+                                  "n":  3,
+                                  "t":  "2026-12-04T06:32:46.1455829Z"
+                              },
+                              {
+                                  "n":  4,
+                                  "t":  "2026-12-04T06:32:46.4577279Z"
+                              },
+                              {
+                                  "n":  5,
+                                  "t":  "2026-12-04T06:32:46.7810655Z"
+                              },
+                              {
+                                  "n":  6,
+                                  "t":  "2026-12-04T06:32:47.1053980Z"
+                              },
+                              {
+                                  "n":  7,
+                                  "t":  "2026-12-04T06:32:47.4293240Z"
+                              },
+                              {
+                                  "n":  8,
+                                  "t":  "2026-12-04T06:32:47.7420251Z"
+                              },
+                              {
+                                  "n":  9,
+                                  "t":  "2026-12-04T06:32:48.0593606Z"
+                              },
+                              {
+                                  "n":  10,
+                                  "t":  "2026-12-04T06:32:48.3890412Z"
+                              },
+                              {
+                                  "n":  11,
+                                  "t":  "2026-12-04T06:32:48.7090754Z"
+                              },
+                              {
+                                  "n":  12,
+                                  "t":  "2026-12-04T06:32:49.0295160Z"
+                              },
+                              {
+                                  "n":  13,
+                                  "t":  "2026-12-04T06:32:49.3590569Z"
+                              }
+                          ],
+    "shutdownRequested":  true,
+    "finishedUtc":  "2026-12-04T06:33:29.8359223Z",
+    "result":  "COMPLETE",
+    "failure":  null,
+    "watchdogPid":  24728
+}

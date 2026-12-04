@@ -1,0 +1,44 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification",
+    "case":  "20261204T063626Z-WD-01-normal-exit",
+    "stampUtc":  "2026-12-04T06:36:35.7494620Z",
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=27100 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "normal_close_no_kill":  {
+                                                  "verdict":  "PASS",
+                                                  "reason":  "terminateJobOk=False jobPidsAfter=EMPTY jobPidListOk=True"
+                                              },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "state.stage=SHUTDOWN_REQUESTED watchdogResult=PASS watchdogStageFinal=CLOSED"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "reason":  "mainPid=26076 heartbeats=13"
+                                       }
+                 },
+    "problems":  [
+
+                 ],
+    "verdict":  "PASS"
+}

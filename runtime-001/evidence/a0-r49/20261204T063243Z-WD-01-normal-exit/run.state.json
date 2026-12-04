@@ -1,0 +1,57 @@
+{
+    "schema":  1,
+    "jobId":  "eafd4bbe-acad-4c88-81ba-eb9e14dcb3c6",
+    "stage":  "CREATED",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T06:32:44.9646108Z",
+    "heartbeatUtc":  "2026-12-04T06:32:49.6714466Z",
+    "mainPid":  664,
+    "mainStartUtc":  "2026-12-04T06:32:44.0656039Z",
+    "watchdogPid":  11784,
+    "watchdogStartUtc":  "2026-12-04T06:33:52.7504936Z",
+    "workers":  [
+                    {
+                        "pid":  7648,
+                        "tid":  1628,
+                        "triple":  {
+                                       "pid":  7648,
+                                       "startUtc":  "2026-12-04T06:32:45.1480684Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T06:32:45.1146012Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=24728"
+                   },
+                   {
+                       "t":  "2026-12-04T06:32:45.4657399Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=7648 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T06:32:45.5000118Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=normal"
+                   },
+                   {
+                       "t":  "2026-12-04T06:32:49.6890588Z",
+                       "actor":  "main",
+                       "kind":  "shutdown_requested",
+                       "detail":  "normal close"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobName":  "Local\\DSH-WD-eafd4bbe-acad-4c88-81ba-eb9e14dcb3c6"
+}

@@ -1,0 +1,29 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification",
+    "case":  "20261204T063626Z-WD-02-main-killed",
+    "stampUtc":  "2026-12-04T06:36:48.6637867Z",
+    "evidence":  {
+                     "watchdogVerdict":  null,
+                     "mainVerdict":  null,
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "LOST",
+                                                      "reason":  "no watchdog verdict file: the watchdog died or never wrote its outcome"
+                                                  },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "INSUFFICIENT_EVIDENCE",
+                                                    "reason":  "state.stage=CREATED watchdogResult= watchdogStageFinal="
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "INSUFFICIENT_EVIDENCE",
+                                           "reason":  "main verdict file missing (expected when Main was force-killed)"
+                                       }
+                 },
+    "problems":  [
+                     "watchdog verdict missing",
+                     "shared state does not reflect the watchdog outcome"
+                 ],
+    "verdict":  "LOST"
+}

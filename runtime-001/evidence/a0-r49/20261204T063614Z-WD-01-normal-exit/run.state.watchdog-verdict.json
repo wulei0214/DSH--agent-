@@ -1,0 +1,63 @@
+{
+    "schema":  1,
+    "role":  "watchdog",
+    "runTag":  "run.state",
+    "watchdogPid":  21828,
+    "watchdogTriple":  {
+                           "pid":  21828,
+                           "startUtc":  "2026-12-04T06:36:16.8772403Z",
+                           "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                           "capturedWhileAlive":  true
+                       },
+    "jobOwned":  true,
+    "stageFinal":  "CLOSED",
+    "mainLost":  false,
+    "normalClose":  true,
+    "selfInJob":  false,
+    "injections":  {
+                       "noJobControl":  false,
+                       "unreadableList":  false
+                   },
+    "reclaim":  {
+                    "reason":  "normal close",
+                    "jobPidListOk":  true,
+                    "jobPidsBefore":  [
+
+                                      ],
+                    "jobPidsBeforeCount":  0,
+                    "terminateJobOk":  false,
+                    "jobPidsAfter":  [
+
+                                     ],
+                    "jobPidsAfterCount":  0,
+                    "pidsStillAlive":  [
+
+                                       ],
+                    "perPidGone":  [
+
+                                   ],
+                    "error":  null
+                },
+    "failure":  null,
+    "result":  "PASS",
+    "events":  [
+                   {
+                       "t":  "2026-12-04T06:36:18.3984246Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_created",
+                       "detail":  "handle=2396"
+                   },
+                   {
+                       "t":  "2026-12-04T06:36:22.1855811Z",
+                       "actor":  "watchdog",
+                       "kind":  "shutdown_requested",
+                       "detail":  "normal close path"
+                   },
+                   {
+                       "t":  "2026-12-04T06:36:22.2283111Z",
+                       "actor":  "watchdog",
+                       "kind":  "normal_close_passed",
+                       "detail":  "workers exited without a kill"
+                   }
+               ]
+}
