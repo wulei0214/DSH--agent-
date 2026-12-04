@@ -190,6 +190,12 @@ $path = Save-MainVerdict
 Set-WdStage -StateFile $StateFile -Stage 'RUNNING' -Fields @{} | Out-Null
 Add-WdEvent -StateFile $StateFile -Actor 'main' -Kind 'running' ('mode=' + $Mode)
 
+# RUNTIME-52 (L-2): record the configured cadence and a monotonic timestamp per beat.
+# Without them a judge can only check "the JSON is ordered", not "the intervals match
+# the configured period"; with them a wall-clock rollback becomes detectable.
+$mainVerdict.heartbeatPeriodMs = $HeartbeatMs
+$hbStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+
 $runUntil = (Get-Date).AddSeconds($RunSeconds)
 $hbIndex = 0
 $lastVerdictSave = Get-Date
@@ -197,7 +203,7 @@ while ((Get-Date) -lt $runUntil) {
   $null = Update-WdHeartbeat -StateFile $StateFile
   $hbIndex++
   $mainVerdict.heartbeatCount = $hbIndex
-  $mainVerdict.heartbeatTimeline += [pscustomobject]@{ n = $hbIndex; t = (Get-Date).ToUniversalTime().ToString('o') }
+  $mainVerdict.heartbeatTimeline += [pscustomobject]@{ n = $hbIndex; t = (Get-Date).ToUniversalTime().ToString('o'); monoMs = $hbStopwatch.ElapsedMilliseconds }
   $mainVerdict.lastHeartbeatUtc = (Get-Date).ToUniversalTime().ToString('o')
   # Persist the heartbeat count so an external observer (and the test driver)
   # can prove Main was alive before it was killed. Without this, a kill test

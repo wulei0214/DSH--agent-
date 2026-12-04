@@ -17,13 +17,16 @@
 #>
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory = $true)][string]$CaseDir
+  [Parameter(Mandatory = $true)][string]$CaseDir,
+  # RUNTIME-52 (L-2): the run's configured heartbeat period, supplied by the caller.
+  # Never hard-coded; with no period the cadence is INSUFFICIENT_EVIDENCE.
+  [int]$HeartbeatPeriodMs = 0
 )
 
 $ErrorActionPreference = 'Stop'
 $case = Split-Path $CaseDir -Leaf
 $checks = [ordered]@{}
-function Set-Check { param([string]$N, [string]$V, [string]$R) $checks[$N] = [ordered]@{ verdict = $V; reason = $R } }
+function Set-Check { param([string]$N, [string]$V, [string]$R, [string]$Scope = 'structural') $checks[$N] = [ordered]@{ verdict = $V; scope = $Scope; reason = $R } }
 
 function Read-JsonFile {
   param([string]$Pattern)
@@ -275,110 +278,178 @@ if ($main) {
       ('normal-close path: mainPid=' + $mp + ' heartbeats=' + $hb + ' timelineCount=' + $tlCount +
        ' mainResult=' + $resK + ' (kill-proof not required)')
   } else {
-    $orderOk = ($null -ne $lastHb) -and ($null -ne $killed) -and ([datetime]$killed -gt [datetime]$lastHb)
+    # RUNTIME-52 (L-2), independent implementation. Times are first normalized to UTC
+    # strings, then parsed with RoundtripKind for ordering (a bare [datetime] cast of a
+    # "Z" string is reinterpreted as local time and shifts the comparison).
+    $beatsR = @($tl | Where-Object { $null -ne $_ })
+    $tsR = @()
+    $allParseR = $true
+    foreach ($b in $beatsR) {
+      $tv = ConvertTo-UtcString (Val $b 't')
+      if ($null -eq $tv) { $allParseR = $false } else { $tsR += $tv }
+    }
+    $dtR = @()
+    foreach ($tv in $tsR) {
+      $dtR += [datetime]::Parse([string]$tv, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+    }
+    $firstR = if ($dtR.Count -gt 0) { $dtR[0] } else { $null }
+    $lastBeatR = if ($dtR.Count -gt 0) { $dtR[$dtR.Count - 1] } else { $null }
+    $lastR = if ($null -ne $lastHb) { [datetime]::Parse([string]$lastHb, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind) } else { $null }
+    $killedR = if ($null -ne $killed) { [datetime]::Parse([string]$killed, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind) } else { $null }
 
-    # R51-02 (L-2) in this implementation too: count must match the beats recorded,
-    # and lastHeartbeatUtc must BE the last beat (both used to be unchecked here).
-    $countOk2 = $hbOk -and ($tlCount -ge 1) -and ([int64]$hb -eq [int64]$tlCount)
-    $lastIsLast = $false
-    if ($null -ne $lastHb) {
-      $beats2 = @($tl | Where-Object { $null -ne $_ })
-      $ts2 = @()
-      foreach ($b in $beats2) { $v2 = ConvertTo-UtcString (Val $b 't'); if ($null -ne $v2) { $ts2 += $v2 } }
-      if ($ts2.Count -gt 0) {
-        $lastBeat = $ts2[$ts2.Count - 1]
-        # Compare via the RoundtripKind parser: casting a UTC string with [datetime]
-        # reinterprets it as LOCAL and shifts it by the machine offset.
-        $lHbD = [datetime]::Parse([string]$lastHb, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
-        $lBtD = [datetime]::Parse([string]$lastBeat, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
-        $lastIsLast = ([Math]::Abs(($lHbD - $lBtD).TotalMilliseconds) -le 250)
+    # (a) RUNTIME-52: STRICTLY increasing. Equal stamps are not distinct beats.
+    $strictR = $true
+    $strictWhy = @()
+    for ($i = 1; $i -lt $dtR.Count; $i++) {
+      if ($dtR[$i] -le $dtR[$i - 1]) {
+        $strictR = $false
+        $strictWhy += ('idx=' + $i + ':delta_ms=' + [int64](($dtR[$i] - $dtR[$i - 1]).TotalMilliseconds))
       }
     }
-
-    # R51-02 (L-4): the kill-path heartbeat sample used to be checked by the first
-    # judge only, so an out-of-range value flipped the two judges' verdicts (A21).
-    # Both judges now enforce 1 <= heartbeatCountAtKill <= heartbeatCount.
+    # (b) the ordinal must be 1..N in order
+    $ordR = $true
+    for ($i = 0; $i -lt $beatsR.Count; $i++) {
+      $nR = Val $beatsR[$i] 'n'
+      if (-not ((($nR -is [int]) -or ($nR -is [long]))) -or ([int64]$nR -ne ($i + 1))) { $ordR = $false }
+    }
+    # (c) cadence from evidence or caller - never a constant in this file
+    $perR = [int64]0
+    $perSrc = 'none'
+    $perRaw = Val $main 'heartbeatPeriodMs'
+    if ((($perRaw -is [int]) -or ($perRaw -is [long])) -and ([int64]$perRaw -ge 50) -and ([int64]$perRaw -le 60000)) {
+      $perR = [int64]$perRaw; $perSrc = 'evidence'
+    } elseif (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
+      $perR = [int64]$HeartbeatPeriodMs; $perSrc = 'caller'
+    }
+    $gapWhy = @()
+    if (($perR -gt 0) -and $strictR) {
+      $minR = $perR * 0.5
+      $maxR = [Math]::Max($perR * 20, 5000)
+      for ($i = 1; $i -lt $dtR.Count; $i++) {
+        $g = ($dtR[$i] - $dtR[$i - 1]).TotalMilliseconds
+        if ($g -lt $minR) { $gapWhy += ('idx=' + $i + ':gap_ms=' + [int64]$g + '<min=' + [int64]$minR) }
+        elseif ($g -gt $maxR) { $gapWhy += ('idx=' + $i + ':gap_ms=' + [int64]$g + '>max=' + [int64]$maxR) }
+      }
+    }
+    # (d) count / last-beat equality / span / kill ordering
+    $countOk2 = $hbOk -and ($tlCount -ge 1) -and ([int64]$hb -eq [int64]$tlCount)
+    $lastIsLast = ($null -ne $lastR) -and ($null -ne $lastBeatR) -and ([Math]::Abs(($lastR - $lastBeatR).TotalMilliseconds) -le 250)
+    $inSpanR = -not (($null -ne $lastR) -and ($null -ne $firstR) -and ($lastR -lt $firstR))
+    $orderOk = ($null -ne $lastR) -and ($null -ne $killedR) -and ($killedR -gt $lastR)
+    # (e) kill plausibility (same rule as the first judge; this one used to skip it)
+    $plausibleR = $true
+    $whyR = @()
+    if ($null -ne $killedR) {
+      if ($killedR -gt (Get-Date).ToUniversalTime().AddSeconds(60)) { $plausibleR = $false; $whyR += 'in-the-future' }
+      if (($null -ne $lastR) -and ($killedR -gt $lastR.AddSeconds(600))) { $plausibleR = $false; $whyR += 'too-late-after-last-beat' }
+      if (($null -ne $firstR) -and ($killedR -lt $firstR)) { $plausibleR = $false; $whyR += 'before-first-beat' }
+    }
+    # (f) the driver's pre-kill sample must be in range AND the beat it names must
+    # already exist before the kill.
     $hbKill = if ($killProof) { Val $killProof 'heartbeatCountAtKill' } else { $null }
     $hbKillOk = $true
     if ($null -ne $hbKill -and $hbOk) {
-      $hbKillOk = ((($hbKill -is [int]) -or ($hbKill -is [long])) -and
-                   ([int64]$hbKill -ge 1) -and ([int64]$hbKill -le [int64]$hb))
+      $hbKillOk = ((($hbKill -is [int]) -or ($hbKill -is [long]))) -and ([int64]$hbKill -ge 1) -and ([int64]$hbKill -le [int64]$hb)
+    }
+    $hbKillBeatOk = $true
+    if ($hbKillOk -and ($null -ne $hbKill) -and ((($hbKill -is [int]) -or ($hbKill -is [long]))) -and ($null -ne $killedR) -and ($dtR.Count -gt 0)) {
+      $ki2 = [int64]$hbKill - 1
+      if (($ki2 -ge 0) -and ($ki2 -lt $dtR.Count) -and ($dtR[$ki2] -ge $killedR)) { $hbKillBeatOk = $false }
+    }
+    # (g) anchors that the beat loop does not write: Main's own start and the RUNNING event
+    $anchorMissing = @()
+    $anchorBad = @()
+    $msR = ConvertTo-UtcString (Val (Val $main 'mainTriple') 'startUtc')
+    if ($null -eq $msR) {
+      $anchorMissing += 'mainTriple.startUtc'
+    } else {
+      $msD = [datetime]::Parse([string]$msR, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+      if (($null -ne $firstR) -and ($firstR -lt $msD.AddSeconds(-2))) { $anchorBad += 'firstBeat<mainStart' }
+      if (($null -ne $firstR) -and ($firstR -gt $msD.AddSeconds(300))) { $anchorBad += 'firstBeat>300s-after-mainStart' }
+    }
+    $runEv = $null
+    if ($state) {
+      foreach ($evt in @($state.events)) {
+        if ($null -eq $evt) { continue }
+        if ((Val $evt 'kind') -eq 'running') { $runEv = ConvertTo-UtcString (Val $evt 't') }
+      }
+    }
+    if (($null -ne $runEv) -and ($null -ne $firstR)) {
+      $runD = [datetime]::Parse([string]$runEv, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+      if ($firstR -lt $runD.AddMilliseconds(-50)) { $anchorBad += 'firstBeat<runningEvent' }
+      if ($firstR -gt $runD.AddSeconds(60)) { $anchorBad += 'firstBeat>60s-after-runningEvent' }
     }
 
     $st = if (-not $hbOk) { 'INSUFFICIENT_EVIDENCE' }
           elseif (-not $tlOk) { 'INSUFFICIENT_EVIDENCE' }
-          elseif (-not $countOk2) { 'INSUFFICIENT_EVIDENCE' }
-          elseif ($null -eq $lastHb) { 'INSUFFICIENT_EVIDENCE' }
+          elseif ($null -eq $lastR) { 'INSUFFICIENT_EVIDENCE' }
           elseif ($null -eq $killProof) { 'INSUFFICIENT_EVIDENCE' }
-          elseif ($null -eq $killed) { 'INSUFFICIENT_EVIDENCE' }
+          elseif ($null -eq $killedR) { 'INSUFFICIENT_EVIDENCE' }
+          elseif (-not $allParseR) { 'INSUFFICIENT_EVIDENCE' }
+          elseif (-not $strictR) { 'FAIL' }
+          elseif (-not $ordR) { 'FAIL' }
+          elseif (-not $countOk2) { 'INSUFFICIENT_EVIDENCE' }
           elseif (-not $lastIsLast) { 'FAIL' }
+          elseif (-not $inSpanR) { 'FAIL' }
           elseif (-not $orderOk) { 'FAIL' }
+          elseif (-not $plausibleR) { 'FAIL' }
           elseif (-not $hbKillOk) { 'FAIL' }
+          elseif (-not $hbKillBeatOk) { 'FAIL' }
+          elseif ($anchorMissing.Count -gt 0) { 'INSUFFICIENT_EVIDENCE' }
+          elseif ($anchorBad.Count -gt 0) { 'FAIL' }
+          elseif ($perR -eq 0) { 'INSUFFICIENT_EVIDENCE' }
+          elseif ($gapWhy.Count -gt 0) { 'FAIL' }
           else { 'PASS' }
 
-    # R51-02 (L-4) closure: the kill moment must also be PHYSICALLY plausible.
-    # The first judge has done this since R50 (it rejects killedUtc=2030); this judge
-    # did not, so the same evidence got FAIL from one and PASS from the other.
-    $killPlausible2 = $true
-    $why2 = @()
-    if ($null -ne $killed) {
-      # NOTE: cast a UTC string with [datetime] and PowerShell reinterprets it as LOCAL
-      # time, which shifts it by the machine offset and made a real kill look "future".
-      # Always compare DateTime objects produced by the RoundtripKind parser.
-      $kDt = [datetime]::Parse([string]$killed, [System.Globalization.CultureInfo]::InvariantCulture,
-               [System.Globalization.DateTimeStyles]::RoundtripKind)
-      $nowU = (Get-Date).ToUniversalTime()
-      if ($kDt -gt $nowU.AddSeconds(60)) { $killPlausible2 = $false; $why2 += 'in-the-future' }
-      if ($null -ne $lastHb) {
-        $lDt = [datetime]::Parse([string]$lastHb, [System.Globalization.CultureInfo]::InvariantCulture,
-                 [System.Globalization.DateTimeStyles]::RoundtripKind)
-        if ($kDt -gt $lDt.AddSeconds(600)) { $killPlausible2 = $false; $why2 += 'too-late-after-last-beat' }
-      }
-      $beats3 = @($tl | Where-Object { $null -ne $_ })
-      if ($beats3.Count -gt 0) {
-        $first3 = ConvertTo-UtcString (Val $beats3[0] 't')
-        if ($null -ne $first3) {
-          $fDt = [datetime]::Parse([string]$first3, [System.Globalization.CultureInfo]::InvariantCulture,
-                    [System.Globalization.DateTimeStyles]::RoundtripKind)
-          if ($kDt -lt $fDt) { $killPlausible2 = $false; $why2 += 'before-first-beat' }
-        }
-      }
-    }
-    if ($st -eq 'PASS' -and -not $killPlausible2) { $st = 'FAIL' }
-
     Set-Check 'I_main_evidence' $st ('mainPid=' + $mp + ' heartbeats=' + $hb + ' timelineCount=' + $tlCount +
-      ' countMatches=' + $countOk2 +
+      ' countMatches=' + $countOk2 + ' strictIncrease=' + $strictR + $(if ($strictWhy.Count) { '[' + ($strictWhy -join ';') + ']' } else { '' }) +
+      ' ordinals=' + $ordR + ' periodMs=' + $perR + '(' + $perSrc + ')' +
       ' lastHeartbeatUtc=' + $(if ($lastHb) { $lastHb } else { 'MISSING' }) +
       ' killedUtc=' + $(if ($killed) { $killed } else { 'MISSING' }) +
       ' lastIsLastBeat=' + $lastIsLast +
       ' killAfterHeartbeat=' + $orderOk +
-      ' killPlausible=' + $killPlausible2 + $(if ($why2.Count) { '(' + ($why2 -join ',') + ')' } else { '' }) +
-      ' hbAtKill=' + $hbKill + ' hbAtKillOk=' + $hbKillOk +
+      ' killPlausible=' + $plausibleR + $(if ($whyR.Count) { '(' + ($whyR -join ',') + ')' } else { '' }) +
+      ' hbAtKill=' + $hbKill + ' hbAtKillOk=' + $hbKillOk + ' hbAtKillBeatBeforeKill=' + $hbKillBeatOk +
+      ' anchorMissing=' + ($anchorMissing -join ',') + ' anchorBad=' + ($anchorBad -join ',') +
       ' killProofPresent=' + [bool]$killProof)
   }
 
+  # RUNTIME-52 (L-4): Main's membership record is a cross-process anchor. It must
+  # assert workerInJob=true AND its PID SET must equal the watchdog's member set.
+  # R51 checked only the boolean, so an emptied/shrunk Main record still passed here.
   $membership = Val $main 'mainJobMembership'
-  if ($null -ne $membership) {
-    $ms = @($membership | Where-Object { $null -ne $_ })
-    $inJob = @($ms | Where-Object { (Val $_ 'workerInJob') -eq $true })
-    # R51-02 (L-4): align with the first judge. An EMPTY membership block on the kill
-    # path is missing evidence (the cross-process anchor is gone), not an observed
-    # violation - the first judge says INSUFFICIENT_EVIDENCE, so this one must too.
-    # Only a non-empty block that contradicts itself is a FAIL.
-    if ($killPath -and $ms.Count -eq 0) {
-      Set-Check 'J_main_saw_worker_in_job' 'INSUFFICIENT_EVIDENCE' `
-        'mainJobMembership present but empty on kill path: cross-process anchor missing'
-    } else {
-      Set-Check 'J_main_saw_worker_in_job' $(if ($inJob.Count -gt 0) { 'PASS' } else { 'FAIL' }) `
-        ('membershipEntries=' + $ms.Count + ' entriesWithWorkerInJob=' + $inJob.Count)
-    }
+  $ms = @()
+  if ($null -ne $membership) { $ms = @($membership | Where-Object { $null -ne $_ }) }
+  $mjPids = @()
+  foreach ($entry in $ms) {
+    $jpRaw = $entry.jobPids
+    if ($null -eq $jpRaw) { continue }
+    foreach ($p in @($jpRaw)) { if ($null -ne $p) { $mjPids += [int]$p } }
+  }
+  $mjPids = @($mjPids | Sort-Object -Unique)
+  $inJob = @($ms | Where-Object { (Val $_ 'workerInJob') -eq $true })
+  $wdPidsR = @()
+  if ($rec -and (Val $rec 'jobPidsBefore')) { $wdPidsR = @((Val $rec 'jobPidsBefore') | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ }) }
+  $setOnlyWd = @($wdPidsR | Where-Object { $mjPids -notcontains $_ })
+  $setOnlyMj = @($mjPids | Where-Object { $wdPidsR -notcontains $_ })
+  if (-not $killPath) {
+    Set-Check 'J_main_saw_worker_in_job' 'N/A' 'no mainJobMembership block (normal-close case)'
+  } elseif ($null -eq $membership -or $ms.Count -eq 0) {
+    Set-Check 'J_main_saw_worker_in_job' 'INSUFFICIENT_EVIDENCE' `
+      'mainJobMembership missing or empty on kill path: cross-process anchor missing'
+  } elseif ($mjPids.Count -eq 0) {
+    Set-Check 'J_main_saw_worker_in_job' 'INSUFFICIENT_EVIDENCE' 'mainJobMembership carries no pids'
+  } elseif ($inJob.Count -eq 0) {
+    Set-Check 'J_main_saw_worker_in_job' 'INSUFFICIENT_EVIDENCE' `
+      ('mainJobMembership lists ' + $mjPids.Count + ' pids but no entry records workerInJob=true: the anchor contradicts itself')
+  } elseif ($setOnlyWd.Count -gt 0 -or $setOnlyMj.Count -gt 0) {
+    Set-Check 'J_main_saw_worker_in_job' 'INSUFFICIENT_EVIDENCE' `
+      ('membershipEntries=' + $ms.Count + ' inJob=' + $inJob.Count +
+       ' mainSide=' + ($mjPids -join ',') + ' watchdog=' + ($wdPidsR -join ',') +
+       ' onlyWatchdog=' + ($setOnlyWd -join ',') + ' onlyMain=' + ($setOnlyMj -join ','))
   } else {
-    if ($killPath) {
-      Set-Check 'J_main_saw_worker_in_job' 'INSUFFICIENT_EVIDENCE' `
-        'no mainJobMembership block on kill path: cross-process anchor missing'
-    } else {
-      Set-Check 'J_main_saw_worker_in_job' 'N/A' 'no mainJobMembership block (normal-close case)'
-    }
+    Set-Check 'J_main_saw_worker_in_job' 'PASS' `
+      ('membershipEntries=' + $ms.Count + ' inJob=' + $inJob.Count + ' samePidSet=' + $mjPids.Count + ':' + ($mjPids -join ','))
   }
 } else {
   Set-Check 'I_main_evidence' 'INSUFFICIENT_EVIDENCE' 'main verdict file absent (expected in force-kill cases)'
@@ -617,6 +688,176 @@ if ($wd) {
   }
 }
 
+# ---------------------------------------------------------------- C10b/L-2b clock independence
+# RUNTIME-52 (L-2): an increasing JSON series is written by the subject. Proving that
+# beats were EMITTED needs an observer on a different principal with a sealed record.
+# Absent that material this is INSUFFICIENT_EVIDENCE - never PASS by omission.
+if (-not $wd -or -not $killPath) {
+  Set-Check 'N_clock_independence' 'N/A' 'not a kill-path case' 'independence'
+} elseif ($null -eq $main) {
+  Set-Check 'N_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict to cross-examine' 'independence'
+} else {
+  $clockWhy = @()
+  # RUNTIME-52: observed by this judge. Same principal => the subject can rewrite it.
+  $l2Owner = $null
+  if ($main) { $l2Owner = Val (Val $main 'mainTriple') 'owner' }
+  $l2Me = $null
+  try { $l2Me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $l2Me = $null }
+  if (($l2Owner -is [string]) -and ($l2Me -is [string]) -and ($l2Owner -eq $l2Me)) {
+    $clockWhy += ('judge and subject are the SAME principal (' + $l2Owner + ')')
+  }
+  $obs = Val $main 'heartbeatIndependence'
+  if ($null -eq $obs) {
+    $clockWhy += 'no heartbeatIndependence block'
+  } else {
+    $oPid = Val $obs 'observerPid'
+    $oSid = Val $obs 'observerSid'
+    $sSid = Val $obs 'subjectSid'
+    if (-not ((($oPid -is [int]) -or ($oPid -is [long])))) { $clockWhy += 'observerPid missing' }
+    elseif (($null -ne $mp) -and ([int64]$oPid -eq [int64]$mp)) { $clockWhy += 'observerPid == mainPid' }
+    if (-not ($oSid -is [string])) { $clockWhy += 'observerSid missing' }
+    elseif (-not ($sSid -is [string])) { $clockWhy += 'subjectSid missing' }
+    elseif ($oSid -eq $sSid) { $clockWhy += ('observerSid == subjectSid (' + $sSid + ')') }
+    if ((Val $obs 'sealed') -ne $true) { $clockWhy += 'sealed != true' }
+    $obsSamples = @($obs.samples | Where-Object { $null -ne $_ })
+    if ($obsSamples.Count -lt 3) { $clockWhy += ('observer samples=' + $obsSamples.Count) }
+    $pu = $null; $pm = $null; $pc = $null; $fu = $null; $fm = $null
+    foreach ($smp in $obsSamples) {
+      $u2 = ConvertTo-UtcString (Val $smp 'utc')
+      $m2 = Val $smp 'monoMs'
+      $c2 = Val $smp 'count'
+      if (($null -eq $u2) -or (-not ((($m2 -is [int]) -or ($m2 -is [long])))) -or (-not ((($c2 -is [int]) -or ($c2 -is [long]))))) {
+        $clockWhy += 'an observer sample is unparseable/incomplete'; break
+      }
+      if (($null -ne $pu) -and (-not ([datetime]::Parse($u2, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind) -gt [datetime]::Parse($pu, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)))) { $clockWhy += 'sample utc not strictly increasing'; break }
+      if (($null -ne $pm) -and ([int64]$m2 -le [int64]$pm)) { $clockWhy += 'sample monoMs not strictly increasing'; break }
+      if (($null -ne $pc) -and ([int64]$c2 -lt [int64]$pc)) { $clockWhy += 'sample count decreased'; break }
+      if ($null -eq $fu) { $fu = $u2; $fm = [int64]$m2 }
+      $pu = $u2; $pm = [int64]$m2; $pc = [int64]$c2
+    }
+    if (($null -ne $fu) -and ($null -ne $pu)) {
+      $wall2 = ([datetime]::Parse($pu, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind) - [datetime]::Parse($fu, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)).TotalMilliseconds
+      $mono2 = $pm - $fm
+      if ([Math]::Abs($wall2 - $mono2) -gt [Math]::Max(1000, [Math]::Abs($wall2) * 0.05)) { $clockWhy += 'observer wall/monotonic deltas disagree' }
+    }
+    if (($null -ne $pu) -and ($null -ne $killedR) -and ([datetime]::Parse($pu, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind) -gt $killedR)) {
+      $clockWhy += 'last observer sample after the kill'
+    }
+    if (($null -ne $pc) -and ($null -ne $hb) -and ((($hb -is [int]) -or ($hb -is [long]))) -and ([int64]$pc -gt [int64]$hb)) {
+      $clockWhy += 'observed count exceeds heartbeatCount'
+    }
+  }
+  if (($null -eq $beatsR) -or ($beatsR.Count -lt 1)) {
+    $clockWhy += 'no timeline'
+  } else {
+    $pmb = $null
+    foreach ($bb in $beatsR) {
+      $mmb = Val $bb 'monoMs'
+      if (-not ((($mmb -is [int]) -or ($mmb -is [long])))) { $clockWhy += 'a beat has no monoMs'; break }
+      if (($null -ne $pmb) -and ([int64]$mmb -le [int64]$pmb)) { $clockWhy += 'beat monoMs not strictly increasing'; break }
+      $pmb = [int64]$mmb
+    }
+    if (($null -ne $pmb) -and ($dtR.Count -ge 2)) {
+      $wallB = ($dtR[$dtR.Count - 1] - $dtR[0]).TotalMilliseconds
+      $monoB = [int64](Val $beatsR[$beatsR.Count - 1] 'monoMs') - [int64](Val $beatsR[0] 'monoMs')
+      if ([Math]::Abs($wallB - $monoB) -gt [Math]::Max(1000, [Math]::Abs($wallB) * 0.05)) { $clockWhy += 'beat wall/monotonic spans disagree' }
+    }
+  }
+  if ($clockWhy.Count -gt 0) {
+    Set-Check 'N_clock_independence' 'INSUFFICIENT_EVIDENCE' `
+      ('independence :: ' + ($clockWhy -join ' | ') + ' :: need an observer outside Main, a distinct SID, a sealed observation record and per-beat monotonic timestamps') 'independence'
+  } else {
+    Set-Check 'N_clock_independence' 'PASS' 'independence :: distinct observer principal, sealed samples, monotonic agreement' 'independence'
+  }
+}
+
+# ---------------------------------------------------------------- C10c/L-3b descendant accounting
+# RUNTIME-52 (L-3): a non-helper descendant observed inside the kill window that is
+# missing from jobPidsBefore means the member set is incomplete. Heuristic, so a hit
+# is INSUFFICIENT_EVIDENCE rather than FAIL.
+if (-not $wd -or -not $killPath) {
+  Set-Check 'O_descendant_accounting' 'N/A' 'not a kill-path case'
+} elseif ($hasInj) {
+  Set-Check 'O_descendant_accounting' 'N/A' 'injection case: no reclaim window'
+} elseif ($null -eq $extB) {
+  Set-Check 'O_descendant_accounting' 'INSUFFICIENT_EVIDENCE' 'no external snapshot'
+} else {
+  $jobSetR = @()
+  if ($rec -and (Val $rec 'jobPidsBefore')) { $jobSetR = @((Val $rec 'jobPidsBefore') | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ }) }
+  $mainR = Val $main 'mainPid'
+  $wdR = if ($main) { Val $main 'watchdogPid' } else { $null }
+  if (($null -eq $wdR) -and $state) { $wdR = Val $state 'watchdogPid' }
+  $winStart = ConvertTo-UtcString (Val (Val $main 'mainTriple') 'startUtc')
+  if (($null -eq $winStart) -and $state) { $winStart = ConvertTo-UtcString (Val $state 'mainStartUtc') }
+  $winEnd = ConvertTo-UtcString (Val $killProof 'killedUtc')
+  $wsD = if ($winStart) { [datetime]::Parse($winStart, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind) } else { $null }
+  $weD = if ($winEnd) { [datetime]::Parse($winEnd, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind) } else { $null }
+  $leftOver = @()
+  foreach ($mem in @($extB.members | Where-Object { $null -ne $_ })) {
+    $idM = Val $mem 'pid'
+    if ($null -eq $idM) { continue }
+    $idI = [int]$idM
+    if (($null -ne $mainR) -and ($idI -eq [int]$mainR)) { continue }
+    if (($null -ne $wdR) -and ($idI -eq [int]$wdR)) { continue }
+    if ((Val $mem 'name') -eq 'conhost.exe') { continue }
+    if ($jobSetR -contains $idI) { continue }
+    $stM = ConvertTo-UtcString (Val $mem 'startUtc')
+    if ($null -eq $stM) { continue }
+    $stD = [datetime]::Parse($stM, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+    if (($null -ne $wsD) -and ($stD -lt $wsD.AddSeconds(-5))) { continue }
+    if (($null -ne $weD) -and ($stD -gt $weD.AddSeconds(5))) { continue }
+    $leftOver += ('pid=' + $idI + '/' + (Val $mem 'name'))
+  }
+  if ($leftOver.Count -gt 0) {
+    Set-Check 'O_descendant_accounting' 'INSUFFICIENT_EVIDENCE' `
+      ('non-job descendants in the window are not in jobPidsBefore: ' + ($leftOver -join ', '))
+  } else {
+    Set-Check 'O_descendant_accounting' 'PASS' ('jobPids=' + $jobSetR.Count + ' extMembers=' + @($extB.members).Count + ' unaccounted=0')
+  }
+}
+
+# ---------------------------------------------------------------- C10d/L-3c evidence independence
+# RUNTIME-52 (L-3): independence is a property of the channel (writer/reader/ACL),
+# not of the numbers. Same-account JSON is never an independent channel.
+if (-not $wd -or -not $killPath -or $hasInj -or $null -eq $rec) {
+  Set-Check 'P_evidence_independence' 'N/A' 'not a plain reclaim case' 'independence'
+} else {
+  $pv = Val $rec 'evidenceProvenance'
+  $pvWhy = @()
+  # RUNTIME-52: same-principal is observed by the judge, not claimed by the JSON.
+  $pvOwner = $null
+  if ($main) { $pvOwner = Val (Val $main 'mainTriple') 'owner' }
+  $pvMe = $null
+  try { $pvMe = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $pvMe = $null }
+  if (-not ($pvOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pvOwner)) {
+    $pvWhy += 'subject principal missing'
+  } elseif (($pvMe -is [string]) -and ($pvOwner -eq $pvMe)) {
+    $pvWhy += ('judge and subject are the SAME principal (' + $pvOwner + ')')
+  }
+  if ($null -eq $pv) {
+    $pvWhy += 'no evidenceProvenance block'
+  } else {
+    $ch = Val $pv 'channel'
+    $wr = Val $pv 'writerSid'
+    $rd = Val $pv 'readerSid'
+    $sb = Val $pv 'subjectSid'
+    if (-not (($ch -is [string]) -and (@('kernel-live', 'os-channel') -contains $ch))) { $pvWhy += ('channel=' + $ch) }
+    if (-not ($wr -is [string])) { $pvWhy += 'writerSid missing' } elseif (-not ($sb -is [string])) { $pvWhy += 'subjectSid missing' } elseif ($wr -eq $sb) { $pvWhy += 'writerSid == subjectSid' }
+    if (-not ($rd -is [string])) { $pvWhy += 'readerSid missing' } elseif (($sb -is [string]) -and ($rd -eq $sb)) { $pvWhy += 'readerSid == subjectSid' }
+    if ((Val $pv 'aclIsolated') -ne $true) { $pvWhy += 'aclIsolated != true' }
+    if ($null -eq (ConvertTo-UtcString (Val $pv 'collectedAtUtc'))) { $pvWhy += 'collectedAtUtc missing/unparseable' }
+    if (-not ((Val $pv 'nonce') -is [string]) -or [string]::IsNullOrWhiteSpace([string](Val $pv 'nonce'))) { $pvWhy += 'nonce missing' }
+    $sq = Val $pv 'sequence'
+    if (-not ((($sq -is [int]) -or ($sq -is [long]))) -or ([int64]$sq -lt 1)) { $pvWhy += 'sequence missing' }
+  }
+  if ($pvWhy.Count -gt 0) {
+    Set-Check 'P_evidence_independence' 'INSUFFICIENT_EVIDENCE' `
+      ('independence :: ' + ($pvWhy -join ' | ') + ' :: need a distinct observer principal, an unwritable evidence path, a bound nonce/sequence and a live kernel channel; copies of the same JSON are not independent') 'independence'
+  } else {
+    Set-Check 'P_evidence_independence' 'PASS' ('independence :: channel=' + $ch + ' writer=' + $wr + ' subject=' + $sb + ' aclIsolated=true') 'independence'
+  }
+}
+
 # ---------------------------------------------------------------- C11 state agreement
 # R51-02 (L-5), independent implementation. The first judge treats a missing state
 # file as INSUFFICIENT; this judge previously had NO state check at all, so deleting
@@ -647,17 +888,26 @@ if ($null -eq $state) {
 }
 
 # ---------------------------------------------------------------- overall
-$vals = @($checks.Keys | ForEach-Object { $checks[$_].verdict })
-if ($vals -contains 'LOST') { $overall = 'LOST' }
-elseif ($vals -contains 'FAIL') { $overall = 'FAIL' }
-elseif ($vals -contains 'NOT_VERIFIED') { $overall = 'NOT_VERIFIED' }
-elseif ($vals -contains 'INSUFFICIENT_EVIDENCE') { $overall = 'INSUFFICIENT_EVIDENCE' }
-else { $overall = 'PASS' }
+# RUNTIME-52: structural (record consistency) and claim (including independence) are
+# aggregated separately, mirroring the first judge's two-layer verdict.
+function Get-VerdictFamily {
+  param($List)
+  if ($List -contains 'LOST') { return 'LOST' }
+  elseif ($List -contains 'FAIL') { return 'FAIL' }
+  elseif ($List -contains 'NOT_VERIFIED') { return 'NOT_VERIFIED' }
+  elseif ($List -contains 'INSUFFICIENT_EVIDENCE') { return 'INSUFFICIENT_EVIDENCE' }
+  else { return 'PASS' }
+}
+$allVals = @($checks.Keys | ForEach-Object { $checks[$_].verdict })
+$structVals = @($checks.Keys | Where-Object { $checks[$_].scope -ne 'independence' } | ForEach-Object { $checks[$_].verdict })
+$overall = Get-VerdictFamily $allVals
+$structuralVerdict = Get-VerdictFamily $structVals
 
 $firstVerdict = if ($firstVerify) { Val $firstVerify 'verdict' } else { $null }
 
 Write-Output ('RECHECK_CASE=' + $case)
-foreach ($k in $checks.Keys) { Write-Output ('  [' + $checks[$k].verdict + '] ' + $k + ' :: ' + $checks[$k].reason) }
+foreach ($k in $checks.Keys) { Write-Output ('  [' + $checks[$k].verdict + '] (' + $checks[$k].scope + ') ' + $k + ' :: ' + $checks[$k].reason) }
+Write-Output ('RECHECK_STRUCTURAL_VERDICT=' + $structuralVerdict)
 Write-Output ('RECHECK_VERDICT=' + $overall)
 Write-Output ('FIRST_VERIFIER_VERDICT=' + $firstVerdict)
 Write-Output ('RECHECK_AGREES=' + ($overall -eq $firstVerdict))

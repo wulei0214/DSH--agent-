@@ -28,7 +28,13 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)][string]$CaseDir,
-  [string]$ResultDir
+  [string]$ResultDir,
+  # RUNTIME-52 (L-2): the configured heartbeat period of the run being judged.
+  # It is NOT a constant of the judge: the caller supplies the actual cadence used
+  # by the WD-02 driver (wd-main -HeartbeatMs). When neither this parameter nor an
+  # evidence field heartbeatPeriodMs is available, the cadence check reports
+  # INSUFFICIENT_EVIDENCE instead of silently accepting any interval.
+  [int]$HeartbeatPeriodMs = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,8 +59,12 @@ function Test-UtcField {
   return $null
 }
 function Add-Finding {
-  param([string]$Name, [string]$Verdict, [string]$Reason)
-  $findings[$Name] = [ordered]@{ verdict = $Verdict; reason = $Reason }
+  param([string]$Name, [string]$Verdict, [string]$Reason, [string]$Scope = 'structural')
+  # RUNTIME-52: every finding declares whether it judges the RECORD's internal
+  # consistency (structural) or whether the record can be trusted as independent
+  # evidence (independence). The two aggregates are reported separately so a
+  # structural PASS can never be read as a proof of authenticity.
+  $findings[$Name] = [ordered]@{ verdict = $Verdict; scope = $Scope; reason = $Reason }
 }
 
 function Get-JsonOrNull {
@@ -268,6 +278,11 @@ if ($wd -and $mode -eq $true) {
         })
         $entryPids = @($entries | ForEach-Object { [int](Get-Dv $_ 'pid') })
         $uncovered = @($pidsBefore | Where-Object { $entryPids -notcontains [int]$_ })
+        # RUNTIME-52 (L-4): a per-pid record that no longer matches the member list is
+        # an OBSERVED contradiction between two records the subject wrote, not missing
+        # evidence. It used to be INSUFFICIENT_EVIDENCE here while the second judge
+        # called the same input FAIL, which is exactly the divergence class TASK-03 is
+        # about (case 39). Both judges now report FAIL.
         $countMismatch = ($before -eq 'NONEMPTY') -and (($entries.Count -ne $pidsBefore.Count) -or ($uncovered.Count -gt 0))
 
         # ---- R50-02: identity evidence is mandatory, per PID ----
@@ -300,7 +315,7 @@ if ($wd -and $mode -eq $true) {
         $st = if ($entries.Count -eq 0) { 'INSUFFICIENT_EVIDENCE' }
               elseif ($identityBad.Count -gt 0) { 'FAIL' }
               elseif ($badEntries.Count -gt 0) { 'FAIL' }
-              elseif ($countMismatch) { 'INSUFFICIENT_EVIDENCE' }
+              elseif ($countMismatch) { 'FAIL' }
               else { 'PASS' }
         Add-Finding 'per_pid_gone' $st ('entries=' + $entries.Count + ' pidsBefore=' + $pidsBefore.Count +
           ' notGone=' + $badEntries.Count + ' uncovered=' + $uncovered.Count +
@@ -775,6 +790,124 @@ if ($isInjection) {
   }
 }
 
+# ---------------------------------------------------------------- E8b descendant accounting (L-3)
+# RUNTIME-52 (L-3): the job member list is the subject's own claim about who was in
+# the job; the external snapshot is an observation of Main's descendant tree. A
+# process observed inside the job's time window, descending from Main, that is not a
+# declared helper (the watchdog itself or a conhost) and is absent from jobPidsBefore
+# is an UNACCOUNTED process: the member set is then incomplete, whatever the JSON
+# says about accounting counters.
+# This is a heuristic - the external scan cannot label a process as "in the job" - so
+# a hit is INSUFFICIENT_EVIDENCE (the accounting gap itself is the finding).
+if (-not $wd) {
+  Add-Finding 'l3_descendant_accounting' 'N/A' 'no watchdog verdict'
+} elseif ($isInjection) {
+  Add-Finding 'l3_descendant_accounting' 'N/A' 'injection case: no reclaim window'
+} elseif (-not $isKillPath) {
+  Add-Finding 'l3_descendant_accounting' 'N/A' 'normal close: no kill window'
+} elseif ($null -eq $extBefore) {
+  Add-Finding 'l3_descendant_accounting' 'INSUFFICIENT_EVIDENCE' 'no external snapshot: descendant accounting unavailable'
+} else {
+  $acctJobPids = @()
+  if ($rec) { $acctJobPids = @($rec.jobPidsBefore | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ }) }
+  $acctMainPid = if ($main) { Get-Dv $main 'mainPid' } else { $null }
+  $acctWdPid = if ($main) { Get-Dv $main 'watchdogPid' } else { $null }
+  if ($null -eq $acctWdPid -and $state) { $acctWdPid = Get-Dv $state 'watchdogPid' }
+  $acctStart = $null
+  if ($main) { $acctStart = Test-UtcField (Get-Dv (Get-Dv $main 'mainTriple') 'startUtc') }
+  if ($null -eq $acctStart -and $state) { $acctStart = Test-UtcField (Get-Dv $state 'mainStartUtc') }
+  $acctEnd = Test-UtcField (Get-Dv $killProof 'killedUtc')
+  $unaccounted = @()
+  foreach ($m in @($extBefore.members | Where-Object { $null -ne $_ })) {
+    $mp2 = Get-Dv $m 'pid'
+    if ($null -eq $mp2) { continue }
+    $mpid = [int]$mp2
+    if (($null -ne $acctMainPid) -and ($mpid -eq [int]$acctMainPid)) { continue }
+    if (($null -ne $acctWdPid) -and ($mpid -eq [int]$acctWdPid)) { continue }
+    if ((Get-Dv $m 'name') -eq 'conhost.exe') { continue }
+    if ($acctJobPids -contains $mpid) { continue }
+    $mStart = Test-UtcField (Get-Dv $m 'startUtc')
+    if ($null -eq $mStart) { continue }   # identity is handled by E8
+    if (($null -ne $acctStart) -and ($mStart -lt $acctStart.AddSeconds(-5))) { continue }
+    if (($null -ne $acctEnd) -and ($mStart -gt $acctEnd.AddSeconds(5))) { continue }
+    $unaccounted += ('pid=' + $mpid + ' name=' + (Get-Dv $m 'name') + ' ppid=' + (Get-Dv $m 'ppid') + ' startUtc=' + $mStart.ToString('o'))
+  }
+  if ($unaccounted.Count -gt 0) {
+    Add-Finding 'l3_descendant_accounting' 'INSUFFICIENT_EVIDENCE' `
+      ('observed non-job Main descendants inside the job window are absent from jobPidsBefore: ' + ($unaccounted -join ' | ') +
+       ' :: member-set completeness is not accounted for') 
+    $problems += 'unaccounted Main descendants observed during the job window'
+  } else {
+    Add-Finding 'l3_descendant_accounting' 'PASS' `
+      ('every non-conhost, non-watchdog descendant observed in the window is either a job member or Main; jobPids=' + $acctJobPids.Count + ' extMembers=' + @($extBefore.members).Count)
+  }
+}
+
+# ---------------------------------------------------------------- E8c evidence independence (L-3)
+# RUNTIME-52 (L-3): the kernel counters are real reads, but they are written into the
+# SAME subject-writable JSON that holds the member list. Independence is a property of
+# the channel, not of the numbers: the writer, the reader and the judged party must
+# not be the same principal, and the path must not be writable by the judged party.
+# None of that exists in single-account evidence, so this finding stays
+# INSUFFICIENT_EVIDENCE and no amount of internal consistency can lift it to PASS.
+if ($wd -and $rec -and $isKillPath -and -not $isInjection) {
+  $prov = Get-Dv $rec 'evidenceProvenance'
+  $provBad = @()
+  # RUNTIME-52: the decisive independence fact is observed by THIS judge, not taken
+  # from the JSON: who owns the process that produced the evidence, versus who is
+  # running the judgment. A claimed provenance block cannot lift this - if both are
+  # the same principal, the subject can rewrite every file the judge reads.
+  $subjectOwner = $null
+  if ($main) { $subjectOwner = Get-Dv (Get-Dv $main 'mainTriple') 'owner' }
+  if (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
+    if ($wd) { $ww = @((Get-Dv $wd 'workers') | Where-Object { $null -ne $_ }); if ($ww.Count -gt 0) { $subjectOwner = Get-Dv (Get-Dv $ww[0] 'triple') 'owner' } }
+  }
+  $judgePrincipal = $null
+  try { $judgePrincipal = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $judgePrincipal = $null }
+  if (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
+    $provBad += 'subject principal (mainTriple.owner) missing: independence cannot be established'
+  } elseif (($subjectOwner -is [string]) -and ($judgePrincipal -is [string]) -and ($subjectOwner -eq $judgePrincipal)) {
+    $provBad += ('judge and subject are the SAME principal (' + $subjectOwner + '): every evidence file is writable by the judged party')
+  }
+  if ($null -eq $prov) {
+    $provBad += 'no evidenceProvenance block on the reclaim record'
+  } else {
+    $channel    = Get-Dv $prov 'channel'
+    $writerSid  = Get-Dv $prov 'writerSid'
+    $readerSid  = Get-Dv $prov 'readerSid'
+    $subjectSid = Get-Dv $prov 'subjectSid'
+    if (-not ($channel -is [string]) -or ($channel -notin @('kernel-live', 'os-channel'))) {
+      $provBad += ('channel=' + $channel + ' (need kernel-live|os-channel)')
+    }
+    foreach ($pair in @(@('writerSid', $writerSid), @('readerSid', $readerSid), @('subjectSid', $subjectSid))) {
+      if (-not ($pair[1] -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pair[1])) { $provBad += ($pair[0] + ' missing') }
+    }
+    if (($writerSid -is [string]) -and ($subjectSid -is [string]) -and ($writerSid -eq $subjectSid)) {
+      $provBad += 'writerSid == subjectSid: the evidence is written by the party under judgement'
+    }
+    if (($readerSid -is [string]) -and ($subjectSid -is [string]) -and ($readerSid -eq $subjectSid)) {
+      $provBad += 'readerSid == subjectSid: the judge reads a file the subject can rewrite'
+    }
+    if ((Get-Dv $prov 'aclIsolated') -ne $true) { $provBad += 'aclIsolated != true: the evidence path is writable by the subject' }
+    if ($null -eq (Test-UtcField (Get-Dv $prov 'collectedAtUtc'))) { $provBad += 'collectedAtUtc missing/unparseable' }
+    $nonce = Get-Dv $prov 'nonce'
+    if (-not ($nonce -is [string]) -or [string]::IsNullOrWhiteSpace([string]$nonce)) { $provBad += 'nonce missing' }
+    $seq = Get-Dv $prov 'sequence'
+    if (-not ((($seq -is [int]) -or ($seq -is [long]))) -or ([int64]$seq -lt 1)) { $provBad += 'sequence missing/not >= 1' }
+  }
+  if ($provBad.Count -gt 0) {
+    Add-Finding 'l3_evidence_independence' 'INSUFFICIENT_EVIDENCE' `
+      ('evidence channel independence :: ' + ($provBad -join ' | ') +
+       ' :: missing preconditions: (1) an observer principal distinct from the judged subject, (2) an evidence path the subject cannot write (OS ACL isolation), (3) a nonce/sequence bound to that channel, (4) a live kernel-query channel rather than a post-run JSON audit. Copies of the same JSON in the same account/directory are NOT an independent channel.') 'independence'
+    $problems += 'job membership evidence is not independent of the subject'
+  } else {
+    Add-Finding 'l3_evidence_independence' 'PASS' `
+      ('evidence channel independence :: channel=' + $channel + ' writerSid=' + $writerSid + ' subjectSid=' + $subjectSid + ' aclIsolated=true nonce=' + $nonce) 'independence'
+  }
+} elseif ($wd) {
+  Add-Finding 'l3_evidence_independence' 'N/A' 'not a plain reclaim case' 'independence'
+}
+
 # ---------------------------------------------------------------- E10 state agreement
 # R51-02 (L-5): a missing or empty run.state.json was previously "not checked",
 # which silently turned absent evidence into no finding at all. Absent evidence is
@@ -884,9 +1017,106 @@ if ($null -eq $main) {
   $tlAllParse = ($tlOk) -and ($tlTimes.Count -eq $tlBeats.Count)
   $tlFirst = if ($tlTimes.Count -gt 0) { $tlTimes[0] } else { $null }
   $tlLast  = if ($tlTimes.Count -gt 0) { $tlTimes[$tlTimes.Count - 1] } else { $null }
-  $tlMono  = $true
+  # RUNTIME-52 (L-2): STRICTLY increasing. The R51 rule used "not less than", which
+  # accepted N identical timestamps and collapsed the whole liveness proof to a
+  # single beat. Equal timestamps are now a FAIL, not a pass.
+  $tlStrict = $true
+  $tlStrictBad = @()
   for ($i = 1; $i -lt $tlTimes.Count; $i++) {
-    if ($tlTimes[$i] -lt $tlTimes[$i - 1]) { $tlMono = $false; break }
+    if ($tlTimes[$i] -le $tlTimes[$i - 1]) {
+      $tlStrict = $false
+      $tlStrictBad += ('idx=' + $i + ':delta_ms=' + [int64](($tlTimes[$i] - $tlTimes[$i - 1]).TotalMilliseconds))
+    }
+  }
+  # The beat ordinal must be 1..N in order: a renumbered or duplicated series is not
+  # a sequence of distinct beats even if the timestamps happen to be ordered.
+  $tlOrdinalOk = $true
+  $tlOrdinalBad = @()
+  if ($tlOk) {
+    for ($i = 0; $i -lt $tlBeats.Count; $i++) {
+      $bn = Get-Dv $tlBeats[$i] 'n'
+      if (-not ((($bn -is [int]) -or ($bn -is [long]))) -or ([int64]$bn -ne ($i + 1))) {
+        $tlOrdinalOk = $false
+        $tlOrdinalBad += ('idx=' + $i + ':n=' + $bn)
+      }
+    }
+  }
+
+  # RUNTIME-52 (L-2): cadence. The configured period comes from the evidence
+  # (heartbeatPeriodMs written by the producer) or from the caller's
+  # -HeartbeatPeriodMs. It is NEVER hard-coded here. With no period available the
+  # interval cannot be called sane, so the case reports INSUFFICIENT_EVIDENCE.
+  $hbPeriodRaw = Get-Dv $main 'heartbeatPeriodMs'
+  $hbPeriod = [int64]0
+  $hbPeriodSource = 'none'
+  if ((($hbPeriodRaw -is [int]) -or ($hbPeriodRaw -is [long])) -and ([int64]$hbPeriodRaw -ge 50) -and ([int64]$hbPeriodRaw -le 60000)) {
+    $hbPeriod = [int64]$hbPeriodRaw
+    $hbPeriodSource = 'evidence:heartbeatPeriodMs'
+  } elseif (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
+    $hbPeriod = [int64]$HeartbeatPeriodMs
+    $hbPeriodSource = 'caller:-HeartbeatPeriodMs'
+  }
+  $intervalBad = @()
+  if (($hbPeriod -gt 0) -and $tlStrict) {
+    # Floor at half the configured period (timer jitter / Start-Sleep granularity);
+    # the ceiling only rejects absurd stalls, it is not a performance assertion.
+    $minGapMs = $hbPeriod * 0.5
+    $maxGapMs = [Math]::Max($hbPeriod * 20, 5000)
+    for ($i = 1; $i -lt $tlTimes.Count; $i++) {
+      $gapMs = ($tlTimes[$i] - $tlTimes[$i - 1]).TotalMilliseconds
+      if ($gapMs -lt $minGapMs) {
+        $intervalBad += ('idx=' + $i + ':gap_ms=' + [int64]$gapMs + '<min=' + [int64]$minGapMs)
+      } elseif ($gapMs -gt $maxGapMs) {
+        $intervalBad += ('idx=' + $i + ':gap_ms=' + [int64]$gapMs + '>max=' + [int64]$maxGapMs)
+      }
+    }
+  }
+
+  # RUNTIME-52 (L-2): cross-check the beat record against observations that the beat
+  # loop itself does not write: Main's process start time (captured while alive) and
+  # the state event that announces the RUNNING stage. A beat before Main existed, or
+  # before the run reached RUNNING, is a timeline contradicting the event order.
+  $anchorMissing = @()
+  $anchorViolation = @()
+  $mainStartRaw = Get-Dv (Get-Dv $main 'mainTriple') 'startUtc'
+  $mainStartDt = Test-UtcField $mainStartRaw
+  if ($null -eq $mainStartDt) {
+    $anchorMissing += 'mainTriple.startUtc missing/unparseable'
+  } elseif ($null -ne $tlFirst) {
+    if ($tlFirst -lt $mainStartDt.AddSeconds(-2)) {
+      $anchorViolation += ('firstBeat(' + $tlFirst.ToString('o') + ')<mainStart(' + $mainStartDt.ToString('o') + ')')
+    }
+    if ($tlFirst -gt $mainStartDt.AddSeconds(300)) {
+      $anchorViolation += 'firstBeat more than 300s after mainStart'
+    }
+  }
+  $runEventDt = $null
+  if ($state) {
+    foreach ($ev in @($state.events)) {
+      if ($null -eq $ev) { continue }
+      if ((Get-Dv $ev 'kind') -eq 'running') { $runEventDt = Test-UtcField (Get-Dv $ev 't') }
+    }
+  }
+  if (($null -ne $runEventDt) -and ($null -ne $tlFirst)) {
+    if ($tlFirst -lt $runEventDt.AddMilliseconds(-50)) {
+      $anchorViolation += ('firstBeat(' + $tlFirst.ToString('o') + ')<runningEvent(' + $runEventDt.ToString('o') + ')')
+    }
+    if ($tlFirst -gt $runEventDt.AddSeconds(60)) {
+      $anchorViolation += 'firstBeat more than 60s after the running event'
+    }
+  }
+
+  # The driver sampled heartbeatCountAtKill BEFORE the kill. Beat number
+  # heartbeatCountAtKill must therefore already exist at kill time.
+  $hbKillBad = @()
+  if (($null -ne $hbAtKill) -and ((($hbAtKill -is [int]) -or ($hbAtKill -is [long]))) -and
+      ($null -ne $killedDt) -and ($tlTimes.Count -gt 0)) {
+    $ki = [int64]$hbAtKill - 1
+    if (($ki -ge 0) -and ($ki -lt $tlTimes.Count)) {
+      if ($tlTimes[$ki] -ge $killedDt) {
+        $hbKillBad += ('beat[' + $hbAtKill + ']=' + $tlTimes[$ki].ToString('o') + ' not before killedUtc=' + $killedDt.ToString('o'))
+      }
+    }
   }
 
   # R51-02 (L-2): the declared heartbeat COUNT must equal the recorded beats. A count
@@ -934,6 +1164,9 @@ if ($null -eq $main) {
     'mainPid=' + $mp,
     'heartbeats=' + $hr + $(if ($hbIntOk) { '' } else { '<1-or-not-int' }),
     'timeline=' + $tlState + $(if ($tlOk) { '' } else {'<bad'}),
+    'strictIncrease=' + $tlStrict + $(if ($tlStrictBad.Count) { '[' + ($tlStrictBad -join ';') + ']' } else { '' }),
+    'ordinals=' + $tlOrdinalOk + $(if ($tlOrdinalBad.Count) { '[' + ($tlOrdinalBad -join ';') + ']' } else { '' }),
+    'periodMs=' + $hbPeriod + '(' + $hbPeriodSource + ')',
     'lastHeartbeatUtc=' + $(if ($lastHbDt) { $lastHbDt.ToString('o') } else { 'MISSING/UNPARSEABLE' }),
     'killedUtc=' + $(if ($killedDt) { $killedDt.ToString('o') } else { 'MISSING/UNPARSEABLE' }),
     'killAfterHeartbeat=' + $orderOk,
@@ -963,9 +1196,13 @@ if ($null -eq $main) {
   } elseif (-not $tlAllParse) {
     Add-Finding 'main_evidence' 'INSUFFICIENT_EVIDENCE' (($parts -join ' ') + ' :: heartbeatTimeline contains unparseable timestamps')
     $problems += 'heartbeat timeline has unparseable entries'
-  } elseif (-not $tlMono) {
-    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: heartbeatTimeline is not chronological')
-    $problems += 'heartbeat timeline goes backwards'
+  } elseif (-not $tlStrict) {
+    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') +
+      ' :: heartbeatTimeline is not STRICTLY increasing (equal timestamps are not distinct beats)')
+    $problems += 'heartbeat timeline is not strictly increasing'
+  } elseif (-not $tlOrdinalOk) {
+    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: heartbeat ordinals are not 1..N in order')
+    $problems += 'heartbeat timeline ordinals are not a distinct 1..N sequence'
   } elseif (-not $hbCountMatches) {
     # R51-02 (L-2)
     Add-Finding 'main_evidence' 'INSUFFICIENT_EVIDENCE' (($parts -join ' ') +
@@ -988,8 +1225,123 @@ if ($null -eq $main) {
   } elseif (-not $agreeOk) {
     Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: heartbeatCountAtKill is not a sane pre-kill sample (need 1 <= AtKill <= final)')
     $problems += 'kill-proof pre-kill heartbeat sample is out of range versus the final count'
+  } elseif ($anchorMissing.Count -gt 0) {
+    Add-Finding 'main_evidence' 'INSUFFICIENT_EVIDENCE' (($parts -join ' ') + ' :: cannot anchor the timeline: ' + ($anchorMissing -join '; '))
+    $problems += 'timeline has no process-start anchor'
+  } elseif ($anchorViolation.Count -gt 0) {
+    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: timeline contradicts the event order: ' + ($anchorViolation -join '; '))
+    $problems += 'heartbeat timeline contradicts Main start / running-event order'
+  } elseif ($hbPeriod -eq 0) {
+    # RUNTIME-52 (L-2): refusing to hard-code a cadence. Without the configured
+    # period neither this judge nor any reader can say whether the intervals are sane.
+    Add-Finding 'main_evidence' 'INSUFFICIENT_EVIDENCE' (($parts -join ' ') +
+      ' :: configured heartbeat period unknown (no heartbeatPeriodMs in evidence, no -HeartbeatPeriodMs argument): cadence cannot be validated')
+    $problems += 'heartbeat cadence cannot be validated without the configured period'
+  } elseif ($intervalBad.Count -gt 0) {
+    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') +
+      ' :: heartbeat intervals violate the configured cadence: ' + ($intervalBad -join '; '))
+    $problems += 'heartbeat intervals are not consistent with the configured period'
   } else {
-    Add-Finding 'main_evidence' 'PASS' ($parts -join ' ')
+    # RUNTIME-52 (L-2): state exactly what this PASS covers and what it does not.
+    Add-Finding 'main_evidence' 'PASS' (($parts -join ' ') +
+      ' :: RECORD-LEVEL ONLY: the beat sequence is strictly increasing at the configured cadence, the count matches, the last beat equals lastHeartbeatUtc, and the sequence is ordered against Main start, the RUNNING event and the driver''s kill sample. It does NOT prove the beats were really emitted - Main writes this record itself (see l2_clock_independence).')
+  }
+}
+
+# ---------------------------------------------------------------- E9a clock independence (L-2)
+# RUNTIME-52 (L-2): a strictly increasing JSON series is a consistency property of a
+# file the SUBJECT writes. It is not proof that heartbeats were emitted. That would
+# require an observation taken by a DIFFERENT principal and sealed before the subject
+# could rewrite it. Neither exists in single-account evidence, so this finding is
+# INSUFFICIENT_EVIDENCE and can never become PASS by accident.
+if ($wd -and $isKillPath -and $null -eq $main) {
+  Add-Finding 'l2_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict: no beat record to cross-examine' 'independence'
+} elseif ($wd -and $isKillPath) {
+  $indepBad = @()
+  # RUNTIME-52: observed by this judge, not claimed by the JSON. If the beat record's
+  # owner is the same principal as the judge, the record is writable by the subject.
+  $l2Subject = Get-Dv (Get-Dv $main 'mainTriple') 'owner'
+  $l2Judge = $null
+  try { $l2Judge = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $l2Judge = $null }
+  if (($l2Subject -is [string]) -and ($l2Judge -is [string]) -and ($l2Subject -eq $l2Judge)) {
+    $indepBad += ('judge and subject are the SAME principal (' + $l2Subject + '): the subject can rewrite the beat record')
+  }
+  $hi = Get-Dv $main 'heartbeatIndependence'
+  if ($null -eq $hi) {
+    $indepBad += 'no heartbeatIndependence block: no observer outside Main ever sampled the beat counter'
+  } else {
+    $obsPid  = Get-Dv $hi 'observerPid'
+    $obsSid  = Get-Dv $hi 'observerSid'
+    $subjSid = Get-Dv $hi 'subjectSid'
+    $mainPidForObserver = Get-Dv $main 'mainPid'
+    if (-not ((($obsPid -is [int]) -or ($obsPid -is [long])))) { $indepBad += 'observerPid missing/not an integer' }
+    elseif ($null -ne $mainPidForObserver -and [int64]$obsPid -eq [int64]$mainPidForObserver) { $indepBad += 'observerPid == mainPid (Main observed itself)' }
+    if (-not ($obsSid -is [string]) -or [string]::IsNullOrWhiteSpace([string]$obsSid)) { $indepBad += 'observerSid missing' }
+    if (-not ($subjSid -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjSid)) { $indepBad += 'subjectSid missing' }
+    if (($obsSid -is [string]) -and ($subjSid -is [string]) -and -not [string]::IsNullOrWhiteSpace([string]$obsSid) -and ($obsSid -eq $subjSid)) {
+      $indepBad += ('observerSid == subjectSid (' + $subjSid + '): the same principal can rewrite the observation')
+    }
+    if ((Get-Dv $hi 'sealed') -ne $true) { $indepBad += 'sealed != true: the observer record is not tamper-evident' }
+    $samples = @($hi.samples | Where-Object { $null -ne $_ })
+    if ($samples.Count -lt 3) { $indepBad += ('observer samples=' + $samples.Count + ' (need >= 3)') }
+    $prevU = $null; $prevM = $null; $prevC = $null; $firstU = $null; $firstM = $null
+    foreach ($s in $samples) {
+      $su = Test-UtcField (Get-Dv $s 'utc')
+      $sm = Get-Dv $s 'monoMs'
+      $sc = Get-Dv $s 'count'
+      if ($null -eq $su) { $indepBad += 'an observer sample has an unparseable utc'; break }
+      if (-not ((($sm -is [int]) -or ($sm -is [long])))) { $indepBad += 'an observer sample has no monoMs'; break }
+      if (-not ((($sc -is [int]) -or ($sc -is [long])))) { $indepBad += 'an observer sample has no count'; break }
+      if ($null -ne $prevU -and $su -le $prevU) { $indepBad += 'observer sample utc is not strictly increasing'; break }
+      if ($null -ne $prevM -and [int64]$sm -le [int64]$prevM) { $indepBad += 'observer sample monoMs is not strictly increasing'; break }
+      if ($null -ne $prevC -and [int64]$sc -lt [int64]$prevC) { $indepBad += 'observer sample count decreased'; break }
+      if ($null -eq $firstU) { $firstU = $su; $firstM = [int64]$sm }
+      $prevU = $su; $prevM = [int64]$sm; $prevC = [int64]$sc
+    }
+    if ($samples.Count -ge 2 -and $null -ne $firstU -and $null -ne $prevU) {
+      $wallMs = ($prevU - $firstU).TotalMilliseconds
+      $monoMs = $prevM - $firstM
+      if ([Math]::Abs($wallMs - $monoMs) -gt [Math]::Max(1000, [Math]::Abs($wallMs) * 0.05)) {
+        $indepBad += ('observer wall delta (' + [int64]$wallMs + 'ms) and monotonic delta (' + [int64]$monoMs + 'ms) disagree: clock rollback or forged series')
+      }
+    }
+    if (($null -ne $prevU) -and ($null -ne $killedDt) -and ($prevU -gt $killedDt)) {
+      $indepBad += 'last observer sample is after the kill: it cannot have observed the pre-kill state'
+    }
+    $finalHb = Get-Dv $main 'heartbeatCount'
+    if (($null -ne $prevC) -and ((($finalHb -is [int]) -or ($finalHb -is [long]))) -and ($prevC -gt [int64]$finalHb)) {
+      $indepBad += ('last observed count (' + $prevC + ') exceeds the final heartbeatCount (' + $finalHb + ')')
+    }
+  }
+  # Monotonic-clock material inside the beat record itself (wall clock alone cannot
+  # distinguish a clock rollback from a fabricated series).
+  $monoBad = @()
+  if ($tlTimes.Count -lt 1) {
+    $monoBad += 'no timeline to check'
+  } else {
+    $prevMono = $null
+    for ($mi = 0; $mi -lt $tlBeats.Count; $mi++) {
+      $mm = Get-Dv $tlBeats[$mi] 'monoMs'
+      if (-not ((($mm -is [int]) -or ($mm -is [long])))) { $monoBad += ('beat idx=' + $mi + ' has no monoMs'); break }
+      if ($null -ne $prevMono -and [int64]$mm -le [int64]$prevMono) { $monoBad += 'beat monoMs is not strictly increasing'; break }
+      $prevMono = [int64]$mm
+    }
+    if ($monoBad.Count -eq 0 -and $tlBeats.Count -ge 2 -and $tlTimes.Count -ge 2) {
+      $wallSpan = ($tlTimes[$tlTimes.Count - 1] - $tlTimes[0]).TotalMilliseconds
+      $monoSpan = [int64](Get-Dv $tlBeats[$tlBeats.Count - 1] 'monoMs') - [int64](Get-Dv $tlBeats[0] 'monoMs')
+      if ([Math]::Abs($wallSpan - $monoSpan) -gt [Math]::Max(1000, [Math]::Abs($wallSpan) * 0.05)) {
+        $monoBad += ('beat wall span (' + [int64]$wallSpan + 'ms) and monotonic span (' + [int64]$monoSpan + 'ms) disagree')
+      }
+    }
+  }
+  $indepBad += $monoBad
+  $indepDetail = 'clock/observer independence'
+  if ($indepBad.Count -gt 0) {
+    Add-Finding 'l2_clock_independence' 'INSUFFICIENT_EVIDENCE' ($indepDetail + ' :: ' + ($indepBad -join ' | ') +
+      ' :: missing preconditions: (1) an observer process outside Main, (2) a distinct principal (SID) for that observer, (3) a sealed append-only observation record, (4) per-beat monotonic timestamps. Without them a strictly increasing record is consistency, not proof of emission.') 'independence'
+    $problems += 'heartbeat record has no independent clock/observer: emission is not proven'
+  } else {
+    Add-Finding 'l2_clock_independence' 'PASS' ($indepDetail + ' :: distinct observer principal, >=3 sealed samples, monotonic clock agreement') 'independence'
   }
 }
 
@@ -1016,6 +1368,10 @@ if ($wd -and $null -ne $main -and $isKillPath) {
       foreach ($p in @($jp)) { if ($null -ne $p) { $mjPids += [int]$p } }
     }
     $mjPids = @($mjPids | Sort-Object -Unique)
+    # RUNTIME-52 (L-4): the anchor must also ASSERT job membership. A record that
+    # lists the pids but says workerInJob=false contradicts itself, so it cannot serve
+    # as a cross-process anchor (the recheck judge applies the same rule).
+    $mjHasInJob = @($mjEntries | Where-Object { (Get-Dv $_ 'workerInJob') -eq $true }).Count -gt 0
     $wdPids = @()
     if ($rec) { $wdPids = @($rec.jobPidsBefore | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ }) }
     $onlyWd = @($wdPids | Where-Object { $mjPids -notcontains $_ })
@@ -1023,6 +1379,10 @@ if ($wd -and $null -ne $main -and $isKillPath) {
     if ($mjPids.Count -eq 0) {
       Add-Finding 'main_membership_anchor' 'INSUFFICIENT_EVIDENCE' 'mainJobMembership carries no pids'
       $problems += 'Main-side membership anchor has no pids'
+    } elseif (-not $mjHasInJob) {
+      Add-Finding 'main_membership_anchor' 'INSUFFICIENT_EVIDENCE' `
+        ('mainJobMembership lists ' + $mjPids.Count + ' pids but no entry records workerInJob=true: the anchor contradicts itself')
+      $problems += 'Main-side membership anchor does not assert job membership'
     } elseif ($onlyWd.Count -gt 0 -or $onlyMj.Count -gt 0) {
       # The two processes observed the same job at slightly different times, so a
       # late-exiting member can legitimately appear in one list only. Disagreement
@@ -1041,17 +1401,33 @@ if ($wd -and $null -ne $main -and $isKillPath) {
 }
 
 # ---------------------------------------------------------------- overall
-$verdicts = @($findings.Keys | ForEach-Object { $findings[$_].verdict })
-if ($verdicts -contains 'LOST') { $overall = 'LOST' }
-elseif ($verdicts -contains 'FAIL') { $overall = 'FAIL' }
-elseif ($verdicts -contains 'NOT_VERIFIED') { $overall = 'NOT_VERIFIED' }
-elseif ($verdicts -contains 'INSUFFICIENT_EVIDENCE') { $overall = 'INSUFFICIENT_EVIDENCE' }
-else { $overall = 'PASS' }
+# RUNTIME-52: two aggregates, deliberately kept apart.
+#   structuralVerdict = the RECORD's internal consistency (is the JSON coherent and
+#                       cross-checked against other observations?)
+#   verdict           = the CLAIM (can this evidence actually prove the property?),
+#                       which also requires evidence independence (scope=independence).
+# A structural PASS is never a proof of authenticity; this is why the split exists.
+function Get-AggregateVerdict {
+  param($Map)
+  $vals = @($Map.Keys | ForEach-Object { $Map[$_].verdict })
+  if ($vals -contains 'LOST') { return 'LOST' }
+  elseif ($vals -contains 'FAIL') { return 'FAIL' }
+  elseif ($vals -contains 'NOT_VERIFIED') { return 'NOT_VERIFIED' }
+  elseif ($vals -contains 'INSUFFICIENT_EVIDENCE') { return 'INSUFFICIENT_EVIDENCE' }
+  else { return 'PASS' }
+}
+$overall = Get-AggregateVerdict $findings
+$structuralFindings = [ordered]@{}
+foreach ($k in $findings.Keys) {
+  if ($findings[$k].scope -ne 'independence') { $structuralFindings[$k] = $findings[$k] }
+}
+$structuralVerdict = Get-AggregateVerdict $structuralFindings
 
 $report = [ordered]@{
-  check     = 'RUNTIME-49 watchdog evidence verification (rev2)'
+  check     = 'RUNTIME-49 watchdog evidence verification (rev3, RUNTIME-52)'
   case      = $caseName
   stampUtc  = (Get-Date).ToUniversalTime().ToString('o')
+  heartbeatPeriodMs = $HeartbeatPeriodMs
   evidence  = [ordered]@{
     watchdogVerdict = if ($wdFile) { $wdFile.Name } else { $null }
     mainVerdict     = if ($mainFile) { $mainFile.Name } else { $null }
@@ -1059,6 +1435,7 @@ $report = [ordered]@{
   }
   findings  = $findings
   problems  = $problems
+  structuralVerdict = $structuralVerdict
   verdict   = $overall
 }
 
@@ -1067,8 +1444,9 @@ $outPath = Join-Path $ResultDir ('verify-' + $caseName + '.json')
 
 Write-Output ('VERIFY_CASE=' + $caseName)
 foreach ($k in $findings.Keys) {
-  Write-Output ('  [' + $findings[$k].verdict + '] ' + $k + ' :: ' + $findings[$k].reason)
+  Write-Output ('  [' + $findings[$k].verdict + '] (' + $findings[$k].scope + ') ' + $k + ' :: ' + $findings[$k].reason)
 }
+Write-Output ('VERIFY_STRUCTURAL_VERDICT=' + $structuralVerdict)
 Write-Output ('VERIFY_VERDICT=' + $overall)
 Write-Output ('evidence=' + $outPath)
 
