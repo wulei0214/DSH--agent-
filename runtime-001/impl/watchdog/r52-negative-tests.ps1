@@ -824,6 +824,87 @@ $m = Set-MainMembershipMembers $m $script:dropPids
 Write-J $mp $m
 Add-Result 'L4-41' 'partial forgery: member set and Main synced to 3 but accountingBefore still says 5' 'reject' (Invoke-BothJudges -Dir $d)
 
+# ================================================================ RUNTIME-52 review regressions
+# Cases added after the first independent review (findings R1-R4). Each one reproduces
+# a defect the reviewer found in the first R52 build and must now be refused.
+
+# ---------------------------------------------------------------- L2-08 forged cadence in evidence
+$d = New-Case '52-l2-forged-cadence'
+$p = Join-Path $d 'run.state.main-verdict.json'; $j = Read-J $p
+$t0 = [datetime]::Parse([string](@(Get-BeatTimes $j)[0]), [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+$fast = @()
+for ($i = 0; $i -lt 7; $i++) { $fast += $t0.AddMilliseconds([int64](30 * $i)).ToString('o') }
+$j = Set-BeatTimeline $j $fast
+$j | Add-Member -NotePropertyName heartbeatPeriodMs -NotePropertyValue 50 -Force
+Write-J $p $j
+Add-Result 'L2-08' '7 beats 30 ms apart + evidence claims period=50 ms although the run was configured at 300 ms (review R2)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- L3-G forged owner + independence blocks
+# Review R1: the first build decided "same principal" from mainTriple.owner, which the
+# subject writes. Rewriting it to another name plus adding a full provenance block made
+# both judges PASS at claim level. The ACL owner cannot be rewritten without taking
+# ownership, so the fixed judges must stay INSUFFICIENT.
+$d = New-Case '52-l3-forged-owner'
+$mp = Join-Path $d 'run.state.main-verdict.json'; $m = Read-J $mp
+$m.mainTriple.owner = 'NT AUTHORITY\obs-svc'
+$m | Add-Member -NotePropertyName heartbeatIndependence -NotePropertyValue ([pscustomobject]@{
+  observerPid = 41040; observerSid = 'S-1-5-18'; subjectSid = 'S-1-5-21-1111-1111-1111-1001'; sealed = $true
+  samples = @(
+    [pscustomobject]@{ utc = '2026-12-04T14:46:10.7000000Z'; monoMs = 100; count = 1 }
+    [pscustomobject]@{ utc = '2026-12-04T14:46:11.3000000Z'; monoMs = 700; count = 3 }
+    [pscustomobject]@{ utc = '2026-12-04T14:46:12.5000000Z'; monoMs = 1900; count = 6 }
+  )
+}) -Force
+$baseT = [datetime]::Parse([string](@($m.heartbeatTimeline))[0].t, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+foreach ($b in @($m.heartbeatTimeline)) {
+  $btD = [datetime]::Parse([string]$b.t, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+  $b | Add-Member -NotePropertyName monoMs -NotePropertyValue ([int64][Math]::Round(($btD - $baseT).TotalMilliseconds)) -Force
+}
+Write-J $mp $m
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.reclaim | Add-Member -NotePropertyName evidenceProvenance -NotePropertyValue ([pscustomobject]@{
+  channel = 'kernel-live'; writerSid = 'S-1-5-18'; readerSid = 'S-1-5-21-1111-1111-1111-1002'
+  subjectSid = 'S-1-5-21-1111-1111-1111-1001'; aclIsolated = $true
+  collectedAtUtc = '2026-12-04T14:46:17.6000000Z'; nonce = 'r52-review-forged-0001'; sequence = 3
+}) -Force
+Write-J $wp $j
+Add-Result 'L3-G' 'forged mainTriple.owner + provenance/observer blocks (ACL owner unchanged) (review R1)' 'insufficient' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- L4-42 member started after the pre-kill scan
+$d = New-Case '52-l4-postkill-member'
+$bp = Join-Path $d 'external-lineage-before-kill.json'; $ap = Join-Path $d 'external-lineage-after-reclaim.json'
+$e = Read-J $bp; $a = Read-J $ap
+$mv = Read-J (Join-Path $d 'run.state.main-verdict.json')
+$scanT = [datetime]::Parse([string]$e.scanUtc, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+$startT = $scanT.AddSeconds(5.3).ToString('o')
+$e.members = @($e.members) + [pscustomobject]@{ pid = 49998; ppid = [int]$mv.mainPid; name = 'cmd.exe'; startUtc = $startT; observable = $true; seenInPasses = 1 }
+Write-J $bp $e
+$a.checks = @($a.checks) + [pscustomobject]@{ pid = 49998; startUtc = $startT; alive = $false; reason = 'sabotage: pre-kill snapshot contains a future process' }
+if ($a.PSObject.Properties['stillAlive']) { $a.stillAlive = @($a.checks | Where-Object { $_.alive -eq $true }).Count }
+Write-J $ap $a
+Add-Result 'L4-42' 'pre-kill external snapshot contains a member that starts after the snapshot time (review R3)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- L4-43 normalClose without external lineage
+$d = New-Case '52-l4-normalclose-no-lineage'
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.normalClose = $true
+$j.mainLost = $false
+$j.result = 'PASS'
+$j.stageFinal = 'CLOSED'
+$j.reclaim.terminateJobOk = $false
+$j.reclaim.jobPidsAfter = @()
+$j.reclaim.jobEmptyObserved = $true
+$j.reclaim.jobPidListOk = $true
+Write-J $wp $j
+$sp = Join-Path $d 'run.state.json'; $sj = Read-J $sp
+$sj.stage = 'CLOSED'; $sj.watchdogResult = 'PASS'; $sj.watchdogStageFinal = 'CLOSED'
+Write-J $sp $sj
+$mp = Join-Path $d 'run.state.main-verdict.json'; $m = Read-J $mp
+$m.result = 'COMPLETE'
+Write-J $mp $m
+Get-ChildItem $d -Filter 'external-lineage-*.json' -ErrorAction SilentlyContinue | Remove-Item -Force
+Add-Result 'L4-43' 'normalClose flipped true with external lineage removed (recheck used to exempt this path) (review R4)' 'reject' (Invoke-BothJudges -Dir $d)
+
 # ================================================================ summary
 $skipped    = @($results | Where-Object { $_.skipped -eq $true })
 $executed   = @($results | Where-Object { $_.skipped -ne $true -and $_.isKnownLimitation -ne $true })

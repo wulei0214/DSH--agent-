@@ -49,6 +49,27 @@ function ConvertTo-UtcString {
 }
 function IsBool { param($V) return ($V -is [bool]) }
 function ArrCount { param($V) if ($null -eq $V) { return -1 }; if ($V -is [string]) { return -1 }; return @($V).Count }
+function Get-SameOwnerPrincipal {
+  # RUNTIME-52 (review R1), independent implementation: decide "same principal" from the
+  # NTFS owner of the evidence (a fact the subject cannot change without taking
+  # ownership), never from the JSON owner field.
+  param([string]$Dir)
+  $me = $null
+  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { return $null }
+  if ([string]::IsNullOrWhiteSpace($me)) { return $null }
+  $targets = @($Dir) + @(
+    (Join-Path $Dir 'run.state.watchdog-verdict.json'),
+    (Join-Path $Dir 'run.state.main-verdict.json'),
+    (Join-Path $Dir 'kill-proof.json')
+  )
+  foreach ($t in $targets) {
+    if (-not (Test-Path -LiteralPath $t)) { continue }
+    $o = $null
+    try { $o = (Get-Acl -LiteralPath $t).Owner } catch { $o = $null }
+    if (-not [string]::IsNullOrWhiteSpace([string]$o) -and ($o -eq $me)) { return $me }
+  }
+  return $null
+}
 
 $wd = Read-JsonFile '*.watchdog-verdict.json'
 $main = Read-JsonFile '*.main-verdict.json'
@@ -107,11 +128,17 @@ if ($wd) {
     # verdicts (A4: jobOwned=false with proven=true -> verify FAIL, recheck PASS).
     $ownedJ = Val $wd 'jobOwned'
     $ownedContra = (($ownedJ -is [bool]) -and ($proven -is [bool]) -and ($ownedJ -ne $proven))
-    if ($ownedContra) { $ok = $false }
-    Set-Check 'D_job_object_identity' $(if ($ok) { 'PASS' } else { 'FAIL' }) `
-      ('opened=' + $opened + ' proven=' + $proven + ' jobOwned=' + $ownedJ +
-       $(if ($ownedContra) { ' <contradiction>' } else { '' }) +
-       ' expected=' + $exp + ' observed=' + $obs + ' (must be equal non-zero ints)')
+    # RUNTIME-52 (review R11): align the four-state family with the first judge: a
+    # non-boolean "proven" is missing evidence (INSUFFICIENT), not an observed violation.
+    if (-not (IsBool $proven)) {
+      Set-Check 'D_job_object_identity' 'INSUFFICIENT_EVIDENCE' ('proven=' + $proven + ' is not a boolean')
+    } else {
+      if ($ownedContra) { $ok = $false }
+      Set-Check 'D_job_object_identity' $(if ($ok) { 'PASS' } else { 'FAIL' }) `
+        ('opened=' + $opened + ' proven=' + $proven + ' jobOwned=' + $ownedJ +
+         $(if ($ownedContra) { ' <contradiction>' } else { '' }) +
+         ' expected=' + $exp + ' observed=' + $obs + ' (must be equal non-zero ints)')
+    }
   }
 
   # ------------------------------------------------------------- C5 normal close path
@@ -312,14 +339,19 @@ if ($main) {
       $nR = Val $beatsR[$i] 'n'
       if (-not ((($nR -is [int]) -or ($nR -is [long]))) -or ([int64]$nR -ne ($i + 1))) { $ordR = $false }
     }
-    # (c) cadence from evidence or caller - never a constant in this file
+    # (c) cadence: the caller's configuration wins; an evidence value that contradicts
+    # it is an observed contradiction (review finding R2).
     $perR = [int64]0
     $perSrc = 'none'
+    $perConflict = $false
     $perRaw = Val $main 'heartbeatPeriodMs'
-    if ((($perRaw -is [int]) -or ($perRaw -is [long])) -and ([int64]$perRaw -ge 50) -and ([int64]$perRaw -le 60000)) {
-      $perR = [int64]$perRaw; $perSrc = 'evidence'
-    } elseif (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
+    $perEv = [int64]0
+    if ((($perRaw -is [int]) -or ($perRaw -is [long])) -and ([int64]$perRaw -ge 50) -and ([int64]$perRaw -le 60000)) { $perEv = [int64]$perRaw }
+    if (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
       $perR = [int64]$HeartbeatPeriodMs; $perSrc = 'caller'
+      if (($perEv -gt 0) -and ([Math]::Abs($perEv - $perR) -gt [Math]::Max(50, $perR * 0.2))) { $perConflict = $true }
+    } elseif ($perEv -gt 0) {
+      $perR = $perEv; $perSrc = 'evidence'
     }
     $gapWhy = @()
     if (($perR -gt 0) -and $strictR) {
@@ -397,6 +429,7 @@ if ($main) {
           elseif (-not $hbKillBeatOk) { 'FAIL' }
           elseif ($anchorMissing.Count -gt 0) { 'INSUFFICIENT_EVIDENCE' }
           elseif ($anchorBad.Count -gt 0) { 'FAIL' }
+          elseif ($perConflict) { 'FAIL' }
           elseif ($perR -eq 0) { 'INSUFFICIENT_EVIDENCE' }
           elseif ($gapWhy.Count -gt 0) { 'FAIL' }
           else { 'PASS' }
@@ -520,7 +553,31 @@ if ($wd) {
   if ($isInjK) {
     Set-Check 'K_external_lineage' 'N/A' 'injection case: no reclaim performed'
   } elseif (($wdNormal -eq $true) -and ($wdLost -ne $true)) {
-    Set-Check 'K_external_lineage' 'N/A' 'normal-close path: no kill, no escape window'
+    # RUNTIME-52 (review R4): the R50 fix required an external lineage snapshot on the
+    # normal-close path too. This judge had kept the old "no kill, no escape window"
+    # exemption, which re-opened the bypass (flip normalClose -> this judge passes).
+    # Mirror the first judge's rule so both refuse the same input.
+    if ($null -eq $extB -or $null -eq $extA) {
+      Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' `
+        'normal-close claim without an external lineage snapshot: "drained" is asserted, not proven'
+    } else {
+      $ncMem = @($extB.members | Where-Object { $null -ne $_ })
+      $ncChk = @($extA.checks | Where-Object { $null -ne $_ })
+      $ncAlive = @($ncChk | Where-Object { (Val $_ 'alive') -eq $true })
+      $ncBad = @()
+      if ((Val $extB 'scanComplete') -ne $true) { $ncBad += 'before-incomplete' }
+      if ((Val $extB 'scanAuthoritative') -ne $true) { $ncBad += 'before-not-authoritative' }
+      if ((Val $extA 'scanComplete') -ne $true) { $ncBad += 'after-incomplete' }
+      if ($ncMem.Count -eq 0) { $ncBad += 'before-empty' }
+      if ($ncMem.Count -ne $ncChk.Count) { $ncBad += ('setChanged=' + $ncMem.Count + '/' + $ncChk.Count) }
+      if ($ncAlive.Count -gt 0) {
+        Set-Check 'K_external_lineage' 'FAIL' ('normal-close claim but external shows survivors: ' + (@($ncAlive | ForEach-Object { Val $_ 'pid' }) -join ','))
+      } elseif ($ncBad.Count -gt 0) {
+        Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' ('normal-close lineage gap: ' + ($ncBad -join ' | '))
+      } else {
+        Set-Check 'K_external_lineage' 'PASS' ('normal close corroborated externally: members=' + $ncMem.Count + ' stillAlive=0')
+      }
+    }
   } elseif ($null -eq $extB -or $null -eq $extA) {
     Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' `
       ('before=' + [bool]$extB + ' after=' + [bool]$extA + ' :: job members only, tree escape not excluded')
@@ -631,6 +688,21 @@ if ($wd) {
     }
     if ($xBad.Count -gt 0) { $bad += ('identityCrossMismatch=' + ($xBad -join ';')) }
 
+    # RUNTIME-52 (review R3): a pre-kill snapshot cannot contain a process that started
+    # after the snapshot time.
+    $scanAt = ConvertTo-UtcString (Val $extB 'scanUtc')
+    if ($null -ne $scanAt) {
+      $scanD = [datetime]::Parse($scanAt, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+      $late = @()
+      foreach ($m in $bMem) {
+        $mst = ConvertTo-UtcString (Val $m 'startUtc')
+        if ($null -eq $mst) { continue }
+        $mstD = [datetime]::Parse($mst, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+        if ($mstD -gt $scanD.AddSeconds(2)) { $late += [string](Val $m 'pid') }
+      }
+      if ($late.Count -gt 0) { $bad += ('memberStartedAfterScan=' + ($late -join ',')) }
+    }
+
     # R50-03 (independent): a silently shortened member set must be caught by
     # internal consistency, not by trusting the "complete" flag.
     if ($bMem.Count -ne $aChk.Count) { $bad += ('setChanged=' + $bMem.Count + '/' + $aChk.Count) }
@@ -698,14 +770,9 @@ if (-not $wd -or -not $killPath) {
   Set-Check 'N_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict to cross-examine' 'independence'
 } else {
   $clockWhy = @()
-  # RUNTIME-52: observed by this judge. Same principal => the subject can rewrite it.
-  $l2Owner = $null
-  if ($main) { $l2Owner = Val (Val $main 'mainTriple') 'owner' }
-  $l2Me = $null
-  try { $l2Me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $l2Me = $null }
-  if (($l2Owner -is [string]) -and ($l2Me -is [string]) -and ($l2Owner -eq $l2Me)) {
-    $clockWhy += ('judge and subject are the SAME principal (' + $l2Owner + ')')
-  }
+  # RUNTIME-52 (review R1): filesystem-observed, not JSON-claimed.
+  $l2Same = Get-SameOwnerPrincipal $CaseDir
+  if ($null -ne $l2Same) { $clockWhy += ('judge and evidence files share the SAME owner principal (' + $l2Same + ')') }
   $obs = Val $main 'heartbeatIndependence'
   if ($null -eq $obs) {
     $clockWhy += 'no heartbeatIndependence block'
@@ -810,9 +877,9 @@ if (-not $wd -or -not $killPath) {
   }
   if ($leftOver.Count -gt 0) {
     Set-Check 'O_descendant_accounting' 'INSUFFICIENT_EVIDENCE' `
-      ('non-job descendants in the window are not in jobPidsBefore: ' + ($leftOver -join ', '))
+      ('non-job descendants in the window are not in jobPidsBefore: ' + ($leftOver -join ', ') + ' :: HEURISTIC (name/ppid/startUtc/external are subject-writable)')
   } else {
-    Set-Check 'O_descendant_accounting' 'PASS' ('jobPids=' + $jobSetR.Count + ' extMembers=' + @($extB.members).Count + ' unaccounted=0')
+    Set-Check 'O_descendant_accounting' 'PASS' ('jobPids=' + $jobSetR.Count + ' extMembers=' + @($extB.members).Count + ' unaccounted=0 :: HEURISTIC ONLY')
   }
 }
 
@@ -825,14 +892,13 @@ if (-not $wd -or -not $killPath -or $hasInj -or $null -eq $rec) {
   $pv = Val $rec 'evidenceProvenance'
   $pvWhy = @()
   # RUNTIME-52: same-principal is observed by the judge, not claimed by the JSON.
+  $pvSame = Get-SameOwnerPrincipal $CaseDir
   $pvOwner = $null
   if ($main) { $pvOwner = Val (Val $main 'mainTriple') 'owner' }
-  $pvMe = $null
-  try { $pvMe = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $pvMe = $null }
-  if (-not ($pvOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pvOwner)) {
+  if ($null -ne $pvSame) {
+    $pvWhy += ('judge and evidence files share the SAME owner principal (' + $pvSame + ')')
+  } elseif (-not ($pvOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pvOwner)) {
     $pvWhy += 'subject principal missing'
-  } elseif (($pvMe -is [string]) -and ($pvOwner -eq $pvMe)) {
-    $pvWhy += ('judge and subject are the SAME principal (' + $pvOwner + ')')
   }
   if ($null -eq $pv) {
     $pvWhy += 'no evidenceProvenance block'

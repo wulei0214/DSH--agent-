@@ -73,6 +73,28 @@ function Get-JsonOrNull {
   try { return (Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json) } catch { return $null }
 }
 
+function Test-SamePrincipalAsSubject {
+  # RUNTIME-52 (review finding R1): the subject identity must NOT be taken from a JSON
+  # field the subject can rewrite. This reads the NTFS OWNER of the evidence directory
+  # and of the core evidence files and compares it with the identity running THIS judge.
+  # Changing the JSON "owner" string does not change the filesystem owner.
+  # Returns the matching principal name, or $null when they differ / cannot be read.
+  param([string]$Dir)
+  $me = $null
+  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { return $null }
+  if ([string]::IsNullOrWhiteSpace($me)) { return $null }
+  $owners = @()
+  try { $owners += (Get-Acl -LiteralPath $Dir).Owner } catch { }
+  foreach ($fn in @('run.state.watchdog-verdict.json', 'run.state.main-verdict.json', 'kill-proof.json', 'run.state.json')) {
+    $p = Join-Path $Dir $fn
+    if (Test-Path -LiteralPath $p) { try { $owners += (Get-Acl -LiteralPath $p).Owner } catch { } }
+  }
+  foreach ($o in $owners) {
+    if (-not [string]::IsNullOrWhiteSpace([string]$o) -and ($o -eq $me)) { return $me }
+  }
+  return $null
+}
+
 $wdFile   = Get-ChildItem -LiteralPath $CaseDir -Filter '*.watchdog-verdict.json' -ErrorAction SilentlyContinue | Select-Object -First 1
 $mainFile = Get-ChildItem -LiteralPath $CaseDir -Filter '*.main-verdict.json' -ErrorAction SilentlyContinue | Select-Object -First 1
 $stateFile = Get-ChildItem -LiteralPath $CaseDir -Filter '*.state.json' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -137,9 +159,12 @@ if ($wd) {
     } elseif ($proven -ne $true) {
       Add-Finding 'job_object_identity' 'FAIL' ('proven=false opened=' + $opened + ' fpOk=' + $fpOk + ' expected=' + $fpExp + ' observed=' + $fpObs + ' err=' + (Get-Dv $ident 'error'))
       $problems += 'job object identity not proven'
-    } elseif (($fpExp -isnot [int]) -or ($fpObs -isnot [int]) -or ([int]$fpExp -ne [int]$fpObs)) {
-      Add-Finding 'job_object_identity' 'INSUFFICIENT_EVIDENCE' ('expected=' + $fpExp + ' (' + $fpExp.GetType().Name + ') observed=' + $fpObs + ' (' + $fpObs.GetType().Name + ')')
-      $problems += 'identity fingerprint values missing or mismatched'
+    } elseif (($fpExp -isnot [int]) -or ($fpObs -isnot [int]) -or ([int]$fpExp -eq 0) -or ([int]$fpExp -ne [int]$fpObs) -or ($opened -ne $true)) {
+      # RUNTIME-52 (review R11): a record that claims proven=true but carries a
+      # zero/mismatched fingerprint or opened=false is an OBSERVED contradiction, so it
+      # is FAIL in both judges (the second judge already judged it FAIL).
+      Add-Finding 'job_object_identity' 'FAIL' ('proven=true contradicts opened=' + $opened + ' expected=' + $fpExp + ' observed=' + $fpObs + ' (need non-zero equal ints and opened=true)')
+      $problems += 'identity fingerprint values invalid or object not opened by name'
     } else {
       Add-Finding 'job_object_identity' 'PASS' ('openedByName=1 fingerprint=' + $fpObs + ' (matched the value Main wrote into the object)')
     }
@@ -675,6 +700,19 @@ if ($isInjection) {
   }
   if ($extIdentityBad.Count -gt 0) { $extProblems += ('extIdentityBad=' + ($extIdentityBad -join ';')) }
 
+  # RUNTIME-52 (review R3): a "before the kill" snapshot cannot contain a process that
+  # started after the snapshot was taken. Without this, a member added after the kill
+  # could be used to shift the window / trigger a judge discrepancy.
+  $scanUtc = Test-UtcField (Get-Dv $extBefore 'scanUtc')
+  if ($null -ne $scanUtc) {
+    $lateMembers = @()
+    foreach ($m in $bMembers) {
+      $msu2 = Test-UtcField (Get-Dv $m 'startUtc')
+      if (($null -ne $msu2) -and ($msu2 -gt $scanUtc.AddSeconds(2))) { $lateMembers += [string](Get-Dv $m 'pid') }
+    }
+    if ($lateMembers.Count -gt 0) { $extProblems += ('memberStartedAfterScan=' + ($lateMembers -join ',')) }
+  }
+
   # ---- R50-03d: self-consistency of the external set ----
   # An external scan that silently drops members is indistinguishable from one that
   # found fewer members, UNLESS the evidence is internally cross-checked:
@@ -816,7 +854,13 @@ if (-not $wd) {
   $acctStart = $null
   if ($main) { $acctStart = Test-UtcField (Get-Dv (Get-Dv $main 'mainTriple') 'startUtc') }
   if ($null -eq $acctStart -and $state) { $acctStart = Test-UtcField (Get-Dv $state 'mainStartUtc') }
-  $acctEnd = Test-UtcField (Get-Dv $killProof 'killedUtc')
+  # Review finding R3: $killProof is only assigned later in this file, so reading it
+  # here silently yielded $null and disabled the "after the kill" upper bound. Read the
+  # kill proof locally instead.
+  $acctKp = $null
+  $acctKpFile = Get-ChildItem -LiteralPath $CaseDir -Filter 'kill-proof.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($acctKpFile) { $acctKp = Get-JsonOrNull $acctKpFile.FullName }
+  $acctEnd = Test-UtcField (Get-Dv $acctKp 'killedUtc')
   $unaccounted = @()
   foreach ($m in @($extBefore.members | Where-Object { $null -ne $_ })) {
     $mp2 = Get-Dv $m 'pid'
@@ -835,11 +879,12 @@ if (-not $wd) {
   if ($unaccounted.Count -gt 0) {
     Add-Finding 'l3_descendant_accounting' 'INSUFFICIENT_EVIDENCE' `
       ('observed non-job Main descendants inside the job window are absent from jobPidsBefore: ' + ($unaccounted -join ' | ') +
-       ' :: member-set completeness is not accounted for') 
+       ' :: member-set completeness is not accounted for. HEURISTIC WARNING: name/ppid/startUtc and the external snapshot are subject-writable, so this check can be evaded by a subject that rewrites them; a PASS here is not proof of completeness.') 
     $problems += 'unaccounted Main descendants observed during the job window'
   } else {
     Add-Finding 'l3_descendant_accounting' 'PASS' `
-      ('every non-conhost, non-watchdog descendant observed in the window is either a job member or Main; jobPids=' + $acctJobPids.Count + ' extMembers=' + @($extBefore.members).Count)
+      ('every non-conhost, non-watchdog descendant observed in the window is either a job member or Main; jobPids=' + $acctJobPids.Count + ' extMembers=' + @($extBefore.members).Count +
+       ' :: HEURISTIC ONLY (name/ppid/startUtc/external are subject-writable; see review findings R5/R6)')
   }
 }
 
@@ -854,20 +899,17 @@ if ($wd -and $rec -and $isKillPath -and -not $isInjection) {
   $prov = Get-Dv $rec 'evidenceProvenance'
   $provBad = @()
   # RUNTIME-52: the decisive independence fact is observed by THIS judge, not taken
-  # from the JSON: who owns the process that produced the evidence, versus who is
-  # running the judgment. A claimed provenance block cannot lift this - if both are
-  # the same principal, the subject can rewrite every file the judge reads.
+  # from the JSON: the NTFS owner of the evidence versus the identity running the
+  # judgment. A claimed provenance block cannot lift this - if they match, the subject
+  # can rewrite every file the judge reads. (Review finding R1: the JSON owner string
+  # is subject-writable, so it is no longer the basis of this decision.)
+  $samePrincipal = Test-SamePrincipalAsSubject $CaseDir
   $subjectOwner = $null
   if ($main) { $subjectOwner = Get-Dv (Get-Dv $main 'mainTriple') 'owner' }
-  if (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
-    if ($wd) { $ww = @((Get-Dv $wd 'workers') | Where-Object { $null -ne $_ }); if ($ww.Count -gt 0) { $subjectOwner = Get-Dv (Get-Dv $ww[0] 'triple') 'owner' } }
-  }
-  $judgePrincipal = $null
-  try { $judgePrincipal = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $judgePrincipal = $null }
-  if (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
+  if ($null -ne $samePrincipal) {
+    $provBad += ('judge and evidence files share the SAME owner principal (' + $samePrincipal + '): every evidence file is writable by the judged party')
+  } elseif (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
     $provBad += 'subject principal (mainTriple.owner) missing: independence cannot be established'
-  } elseif (($subjectOwner -is [string]) -and ($judgePrincipal -is [string]) -and ($subjectOwner -eq $judgePrincipal)) {
-    $provBad += ('judge and subject are the SAME principal (' + $subjectOwner + '): every evidence file is writable by the judged party')
   }
   if ($null -eq $prov) {
     $provBad += 'no evidenceProvenance block on the reclaim record'
@@ -1042,19 +1084,31 @@ if ($null -eq $main) {
     }
   }
 
-  # RUNTIME-52 (L-2): cadence. The configured period comes from the evidence
-  # (heartbeatPeriodMs written by the producer) or from the caller's
-  # -HeartbeatPeriodMs. It is NEVER hard-coded here. With no period available the
-  # interval cannot be called sane, so the case reports INSUFFICIENT_EVIDENCE.
+  # RUNTIME-52 (L-2): cadence. The CALLER's -HeartbeatPeriodMs is the run's actual
+  # configuration and therefore wins; the evidence field is only a fallback. If the two
+  # disagree materially the record contradicts the run configuration and the case is
+  # FAIL, so a subject cannot lower its own bar by writing heartbeatPeriodMs. With no
+  # period at all the check is INSUFFICIENT_EVIDENCE - the judge never hard-codes one.
+  # (Review finding R2: evidence used to override the caller.)
   $hbPeriodRaw = Get-Dv $main 'heartbeatPeriodMs'
+  $hbPeriodEvidence = [int64]0
+  $hbPeriodCaller = [int64]0
+  if ((($hbPeriodRaw -is [int]) -or ($hbPeriodRaw -is [long])) -and ([int64]$hbPeriodRaw -ge 50) -and ([int64]$hbPeriodRaw -le 60000)) {
+    $hbPeriodEvidence = [int64]$hbPeriodRaw
+  }
+  if (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) { $hbPeriodCaller = [int64]$HeartbeatPeriodMs }
   $hbPeriod = [int64]0
   $hbPeriodSource = 'none'
-  if ((($hbPeriodRaw -is [int]) -or ($hbPeriodRaw -is [long])) -and ([int64]$hbPeriodRaw -ge 50) -and ([int64]$hbPeriodRaw -le 60000)) {
-    $hbPeriod = [int64]$hbPeriodRaw
-    $hbPeriodSource = 'evidence:heartbeatPeriodMs'
-  } elseif (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
-    $hbPeriod = [int64]$HeartbeatPeriodMs
+  $hbPeriodConflict = $false
+  if ($hbPeriodCaller -gt 0) {
+    $hbPeriod = $hbPeriodCaller
     $hbPeriodSource = 'caller:-HeartbeatPeriodMs'
+    if (($hbPeriodEvidence -gt 0) -and ([Math]::Abs($hbPeriodEvidence - $hbPeriodCaller) -gt [Math]::Max(50, $hbPeriodCaller * 0.2))) {
+      $hbPeriodConflict = $true
+    }
+  } elseif ($hbPeriodEvidence -gt 0) {
+    $hbPeriod = $hbPeriodEvidence
+    $hbPeriodSource = 'evidence:heartbeatPeriodMs'
   }
   $intervalBad = @()
   if (($hbPeriod -gt 0) -and $tlStrict) {
@@ -1231,6 +1285,10 @@ if ($null -eq $main) {
   } elseif ($anchorViolation.Count -gt 0) {
     Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: timeline contradicts the event order: ' + ($anchorViolation -join '; '))
     $problems += 'heartbeat timeline contradicts Main start / running-event order'
+  } elseif ($hbPeriodConflict) {
+    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') +
+      ' :: evidence heartbeatPeriodMs (' + $hbPeriodEvidence + ') contradicts the run configuration supplied by the caller (' + $hbPeriodCaller + ')')
+    $problems += 'evidence declares a heartbeat period that contradicts the run configuration'
   } elseif ($hbPeriod -eq 0) {
     # RUNTIME-52 (L-2): refusing to hard-code a cadence. Without the configured
     # period neither this judge nor any reader can say whether the intervals are sane.
@@ -1258,13 +1316,10 @@ if ($wd -and $isKillPath -and $null -eq $main) {
   Add-Finding 'l2_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict: no beat record to cross-examine' 'independence'
 } elseif ($wd -and $isKillPath) {
   $indepBad = @()
-  # RUNTIME-52: observed by this judge, not claimed by the JSON. If the beat record's
-  # owner is the same principal as the judge, the record is writable by the subject.
-  $l2Subject = Get-Dv (Get-Dv $main 'mainTriple') 'owner'
-  $l2Judge = $null
-  try { $l2Judge = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $l2Judge = $null }
-  if (($l2Subject -is [string]) -and ($l2Judge -is [string]) -and ($l2Subject -eq $l2Judge)) {
-    $indepBad += ('judge and subject are the SAME principal (' + $l2Subject + '): the subject can rewrite the beat record')
+  # RUNTIME-52 (review R1): the principal check is filesystem-observed, not JSON-claimed.
+  $l2Same = Test-SamePrincipalAsSubject $CaseDir
+  if ($null -ne $l2Same) {
+    $indepBad += ('judge and evidence files share the SAME owner principal (' + $l2Same + '): the subject can rewrite the beat record')
   }
   $hi = Get-Dv $main 'heartbeatIndependence'
   if ($null -eq $hi) {
