@@ -1,0 +1,52 @@
+{
+    "schema":  1,
+    "jobId":  "4639d158-f25f-4597-939c-2f06748267aa",
+    "stage":  "RUNNING",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T13:00:07.6645580Z",
+    "heartbeatUtc":  "2026-12-04T13:00:09.4061939Z",
+    "mainPid":  6120,
+    "mainStartUtc":  "2026-12-04T13:00:06.4727208Z",
+    "watchdogPid":  32240,
+    "watchdogStartUtc":  "2026-12-04T13:00:07.7929359Z",
+    "workers":  [
+                    {
+                        "pid":  21608,
+                        "tid":  29396,
+                        "triple":  {
+                                       "pid":  21608,
+                                       "startUtc":  "2026-12-04T13:00:07.8887865Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T13:00:07.8311574Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=32240 extra="
+                   },
+                   {
+                       "t":  "2026-12-04T13:00:08.3544525Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=21608 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T13:00:08.4202604Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=kill"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobFingerprint":  47911,
+    "jobName":  "Local\\DSH-WD-4639d158-f25f-4597-939c-2f06748267aa"
+}

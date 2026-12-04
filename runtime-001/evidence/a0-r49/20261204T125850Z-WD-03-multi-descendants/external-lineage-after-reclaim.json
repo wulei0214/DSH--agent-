@@ -1,0 +1,98 @@
+{
+    "scanPurpose":  "after-reclaim recheck of the before-kill member set",
+    "scanUtc":  "2026-12-04T12:59:32.8801745Z",
+    "scanComplete":  true,
+    "scanAuthoritative":  true,
+    "checks":  [
+                   {
+                       "pid":  2516,
+                       "startUtc":  "2026-12-04T12:59:19.6126600Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  384,
+                       "startUtc":  "2026-12-04T12:59:21.2803220Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  1928,
+                       "startUtc":  "2026-12-04T12:59:21.7038930Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  9484,
+                       "startUtc":  "2026-12-04T12:59:21.7276180Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  18532,
+                       "startUtc":  "2026-12-04T12:59:21.1888540Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  21224,
+                       "startUtc":  "2026-12-04T12:59:21.7726490Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  21932,
+                       "startUtc":  "2026-12-04T12:59:21.7877060Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  24156,
+                       "startUtc":  "2026-12-04T12:59:21.8137630Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  25632,
+                       "startUtc":  "2026-12-04T12:59:21.2294020Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  26120,
+                       "startUtc":  "2026-12-04T12:59:21.2705240Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  28636,
+                       "startUtc":  "2026-12-04T12:59:21.3001560Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  32700,
+                       "startUtc":  "2026-12-04T12:59:21.1132740Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  26092,
+                       "startUtc":  "2026-12-04T12:59:19.6562470Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  31856,
+                       "startUtc":  "2026-12-04T12:59:21.1459260Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   }
+               ],
+    "stillAlive":  [
+
+                   ],
+    "indeterminate":  [
+
+                      ]
+}

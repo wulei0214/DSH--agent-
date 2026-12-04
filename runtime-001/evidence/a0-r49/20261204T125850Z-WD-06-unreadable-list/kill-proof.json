@@ -1,0 +1,8 @@
+{
+    "killedUtc":  "2026-12-04T13:00:00.9087608Z",
+    "heartbeatCountAtKill":  2,
+    "heartbeatsBeforeKill":  2,
+    "injectedWatchdogPid":  14556,
+    "verdictPresent":  true,
+    "mainPid":  10092
+}

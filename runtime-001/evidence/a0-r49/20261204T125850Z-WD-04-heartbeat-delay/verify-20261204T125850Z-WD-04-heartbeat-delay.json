@@ -1,0 +1,60 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T125850Z-WD-04-heartbeat-delay",
+    "stampUtc":  "2026-12-04T12:59:49.6941909Z",
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=28900 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=43571 (matched the value Main wrote into the object)"
+                                             },
+                     "normal_close_no_kill":  {
+                                                  "verdict":  "PASS",
+                                                  "reason":  "terminateJobOk=False jobPidsAfter=EMPTY jobPidListOk=True jobEmptyObserved=True"
+                                              },
+                     "normal_close_consistency":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "normalClose agrees with mainLost/stage/per-pid evidence"
+                                                  },
+                     "normal_close_worker_identity":  {
+                                                          "verdict":  "PASS",
+                                                          "reason":  "workers=1 :: every worker has pid + valid startUtc + assigned=true"
+                                                      },
+                     "external_lineage":  {
+                                              "verdict":  "PASS",
+                                              "reason":  "normal close corroborated externally: members=9 stillAlive=0"
+                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "state.stage=SHUTDOWN_REQUESTED watchdogResult=PASS watchdogStageFinal=CLOSED"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "reason":  "normal-close path: mainPid=24424 heartbeats=34 timeline=NONEMPTY mainResult=COMPLETE (kill-proof not required: no kill occurred)"
+                                       }
+                 },
+    "problems":  [
+
+                 ],
+    "verdict":  "PASS"
+}

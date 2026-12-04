@@ -128,7 +128,11 @@ Add-WdEvent -StateFile $StateFile -Actor 'main' -Kind 'watchdog_started' -Detail
 #   normal -> short-lived, so it can exit on its own and prove "no kill needed"
 #   kill   -> long-lived, so it is still running when Main is force-killed
 $workerCmd = if ($Mode -eq 'normal') {
-  '/c "start /b cmd /c start /b cmd /c ping -n 3 127.0.0.1 > nul & ping -n 3 127.0.0.1 > nul"'
+  # Long enough that an external lineage scan can observe a STABLE tree (a 3s worker
+  # exits mid-scan, which correctly yields "non-authoritative" and would make the
+  # case fail for a timing reason). The normal-close property under test is "no kill
+  # is used", not "the worker is short-lived", so a longer worker does not weaken it.
+  '/c "start /b cmd /c start /b cmd /c ping -n 5 127.0.0.1 > nul & ping -n 5 127.0.0.1 > nul"'
 } else {
   '/c "start /b cmd /c start /b cmd /c ping -n 600 127.0.0.1 > nul & ping -n 600 127.0.0.1 > nul"'
 }

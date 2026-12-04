@@ -1,0 +1,15 @@
+{
+    "watchdogPid":  32240,
+    "watchdogKilled":  true,
+    "heartbeatsBeforeKill":  2,
+    "treePidsBefore":  [
+                           21608,
+                           1408
+                       ],
+    "survivorsAfter":  [
+                           21608,
+                           1408
+                       ],
+    "survivorCount":  2,
+    "observedUtc":  "2026-12-04T13:00:10.9869018Z"
+}

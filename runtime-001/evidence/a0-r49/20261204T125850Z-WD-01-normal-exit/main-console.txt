@@ -1,0 +1,3 @@
+MAIN_PID=22332
+MAIN_RESULT=COMPLETE
+evidence=F:\DSH\test_demo\draft\gh-sync\runtime-001\evidence\a0-r49\20261204T125850Z-WD-01-normal-exit\run.state.main-verdict.json

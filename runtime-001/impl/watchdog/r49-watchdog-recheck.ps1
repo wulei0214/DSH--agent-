@@ -34,6 +34,16 @@ function Read-JsonFile {
 
 # Own helpers (not borrowed): read a property, preserving arrays.
 function Val { param($O, [string]$N) if ($null -eq $O) { return $null }; $p = $O.PSObject.Properties[$N]; if ($null -eq $p) { return $null }; return , $p.Value }
+function ConvertTo-UtcString {
+  param($V)
+  if ($V -isnot [string]) { return $null }
+  if ([string]::IsNullOrWhiteSpace($V)) { return $null }
+  $d = [datetime]::MinValue
+  $ok = [datetime]::TryParse($V, [System.Globalization.CultureInfo]::InvariantCulture,
+          [System.Globalization.DateTimeStyles]::RoundtripKind, [ref]$d)
+  if (-not $ok) { return $null }
+  return $d.ToUniversalTime().ToString('o')
+}
 function IsBool { param($V) return ($V -is [bool]) }
 function ArrCount { param($V) if ($null -eq $V) { return -1 }; if ($V -is [string]) { return -1 }; return @($V).Count }
 
@@ -107,6 +117,20 @@ if ($wd) {
       $ok = (IsBool $term) -and ($term -eq $false) -and ($afterCount -eq 0) -and ($emptyObs -eq $true) -and ($listOk -eq $true)
       Set-Check 'E_normal_close_no_kill' $(if ($ok) { 'PASS' } else { 'FAIL' }) `
         ('terminateJobOk=' + $term + ' jobPidsAfterCount=' + $afterCount + ' jobEmptyObserved=' + $emptyObs + ' jobPidListOk=' + $listOk)
+
+      # R50 harden (independent): the normal-close claim must not contradict the
+      # rest of the evidence, or flipping normalClose would skip per-pid checks.
+      $ncBad2 = @()
+      if ((Val $wd 'mainLost') -eq $true) { $ncBad2 += 'mainLost=true' }
+      $stg = if ($state) { Val $state 'stage' } else { $null }
+      if ($stg -eq 'RUNNING') { $ncBad2 += ('stage=' + $stg) }
+      $ncPP = Val $rec 'perPidGone'
+      if ($null -ne $ncPP) {
+        $sv = @(@($ncPP) | Where-Object { (Val $_ 'gone') -eq $false })
+        if ($sv.Count -gt 0) { $ncBad2 += ('perPidSurvivors=' + $sv.Count) }
+      }
+      Set-Check 'E2_normal_close_consistency' $(if ($ncBad2.Count -eq 0) { 'PASS' } else { 'FAIL' }) `
+        $(if ($ncBad2.Count -eq 0) { 'normalClose agrees with mainLost/stage/per-pid' } else { ($ncBad2 -join ' | ') })
     }
   } else {
     Set-Check 'E_normal_close_no_kill' 'N/A' 'not a normal-close case'
@@ -167,9 +191,34 @@ if ($wd) {
         if ($beforeCount -ge 1) {
           foreach ($p in @($before)) { if ($covered -notcontains [int]$p) { $missing += [int]$p } }
         }
-        $ok = ($bad.Count -eq 0) -and ($missing.Count -eq 0) -and ($entries.Count -eq $beforeCount)
+
+        # R50-02 (independent implementation): every member needs a parseable
+        # creation time BOTH in the pre-kill triple and in the per-pid result, and
+        # the two must agree. A pid alone cannot distinguish a reused number.
+        $idBad = @()
+        $tripRaw = Val $rec 'pidsBeforeTriples'; $trip = if ($null -eq $tripRaw) { @() } else { @($tripRaw) }
+        $tripMap = @{}
+        foreach ($t in $trip) {
+          $tp = Val $t 'pid'
+          if ($null -ne $tp) { $tripMap[[int]$tp] = $t }
+        }
+        foreach ($p in @($before)) {
+          $ip = [int]$p
+          if (-not $tripMap.ContainsKey($ip)) { $idBad += ('pid=' + $ip + ':no-triple'); continue }
+          $bt = ConvertTo-UtcString (Val $tripMap[$ip] 'startUtc')
+          if ($null -eq $bt) { $idBad += ('pid=' + $ip + ':before-startUtc-bad'); continue }
+          $one = @($entries | Where-Object { [int](Val $_ 'pid') -eq $ip })
+          if ($one.Count -ne 1) { $idBad += ('pid=' + $ip + ':entries=' + $one.Count); continue }
+          $at = ConvertTo-UtcString (Val $one[0] 'startUtc')
+          if ($null -eq $at) { $idBad += ('pid=' + $ip + ':perPid-startUtc-bad'); continue }
+          if ($at -ne $bt) { $idBad += ('pid=' + $ip + ':startUtc-mismatch') }
+        }
+
+        $ok = ($bad.Count -eq 0) -and ($missing.Count -eq 0) -and ($entries.Count -eq $beforeCount) -and ($idBad.Count -eq 0)
         Set-Check 'G_per_pid_gone' $(if ($ok) { 'PASS' } else { 'FAIL' }) `
-          ('entries=' + $entries.Count + ' beforeCount=' + $beforeCount + ' bad=' + $bad.Count + ' missing=' + ($missing -join ','))
+          ('entries=' + $entries.Count + ' beforeCount=' + $beforeCount + ' bad=' + $bad.Count +
+           ' missing=' + ($missing -join ',') + ' identityBad=' + $idBad.Count +
+           $(if ($idBad.Count) { ' [' + ($idBad -join '; ') + ']' } else { '' }))
       }
     }
   } else {
@@ -189,11 +238,50 @@ if ($wd) {
 }
 
 # ---------------------------------------------------------------- C9 main side
+# R50-01 (independent implementation): liveness before the kill must be PROVEN.
+
+$killProof = $null
+$kp = Get-ChildItem -LiteralPath $CaseDir -Filter 'kill-proof.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($kp) { try { $killProof = Get-Content -LiteralPath $kp.FullName -Raw | ConvertFrom-Json } catch { $killProof = $null } }
+
 if ($main) {
   $mp = Val $main 'mainPid'
   $hb = Val $main 'heartbeatCount'
-  $ok = ($mp -is [int]) -and (($hb -is [int]) -or ($hb -is [long]))
-  Set-Check 'I_main_evidence' $(if ($ok) { 'PASS' } else { 'INSUFFICIENT_EVIDENCE' }) ('mainPid=' + $mp + ' heartbeats=' + $hb)
+  $tl = Val $main 'heartbeatTimeline'
+  $lastHb = ConvertTo-UtcString (Val $main 'lastHeartbeatUtc')
+  $killed = if ($killProof) { ConvertTo-UtcString (Val $killProof 'killedUtc') } else { $null }
+
+  # Same scope rule as the first judge: the kill chain only applies to the kill path.
+  $wdNormal = if ($wd) { Val $wd 'normalClose' } else { $null }
+  $wdLost = if ($wd) { Val $wd 'mainLost' } else { $null }
+  $killPath = ($wdNormal -ne $true) -or ($wdLost -eq $true)
+
+  $hbOk = (($hb -is [int]) -or ($hb -is [long])) -and ([int64]$hb -ge 1)
+  $tlCount = if ($null -eq $tl -or $tl -is [string]) { -1 } else { @($tl).Count }
+  $tlOk = $tlCount -ge 1
+
+  if (-not $killPath) {
+    $resK = Val $main 'result'
+    $okK = $hbOk -and $tlOk -and ($resK -eq 'COMPLETE')
+    Set-Check 'I_main_evidence' $(if ($okK) { 'PASS' } else { 'INSUFFICIENT_EVIDENCE' }) `
+      ('normal-close path: mainPid=' + $mp + ' heartbeats=' + $hb + ' timelineCount=' + $tlCount +
+       ' mainResult=' + $resK + ' (kill-proof not required)')
+  } else {
+    $orderOk = ($null -ne $lastHb) -and ($null -ne $killed) -and ([datetime]$killed -gt [datetime]$lastHb)
+    $st = if (-not $hbOk) { 'INSUFFICIENT_EVIDENCE' }
+          elseif (-not $tlOk) { 'INSUFFICIENT_EVIDENCE' }
+          elseif ($null -eq $lastHb) { 'INSUFFICIENT_EVIDENCE' }
+          elseif ($null -eq $killProof) { 'INSUFFICIENT_EVIDENCE' }
+          elseif ($null -eq $killed) { 'INSUFFICIENT_EVIDENCE' }
+          elseif (-not $orderOk) { 'FAIL' }
+          else { 'PASS' }
+
+    Set-Check 'I_main_evidence' $st ('mainPid=' + $mp + ' heartbeats=' + $hb + ' timelineCount=' + $tlCount +
+      ' lastHeartbeatUtc=' + $(if ($lastHb) { $lastHb } else { 'MISSING' }) +
+      ' killedUtc=' + $(if ($killed) { $killed } else { 'MISSING' }) +
+      ' killAfterHeartbeat=' + $orderOk + ' killProofPresent=' + [bool]$killProof)
+  }
+
   $membership = Val $main 'mainJobMembership'
   if ($null -ne $membership) {
     $ms = @($membership)
@@ -206,6 +294,105 @@ if ($main) {
 } else {
   Set-Check 'I_main_evidence' 'INSUFFICIENT_EVIDENCE' 'main verdict file absent (expected in force-kill cases)'
   Set-Check 'J_main_saw_worker_in_job' 'N/A' 'main verdict file absent'
+}
+
+# ---------------------------------------------------------------- C10 external lineage
+# R50-03 (independent implementation): the job member list answers "who is in the
+# job", never "who escaped it". Without an observation taken from OUTSIDE the job,
+# the worker TREE is not proven gone - only the job's members are.
+$extB = Read-JsonFile 'external-lineage-before-kill.json'
+$extA = Read-JsonFile 'external-lineage-after-reclaim.json'
+if ($wd) {
+  $selfInj = Val $wd 'injections'
+  $isInjK = ((Val $selfInj 'noJobControl') -eq $true) -or ((Val $selfInj 'unreadableList') -eq $true)
+  if ($isInjK) {
+    Set-Check 'K_external_lineage' 'N/A' 'injection case: no reclaim performed'
+  } elseif (($wdNormal -eq $true) -and ($wdLost -ne $true)) {
+    Set-Check 'K_external_lineage' 'N/A' 'normal-close path: no kill, no escape window'
+  } elseif ($null -eq $extB -or $null -eq $extA) {
+    Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' `
+      ('before=' + [bool]$extB + ' after=' + [bool]$extA + ' :: job members only, tree escape not excluded')
+  } else {
+    $bOk = (Val $extB 'scanComplete') -eq $true
+    $bAuth = (Val $extB 'scanAuthoritative') -eq $true
+    $aOk = (Val $extA 'scanComplete') -eq $true
+    $bMem = @($extB.members | Where-Object { $null -ne $_ })
+    $aChk = @($extA.checks | Where-Object { $null -ne $_ })
+    $races = @($extB.raceWarnings | Where-Object { $null -ne $_ })
+
+    $bad = @()
+    if (-not $bOk) { $bad += 'before-incomplete' }
+    if (-not $aOk) { $bad += 'after-incomplete' }
+    if (-not $bAuth) { $bad += 'before-not-authoritative' }
+    if ($bMem.Count -eq 0) { $bad += 'before-empty' }
+    if ($races.Count -gt 0) { $bad += ('races=' + $races.Count) }
+
+    $extPids = @($bMem | ForEach-Object { [int](Val $_ 'pid') })
+    $jobPids2 = @()
+    if ($rec) { $jp2Raw = $rec.jobPidsBefore; if ($null -ne $jp2Raw) { $jobPids2 = @($jp2Raw | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ }) } }
+    $uncov = @($jobPids2 | Where-Object { $extPids -notcontains [int]$_ })
+    if ($jobPids2.Count -gt 0 -and $uncov.Count -gt 0) { $bad += ('uncovered=' + ($uncov -join ',')) }
+
+    $aliveExt = @($aChk | Where-Object { (Val $_ 'alive') -eq $true } | ForEach-Object { [int](Val $_ 'pid') })
+    $rechkPids = @($aChk | ForEach-Object { [int](Val $_ 'pid') })
+    $notRe = @($extPids | Where-Object { $rechkPids -notcontains [int]$_ })
+    if ($notRe.Count -gt 0) { $bad += ('notRechecked=' + ($notRe -join ',')) }
+
+    # R50-03 (independent): a silently shortened member set must be caught by
+    # internal consistency, not by trusting the "complete" flag.
+    if ($bMem.Count -ne $aChk.Count) { $bad += ('setChanged=' + $bMem.Count + '/' + $aChk.Count) }
+    $bnd = @()
+    if ($null -ne (Val $extB 'externalParentPids')) {
+      $bnd = @((Val $extB 'externalParentPids') | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ })
+    }
+    # A parent that had already exited at scan time is a legitimate re-parenting,
+    # not a hole; the capture declares those pids explicitly.
+    $exP = @()
+    if ($null -ne (Val $extB 'exitedParentPids')) {
+      $exP = @((Val $extB 'exitedParentPids') | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ })
+    }
+    $orph = @()
+    $parOf = @{}
+    $selfP = @()
+    foreach ($m in $bMem) {
+      $mp2 = Val $m 'pid'
+      $pp2 = Val $m 'ppid'
+      if ($null -eq $mp2) { continue }
+      if ($null -ne $pp2) { $parOf[[int]$mp2] = [int]$pp2 }
+      if ($null -eq $pp2) {
+        if ($bnd -notcontains [int]$mp2) { $orph += ('pid=' + $mp2 + ':no-parent') }
+        continue
+      }
+      # A process cannot be its own parent; such a record is fabricated or corrupt.
+      if ([int]$pp2 -eq [int]$mp2) { $selfP += ('pid=' + $mp2); continue }
+      if (($extPids -notcontains [int]$pp2) -and ($bnd -notcontains [int]$pp2) -and ($exP -notcontains [int]$pp2)) {
+        $orph += ('pid=' + $mp2 + ':parent=' + $pp2 + ':absent-undeclared')
+      }
+    }
+    if ($selfP.Count -gt 0) { $bad += ('selfParent=' + ($selfP -join ',')) }
+    # Cycle detection: a real process tree is acyclic; a walk that revisits a node
+    # means the lineage was fabricated.
+    $cyc = @()
+    foreach ($s2 in @($parOf.Keys)) {
+      $seen2 = New-Object 'System.Collections.Generic.HashSet[int]'
+      $cur2 = [int]$s2; $n2 = 0
+      while ($parOf.ContainsKey($cur2) -and $n2 -le ($parOf.Count + 1)) {
+        if (-not $seen2.Add($cur2)) { $cyc += ('from=' + $s2 + ':at=' + $cur2); break }
+        $cur2 = [int]$parOf[$cur2]; $n2++
+      }
+    }
+    if ($cyc.Count -gt 0) { $bad += ('lineageCycle=' + ($cyc -join ';')) }
+    if ($orph.Count -gt 0) { $bad += ('lineageOpen=' + ($orph -join ';')) }
+
+    if ($aliveExt.Count -gt 0) {
+      Set-Check 'K_external_lineage' 'FAIL' ('external members still alive: ' + ($aliveExt -join ','))
+    } elseif ($bad.Count -gt 0) {
+      Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' ('external lineage gap: ' + ($bad -join ' | '))
+    } else {
+      Set-Check 'K_external_lineage' 'PASS' ('extMembers=' + $bMem.Count + ' jobPidsCovered=' +
+        ($jobPids2.Count - $uncov.Count) + '/' + $jobPids2.Count + ' stillAlive=0')
+    }
+  }
 }
 
 # ---------------------------------------------------------------- overall

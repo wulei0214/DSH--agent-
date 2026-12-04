@@ -458,6 +458,211 @@ function Get-WdField {
   return ,$p.Value
 }
 
+# ------------------------------------------------------- external lineage scan
+# R50-03. The Job member list answers "who is in the job", never "who escaped it".
+# This walker answers the second question by following PARENTAGE from known roots,
+# independent of the job, and records pid + ppid + creation time for each member so
+# pid reuse cannot be mistaken for survival.
+#
+# Deliberately NOT command-line matching: a command line can change after launch
+# (and cmd.exe rewrites it), so matching on text both misses real members and can
+# match unrelated processes. Parentage + creation time are stable identities.
+#
+# Reliability rules:
+#   - snapshots taken in several passes; a process seen in only ONE pass is
+#     reported as a race (it may have been exiting) and marks the scan non-final
+#   - a scan is "authoritative" only when every pass agreed on the member set
+function Invoke-WdLineageScan {
+  param(
+    [int[]]$RootPids = @(),
+    [int[]]$MustIncludePids = @(),
+    [int]$Passes = 3,
+    [int]$PassDelayMs = 200
+  )
+
+  $snapshots = @()
+  $errors = @()
+  for ($pass = 0; $pass -lt $Passes; $pass++) {
+    try {
+      $procs = @(Get-CimInstance Win32_Process -ErrorAction Stop | Select-Object ProcessId, ParentProcessId, Name, CreationDate, CommandLine)
+      $snapshots += ,$procs
+    } catch {
+      $errors += ('pass ' + $pass + ': ' + $_.Exception.Message)
+    }
+    if ($pass -lt $Passes - 1) { Start-Sleep -Milliseconds $PassDelayMs }
+  }
+  if ($snapshots.Count -eq 0) {
+    return [pscustomobject]@{
+      ok = $false; authoritative = $false; scanComplete = $false
+      members = @(); raceWarnings = @($errors + 'no snapshot succeeded'); passes = 0; error = ($errors -join '; ')
+    }
+  }
+
+  # Union of pids seen, plus first-seen metadata.
+  $meta = @{}      # pid -> @{ pid, ppid, name, startUtc, seenInPasses }
+  foreach ($snap in $snapshots) {
+    foreach ($p in $snap) {
+      $id = [int]$p.ProcessId
+      if (-not $meta.ContainsKey($id)) {
+        $startUtc = $null
+        try { $startUtc = ([datetime]$p.CreationDate).ToUniversalTime().ToString('o') } catch { $startUtc = $null }
+        $meta[$id] = [pscustomobject]@{
+          pid = $id
+          ppid = [int]$p.ParentProcessId
+          name = $p.Name
+          startUtc = $startUtc
+          seenInPasses = 0
+        }
+      }
+      $meta[$id].seenInPasses++
+    }
+  }
+
+  # Build the descendant closure from the roots AND from any pid we must include.
+  $roots = @($RootPids | Where-Object { $meta.ContainsKey([int]$_) })
+  $seed = @($roots)
+  foreach ($m in $MustIncludePids) {
+    if ($meta.ContainsKey([int]$m)) { $seed += [int]$m }
+  }
+  # Also seed with anything that matches a known descendant pattern by parentage.
+  $childrenOf = @{}
+  foreach ($k in $meta.Keys) {
+    $pp = $meta[$k].ppid
+    if (-not $childrenOf.ContainsKey($pp)) { $childrenOf[$pp] = @() }
+    $childrenOf[$pp] += $k
+  }
+
+  $closure = New-Object 'System.Collections.Generic.HashSet[int]'
+  $queue = New-Object 'System.Collections.Generic.Queue[int]'
+  foreach ($s in $seed) { if ($closure.Add([int]$s)) { $queue.Enqueue([int]$s) } }
+  while ($queue.Count -gt 0) {
+    $cur = $queue.Dequeue()
+    if ($childrenOf.ContainsKey($cur)) {
+      foreach ($c in $childrenOf[$cur]) { if ($closure.Add([int]$c)) { $queue.Enqueue([int]$c) } }
+    }
+  }
+  # Any pid we were told to include must be in the result even if parentage broke
+  # (e.g. the parent already exited and the child was re-parented).
+  foreach ($m in $MustIncludePids) { $null = $closure.Add([int]$m) }
+
+  $members = @()
+  $races = @()
+  foreach ($id in @($closure)) {
+    if (-not $meta.ContainsKey($id)) {
+      # Known from the job but already gone / never observable in any pass.
+      $races += ('pid=' + $id + ':not-observable-in-any-pass')
+      $members += [pscustomobject]@{
+        pid = $id; ppid = $null; name = $null; startUtc = $null
+        observable = $false; seenInPasses = 0
+      }
+      continue
+    }
+    $m = $meta[$id]
+    if ($m.seenInPasses -lt $snapshots.Count) {
+      $races += ('pid=' + $id + ':seen-in-' + $m.seenInPasses + '/' + $snapshots.Count + '-passes')
+    }
+    $members += [pscustomobject]@{
+      pid = $m.pid; ppid = $m.ppid; name = $m.name; startUtc = $m.startUtc
+      observable = $true; seenInPasses = $m.seenInPasses
+    }
+  }
+
+  # Verify every must-include pid made it into the member set.
+  $memberPids = @($members | ForEach-Object { [int]$_.pid })
+  $missed = @($MustIncludePids | Where-Object { $memberPids -notcontains [int]$_ })
+  foreach ($m in $missed) { if ($races -notcontains ('pid=' + $m + ':not-observable-in-any-pass')) { $races += ('pid=' + $m + ':missing-from-scan') } }
+
+  # A scan is authoritative only if every pass saw the same member set.
+  $passSets = @()
+  foreach ($snap in $snapshots) {
+    $passSets += ,(@($snap | ForEach-Object { [int]$_.ProcessId }) | Sort-Object)
+  }
+  $authoritative = $true
+  $ref = $passSets[0]
+  foreach ($ps in $passSets) {
+    if (($ps -join ',') -ne ($ref -join ',')) { $authoritative = $false }
+  }
+  # Authoritative membership means: no member was a transient across passes.
+  if ($races.Count -gt 0) { $authoritative = $false }
+
+  return [pscustomobject]@{
+    ok = $true
+    authoritative = [bool]$authoritative
+    scanComplete = [bool]($errors.Count -eq 0)
+    members = @($members)
+    raceWarnings = @($races)
+    passes = $snapshots.Count
+    passedWithErrors = @($errors)
+    error = $null
+  }
+}
+
+function Test-WdLineageGone {
+  # Re-check each captured member: same pid AND same creation time => still alive.
+  # A different creation time at the same pid means the ORIGINAL is gone.
+  param([object[]]$Members, [int]$TimeoutMs = 15000, [int]$PollMs = 150)
+  $deadline = (Get-Date).AddMilliseconds($TimeoutMs)
+  $checks = @()
+  $unresolved = @($Members | Where-Object { -not $_.startUtc })
+  if ($unresolved.Count -gt 0) {
+    foreach ($u in $unresolved) {
+      $checks += [pscustomobject]@{ pid = [int]$u.pid; startUtc = $null; alive = $null; reason = 'no captured creation time: cannot distinguish reuse' }
+    }
+  }
+  $tracked = @($Members | Where-Object { $_.startUtc })
+  while ($true) {
+    $pending = @()
+    $now = @{}
+    try {
+      $procs = @(Get-CimInstance Win32_Process -ErrorAction Stop | Select-Object ProcessId, CreationDate)
+      foreach ($p in $procs) { $now[[int]$p.ProcessId] = $p.CreationDate }
+    } catch {
+      $now = @{}
+    }
+    foreach ($m in $tracked) {
+      $id = [int]$m.pid
+      if (-not $now.ContainsKey($id)) { continue }
+      $cur = $null
+      try { $cur = ([datetime]$now[$id]).ToUniversalTime().ToString('o') } catch { $cur = $null }
+      if ($cur -eq $m.startUtc) { $pending += $m }
+    }
+    if ($pending.Count -eq 0) { break }
+    if ((Get-Date) -ge $deadline) { break }
+    Start-Sleep -Milliseconds $PollMs
+  }
+
+  # Final determination pass.
+  $finalNow = @{}
+  try {
+    $procs = @(Get-CimInstance Win32_Process -ErrorAction Stop | Select-Object ProcessId, CreationDate)
+    foreach ($p in $procs) { $finalNow[[int]$p.ProcessId] = $p.CreationDate }
+  } catch { $finalNow = @{} }
+
+  $existing = @($checks | ForEach-Object { $_.pid })
+  foreach ($m in $tracked) {
+    $id = [int]$m.pid
+    if ($existing -contains $id) { continue }
+    if (-not $finalNow.ContainsKey($id)) {
+      $checks += [pscustomobject]@{ pid = $id; startUtc = $m.startUtc; alive = $false; reason = 'no process at pid' }
+    } else {
+      $cur = $null
+      try { $cur = ([datetime]$finalNow[$id]).ToUniversalTime().ToString('o') } catch { $cur = $null }
+      if ($cur -eq $m.startUtc) {
+        $checks += [pscustomobject]@{ pid = $id; startUtc = $m.startUtc; alive = $true; reason = 'same pid and same creation time: original still alive' }
+      } else {
+        $checks += [pscustomobject]@{ pid = $id; startUtc = $m.startUtc; alive = $false; reason = 'pid reused by a newer process; original is gone' }
+      }
+    }
+  }
+  $stillAlive = @($checks | Where-Object { $_.alive -eq $true })
+  $indeterminate = @($checks | Where-Object { $null -eq $_.alive })
+  return [pscustomobject]@{
+    checks = @($checks)
+    stillAlive = @($stillAlive | ForEach-Object { [int]$_.pid })
+    indeterminate = @($indeterminate | ForEach-Object { [int]$_.pid })
+  }
+}
+
 function Start-WdSuspendedProcess {
   # Launch a process suspended so a job assignment can happen before it spawns
   # any child. Returns pid/tid plus the raw handles (caller must close them).

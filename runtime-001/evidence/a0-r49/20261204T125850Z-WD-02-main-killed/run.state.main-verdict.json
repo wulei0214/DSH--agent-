@@ -1,0 +1,98 @@
+{
+    "schema":  1,
+    "role":  "main",
+    "runTag":  "run.state",
+    "mode":  "kill",
+    "mainPid":  28368,
+    "mainTriple":  {
+                       "pid":  28368,
+                       "startUtc":  "2026-12-04T12:59:07.3711728Z",
+                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                       "capturedWhileAlive":  true
+                   },
+    "jobName":  "Local\\DSH-WD-e1b58647-d59f-4741-8b34-2b155051fb3e",
+    "jobOwned":  true,
+    "jobFingerprint":  {
+                           "requested":  14661,
+                           "setOk":  true,
+                           "setWin32":  203,
+                           "readBackOk":  true,
+                           "readBackLimitFlags":  8,
+                           "readBackActiveProcessLimit":  14661
+                       },
+    "workers":  [
+                    {
+                        "pid":  15280,
+                        "tid":  29092,
+                        "triple":  {
+                                       "pid":  15280,
+                                       "startUtc":  "2026-12-04T12:59:08.8157470Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "heartbeatCount":  8,
+    "heartbeatTimeline":  [
+                              {
+                                  "n":  1,
+                                  "t":  "2026-12-04T12:59:09.4226939Z"
+                              },
+                              {
+                                  "n":  2,
+                                  "t":  "2026-12-04T12:59:09.7386692Z"
+                              },
+                              {
+                                  "n":  3,
+                                  "t":  "2026-12-04T12:59:10.0703117Z"
+                              },
+                              {
+                                  "n":  4,
+                                  "t":  "2026-12-04T12:59:10.3910074Z"
+                              },
+                              {
+                                  "n":  5,
+                                  "t":  "2026-12-04T12:59:10.7160831Z"
+                              },
+                              {
+                                  "n":  6,
+                                  "t":  "2026-12-04T12:59:11.0412800Z"
+                              },
+                              {
+                                  "n":  7,
+                                  "t":  "2026-12-04T12:59:11.3825674Z"
+                              },
+                              {
+                                  "n":  8,
+                                  "t":  "2026-12-04T12:59:11.7092687Z"
+                              }
+                          ],
+    "lastHeartbeatUtc":  "2026-12-04T12:59:11.7092687Z",
+    "shutdownRequested":  false,
+    "finishedUtc":  null,
+    "result":  "INCOMPLETE",
+    "failure":  null,
+    "watchdogExtraArgs":  [
+
+                          ],
+    "watchdogPid":  23600,
+    "mainJobMembership":  [
+                              {
+                                  "t":  "2026-12-04T12:59:09.3749788Z",
+                                  "workerPid":  15280,
+                                  "jobPidListOk":  true,
+                                  "jobPids":  [
+                                                  15280,
+                                                  3396,
+                                                  27032,
+                                                  31508,
+                                                  15316
+                                              ],
+                                  "workerInJob":  true,
+                                  "descendantCount":  5
+                              }
+                          ]
+}

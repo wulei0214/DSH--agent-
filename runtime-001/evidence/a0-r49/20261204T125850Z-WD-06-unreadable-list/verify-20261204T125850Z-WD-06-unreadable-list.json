@@ -1,0 +1,56 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T125850Z-WD-06-unreadable-list",
+    "stampUtc":  "2026-12-04T13:00:04.4982854Z",
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=14556 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=14003 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_authoritative":  {
+                                                   "verdict":  "NOT_VERIFIED",
+                                                   "reason":  "job PID list could not be read (injected)"
+                                               },
+                     "fault_injection_no_false_success":  {
+                                                              "verdict":  "PASS",
+                                                              "reason":  "behaviour only (not reclamation): selfResult=NOT_VERIFIED terminateJobOk=False"
+                                                          },
+                     "external_lineage":  {
+                                              "verdict":  "N/A",
+                                              "reason":  "injection case: no reclaim performed, external lineage not required"
+                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "state.stage=RUNNING watchdogResult=NOT_VERIFIED watchdogStageFinal=RECLAIMED"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "reason":  "mainPid=10092 heartbeats=2 timeline=NONEMPTY lastHeartbeatUtc=2026-12-04T13:00:00.5383227Z killedUtc=2026-12-04T13:00:00.9087608Z killAfterHeartbeat=True killProofPresent=True heartbeatAtKillAgrees=True"
+                                       }
+                 },
+    "problems":  [
+                     "job pid list unreadable"
+                 ],
+    "verdict":  "NOT_VERIFIED"
+}

@@ -1,0 +1,68 @@
+{
+    "scanPurpose":  "after-case recheck of the start-of-case member set",
+    "scanUtc":  "2026-12-04T12:59:06.4745459Z",
+    "scanComplete":  true,
+    "scanAuthoritative":  true,
+    "checks":  [
+                   {
+                       "pid":  22332,
+                       "startUtc":  "2026-12-04T12:58:51.2581830Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  11168,
+                       "startUtc":  "2026-12-04T12:58:52.8058280Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  21208,
+                       "startUtc":  "2026-12-04T12:58:52.7199060Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  24068,
+                       "startUtc":  "2026-12-04T12:58:52.8236910Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  24272,
+                       "startUtc":  "2026-12-04T12:58:52.7497660Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  24844,
+                       "startUtc":  "2026-12-04T12:58:52.7980820Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  33020,
+                       "startUtc":  "2026-12-04T12:58:52.6266140Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  32164,
+                       "startUtc":  "2026-12-04T12:58:51.2928490Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  30188,
+                       "startUtc":  "2026-12-04T12:58:52.6630860Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   }
+               ],
+    "stillAlive":  [
+
+                   ],
+    "indeterminate":  [
+
+                      ]
+}

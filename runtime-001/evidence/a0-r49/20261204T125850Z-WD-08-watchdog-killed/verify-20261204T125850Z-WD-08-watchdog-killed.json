@@ -1,0 +1,35 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T125850Z-WD-08-watchdog-killed",
+    "stampUtc":  "2026-12-04T13:00:11.0101492Z",
+    "evidence":  {
+                     "watchdogVerdict":  null,
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "LOST",
+                                                      "reason":  "no watchdog verdict file: the watchdog died or never wrote its outcome"
+                                                  },
+                     "external_lineage":  {
+                                              "verdict":  "INSUFFICIENT_EVIDENCE",
+                                              "reason":  "normal-close claim without an external lineage snapshot: \"drained\" is asserted, not proven"
+                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "INSUFFICIENT_EVIDENCE",
+                                                    "reason":  "state.stage=RUNNING watchdogResult= watchdogStageFinal="
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "INSUFFICIENT_EVIDENCE",
+                                           "reason":  "normal-close path: mainPid=6120 heartbeats=3 timeline=NONEMPTY mainResult=INCOMPLETE (kill-proof not required: no kill occurred)"
+                                       }
+                 },
+    "problems":  [
+                     "watchdog verdict missing",
+                     "normal close lacks external lineage evidence",
+                     "shared state does not reflect the watchdog outcome",
+                     "normal close: Main liveness or clean completion not proven"
+                 ],
+    "verdict":  "LOST"
+}

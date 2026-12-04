@@ -146,6 +146,78 @@ function Wait-WatchdogPid {
   return [pscustomobject]@{ ok = $false; pid = $null; last = $last }
 }
 
+function Wait-CaseSettled {
+  # A case is settled only when BOTH sides have published a final answer:
+  #   - the watchdog wrote its verdict file, and
+  #   - Main stopped being INCOMPLETE and recorded a finish time.
+  # Replaces fixed sleeps, which could read a half-written file and grade a
+  # correct run as broken (that actually happened to WD-01/WD-04).
+  param([string]$CaseDir, [int]$TimeoutSeconds = 60)
+  $dl = (Get-Date).AddSeconds($TimeoutSeconds)
+  while ((Get-Date) -lt $dl) {
+    $wdDone = Test-Path -LiteralPath (Join-Path $CaseDir 'run.state.watchdog-verdict.json')
+    $mainDone = $false
+    $mvp = Join-Path $CaseDir 'run.state.main-verdict.json'
+    if (Test-Path -LiteralPath $mvp) {
+      try {
+        $m = Get-Content -LiteralPath $mvp -Raw | ConvertFrom-Json
+        $mainDone = ($m.result -ne 'INCOMPLETE') -and ($null -ne $m.finishedUtc)
+      } catch { $mainDone = $false }
+    }
+    if ($wdDone -and $mainDone) {
+      return [pscustomobject]@{ settled = $true; wdVerdict = $true; mainFinished = $true }
+    }
+    Start-Sleep -Milliseconds 150
+  }
+  $wdF = Test-Path -LiteralPath (Join-Path $CaseDir 'run.state.watchdog-verdict.json')
+  return [pscustomobject]@{ settled = $false; wdVerdict = $wdF; mainFinished = $false }
+}
+
+function Invoke-CaseLineageCapture {
+  # R50-03 for the NORMAL-CLOSE cases as well: "the workers drained on their own" is
+  # a claim that needs outside corroboration too, otherwise it is just the subject
+  # asserting its own success. Captures the descendant closure, then re-checks it.
+  param([string]$CaseDir, [int]$MainPid, [int[]]$JobPids = @())
+  $d = $CaseDir
+  $mpid = $MainPid
+  $jp = @($JobPids | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ } | Sort-Object -Unique)
+  $mainParent = $null
+  try { $mainParent = [int](Get-CimInstance Win32_Process -Filter ('ProcessId=' + $mpid) -ErrorAction Stop).ParentProcessId } catch { }
+  $pre = Invoke-WdLineageScan -RootPids @($mpid) -MustIncludePids @($jp) -Passes 3 -PassDelayMs 250
+  $memSet = @($pre.members | ForEach-Object { [int]$_.pid })
+  $obs = @(); try { $obs = @(Get-CimInstance Win32_Process -ErrorAction Stop | ForEach-Object { [int]$_.ProcessId }) } catch { }
+  $exited = @()
+  foreach ($m in $pre.members) {
+    if ($null -ne $m.ppid) {
+      $pp = [int]$m.ppid
+      if (($memSet -notcontains $pp) -and ($obs -notcontains $pp) -and ($exited -notcontains $pp)) { $exited += $pp }
+    }
+  }
+  [IO.File]::WriteAllText((Join-Path $d 'external-lineage-before-kill.json'),
+    ([ordered]@{
+      scanPurpose = 'descendant closure at case start, external to the job'
+      scanUtc = (Get-Date).ToUniversalTime().ToString('o')
+      rootPids = @($mpid); externalParentPids = @($mainParent); exitedParentPids = @($exited)
+      passes = $pre.passes; scanComplete = $pre.scanComplete; scanAuthoritative = $pre.authoritative
+      members = @($pre.members); raceWarnings = @($pre.raceWarnings); passedWithErrors = @($pre.passedWithErrors)
+      jobPidsAfterScan = $jp
+    } | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+  return [pscustomobject]@{ pre = $pre }
+}
+
+function Complete-CaseLineageCapture {
+  param([string]$CaseDir, $Pre)
+  $post = Test-WdLineageGone -Members @($Pre.members) -TimeoutMs 15000 -PollMs 150
+  [IO.File]::WriteAllText((Join-Path $CaseDir 'external-lineage-after-reclaim.json'),
+    ([ordered]@{
+      scanPurpose = 'after-case recheck of the start-of-case member set'
+      scanUtc = (Get-Date).ToUniversalTime().ToString('o')
+      scanComplete = $true; scanAuthoritative = [bool]$Pre.authoritative
+      checks = @($post.checks); stillAlive = @($post.stillAlive); indeterminate = @($post.indeterminate)
+    } | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+  return $post
+}
+
 function Invoke-Verify {
   param([string]$CaseDir, [string]$CaseName, [string]$Expect, [string]$Note)
   $out = & $VERIFY -CaseDir $CaseDir 2>&1
@@ -207,9 +279,28 @@ if (& $selected 'WD-01') {
   Write-Output '== WD-01 Main normal exit =='
   Stop-WdProcs; $null = Clear-ProbeTreesVerified
   $d = New-CaseDir 'WD-01-normal-exit'
-  $run = Invoke-MainRun -CaseDir $d -Mode normal -RunSeconds 4
+  # The worker lives ~5s and Main runs 12s, so: the 3-pass scan sees a STABLE tree,
+  # then the worker exits on its own, then Main closes. That is what "normal close"
+  # means; a worker still alive at shutdown would (correctly) fail jobEmptyObserved.
+  $run = Invoke-MainRun -CaseDir $d -Mode normal -RunSeconds 12
+  # R50-03: a normal close also claims the tree is gone, so capture the descendant
+  # closure from outside while Main is still alive.
+  $cap1 = $null
+  $null = Wait-Stage -StateFile $run.stateFile -Stage 'RUNNING' -TimeoutSeconds 30
+  $jp1 = @()
+  try {
+    $mv1 = Join-Path $d 'run.state.main-verdict.json'
+    if (Test-Path -LiteralPath $mv1) {
+      $mvObj1 = Get-Content -LiteralPath $mv1 -Raw | ConvertFrom-Json
+      foreach ($ms in @($mvObj1.mainJobMembership)) { foreach ($mp in @($ms.jobPids)) { if ($null -ne $mp) { $jp1 += [int]$mp } } }
+    }
+  } catch { }
+  $cap1 = (Invoke-CaseLineageCapture -CaseDir $d -MainPid ([int]$run.process.Id) -JobPids $jp1).pre
   $run.process.WaitForExit(60000) | Out-Null
-  Start-Sleep -Seconds 2
+  # Wait for Main's real completion and the watchdog verdict instead of a fixed
+  # sleep: a fixed wait both hides a slow run and can read a half-written file.
+  $null = Wait-CaseSettled -CaseDir $d -TimeoutSeconds 60
+  if ($null -ne $cap1) { $null = Complete-CaseLineageCapture -CaseDir $d -Pre $cap1 }
   Invoke-Verify -CaseDir $d -CaseName 'WD-01' -Expect 'PASS' -Note 'normal close, no kill' | Out-Null
 }
 
@@ -222,14 +313,99 @@ if (& $selected 'WD-02') {
   $null = Wait-Stage -StateFile $run.stateFile -Stage 'RUNNING' -TimeoutSeconds 30
   $hb = Wait-Heartbeats -CaseDir $d -MinCount 3 -TimeoutSeconds 30
   Write-Output ('  heartbeats_before_kill=' + $hb.heartbeats + ' ok=' + $hb.ok)
+
+  # ---- R50-03: external lineage BEFORE the kill ----
+  # Taken from OUTSIDE the job, by parentage from Main's pid, so it can answer
+  # "did anything exist that was NOT in the job". Seeds also include every pid the
+  # job already reports, so a member whose parent already exited is still tracked.
+  $mainPidForScan = [int]$run.process.Id
+  # Real job membership at scan time, read from Main's own published verdict, so
+  # the external scan is seeded with every pid the job already knows about (a
+  # member whose parent exited would otherwise be missed by the parentage walk).
+  $jobPidsNow = @()
+  try {
+    $mvPath = Join-Path $d 'run.state.main-verdict.json'
+    if (Test-Path -LiteralPath $mvPath) {
+      $mvNow = Get-Content -LiteralPath $mvPath -Raw | ConvertFrom-Json
+      foreach ($ms in @($mvNow.mainJobMembership)) {
+        foreach ($mp in @($ms.jobPids)) { if ($null -ne $mp) { $jobPidsNow += [int]$mp } }
+      }
+    }
+  } catch { }
+  $jobPidsNow = @($jobPidsNow | Sort-Object -Unique)
+  # Boundary pid: Main's own parent. It may legitimately parent a member without
+  # being part of the worker tree, so it is declared explicitly rather than guessed.
+  $mainParentPid = $null
+  try {
+    $mp = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $mainPidForScan) -ErrorAction Stop
+    $mainParentPid = [int]$mp.ParentProcessId
+  } catch { $mainParentPid = $null }
+  $preScan = Invoke-WdLineageScan -RootPids @($mainPidForScan) -MustIncludePids @($jobPidsNow) -Passes 3 -PassDelayMs 250
+
+  # Parents that were already gone at scan time. A child can outlive its parent and
+  # be re-parented, so these must be declared rather than silently treated as holes.
+  $exitedParents = @()
+  $memberPidSet = @($preScan.members | ForEach-Object { [int]$_.pid })
+  $observedAll = @()
+  try { $observedAll = @(Get-CimInstance Win32_Process -ErrorAction Stop | ForEach-Object { [int]$_.ProcessId }) } catch { }
+  foreach ($m in $preScan.members) {
+    if ($null -ne $m.ppid) {
+      $pp = [int]$m.ppid
+      if (($memberPidSet -notcontains $pp) -and ($observedAll -notcontains $pp) -and ($exitedParents -notcontains $pp)) {
+        $exitedParents += $pp
+      }
+    }
+  }
+  $preOut = [ordered]@{
+    scanPurpose    = 'before-kill descendant closure, external to the job'
+    scanUtc        = (Get-Date).ToUniversalTime().ToString('o')
+    rootPids       = @($mainPidForScan)
+    # PIDs that are allowed to be parents of a member without themselves being a
+    # member (the scan boundary). Lets the judge verify the lineage is closed
+    # instead of trusting a "complete" flag.
+    externalParentPids = @($mainParentPid)
+    exitedParentPids = @($exitedParents)
+    passes         = $preScan.passes
+    scanComplete   = $preScan.scanComplete
+    scanAuthoritative = $preScan.authoritative
+    members        = @($preScan.members)
+    raceWarnings   = @($preScan.raceWarnings)
+    passedWithErrors = @($preScan.passedWithErrors)
+    jobPidsAfterScan = $jobPidsNow
+  }
+  [IO.File]::WriteAllText((Join-Path $d 'external-lineage-before-kill.json'),
+    ($preOut | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+  Write-Output ('  external_lineage_before=' + @($preScan.members).Count +
+                ' complete=' + $preScan.scanComplete + ' authoritative=' + $preScan.authoritative +
+                ' races=' + @($preScan.raceWarnings).Count)
+
   try { Stop-Process -Id $run.process.Id -Force -ErrorAction Stop } catch { }
-  $killProof = [ordered]@{ killedUtc = (Get-Date).ToUniversalTime().ToString('o'); heartbeatCountAtKill = $hb.heartbeats; heartbeatsOk = $hb.ok }
+  $killProof = [ordered]@{ killedUtc = (Get-Date).ToUniversalTime().ToString('o'); heartbeatCountAtKill = $hb.heartbeats; heartbeatsOk = $hb.ok; mainPid = $mainPidForScan }
   [IO.File]::WriteAllText((Join-Path $d 'kill-proof.json'), ($killProof | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
+
   # Wait for the watchdog to publish its verdict instead of a fixed sleep.
   $vpath = Join-Path $d 'run.state.watchdog-verdict.json'
   $dl = (Get-Date).AddSeconds(60)
   while ((Get-Date) -lt $dl -and -not (Test-Path -LiteralPath $vpath)) { Start-Sleep -Milliseconds 200 }
-  Invoke-Verify -CaseDir $d -CaseName 'WD-02' -Expect 'PASS' -Note 'lease expiry -> reclaim (identity proven)' | Out-Null
+
+  # ---- R50-03: external lineage AFTER reclaim ----
+  # Every member captured before the kill is re-checked by pid AND creation time.
+  $post = Test-WdLineageGone -Members @($preScan.members) -TimeoutMs 15000 -PollMs 150
+  $postOut = [ordered]@{
+    scanPurpose = 'after-reclaim recheck of the before-kill member set'
+    scanUtc     = (Get-Date).ToUniversalTime().ToString('o')
+    scanComplete = $true
+    scanAuthoritative = [bool]$preScan.authoritative
+    checks      = @($post.checks)
+    stillAlive  = @($post.stillAlive)
+    indeterminate = @($post.indeterminate)
+  }
+  [IO.File]::WriteAllText((Join-Path $d 'external-lineage-after-reclaim.json'),
+    ($postOut | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+  Write-Output ('  external_lineage_after_stillAlive=' + @($post.stillAlive).Count +
+                ' indeterminate=' + @($post.indeterminate).Count)
+
+  Invoke-Verify -CaseDir $d -CaseName 'WD-02' -Expect 'PASS' -Note 'lease expiry -> reclaim (identity + external lineage)' | Out-Null
   Stop-WdProcs; $null = Clear-ProbeTreesVerified
 }
 
@@ -242,28 +418,65 @@ if (& $selected 'WD-03') {
   $null = Wait-Stage -StateFile $run.stateFile -Stage 'RUNNING' -TimeoutSeconds 30
   $hb = Wait-Heartbeats -CaseDir $d -MinCount 3 -TimeoutSeconds 30
   # Record the descendant tree from the OUTSIDE before the kill: independent of
-  # whatever the watchdog later reports.
-  $before = @()
-  Get-CimInstance Win32_Process -Filter "Name='cmd.exe' OR Name='PING.EXE'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -and $_.CommandLine.Contains('ping -n 600 127.0.0.1') } |
-    ForEach-Object { $before += [ordered]@{ pid = [int]$_.ProcessId; parent = [int]$_.ParentProcessId; name = $_.Name; created = $_.CreationDate } }
-  [IO.File]::WriteAllText((Join-Path $d 'external-tree-before-kill.json'),
-    ([ordered]@{ observedUtc = (Get-Date).ToUniversalTime().ToString('o'); heartbeats = $hb.heartbeats; processes = $before } | ConvertTo-Json -Depth 6),
-    (New-Object System.Text.UTF8Encoding($false)))
-  Write-Output ('  external_tree_before_kill=' + $before.Count + ' heartbeats=' + $hb.heartbeats)
+  # whatever the watchdog later reports. R50: same lineage format as WD-02
+  # (pid + ppid + creation time, parentage-based, multi-pass) so one judge rule
+  # covers both cases.
+  $mainPid3 = [int]$run.process.Id
+  $jobPids3 = @()
+  try {
+    $mv3 = Join-Path $d 'run.state.main-verdict.json'
+    if (Test-Path -LiteralPath $mv3) {
+      $mvObj = Get-Content -LiteralPath $mv3 -Raw | ConvertFrom-Json
+      foreach ($ms in @($mvObj.mainJobMembership)) {
+        foreach ($mp in @($ms.jobPids)) { if ($null -ne $mp) { $jobPids3 += [int]$mp } }
+      }
+    }
+  } catch { }
+  $jobPids3 = @($jobPids3 | Sort-Object -Unique)
+  $mainParent3 = $null
+  try { $mainParent3 = [int](Get-CimInstance Win32_Process -Filter ('ProcessId=' + $mainPid3) -ErrorAction Stop).ParentProcessId } catch { }
+  $pre3 = Invoke-WdLineageScan -RootPids @($mainPid3) -MustIncludePids @($jobPids3) -Passes 3 -PassDelayMs 250
+  $exited3 = @()
+  $memSet3 = @($pre3.members | ForEach-Object { [int]$_.pid })
+  $obs3 = @(); try { $obs3 = @(Get-CimInstance Win32_Process -ErrorAction Stop | ForEach-Object { [int]$_.ProcessId }) } catch { }
+  foreach ($m in $pre3.members) {
+    if ($null -ne $m.ppid) {
+      $pp = [int]$m.ppid
+      if (($memSet3 -notcontains $pp) -and ($obs3 -notcontains $pp) -and ($exited3 -notcontains $pp)) { $exited3 += $pp }
+    }
+  }
+  [IO.File]::WriteAllText((Join-Path $d 'external-lineage-before-kill.json'),
+    ([ordered]@{
+      scanPurpose = 'before-kill descendant closure, external to the job'
+      scanUtc = (Get-Date).ToUniversalTime().ToString('o')
+      rootPids = @($mainPid3); externalParentPids = @($mainParent3); exitedParentPids = @($exited3)
+      passes = $pre3.passes; scanComplete = $pre3.scanComplete; scanAuthoritative = $pre3.authoritative
+      members = @($pre3.members); raceWarnings = @($pre3.raceWarnings); passedWithErrors = @($pre3.passedWithErrors)
+      jobPidsAfterScan = $jobPids3
+    } | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+  Write-Output ('  external_lineage_before=' + @($pre3.members).Count +
+                ' complete=' + $pre3.scanComplete + ' authoritative=' + $pre3.authoritative)
 
   try { Stop-Process -Id $run.process.Id -Force -ErrorAction Stop } catch { }
+  # R50-01: the kill moment must be recorded for EVERY kill-path case, not just
+  # WD-02; the judge now requires it and an unrecorded kill is unjudgeable.
+  $killProof3 = [ordered]@{ killedUtc = (Get-Date).ToUniversalTime().ToString('o'); heartbeatCountAtKill = $hb.heartbeats; heartbeatsOk = $hb.ok; mainPid = [int]$run.process.Id }
+  [IO.File]::WriteAllText((Join-Path $d 'kill-proof.json'), ($killProof3 | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
   $vpath = Join-Path $d 'run.state.watchdog-verdict.json'
   $dl = (Get-Date).AddSeconds(60)
   while ((Get-Date) -lt $dl -and -not (Test-Path -LiteralPath $vpath)) { Start-Sleep -Milliseconds 200 }
 
-  # Independent post-check: are any of those external pids still alive?
-  $after = @()
-  foreach ($b in $before) { $after += [ordered]@{ pid = $b.pid; alive = [bool](Get-Process -Id $b.pid -ErrorAction SilentlyContinue) } }
-  [IO.File]::WriteAllText((Join-Path $d 'external-tree-after-reclaim.json'),
-    ([ordered]@{ observedUtc = (Get-Date).ToUniversalTime().ToString('o'); checks = $after; stillAlive = @($after | Where-Object { $_.alive }).Count } | ConvertTo-Json -Depth 6),
-    (New-Object System.Text.UTF8Encoding($false)))
-  Write-Output ('  external_still_alive_after=' + @($after | Where-Object { $_.alive }).Count)
+  # Independent post-check: same lineage format as the before-snapshot.
+  $post3 = Test-WdLineageGone -Members @($pre3.members) -TimeoutMs 15000 -PollMs 150
+  [IO.File]::WriteAllText((Join-Path $d 'external-lineage-after-reclaim.json'),
+    ([ordered]@{
+      scanPurpose = 'after-reclaim recheck of the before-kill member set'
+      scanUtc = (Get-Date).ToUniversalTime().ToString('o')
+      scanComplete = $true; scanAuthoritative = [bool]$pre3.authoritative
+      checks = @($post3.checks); stillAlive = @($post3.stillAlive); indeterminate = @($post3.indeterminate)
+    } | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+  Write-Output ('  external_lineage_after_stillAlive=' + @($post3.stillAlive).Count +
+                ' indeterminate=' + @($post3.indeterminate).Count)
 
   Invoke-Verify -CaseDir $d -CaseName 'WD-03' -Expect 'PASS' -Note 'multi-level tree, all pids gone' | Out-Null
   Stop-WdProcs; $null = Clear-ProbeTreesVerified
@@ -274,20 +487,52 @@ if (& $selected 'WD-04') {
   Write-Output '== WD-04 heartbeat delay must not kill =='
   Stop-WdProcs; $null = Clear-ProbeTreesVerified
   $d = New-CaseDir 'WD-04-heartbeat-delay'
-  $run = Invoke-MainRun -CaseDir $d -Mode normal -RunSeconds 8 -InjectHeartbeatDelay
-  $run.process.WaitForExit(120000) | Out-Null
-  # Wait for the verdict file instead of a fixed sleep.
-  $vpath = Join-Path $d 'run.state.watchdog-verdict.json'
-  $dl = (Get-Date).AddSeconds(45)
-  while ((Get-Date) -lt $dl -and -not (Test-Path -LiteralPath $vpath)) { Start-Sleep -Milliseconds 200 }
-  # Extra assertion: the delay was actually injected (otherwise the case is vacuous).
-  $injSeen = $false
+  $run = Invoke-MainRun -CaseDir $d -Mode normal -RunSeconds 12 -InjectHeartbeatDelay
+  # R50-03: same external corroboration for the delayed-heartbeat normal-close case.
+  $cap4 = $null
+  $null = Wait-Stage -StateFile $run.stateFile -Stage 'RUNNING' -TimeoutSeconds 30
+  $jp4 = @()
   try {
-    $st = Read-WdState -StateFile $run.stateFile
-    $injSeen = [bool](@($st.events) | Where-Object { $_.kind -eq 'heartbeat_delay_injected' })
+    $mv4 = Join-Path $d 'run.state.main-verdict.json'
+    if (Test-Path -LiteralPath $mv4) {
+      $mvObj4 = Get-Content -LiteralPath $mv4 -Raw | ConvertFrom-Json
+      foreach ($ms in @($mvObj4.mainJobMembership)) { foreach ($mp in @($ms.jobPids)) { if ($null -ne $mp) { $jp4 += [int]$mp } } }
+    }
   } catch { }
-  Write-Output ('  heartbeat_delay_injected=' + $injSeen)
-  Invoke-Verify -CaseDir $d -CaseName 'WD-04' -Expect 'PASS' -Note 'delay < lease, no kill (injected=' + $injSeen + ')' | Out-Null
+  $cap4 = (Invoke-CaseLineageCapture -CaseDir $d -MainPid ([int]$run.process.Id) -JobPids $jp4).pre
+  $run.process.WaitForExit(120000) | Out-Null
+  # Wait for BOTH sides to finish publishing (see Wait-CaseSettled).
+  $settled = Wait-CaseSettled -CaseDir $d -TimeoutSeconds 60
+  Write-Output ('  settled=' + $settled.settled + ' wdVerdict=' + $settled.wdVerdict + ' mainFinished=' + $settled.mainFinished)
+  # Extra assertion: the delay was actually injected (otherwise the case is vacuous).
+  # Reading the state event is unreliable here: Main rewrites the whole state file on
+  # every heartbeat, so a concurrent write can drop the one-off injected event (that
+  # is exactly what happened - the event was missing while the delay had occurred).
+  # The heartbeat TIMELINE is authoritative: a gap far larger than HeartbeatMs at the
+  # injection point proves the delay really ran.
+  $injSeen = $false
+  $maxGapMs = 0
+  try {
+    $mvp = Join-Path $d 'run.state.main-verdict.json'
+    if (Test-Path -LiteralPath $mvp) {
+      $mv = Get-Content -LiteralPath $mvp -Raw | ConvertFrom-Json
+      $tl = @($mv.heartbeatTimeline)
+      for ($i = 1; $i -lt $tl.Count; $i++) {
+        $gap = ([datetime]$tl[$i].t - [datetime]$tl[$i - 1].t).TotalMilliseconds
+        if ($gap -gt $maxGapMs) { $maxGapMs = $gap }
+      }
+      # The injected delay is LeaseSeconds*500 ms; require at least half of it.
+      $injSeen = ($maxGapMs -gt ([double]$LeaseSeconds * 250))
+    }
+  } catch { }
+  Write-Output ('  heartbeat_delay_injected=' + $injSeen + ' maxGapMs=' + [math]::Round($maxGapMs,0))
+  # D-02 fix: build the note in a variable first. Inline concatenation inside the
+  # -Note argument was silently truncated by parameter binding, so the assertion
+  # never actually appeared in the summary.
+  $note4 = 'delay < lease, no kill (injected=' + $injSeen + ', maxGapMs=' + [math]::Round($maxGapMs,0) + ')'
+  if ($null -ne $cap4) { $null = Complete-CaseLineageCapture -CaseDir $d -Pre $cap4 }
+  $v4 = Invoke-Verify -CaseDir $d -CaseName 'WD-04' -Expect 'PASS' -Note $note4
+  if (-not $injSeen) { $problemsFromDriver += 'WD-04:injection-not-observed' }
 }
 
 # ---------------------------------------------------------------- WD-05
@@ -308,13 +553,16 @@ if (& $selected 'WD-05') {
 
   $wdw = Wait-WatchdogPid -CaseDir $d -TimeoutSeconds 25
   $st = Read-WdState -StateFile $run.stateFile
-  [IO.File]::WriteAllText((Join-Path $d 'kill-proof.json'),
-    ([ordered]@{ heartbeatsBeforeKill = $hb.heartbeats; injectedWatchdogPid = $wdw.pid; jobName = $st.jobName } | ConvertTo-Json),
-    (New-Object System.Text.UTF8Encoding($false)))
 
   # Kill Main: the injected watchdog (already running, no job control) must then
   # decide without claiming a reclaim it cannot prove.
   try { Stop-Process -Id $run.process.Id -Force -ErrorAction Stop } catch { }
+  # kill-proof is written AFTER the kill, otherwise killedUtc would precede the
+  # actual kill and the judge would rightly reject it.
+  $killUtc5 = (Get-Date).ToUniversalTime().ToString('o')
+  [IO.File]::WriteAllText((Join-Path $d 'kill-proof.json'),
+    ([ordered]@{ killedUtc = $killUtc5; heartbeatCountAtKill = $hb.heartbeats; heartbeatsBeforeKill = $hb.heartbeats; injectedWatchdogPid = $wdw.pid; jobName = $st.jobName; mainPid = [int]$run.process.Id } | ConvertTo-Json),
+    (New-Object System.Text.UTF8Encoding($false)))
   $vpath = Join-Path $d 'run.state.watchdog-verdict.json'
   $dl = (Get-Date).AddSeconds(90)
   while ((Get-Date) -lt $dl -and -not (Test-Path -LiteralPath $vpath)) { Start-Sleep -Milliseconds 200 }
@@ -348,12 +596,13 @@ if (& $selected 'WD-06') {
   # Kill Main only; the injected watchdog is already holding the job handle and
   # must downgrade instead of guessing (this is the real scenario).
   try { Stop-Process -Id $run.process.Id -Force -ErrorAction Stop } catch { }
+  $killUtc6 = (Get-Date).ToUniversalTime().ToString('o')
   $vpath = Join-Path $d 'run.state.watchdog-verdict.json'
   $dl = (Get-Date).AddSeconds(90)
   while ((Get-Date) -lt $dl -and -not (Test-Path -LiteralPath $vpath)) { Start-Sleep -Milliseconds 200 }
   if (-not (Test-Path -LiteralPath $vpath)) { $problemsFromDriver += 'WD-06' }
   [IO.File]::WriteAllText((Join-Path $d 'kill-proof.json'),
-    ([ordered]@{ heartbeatsBeforeKill = $hb.heartbeats; injectedWatchdogPid = $wdw.pid; verdictPresent = (Test-Path -LiteralPath $vpath) } | ConvertTo-Json),
+    ([ordered]@{ killedUtc = $killUtc6; heartbeatCountAtKill = $hb.heartbeats; heartbeatsBeforeKill = $hb.heartbeats; injectedWatchdogPid = $wdw.pid; verdictPresent = (Test-Path -LiteralPath $vpath); mainPid = [int]$run.process.Id } | ConvertTo-Json),
     (New-Object System.Text.UTF8Encoding($false)))
 
   Invoke-Verify -CaseDir $d -CaseName 'WD-06' -Expect 'NOT_VERIFIED' -Note 'opened job, list unreadable: downgraded, no reclaim claimed' | Out-Null
