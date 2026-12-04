@@ -5,6 +5,9 @@
 **执行身份**：`DESKTOP-V42JQB9\wu'lei`（非提权）
 **性质**：**只读调查**。未读取、未打印、未复制、未导出任何密钥；未写入测试凭据；未修改认证配置；未发起模型请求。
 
+> **修订 2026-12-04 13:55**：扫描器读取边界缺陷已修复（rev1 → rev2），扫描证据已重跑。
+> 所有已计数族数值经复现**完全一致**；"是否使用 OS 密钥库"一项由"已验证不存在"**降级为 UNKNOWN / NOT VERIFIED**。详见 §11。
+
 ---
 
 ## 0. 安全声明（本次调查做了什么、没做什么）
@@ -73,7 +76,11 @@ hex = 76 65 72 73 69 6f 6e 3a 20 31 0a 72 65 63 6f 72 64
 | `CredRead*` / `CredWrite*` / `CredEnumerate*`（Credential Manager） | **0** |
 | `keychain` / `libsecret` / `secret-service`（跨平台 keychain） | 14 次（**仅在字符串层命中，未见对应读取 API 调用**） |
 
-> `keychain` 的 14 次命中不足以证明存在 keychain 集成；与 `safeStorage`/DPAPI/CredMan 的**零命中**对照，可判定本机 DSH 的凭据存储路径是**文件**，不是操作系统密钥库。
+> `keychain` 的 14 次命中不足以证明存在 keychain 集成。
+>
+> **⚠ 本节结论已按 §11.6 修正**：`safeStorage`/DPAPI/CredMan 的零命中**只能说明字面名字未出现**，
+> **不足以证明代码未使用这些 API**。该判定现记为 **UNKNOWN / NOT VERIFIED**。
+> 仍然确定的是：**磁盘上的 `.credentials.yaml` 是明文 YAML**（§2.1 直接观测）。
 
 ---
 
@@ -219,3 +226,154 @@ Worker 账户（独立 SID）
 | 凭据文件元数据 | 本文 §1（仅元数据与前 16 字节格式判定） |
 
 > 本报告不含任何密钥、token、密码或可用于认证的片段。扫描器输出仅包含变量名与 API 标识符。
+
+---
+
+## 11. 扫描器缺陷修复与证据重跑（2026-12-04 13:55）
+
+### 11.1 修复的缺陷（rev1 → rev2）
+
+rev1 的读取逻辑：
+
+```javascript
+const buf = Buffer.allocUnsafe(len + OVERLAP);
+fs.readSync(fd, buf, 0, len, offset);   // 只填了 len 字节
+const text = buf.toString('latin1');    // 却扫描 len + OVERLAP 字节
+```
+
+三处错误：
+
+| # | 错误 | 后果 |
+|---|---|---|
+| 1 | `allocUnsafe` 分配 `len + OVERLAP` | 后 4096 字节是**未初始化内存** |
+| 2 | 只 `readSync` 了 `len` 字节 | OVERLAP **从未真正读取** |
+| 3 | 对整个缓冲 `toString` | **扫描了未初始化内存** |
+
+### 11.2 rev2 的实现
+
+```javascript
+function readExact(fd, want, offset) {        // 循环读到 want 或 EOF
+  const buf = Buffer.alloc(want);             // 零填充，且只申请 want
+  ...
+  return got === want ? buf : buf.subarray(0, got);
+}
+
+const primaryLen = Math.min(chunkSize, size - offset);
+const want       = Math.min(primaryLen + overlap, size - offset);   // 不越界
+const buf        = readExact(fd, want, offset);
+scanChunkText(buf.toString('latin1'), primaryLen, counts);
+```
+
+- **只扫描实际读到的字节**：`buf.length` 即 `want`，且 `want ≤ size - offset`；
+- **OVERLAP 真实读取**：`want` 包含 overlap，用于补全跨界标识符；
+- **不重复计数**：匹配按**起始位置**归属，`if (m.index >= primaryLen) continue;`
+- **返回值可核验**：`bytesRead` 与 `bytesScanned` 必须相等；
+- **异常显式失败**：文件不存在、目标是目录、短读，均返回 `ok=false` + `error`，CLI 退出码 **3**，绝不输出"看似成功"的结果。
+
+### 11.3 边界测试（13/13 PASS）
+
+命令：
+
+```powershell
+node .\tools\r48-credscan-test.js "<evidence-dir>"
+# BoundaryTests=13/13 ALL PASS   exit=0
+```
+
+| 用例 | 场景 | 断言 | 结果 |
+|---|---|---|---|
+| `B1` | 标识符完全在一个分块内 | 命中 1 | ✅ |
+| `B2` | 标识符跨越分块边界 | 命中 **恰好 1**（不重复） | ✅ |
+| `B3` | 文件小于一个分块 | 命中 1，chunks=1 | ✅ |
+| `B4` | 文件长度恰好等于分块 | 命中 1，chunks=1 | ✅ |
+| `B5` | 末块短于 OVERLAP（chunk 64 / overlap 4096） | 命中 1 | ✅ |
+| `B6` | 空文件 | chunks=0、无命中 | ✅ |
+| `B7` | 目标不存在 | `ok=false` + `ENOENT` | ✅ |
+| `B7b` | 目标是目录 | `ok=false` + `target is a directory` | ✅ |
+| `B8` | 未初始化尾区不参与扫描 | `bytesRead == bytesScanned`（36/36） | ✅ |
+| `B8b` | 多分块同断言 | `1480 == 1480` | ✅ |
+| `B9` | 跨三块不重复计数 | 命中 1 | ✅ |
+| `B10` | overlap 之外不臆造 token | 各自 1 | ✅ |
+| `B11` | token 位于 overlap 且属下一 primary 区 | 命中 **1**（非 2） | ✅ |
+
+证据：`evidence/a0-r48/credscan-boundary/`
+
+### 11.4 回归注入证明测试可捕获缺陷
+
+两次人为注入，均被测试捕获（注入后还原，还原后 13/13 复通过）：
+
+| 注入 | 模拟的缺陷 | 结果 |
+|---|---|---|
+| **A** 移除 `m.index >= primaryLen` 跳过 | 重叠区重复计数 | `B11` **FAIL**（hit=2）、`BoundaryTests=12/13`、**exit 1** |
+| **B** 分配 `buf.length + overlap` 后整块扫描 | rev1 扫描未读取尾区 | `B8`/`B8b` **FAIL**（`bytesScanned=12324` vs `bytesRead=36`）、`10/12`、**exit 1** |
+
+证据：`evidence/a0-r48/credscan-regression/`（含两份原始 transcript）
+
+> 这说明测试验证的是**最终行为**，不是源码关键词。
+
+### 11.5 修复前后扫描结果对比
+
+目标：`F:\DeepSeek Harness\resources\app.asar`（209,083,008 字节，rev2 分块 25 个，耗时约 2 s）
+
+| 标识符族 | rev1（缺陷版） | rev2（修复版） | 差异 |
+|---|---|---|---|
+| `env:DSH_*` distinct | 118 | **118** | 无 |
+| `DSH_HOME` | 374 | **374** | 无 |
+| `env:*API_KEY` distinct | 49 | **49** | 无 |
+| `DEEPSEEK_API_KEY` | 140 | **140** | 无 |
+| `env:*_TOKEN` distinct | 104 | **104** | 无 |
+| `.credentials.yaml` | 35 | **35** | 无 |
+| `keychain` | 14 | **14** | 无 |
+| `apiKey` / `authorization` | 1458 / 1160 | **1458 / 1160** | 无 |
+| `safeStorage` / `DPAPI` / `CredentialManager` / `keytar` | 0 | **0** | 无 |
+
+**差异说明**：所有已计数族**数值完全一致**。
+
+原因可解释：缺陷只影响**每个分块尾部 4096 字节**，25 个分块合计约 100 KB，占 209 MB 的 **0.048%**；且 `allocUnsafe` 的未初始化内存通常为零字节或复用内存，难以稳定产生可匹配的 ASCII 标识符。
+
+> **但这不改变结论的性质**：rev1 的方法本身是**不成立**的（扫描了从未读取的内存，理论上可产生幻影命中或让结论不可复现）。
+> rev2 修正了方法，**旧的计数结论在数值上被复现**，因此 §1–§3 的事实判断维持不变。
+
+### 11.6 对零命中结论的重新评估（重要修正）
+
+原 §2.2 把 `safeStorage` / `DPAPI` / `CredentialManager` / `keytar` 的**零命中**表述为"可判定本机 DSH 的凭据存储路径是文件，不是操作系统密钥库"。这个措辞**过强**，本轮修正为：
+
+| 结论 | 修正后的表述 | 状态 |
+|---|---|---|
+| 用字符串扫描未见 `safeStorage`/`DPAPI`/`CredentialManager`/`keytar` 字样 | 事实 | **已验证** |
+| 因此"代码中完全不使用这些 API" | 推断 | **UNKNOWN / NOT VERIFIED** |
+| `.credentials.yaml` 为明文 YAML（前 16 字节实测 `version: 1\nrecord`） | 直接观测 | **已验证** |
+
+**为什么不推断为"不存在"**：
+
+1. 字符串扫描只能发现**字面出现**的名字；若通过原生模块（C++/N-API）调用 DPAPI，名字可能不在 JS 字符串中；
+2. `app.asar` 只是应用包，`app.asar.unpacked` 与原生 `.node` 二进制未被本扫描覆盖；
+3. 名字可能被压缩、拼接或动态构造。
+
+**因此**：
+
+> 关于"是否使用操作系统密钥库"的判定 = **UNKNOWN / NOT VERIFIED**（扫描范围不足以证明不存在）。
+> 但**磁盘上的凭据文件确实是明文**，这一条不依赖上述推断，结论不变：
+> **凭据文件本身没有加密保护**，同账户可读。
+
+### 11.7 对本报告结论的影响
+
+| 结论 | 是否变化 |
+|---|---|
+| C-CRED-1 凭据为明文 YAML 文件 | **不变**（直接观测） |
+| C-CRED-2 同账户可读、read-only 非安全边界 | **不变** |
+| C-CRED-3 支持环境变量且向子进程继承 | **不变**（实测） |
+| C-CRED-4 Worker 必须独立账户 + 独立可吊销 key | **不变** |
+| C-CRED-5 环境变量是传递方式而非隔离 | **不变** |
+| "不使用 OS 密钥库" | **由"已验证"降级为 UNKNOWN / NOT VERIFIED** |
+
+### 11.8 复用命令
+
+```powershell
+# 边界测试
+node .\runtime-001\impl\tools\r48-credscan-test.js "F:\DSH\test_demo\runtime-001\evidence\a0-r48\credscan-boundary"
+
+# 凭据标识符扫描
+node .\runtime-001\impl\tools\r48-credscan.js "F:\DeepSeek Harness\resources\app.asar"
+```
+
+退出码：测试全通过 **0**，失败 **1**；扫描失败 **3**，成功 **0**。

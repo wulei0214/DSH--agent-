@@ -1,0 +1,16 @@
+  [PASS] B1  identifier entirely inside one chunk  -> hit=1 chunks=1
+  [PASS] B2  identifier straddling a chunk boundary is counted exactly once  -> hit=1 chunks=3 expected chunkSize=16 startsAt=11
+  [PASS] B3  file smaller than one chunk  -> hit=1 chunks=1
+  [PASS] B4  file length exactly one chunk  -> size=64 hit=1 chunks=1
+  [PASS] B5  last chunk shorter than OVERLAP  -> size=84 hit=1 chunks=2
+  [PASS] B6  empty file scans cleanly with zero findings  -> chunks=0 findingGroups=0
+  [PASS] B7  missing target fails explicitly instead of reporting success  -> ok=false error="ENOENT: no such file or directory, open 'F:\Claude\temp\r48cred-a6pD8w\does-not-exist.bin'"
+  [PASS] B7b  unreadable-as-directory target fails explicitly  -> ok=false error="target is a directory, not a file"
+  [PASS] B8  results contain no uninitialised buffer bytes  -> size=20 chunks=3 tokens=[] phantom=[]
+  [PASS] B9  boundary identifier is not double counted across three chunks  -> hit=1 chunks=3
+  [PASS] B10  a token starting beyond the overlap is not invented  -> openai=1 gemini=1
+
+evidence_json=F:\DSH\test_demo\runtime-001\evidence\a0-r48\credscan-regression\r48-credscan-boundary-202612-04T055119762Z.json
+evidence_md=F:\DSH\test_demo\runtime-001\evidence\a0-r48\credscan-regression\r48-credscan-boundary-202612-04T055119762Z.md
+
+BoundaryTests=11/11 ALL PASS

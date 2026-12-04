@@ -1,0 +1,82 @@
+{
+  "check": "RUNTIME-48 scanner boundary tests",
+  "stampUtc": "2026-12-04T05:52:05.943Z",
+  "scanner": "F:\\DSH\\test_demo\\runtime-001\\impl\\tools\\r48-credscan.js",
+  "totalCases": 12,
+  "passedCases": 12,
+  "allPassed": true,
+  "results": [
+    {
+      "id": "B1",
+      "desc": "identifier entirely inside one chunk",
+      "ok": true,
+      "detail": "hit=1 chunks=1"
+    },
+    {
+      "id": "B2",
+      "desc": "identifier straddling a chunk boundary is counted exactly once",
+      "ok": true,
+      "detail": "hit=1 chunks=3 expected chunkSize=16 startsAt=11"
+    },
+    {
+      "id": "B3",
+      "desc": "file smaller than one chunk",
+      "ok": true,
+      "detail": "hit=1 chunks=1"
+    },
+    {
+      "id": "B4",
+      "desc": "file length exactly one chunk",
+      "ok": true,
+      "detail": "size=64 hit=1 chunks=1"
+    },
+    {
+      "id": "B5",
+      "desc": "last chunk shorter than OVERLAP",
+      "ok": true,
+      "detail": "size=84 hit=1 chunks=2"
+    },
+    {
+      "id": "B6",
+      "desc": "empty file scans cleanly with zero findings",
+      "ok": true,
+      "detail": "chunks=0 findingGroups=0"
+    },
+    {
+      "id": "B7",
+      "desc": "missing target fails explicitly instead of reporting success",
+      "ok": true,
+      "detail": "ok=false error=\"ENOENT: no such file or directory, open 'F:\\Claude\\temp\\r48cred-dJfq4t\\does-not-exist.bin'\""
+    },
+    {
+      "id": "B7b",
+      "desc": "unreadable-as-directory target fails explicitly",
+      "ok": true,
+      "detail": "ok=false error=\"target is a directory, not a file\""
+    },
+    {
+      "id": "B8",
+      "desc": "only bytes actually read are scanned (no uninitialised tail)",
+      "ok": true,
+      "detail": "size=20 chunks=3 bytesRead=36 bytesScanned=36 tokens=[]"
+    },
+    {
+      "id": "B8b",
+      "desc": "bytesScanned equals bytesRead on a multi-chunk file",
+      "ok": true,
+      "detail": "bytesRead=1480 bytesScanned=1480 chunks=16"
+    },
+    {
+      "id": "B9",
+      "desc": "boundary identifier is not double counted across three chunks",
+      "ok": true,
+      "detail": "hit=1 chunks=3"
+    },
+    {
+      "id": "B10",
+      "desc": "a token starting beyond the overlap is not invented",
+      "ok": true,
+      "detail": "openai=1 gemini=1"
+    }
+  ]
+}
