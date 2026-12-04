@@ -5,14 +5,13 @@
 ## 当前状态
 
 1. **V1.3.4 尚未冻结**（存在未关闭的 `TEXT_DEFECT`，未获 `SPEC_ACCEPTED`）。
-2. **运行时 OS 隔离尚未验收**：隔离依赖独立账户 + DACL，相关变更**一项也未落地**。
-3. **RUNTIME-47 已完成**（判定器闭环 + 21 例反例）；**RUNTIME-48 本轮执行**（严格类型判定 + 凭据调查 + 状态收敛）。
+2. **运行时 OS 隔离尚未验收**：隔离依赖独立账户 + DACL，相关变更一项也未落地。
+3. **RUNTIME-47 已完成**；**RUNTIME-48 已完成**（严格类型判定 + 凭据调查 + 状态收敛）。
 4. **A0 未结项**：跨账户测试尚无合格 PASS 证据；`T-JOB-03`（Main 崩溃回收）仍 **BLOCKED**。
-5. **A1 未获批准**：账户池、`DSH-ISOLATED`、`DSH-WORKERS`、首期 3 账户**均未创建**。
-6. **R48 验证器 PASS ≠ A0 PASS ≠ OS 隔离 PASS ≠ A1 获批**；A0 结论只能来自管理员实际运行的 `results.jsonl`。
+5. **A1 未获批准**：账户池、`DSH-ISOLATED`、`DSH-WORKERS`、首期 3 账户均未创建。
+6. **R48 验证器 PASS ≠ A0 PASS ≠ OS 隔离 PASS ≠ A1 获批**；A0 结论只能来自管理员运行的 `results.jsonl`。
 
-> 历史过程与**已撤回结论**见 [`docs/STATUS-HISTORY.md`](docs/STATUS-HISTORY.md)；
-> 当前有效结论以本 6 行与各 RUNTIME 报告为准，历史文件的结论不再具备效力。
+> 历史过程与已撤回结论见 [`docs/STATUS-HISTORY.md`](docs/STATUS-HISTORY.md)；历史文件结论不再有效。
 
 ## 目录结构
 
