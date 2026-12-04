@@ -905,6 +905,46 @@ Write-J $mp $m
 Get-ChildItem $d -Filter 'external-lineage-*.json' -ErrorAction SilentlyContinue | Remove-Item -Force
 Add-Result 'L4-43' 'normalClose flipped true with external lineage removed (recheck used to exempt this path) (review R4)' 'reject' (Invoke-BothJudges -Dir $d)
 
+# ================================================================ RUNTIME-52 second-review regressions
+# Cases added after the second independent review (X1b fail-open, X7 owner format).
+
+# ---------------------------------------------------------------- L3-H foreign owner, no trust anchor
+# Simulates the X1b condition without touching real ACLs: the evidence is judged from a
+# directory the operator has not named (-TrustedObserverSid omitted), while the subject
+# supplies a complete provenance block. A foreign/unverifiable owner must NOT be read as
+# "independent" - the gate must fail closed at claim level.
+$d = New-Case '52-l3-foreign-owner-no-anchor'
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.reclaim | Add-Member -NotePropertyName evidenceProvenance -NotePropertyValue ([pscustomobject]@{
+  channel = 'kernel-live'; writerSid = 'S-1-5-21-2222-2222-2222-1001'; readerSid = 'S-1-5-21-2222-2222-2222-1002'
+  subjectSid = 'S-1-5-21-2222-2222-2222-1003'; aclIsolated = $true
+  collectedAtUtc = '2026-12-04T14:46:17.6000000Z'; nonce = 'r52-x1b-foreign-0001'; sequence = 3
+}) -Force
+Write-J $wp $j
+$mp = Join-Path $d 'run.state.main-verdict.json'; $m = Read-J $mp
+$m.mainTriple.owner = 'NT AUTHORITY\obs-svc'
+$m | Add-Member -NotePropertyName heartbeatIndependence -NotePropertyValue ([pscustomobject]@{
+  observerPid = 41040; observerSid = 'S-1-5-21-2222-2222-2222-1001'; subjectSid = 'S-1-5-21-2222-2222-2222-1003'; sealed = $true
+  samples = @(
+    [pscustomobject]@{ utc = '2026-12-04T14:46:10.7000000Z'; monoMs = 100; count = 1 }
+    [pscustomobject]@{ utc = '2026-12-04T14:46:11.3000000Z'; monoMs = 700; count = 3 }
+    [pscustomobject]@{ utc = '2026-12-04T14:46:12.5000000Z'; monoMs = 1900; count = 6 }
+  )
+}) -Force
+$baseT2 = [datetime]::Parse([string](@($m.heartbeatTimeline))[0].t, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+foreach ($b in @($m.heartbeatTimeline)) {
+  $btD2 = [datetime]::Parse([string]$b.t, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
+  $b | Add-Member -NotePropertyName monoMs -NotePropertyValue ([int64][Math]::Round(($btD2 - $baseT2).TotalMilliseconds)) -Force
+}
+Write-J $mp $m
+Add-Result 'L3-H' 'complete forged provenance with a foreign/unverified owner and no operator trust anchor (second review X1b)' 'insufficient' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- L4-44 watchdog owner without DOMAIN\
+$d = New-Case '52-l4-owner-format'
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.watchdogTriple.owner = 'wulei'
+Write-J $wp $j
+Add-Result 'L4-44' 'watchdogTriple.owner has no DOMAIN\user form (second review X7: the two judges disagreed)' 'reject' (Invoke-BothJudges -Dir $d)
 # ================================================================ summary
 $skipped    = @($results | Where-Object { $_.skipped -eq $true })
 $executed   = @($results | Where-Object { $_.skipped -ne $true -and $_.isKnownLimitation -ne $true })

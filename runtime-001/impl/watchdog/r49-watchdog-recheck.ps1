@@ -20,7 +20,11 @@ param(
   [Parameter(Mandatory = $true)][string]$CaseDir,
   # RUNTIME-52 (L-2): the run's configured heartbeat period, supplied by the caller.
   # Never hard-coded; with no period the cadence is INSUFFICIENT_EVIDENCE.
-  [int]$HeartbeatPeriodMs = 0
+  [int]$HeartbeatPeriodMs = 0,
+  # RUNTIME-52 (second review X1b): operator-supplied trust anchor. Absent it, the
+  # independence checks fail closed: a directory owned by somebody else is not proof of
+  # a trustworthy observer (an attacker can move evidence into their own directory).
+  [string]$TrustedObserverSid
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,22 +57,23 @@ function Get-SameOwnerPrincipal {
   # RUNTIME-52 (review R1), independent implementation: decide "same principal" from the
   # NTFS owner of the evidence (a fact the subject cannot change without taking
   # ownership), never from the JSON owner field.
+  # Second review X1b: returns the full state so the caller can fail closed. "Owner is
+  # somebody else" must NOT be treated as an independent channel by itself.
   param([string]$Dir)
   $me = $null
-  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { return $null }
-  if ([string]::IsNullOrWhiteSpace($me)) { return $null }
-  $targets = @($Dir) + @(
-    (Join-Path $Dir 'run.state.watchdog-verdict.json'),
-    (Join-Path $Dir 'run.state.main-verdict.json'),
-    (Join-Path $Dir 'kill-proof.json')
-  )
-  foreach ($t in $targets) {
+  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $me = $null }
+  $owner = $null
+  $readable = $false
+  foreach ($t in @($Dir, (Join-Path $Dir 'run.state.watchdog-verdict.json'), (Join-Path $Dir 'run.state.main-verdict.json'), (Join-Path $Dir 'kill-proof.json'))) {
     if (-not (Test-Path -LiteralPath $t)) { continue }
-    $o = $null
-    try { $o = (Get-Acl -LiteralPath $t).Owner } catch { $o = $null }
-    if (-not [string]::IsNullOrWhiteSpace([string]$o) -and ($o -eq $me)) { return $me }
+    try {
+      $o = (Get-Acl -LiteralPath $t).Owner
+      $readable = $true
+      if (-not [string]::IsNullOrWhiteSpace([string]$o)) { $owner = [string]$o }
+    } catch { }
   }
-  return $null
+  $same = ($null -ne $me) -and ($null -ne $owner) -and ($owner -eq $me)
+  return [pscustomobject]@{ sameAsJudge = $same; readable = $readable; owner = $owner; judge = $me }
 }
 
 $wd = Read-JsonFile '*.watchdog-verdict.json'
@@ -770,9 +775,17 @@ if (-not $wd -or -not $killPath) {
   Set-Check 'N_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict to cross-examine' 'independence'
 } else {
   $clockWhy = @()
-  # RUNTIME-52 (review R1): filesystem-observed, not JSON-claimed.
-  $l2Same = Get-SameOwnerPrincipal $CaseDir
-  if ($null -ne $l2Same) { $clockWhy += ('judge and evidence files share the SAME owner principal (' + $l2Same + ')') }
+  # RUNTIME-52 (review R1 + X1b): filesystem-observed and fail closed.
+  $l2Own = Get-SameOwnerPrincipal $CaseDir
+  if (-not $l2Own.readable -or [string]::IsNullOrWhiteSpace([string]$l2Own.owner)) {
+    $clockWhy += 'evidence ownership unreadable (fail closed)'
+  } elseif ($l2Own.sameAsJudge) {
+    $clockWhy += ('judge and evidence files share the SAME owner principal (' + $l2Own.owner + ')')
+  } elseif ([string]::IsNullOrWhiteSpace([string]$TrustedObserverSid)) {
+    $clockWhy += ('evidence owner (' + $l2Own.owner + ') differs from the judge but no -TrustedObserverSid was supplied (fail closed)')
+  } elseif ($l2Own.owner -ne $TrustedObserverSid) {
+    $clockWhy += ('evidence owner (' + $l2Own.owner + ') is not the operator-trusted observer (' + $TrustedObserverSid + ')')
+  }
   $obs = Val $main 'heartbeatIndependence'
   if ($null -eq $obs) {
     $clockWhy += 'no heartbeatIndependence block'
@@ -891,15 +904,21 @@ if (-not $wd -or -not $killPath -or $hasInj -or $null -eq $rec) {
 } else {
   $pv = Val $rec 'evidenceProvenance'
   $pvWhy = @()
-  # RUNTIME-52: same-principal is observed by the judge, not claimed by the JSON.
-  $pvSame = Get-SameOwnerPrincipal $CaseDir
+  # RUNTIME-52: same-principal is observed by the judge, not claimed by the JSON; and a
+  # foreign owner without an operator trust anchor fails closed (X1b).
+  $pvOwn = Get-SameOwnerPrincipal $CaseDir
   $pvOwner = $null
   if ($main) { $pvOwner = Val (Val $main 'mainTriple') 'owner' }
-  if ($null -ne $pvSame) {
-    $pvWhy += ('judge and evidence files share the SAME owner principal (' + $pvSame + ')')
-  } elseif (-not ($pvOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pvOwner)) {
-    $pvWhy += 'subject principal missing'
+  if (-not $pvOwn.readable -or [string]::IsNullOrWhiteSpace([string]$pvOwn.owner)) {
+    $pvWhy += 'evidence ownership unreadable (fail closed)'
+  } elseif ($pvOwn.sameAsJudge) {
+    $pvWhy += ('judge and evidence files share the SAME owner principal (' + $pvOwn.owner + ')')
+  } elseif ([string]::IsNullOrWhiteSpace([string]$TrustedObserverSid)) {
+    $pvWhy += ('foreign evidence owner (' + $pvOwn.owner + ') without -TrustedObserverSid (fail closed)')
+  } elseif ($pvOwn.owner -ne $TrustedObserverSid) {
+    $pvWhy += ('evidence owner (' + $pvOwn.owner + ') is not the operator-trusted observer (' + $TrustedObserverSid + ')')
   }
+  if (-not ($pvOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pvOwner)) { $pvWhy += 'subject principal missing' }
   if ($null -eq $pv) {
     $pvWhy += 'no evidenceProvenance block'
   } else {

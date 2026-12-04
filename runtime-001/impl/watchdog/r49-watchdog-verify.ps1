@@ -34,7 +34,13 @@ param(
   # by the WD-02 driver (wd-main -HeartbeatMs). When neither this parameter nor an
   # evidence field heartbeatPeriodMs is available, the cadence check reports
   # INSUFFICIENT_EVIDENCE instead of silently accepting any interval.
-  [int]$HeartbeatPeriodMs = 0
+  [int]$HeartbeatPeriodMs = 0,
+  # RUNTIME-52 (second review, X1b): the trust anchor for "the evidence was written by a
+  # legitimate observer" must come from the OPERATOR, never from the evidence. Without
+  # this parameter the independence findings fail closed (INSUFFICIENT_EVIDENCE), because
+  # "not owned by me" is not proof of a separate, trustworthy observer - an attacker can
+  # move the evidence into any directory they control.
+  [string]$TrustedObserverSid
 )
 
 $ErrorActionPreference = 'Stop'
@@ -73,26 +79,33 @@ function Get-JsonOrNull {
   try { return (Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json) } catch { return $null }
 }
 
-function Test-SamePrincipalAsSubject {
-  # RUNTIME-52 (review finding R1): the subject identity must NOT be taken from a JSON
-  # field the subject can rewrite. This reads the NTFS OWNER of the evidence directory
-  # and of the core evidence files and compares it with the identity running THIS judge.
-  # Changing the JSON "owner" string does not change the filesystem owner.
-  # Returns the matching principal name, or $null when they differ / cannot be read.
+function Get-EvidenceOwnerState {
+  # RUNTIME-52 (second review X1b): returns an analysis object instead of a boolean so
+  # the caller can FAIL CLOSED. X1b showed that "owner != me -> independent" is wrong:
+  # an attacker can place the evidence in a directory they own under another identity,
+  # or make Get-Acl throw, and the gate then silently granted PASS.
+  #   sameAsJudge : the judge itself can rewrite the evidence
+  #   readable    : owner could be read at all
+  #   owner       : the observed NTFS owner
   param([string]$Dir)
   $me = $null
-  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { return $null }
-  if ([string]::IsNullOrWhiteSpace($me)) { return $null }
+  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $me = $null }
   $owners = @()
-  try { $owners += (Get-Acl -LiteralPath $Dir).Owner } catch { }
+  $readable = $false
+  try {
+    $owners += (Get-Acl -LiteralPath $Dir).Owner
+    $readable = $true
+  } catch { }
   foreach ($fn in @('run.state.watchdog-verdict.json', 'run.state.main-verdict.json', 'kill-proof.json', 'run.state.json')) {
     $p = Join-Path $Dir $fn
-    if (Test-Path -LiteralPath $p) { try { $owners += (Get-Acl -LiteralPath $p).Owner } catch { } }
+    if (Test-Path -LiteralPath $p) {
+      try { $owners += (Get-Acl -LiteralPath $p).Owner; $readable = $true } catch { }
+    }
   }
-  foreach ($o in $owners) {
-    if (-not [string]::IsNullOrWhiteSpace([string]$o) -and ($o -eq $me)) { return $me }
-  }
-  return $null
+  $owner = $null
+  foreach ($o in $owners) { if (-not [string]::IsNullOrWhiteSpace([string]$o)) { $owner = [string]$o; break } }
+  $same = ($null -ne $me) -and ($owner -eq $me)
+  return [pscustomobject]@{ sameAsJudge = $same; readable = $readable; owner = $owner; judge = $me }
 }
 
 $wdFile   = Get-ChildItem -LiteralPath $CaseDir -Filter '*.watchdog-verdict.json' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -117,7 +130,11 @@ if ($wd) {
   $tr = Get-Dv $wd 'watchdogTriple'
   $alive = Get-Dv $tr 'capturedWhileAlive'
   $own   = Get-Dv $tr 'owner'
-  $ok = ($null -ne $wp) -and ($alive -eq $true) -and ($own -is [string])
+  # RUNTIME-52 (second review X7): the second judge requires a DOMAIN\user shaped owner.
+  # This judge accepted any non-empty string, so removing the backslash made the two
+  # judges disagree on identical input. Align on the stricter, parseable form.
+  $ownOk = ($own -is [string]) -and (-not [string]::IsNullOrWhiteSpace([string]$own)) -and ([string]$own).Contains('\')
+  $ok = ($null -ne $wp) -and ($alive -eq $true) -and $ownOk
   Add-Finding 'watchdog_identity' $(if ($ok) { 'PASS' } else { 'INSUFFICIENT_EVIDENCE' }) `
     ('pid=' + $wp + ' owner=' + $own + ' capturedWhileAlive=' + $alive)
   if (-not $ok) { $problems += 'watchdog identity not captured while alive' }
@@ -903,12 +920,21 @@ if ($wd -and $rec -and $isKillPath -and -not $isInjection) {
   # judgment. A claimed provenance block cannot lift this - if they match, the subject
   # can rewrite every file the judge reads. (Review finding R1: the JSON owner string
   # is subject-writable, so it is no longer the basis of this decision.)
-  $samePrincipal = Test-SamePrincipalAsSubject $CaseDir
+  $samePrincipal = Get-EvidenceOwnerState $CaseDir
   $subjectOwner = $null
   if ($main) { $subjectOwner = Get-Dv (Get-Dv $main 'mainTriple') 'owner' }
-  if ($null -ne $samePrincipal) {
-    $provBad += ('judge and evidence files share the SAME owner principal (' + $samePrincipal + '): every evidence file is writable by the judged party')
-  } elseif (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
+  if (-not $samePrincipal.readable -or [string]::IsNullOrWhiteSpace([string]$samePrincipal.owner)) {
+    $provBad += 'evidence ownership could not be read: independence cannot be established (fail closed)'
+  } elseif ($samePrincipal.sameAsJudge) {
+    $provBad += ('judge and evidence files share the SAME owner principal (' + $samePrincipal.owner + '): every evidence file is writable by the judged party')
+  } elseif ([string]::IsNullOrWhiteSpace([string]$TrustedObserverSid)) {
+    # X1b: a different owner is NOT evidence of a legitimate observer. Only an operator
+    # supplied trust anchor can promote this to PASS.
+    $provBad += ('evidence owner (' + $samePrincipal.owner + ') differs from the judge, but no -TrustedObserverSid was supplied: a foreign-owned directory is not a trusted channel (fail closed)')
+  } elseif ($samePrincipal.owner -ne $TrustedObserverSid) {
+    $provBad += ('evidence owner (' + $samePrincipal.owner + ') is not the operator-trusted observer (' + $TrustedObserverSid + ')')
+  }
+  if (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
     $provBad += 'subject principal (mainTriple.owner) missing: independence cannot be established'
   }
   if ($null -eq $prov) {
@@ -1316,10 +1342,18 @@ if ($wd -and $isKillPath -and $null -eq $main) {
   Add-Finding 'l2_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict: no beat record to cross-examine' 'independence'
 } elseif ($wd -and $isKillPath) {
   $indepBad = @()
-  # RUNTIME-52 (review R1): the principal check is filesystem-observed, not JSON-claimed.
-  $l2Same = Test-SamePrincipalAsSubject $CaseDir
-  if ($null -ne $l2Same) {
-    $indepBad += ('judge and evidence files share the SAME owner principal (' + $l2Same + '): the subject can rewrite the beat record')
+  # RUNTIME-52 (review R1 + second review X1b): ownership is filesystem-observed and the
+  # gate FAILS CLOSED. Same owner => subject writable. Different owner without an
+  # operator-supplied trust anchor => not demonstrably independent.
+  $l2OwnerState = Get-EvidenceOwnerState $CaseDir
+  if (-not $l2OwnerState.readable -or [string]::IsNullOrWhiteSpace([string]$l2OwnerState.owner)) {
+    $indepBad += 'evidence ownership unreadable: independence cannot be established (fail closed)'
+  } elseif ($l2OwnerState.sameAsJudge) {
+    $indepBad += ('judge and evidence files share the SAME owner principal (' + $l2OwnerState.owner + '): the subject can rewrite the beat record')
+  } elseif ([string]::IsNullOrWhiteSpace([string]$TrustedObserverSid)) {
+    $indepBad += ('evidence owner (' + $l2OwnerState.owner + ') differs from the judge but no -TrustedObserverSid was supplied: fail closed')
+  } elseif ($l2OwnerState.owner -ne $TrustedObserverSid) {
+    $indepBad += ('evidence owner (' + $l2OwnerState.owner + ') is not the operator-trusted observer (' + $TrustedObserverSid + ')')
   }
   $hi = Get-Dv $main 'heartbeatIndependence'
   if ($null -eq $hi) {
