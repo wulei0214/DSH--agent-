@@ -145,3 +145,66 @@ Remove-LocalUser  -Name 'dsh-worker-1','dsh-worker-2','dsh-reviewer'
 | `A4` | **已裁定：禁止读取**（不得重开） |
 
 **A1 未获批前，不创建任何账户/组、不创建 DATA_ROOT、不改任何 ACL。**
+
+---
+
+## 7. A0 结项情况（2026-12-04 补充）
+
+### 7.1 A0 功能验证：**已两轮独立复现，10/10 PASS**
+
+| 证据目录 | 结果 |
+|---|---|
+| `evidence/a0-probe/20261204T043633Z/` | 10 项功能测试全 PASS，`A0-CLEANUP` FAIL |
+| `evidence/a0-probe/20261204T044120Z/` | 10 项功能测试全 PASS，`A0-CLEANUP` FAIL |
+
+两轮均实测到：
+
+| 结论 | 证据字段 |
+|---|---|
+| 跨账户启动可用 | `T-CROSS-01.owner = DESKTOP-V42JQB9\dsh-probe` |
+| `LOGON_WITH_PROFILE` 生效 | `T-CROSS-02.observedOwner` == `expectedOwner` |
+| 跨账户 stdio 两条路皆可 | `T-STDIO-01.markerSeen=true`（`ProcessStartInfo` 凭据重载 + 重定向）、`T-STDIO-02.markerSeen=true`（`CreatePipe`+`STARTF_USESTDHANDLES`） |
+| 跨账户 Job 可用 | `T-JOB-01.isInJob=true`、`waitAfterTerminate=0`；`T-JOB-02.probeCmdAfter=0`（三层树全回收） |
+| PID 三元组可采 | `T-REC-01.identity` = pid + startUtc + owner |
+
+**A0 = 机制可用（受控测试身份）**。
+**A0 ≠ OS 级隔离成立**：探针账户未入任何隔离组、无任何 ACL 授权，且新建标准账户仍继承 `F:\DSH` 的 `Authenticated Users:Modify`。
+**A0 通过 ≠ A1 已获批准**。
+
+### 7.2 A0 遗留的清理问题（已定性，不影响机制结论）
+
+`A0-CLEANUP` 未能删除 `C:\Users\<probe>` 目录，根因经提权实测确认为：
+
+> **`UsrClass.dat`（每用户 class hive `HKU\<SID>_Classes`）在账户删除后仍被 Windows 持有，直到下次启动。**
+
+证据：`Remove-Item` 原文 `文件"UsrClass.dat"正由另一进程使用`；`Win32_UserProfile.Delete()` 同样报 `另一个程序正在使用此文件`。
+已排除：权限（`Administrators:FullControl`、无 Deny）、junction（v5 以 `rd /s /q` 解决）、主 hive 未卸载（`HKU\<SID>` 已不存在）。
+
+**处置**：重启一次使系统释放 `UsrClass.dat`，再执行 `-CleanupOnly` 即可清空；本轮已按此路线推进。
+
+### 7.3 由此产生的 A1 硬约束（必须写入设计）
+
+> **「每个任务新建一个临时账户、用完即删」的模式在 Windows 上不可持续**——必然留下被 `UsrClass.dat` 锁定的 profile 目录，且每次运行还会因重名产生 `.000/.001` 副本。
+
+因此 A1 的账户模型必须调整为：
+
+| 约束 | 内容 |
+|---|---|
+| **C-A1-1 账户池常驻** | `dsh-worker-1`、`dsh-worker-2`、`dsh-reviewer` **一次性创建后长期存在**，不随任务建删 |
+| **C-A1-2 不按任务删账户** | 任务结束只清任务目录（worktree / 交付物），账户与 profile 保留 |
+| **C-A1-3 删除账户须在维护窗口** | 若确需回收账户，安排在重启前或维护窗口，并在重启后清 profile 残留 |
+| **C-A1-4 槽位数量固定** | 首期固定 3 账户，不动态扩容；扩容需另行审批（对齐 `RUNTIME-34`） |
+| **C-A1-5 保留 `a0-stale-*` 清理规程** | 若出现被占用 profile，改名移出命名空间，重启后删除 |
+
+> 这五条不改变 A1 的规模与权限矩阵，只改变了**生命周期语义**：从"一次性"改为"常驻 + 维护窗口回收"。
+> 因此 A1 的执行清单（§1.1）与回滚（§1.2）内容不变，但**审批时须连同本节一并确认**。
+
+### 7.4 A0 最终验收清单（待重启后的闭环运行回填）
+
+| 项 | 状态 |
+|---|---|
+| 10 项功能测试 | ✅ 已两轮复现 |
+| `A0-CLEANUP` | ⏳ 待重启后闭环 |
+| 账户删除 | ✅ 已确认（两轮均 `accountDeleted=true`） |
+| 零越界（未改既有 ACL / 未建组 / 未建 DATA_ROOT） | ✅ 已自证 |
+| 证据入库 | ✅ `evidence/a0-probe/` + `evidence/a0-verify/` |
