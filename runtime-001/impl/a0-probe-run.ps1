@@ -127,6 +127,15 @@ function Get-ProbeProfileDirs {
              Select-Object -ExpandProperty FullName)
 }
 
+function Get-StaleProfileDirs {
+  # A profile that cannot be deleted (UsrClass.dat still held by the OS) is
+  # renamed out of the dsh-probe* namespace so it stops colliding with the next
+  # run and is easy to find after a reboot.
+  return @(Get-ChildItem 'C:\Users' -Directory -Force -ErrorAction SilentlyContinue |
+             Where-Object { $_.Name -like 'a0-stale-*' } |
+             Select-Object -ExpandProperty FullName)
+}
+
 function Remove-ProbeProfilesViaCim {
   # Deletes the profile through Win32_UserProfile, which unloads the mounted
   # registry hive (HKU\<SID>) before removing the folder. Without this, a profile
@@ -212,6 +221,20 @@ function Remove-ProbeProfileDir {
     $why += 'not elevated: takeown/icacls/Remove-Item not attempted'
   }
 
+  # Last resort: rename out of the dsh-probe* namespace. UsrClass.dat stays
+  # locked by the OS until the next boot, so the folder cannot be removed now -
+  # but it must not keep colliding with the probe profile name on every run.
+  if ($Elevated) {
+    $staleName = 'a0-stale-' + (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ') + '-' + (Split-Path $Path -Leaf)
+    try {
+      Rename-Item -LiteralPath $Path -NewName $staleName -ErrorAction Stop
+      Add-CleanupError -Stage 'folder' -Path $Path -Message ((($why | Select-Object -First 3) -join ' ; ') + ' ; renamed to ' + $staleName + ' (delete after reboot)')
+      return 'renamed-stale'
+    } catch {
+      $why += ('rename stale: ' + $_.Exception.Message)
+    }
+  }
+
   Add-CleanupError -Stage 'folder' -Path $Path -Message (($why | Select-Object -First 4) -join ' ; ')
   return 'failed'
 }
@@ -223,7 +246,8 @@ function Invoke-ProbeCleanup {
   $err = $null
   $removed = @()
   $failed  = @()
-
+  $failed   = @()
+  $deferred = @()
   try {
     if (Get-LocalUser -Name $probeName -ErrorAction SilentlyContinue) {
       # ORDER MATTERS: remove the profile while the account still exists. Once
@@ -269,6 +293,7 @@ function Invoke-ProbeCleanup {
       $how = Remove-ProbeProfileDir -Path $d -Elevated:$Elevated
       $label = ($d + ' [' + $how + ']')
       if ($how -eq 'failed') { if ($failed -notcontains $d) { $failed += $d } }
+      elseif ($how -eq 'renamed-stale') { if ($deferred -notcontains $d) { $deferred += $d } }
       elseif ($removed -notcontains $label) { $removed += $label }
     }
     if (@(Get-ProbeProfileDirs).Count -eq 0) { break }
@@ -303,6 +328,8 @@ function Invoke-ProbeCleanup {
     profileDirsLeft  = @($left).Count
     removed          = $removed
     failed           = $failed
+    deferred         = $deferred
+    staleDirs        = @(Get-StaleProfileDirs)
     remainingDirs    = @($left)
     error            = $err
   }
@@ -355,6 +382,7 @@ if ($CleanupOnly) {
   foreach ($r in $st.removed) { Write-Output ('  removed: ' + $r) }
   foreach ($e in ($script:cleanupErrors | Select-Object -Unique)) { Write-Output ('  why    : ' + $e) }
   foreach ($x in $st.failed)  { Write-Output ('  failed : ' + $x) }
+  foreach ($d in $st.deferred) { Write-Output ('  deferred: ' + $d + ' (renamed a0-stale-*, delete after reboot)') }
 
   if ((-not $acctBefore) -and (@($dirsBefore).Count -eq 0)) {
     Write-Output 'A0_CLEANUP_ONLY_RESULT=NOTHING_TO_DO'
@@ -897,6 +925,15 @@ $lines += 'Evidence: `results.jsonl` + `summary.json` + this folder.'
 
 Write-Output ''
 Write-Output ('evidence=' + $runDir)
+
+$staleDirs = @(Get-StaleProfileDirs)
+if ($cleanupOk -and $staleDirs.Count -gt 0) {
+  Write-Output 'A0_PARTIAL=profile_cleanup_deferred_to_reboot'
+  foreach ($sd in $staleDirs) { Write-Output ('  stale: ' + $sd) }
+  Write-Output 'note=UsrClass.dat is still held by the OS, so the folder could not be deleted; it was renamed out of the dsh-probe* namespace. Delete it after the next reboot.'
+  Write-Output ('evidence=' + $runDir)
+  exit 7
+}
 
 if (-not $cleanupOk) {
   # A failed cleanup must never look like success.

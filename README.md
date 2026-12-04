@@ -47,6 +47,15 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### 清理失败真实原因确认 + v8 兜底（2026-12-04 12:50，基线 `9d8fa81`）
+
+- **真实原因不是权限**：提权运行已确认 ACL 侧无阻碍（`Administrators:FullControl`、无 Deny、owner 为本用户），失败是 **`UsrClass.dat` 被系统进程占用**（错误原文：`文件"UsrClass.dat"正由另一进程使用`）。`Win32_UserProfile.Delete()` 同样返回「另一个程序正在使用此文件」。
+- **机理**：`UsrClass.dat` 是每用户 class hive（`HKU\<SID>_Classes`）；账户删除后 Windows 仍持有它直到**下次启动**，因此本启动内无法删除该 profile。
+- **v8 兜底**：全部策略失败后把目录**改名**为 `a0-stale-<UTC戳>-<原名>`，移出 `dsh-probe*` 命名空间（后续运行不再产生 `.000/.001`，重启后可直接删）；新增 `DEFERRED_TO_REBOOT`（exit 7）与 `A0_PARTIAL`（exit 7），**不打印 `A0_DONE`**。
+- **两轮 A0 功能结论已复现**：`20261204T043633Z` 与 `20261204T044120Z` 均 10/10 PASS；清理闭环是唯一待办。
+- **对 A1 的设计约束（重要）**：Windows 上「每任务建临时账户、用完即删」必然留下被占用 profile → A1 应采用**常驻账户池**，只删任务目录，账户/profile 删除安排在维护窗口或重启前。
+- **脚本 v8**：43,433 B / **`0F6678A2…F2FA`**；契约验证三项 PASS。
+
 #### A0 正常模式首轮全通 + 清理缺口修复 v6（2026-12-04 12:40，基线 `fe0bb3e`）
 
 - **A0 首轮 10 项功能测试全部 PASS**（证据 `runtime-001/evidence/a0-probe/20261204T043633Z/`）：跨账户启动 `owner=…\dsh-probe`、`LOGON_WITH_PROFILE` 生效、stdio 两条路（`ProcessStartInfo` 凭据重载 / `CreatePipe`+`STARTF_USESTDHANDLES`）均捕获标记、Job 入组与三层树回收干净（2→0）、PID 三元组可采。
