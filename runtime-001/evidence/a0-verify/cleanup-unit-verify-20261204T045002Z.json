@@ -1,0 +1,56 @@
+﻿{
+    "check":  "cleanup-contract-and-controlflow",
+    "stampUtc":  "20261204T045002Z",
+    "harness":  "F:\\DSH\\test_demo\\runtime-001\\impl\\a0-probe-run.ps1",
+    "tests":  {
+                  "CLEANUP-UNIT-IDEMPOTENT":  {
+                                                  "id":  "CLEANUP-UNIT-IDEMPOTENT",
+                                                  "status":  "PASS",
+                                                  "tsUtc":  "2026-12-04T04:50:02.4766944Z",
+                                                  "detail":  {
+                                                                 "error":  null,
+                                                                 "fields":  [
+                                                                                "accountDeleted",
+                                                                                "profileDirExisted",
+                                                                                "profileRemoved",
+                                                                                "error"
+                                                                            ],
+                                                                 "target":  "dsh-probe-unit-nonexistent",
+                                                                 "thrown":  false,
+                                                                 "note":  "Absent target must be a harmless no-op returning a structured state."
+                                                             }
+                                              },
+                  "CLEANUP-SCOPE-ONLY-PROBE":  {
+                                                   "id":  "CLEANUP-SCOPE-ONLY-PROBE",
+                                                   "status":  "PASS",
+                                                   "tsUtc":  "2026-12-04T04:50:02.4931980Z",
+                                                   "detail":  {
+                                                                  "foreignAccountNames":  [
+
+                                                                                          ],
+                                                                  "dshProbeReferences":  24,
+                                                                  "note":  "The harness must only ever name the single probe account."
+                                                              }
+                                               },
+                  "CONTROLFLOW-GUARANTEED-CLEANUP":  {
+                                                         "id":  "CONTROLFLOW-GUARANTEED-CLEANUP",
+                                                         "status":  "PASS",
+                                                         "tsUtc":  "2026-12-04T04:50:02.4931980Z",
+                                                         "detail":  {
+                                                                        "checks":  {
+                                                                                       "accountCreatedFlagAfterCreate":  true,
+                                                                                       "finallyCallsCleanup":  true,
+                                                                                       "finallyGuardedByFlag":  true,
+                                                                                       "doneGatedByCleanupOk":  true,
+                                                                                       "cleanupOkComputedFromBoth":  false,
+                                                                                       "preexistingAccountCleanup":  true,
+                                                                                       "exitsNonZeroOnFailure":  true,
+                                                                                       "recoveryStepsPrinted":  true,
+                                                                                       "noOtherUserProfileRemoval":  true
+                                                                                   },
+                                                                        "note":  "Static assertions that cleanup is structurally guaranteed and cannot be reported as A0_DONE when incomplete."
+                                                                    }
+                                                     }
+              },
+    "verdict":  "PASS"
+}
