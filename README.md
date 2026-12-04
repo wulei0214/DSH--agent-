@@ -47,6 +47,16 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### 残留 profile 清理与 junction 根因修复 v5（2026-12-04 12:35，基线 `88fdf8d`）
+
+- **入口**：`runtime-001/07_identity/RUNTIME-41_残留profile清理与junction根因修复.md`。
+- **根因**：Windows 新 profile 内含 **10 个 junction**（`Application Data`、`Cookies`、`Local Settings`、`My Documents`、`NetHood`、`PrintHood`、`Recent`、`SendTo`、`Templates`、`「开始」菜单`），**PowerShell 5.1 的 `Remove-Item -Recurse` 删不掉**（属主+完全控制也报拒绝访问）——这才是此前每轮 `profileRemoved=false` 的真正原因，**与是否提权无关**。改用 `cmd /c rd /s /q`。
+- **第二个缺陷**：Windows 在基础 profile 名被占用时会生成 `dsh-probe.<MACHINE>`、`.000`、`.001`；v4 只清理 `C:\Users\dsh-probe` 一个名字，重复运行必留垃圾。v5 用 `dsh-probe*` 通配全部清理。
+- **已清理**：`C:\Users\dsh-probe`（先核实为 120 项空骨架、无用户数据，再删除）。
+- **仍需管理员**：`dsh-probe.DESKTOP-V42JQB9`、`.000`、`.001` 三个目录属主为已删 SID，非提权无法读取或删除。
+- **脚本 v5**：34,475 B / **`EE4343BE…7C5D`**；三套验证全 PASS。
+- **口径修正**：`reason=` 严格区分「账户不存在但 profile 残留」，不再笼统称需要管理员删账户。
+
 #### A0 执行包定向修复 v4（2026-12-04 02:05，基线 `448684a`）
 
 - **唯一入口**：`runtime-001/07_identity/RUNTIME-40_A0执行包定向修复报告.md`。

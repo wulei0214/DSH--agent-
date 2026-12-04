@@ -105,13 +105,62 @@ $probeDir  = Join-Path 'C:\Users' $probeName
 
 # ---------------------------------------------------------------- cleanup core
 # Defined before anything can touch the disk so both modes share one routine.
+
+# Windows gives a profile folder a suffixed name (dsh-probe.MACHINE, .000, .001)
+# whenever the plain name is already taken. A cleanup that only looks at
+# C:\Users\dsh-probe therefore leaves residue behind after repeated runs.
+function Get-ProbeProfileDirs {
+  return @(Get-ChildItem 'C:\Users' -Directory -Force -ErrorAction SilentlyContinue |
+             Where-Object { $_.Name -eq $probeName -or $_.Name -like ($probeName + '.*') } |
+             Select-Object -ExpandProperty FullName)
+}
+
+function Invoke-RdQuiet {
+  # rd /s /q is the only reliable way to delete a profile (junctions), but it
+  # writes to stderr on failure. With $ErrorActionPreference='Stop' that turns
+  # into a NativeCommandError, so the preference is relaxed just for this call.
+  param([string]$Path)
+  $old = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = 'Continue'
+    & cmd.exe /c ('rd /s /q "' + $Path + '"') 2>&1 | Out-Null
+  } finally {
+    $ErrorActionPreference = $old
+  }
+}
+
+function Remove-ProbeProfileDir {
+  param([string]$Path, [switch]$Elevated)
+
+  if (-not (Test-Path -LiteralPath $Path)) { return 'absent' }
+
+  # A new profile contains ten junction points (Application Data, Cookies,
+  # Local Settings, My Documents, NetHood, PrintHood, Recent, SendTo, Templates,
+  # Start Menu). PowerShell 5.1's Remove-Item -Recurse fails on them with
+  # "access denied" even when the caller is the owner, which is why earlier runs
+  # always reported profileRemoved=false. rd /s /q removes the reparse points
+  # themselves instead of following them.
+  Invoke-RdQuiet -Path $Path
+  if (-not (Test-Path -LiteralPath $Path)) { return 'rd' }
+
+  if ($Elevated) {
+    & takeown.exe /F $Path /R /D Y 2>&1 | Out-Null
+    & icacls.exe $Path /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-Null
+    Invoke-RdQuiet -Path $Path
+    if (-not (Test-Path -LiteralPath $Path)) { return 'takeown+rd' }
+    Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path -LiteralPath $Path)) { return 'takeown+RemoveItem' }
+  }
+  return 'failed'
+}
+
 function Invoke-ProbeCleanup {
-  param([switch]$ReportResult)
+  param([switch]$ReportResult, [switch]$Elevated)
 
   $gone = $false
-  $profExisted = Test-Path -LiteralPath $probeDir
-  $profRemoved = $false
   $err = $null
+  $removed = @()
+  $failed  = @()
 
   try {
     if (Get-LocalUser -Name $probeName -ErrorAction SilentlyContinue) {
@@ -123,34 +172,33 @@ function Invoke-ProbeCleanup {
     $err = $_.Exception.Message
   }
 
-  # The profile folder is owned by the (now deleted) account SID, so a plain
-  # Remove-Item fails. Two LOCAL ACL operations are required on this folder only.
-  if ($profExisted) {
-    try {
-      & takeown.exe /F $probeDir /R /D Y 2>&1 | Out-Null
-      & icacls.exe $probeDir /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-Null
-      Remove-Item -LiteralPath $probeDir -Recurse -Force -ErrorAction Stop
-      $profRemoved = $true
-    } catch {
-      if (-not $err) { $err = $_.Exception.Message }
-      $profRemoved = $false
-    }
+  $dirs = Get-ProbeProfileDirs
+  foreach ($d in $dirs) {
+    $how = Remove-ProbeProfileDir -Path $d -Elevated:$Elevated
+    if ($how -eq 'failed') { $failed += $d } else { $removed += ($d + ' [' + $how + ']') }
   }
 
+  $left = Get-ProbeProfileDirs
+
   $state = [pscustomobject]@{
-    accountDeleted = $gone
-    profileDirExisted = $profExisted
-    profileRemoved = $profRemoved
-    error = $err
+    accountDeleted   = $gone
+    profileDirsFound = @($dirs).Count
+    profileDirsLeft  = @($left).Count
+    removed          = $removed
+    failed           = $failed
+    remainingDirs    = @($left)
+    error            = $err
   }
 
   if ($ReportResult -and $script:runDir) {
-    Add-Result 'A0-CLEANUP' $(if ($gone -and (-not $profExisted -or $profRemoved)) { 'PASS' } else { 'FAIL' }) @{
-      accountDeleted = $gone
-      profileDirExisted = $profExisted
-      profileRemoved = $profRemoved
-      error = $err
-      note = 'account disabled then deleted; profile removed via local takeown+icacls on C:\Users\dsh-probe only'
+    Add-Result 'A0-CLEANUP' $(if ($gone -and @($left).Count -eq 0) { 'PASS' } else { 'FAIL' }) @{
+      accountDeleted    = $gone
+      profileDirsFound  = $state.profileDirsFound
+      profileDirsLeft   = $state.profileDirsLeft
+      removedBy         = $removed
+      failedDirs        = $failed
+      error             = $err
+      note = 'account disabled then deleted; profile dirs (plain + suffixed) removed with rd /s /q because junctions break Remove-Item -Recurse'
     }
   }
 
@@ -161,9 +209,11 @@ function Write-CleanupRecoverySteps {
   Write-Output '--- manual recovery (run in an elevated PowerShell 5.1) ---'
   Write-Output 'Disable-LocalUser -Name ''dsh-probe'' -ErrorAction SilentlyContinue'
   Write-Output 'Remove-LocalUser  -Name ''dsh-probe'' -ErrorAction SilentlyContinue'
-  Write-Output 'takeown /F C:\Users\dsh-probe /R /D Y'
-  Write-Output 'icacls  C:\Users\dsh-probe /grant *S-1-5-32-544:F /T'
-  Write-Output 'Remove-Item C:\Users\dsh-probe -Recurse -Force -ErrorAction SilentlyContinue'
+  Write-Output 'Get-ChildItem C:\Users -Directory -Force | Where-Object { $_.Name -like ''dsh-probe*'' } | ForEach-Object {'
+  Write-Output '  takeown /F $_.FullName /R /D Y'
+  Write-Output '  icacls  $_.FullName /grant *S-1-5-32-544:F /T /C'
+  Write-Output '  cmd /c "rd /s /q ""$($_.FullName)"""'
+  Write-Output '}'
   Write-Output 'Get-LocalUser -Name ''dsh-probe'' -ErrorAction SilentlyContinue   # expect: no output'
   Write-Output 'Test-Path C:\Users\dsh-probe                                    # expect: False'
 }
@@ -173,21 +223,27 @@ function Write-CleanupRecoverySteps {
 # never create a timestamp folder, the EvidenceRoot, or any file.
 if ($CleanupOnly) {
   $acctBefore = [bool](Get-LocalUser -Name $probeName -ErrorAction SilentlyContinue)
-  $profBefore = Test-Path -LiteralPath $probeDir
-  Write-Output ('A0_CLEANUP_ONLY=1 account_before=' + $acctBefore + ' profile_before=' + $profBefore + ' elevated=' + $isAdmin)
+  $dirsBefore = Get-ProbeProfileDirs
+  Write-Output ('A0_CLEANUP_ONLY=1 account_before=' + $acctBefore + ' profiles_before=' + @($dirsBefore).Count + ' elevated=' + $isAdmin)
 
-  $st = Invoke-ProbeCleanup
+  $st = Invoke-ProbeCleanup -Elevated:$isAdmin
   $acctAfter = [bool](Get-LocalUser -Name $probeName -ErrorAction SilentlyContinue)
-  $profAfter = Test-Path -LiteralPath $probeDir
+  $dirsAfter = Get-ProbeProfileDirs
 
-  Write-Output ('A0_CLEANUP_ONLY_DONE=1 account_after=' + $acctAfter + ' profile_after=' + $profAfter + ' profile_removed=' + $st.profileRemoved)
+  Write-Output ('A0_CLEANUP_ONLY_DONE=1 account_after=' + $acctAfter + ' profiles_after=' + @($dirsAfter).Count + ' removed=' + @($st.removed).Count + ' failed=' + @($st.failed).Count)
   if ($st.error) { Write-Output ('cleanup_error=' + $st.error) }
+  foreach ($r in $st.removed) { Write-Output ('  removed: ' + $r) }
+  foreach ($x in $st.failed)  { Write-Output ('  failed : ' + $x) }
 
-  if ((-not $acctBefore) -and (-not $profBefore)) {
+  if ((-not $acctBefore) -and (@($dirsBefore).Count -eq 0)) {
     Write-Output 'A0_CLEANUP_ONLY_RESULT=NOTHING_TO_DO'
-  } elseif ($acctAfter -or $profAfter) {
+  } elseif ($acctAfter -or (@($dirsAfter).Count -gt 0)) {
     Write-Output 'A0_CLEANUP_ONLY_RESULT=INCOMPLETE'
-    if (-not $isAdmin) { Write-Output 'reason=administrator rights are required to remove a local account' }
+    if (-not $isAdmin) {
+      Write-Output 'reason=leftover probe profile folders are owned by deleted account SIDs; taking ownership and deleting them needs administrator rights'
+    } else {
+      Write-Output 'reason=some profile folders could not be removed even when elevated (see failed list above)'
+    }
     Write-CleanupRecoverySteps
     exit 5
   } else {
@@ -670,7 +726,7 @@ try {
 } finally {
   # TASK-03: guaranteed cleanup once the account exists.
   if ($accountCreated -and -not $KeepAccount) {
-    $stFinal = Invoke-ProbeCleanup -ReportResult
+    $stFinal = Invoke-ProbeCleanup -ReportResult -Elevated:$isAdmin
     $script:cleanupState = $stFinal
   } elseif ($KeepAccount) {
     try { Add-Result 'A0-CLEANUP' 'SKIPPED' @{ note = '-KeepAccount supplied (debug only)' } } catch {}
@@ -678,18 +734,18 @@ try {
 }
 
 # ---------------------------------------------------------------- cleanup verdict
-$acctLeft = [bool](Get-LocalUser -Name $probeName -ErrorAction SilentlyContinue)
-$profLeft = Test-Path -LiteralPath $probeDir
-$cleanupOk = (-not $acctLeft) -and (-not $profLeft)
+$acctLeft   = [bool](Get-LocalUser -Name $probeName -ErrorAction SilentlyContinue)
+$profDirsLeft = Get-ProbeProfileDirs
+$cleanupOk  = (-not $acctLeft) -and (@($profDirsLeft).Count -eq 0)
 
 # ---------------------------------------------------------------- summary
 $summary = [ordered]@{
   runDir     = $runDir
   stampUtc   = $stamp
   probeSid   = $sid
-  cleanupOk  = $cleanupOk
+  cleanupOk   = $cleanupOk
   accountLeft = $acctLeft
-  profileLeft = $profLeft
+  profileDirsLeft = @($profDirsLeft)
   tests      = $results
 }
 $summary | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $runDir 'summary.json') -Encoding UTF8
@@ -706,7 +762,8 @@ Write-Output ('evidence=' + $runDir)
 if (-not $cleanupOk) {
   # A failed cleanup must never look like success.
   Write-Output 'A0_FAIL=cleanup_incomplete'
-  Write-Output ('account_left=' + $acctLeft + ' profile_left=' + $profLeft)
+  Write-Output ('account_left=' + $acctLeft + ' profile_dirs_left=' + @($profDirsLeft).Count)
+  foreach ($pd in $profDirsLeft) { Write-Output ('  leftover_profile: ' + $pd) }
   if ($script:cleanupState -and $script:cleanupState.error) {
     Write-Output ('cleanup_error=' + $script:cleanupState.error)
   }

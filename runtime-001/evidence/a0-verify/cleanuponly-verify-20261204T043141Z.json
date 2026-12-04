@@ -1,0 +1,31 @@
+﻿{
+    "check":  "CleanupOnly-filesystem-neutrality",
+    "stampUtc":  "20261204T043141Z",
+    "watchedFileRoots":  [
+                             "F:\\DSH\\test_demo\\runtime-001\\evidence\\a0-probe",
+                             "F:\\DSH\\test_demo\\runtime-001\\impl"
+                         ],
+    "watchedDirRoots":  [
+                            "C:\\Users"
+                        ],
+    "entriesBefore":  67,
+    "entriesAfter":  67,
+    "added":  [
+
+              ],
+    "removed":  [
+
+                ],
+    "changed":  [
+
+                ],
+    "newTopLevelDirs":  [
+
+                        ],
+    "goneTopLevelDirs":  [
+
+                         ],
+    "harnessExitCode":  5,
+    "harnessOutput":  "A0_CLEANUP_ONLY=1 account_before=False profiles_before=3 elevated=False\r\nA0_CLEANUP_ONLY_DONE=1 account_after=False profiles_after=3 removed=0 failed=3\r\n  failed : C:\\Users\\dsh-probe.DESKTOP-V42JQB9\r\n  failed : C:\\Users\\dsh-probe.DESKTOP-V42JQB9.000\r\n  failed : C:\\Users\\dsh-probe.DESKTOP-V42JQB9.001\r\nA0_CLEANUP_ONLY_RESULT=INCOMPLETE\r\nreason=leftover probe profile folders are owned by deleted account SIDs; taking ownership and deleting them needs administrator rights\r\n--- manual recovery (run in an elevated PowerShell 5.1) ---\r\nDisable-LocalUser -Name \u0027dsh-probe\u0027 -ErrorAction SilentlyContinue\r\nRemove-LocalUser  -Name \u0027dsh-probe\u0027 -ErrorAction SilentlyContinue\r\nGet-ChildItem C:\\Users -Directory -Force | Where-Object { $_.Name -like \u0027dsh-probe*\u0027 } | ForEach-Object {\r\n  takeown /F $_.FullName /R /D Y\r\n  icacls  $_.FullName /grant *S-1-5-32-544:F /T /C\r\n  cmd /c \"rd /s /q \"\"$($_.FullName)\"\"\"\r\n}\r\nGet-LocalUser -Name \u0027dsh-probe\u0027 -ErrorAction SilentlyContinue   # expect: no output\r\nTest-Path C:\\Users\\dsh-probe                                    # expect: False",
+    "verdict":  "PASS"
+}
