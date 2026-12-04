@@ -109,7 +109,7 @@
 
 #### A0 执行（2026-12-04 01:40，基线 `1d203df`）
 
-- **A0 = BLOCKED**：本会话是非提权进程（`isAdmin=False`、Medium IL、Administrators deny-only），`New-LocalUser` 与 `net user /add` 均被拒（Win32 5），`dsh-probe` **未能创建**。
+- **A0 = 已执行，功能 10/10 PASS（两轮复现）**：`evidence/a0-probe/20261203T174143Z`（首轮，`win32=3` 脚本缺陷）、`20261204T043633Z` 与 `20261204T044120Z`（两轮全通）。跨账户启动、`LOGON_WITH_PROFILE`、跨账户 stdio（`ProcessStartInfo` 与 `CreatePipe` 两条路径）、跨账户 Job、PID 三元组全部实测通过。**唯一未闭环**：`A0-CLEANUP` 因 `UsrClass.dat` 在账户删除后仍被 Windows 持有至下次启动，profile 目录本启动内不可删。**A0 通过 ≠ OS 级隔离成立 ≠ A1 获批准**。执行卡见 `runtime-001/07_identity/RUNTIME-44_重启后执行卡.md`。
 - **机制预演 5/5 PASS**（同账户，非跨账户）：`R1` `CreateProcessWithLogonW` 调用链可达（不存在账户 → `win32=1326` ERROR_LOGON_FAILURE，证明机制通、只缺账户）；`R2` .NET 带凭据重载在凭据阶段即抛 `Win32Exception`；`R3` **挂起→入 Job→恢复→`TerminateJobObject`** 整树回收 `aliveAfter=0`；`R4` 反证「先恢复后入 Job」有 4 个子进程逃出 Job 存活；`R5` PID 三元组可在存活时采集。
 - **一键 A0 脚本已就绪**：`runtime-001/impl/a0-probe-run.ps1` —— 在**管理员 PowerShell 5.1** 中运行即自动建账户→跑 T-CROSS/T-STDIO/T-JOB/T-REC/T-INHERIT→**自动禁用并删除账户**→留证；未提权时输出 `A0_ABORT=NOT_ELEVATED` 并 `exit 3`（已实测，不产生任何副作用）。
 - **A1 审批材料已提交**：`runtime-001/07_identity/RUNTIME-38_A1审批材料.md` —— 对齐 `RUNTIME-34` 定稿：`DSH-ISOLATED` + `DSH-WORKERS` 两组 + **3 账户**（`dsh-worker-1`、`dsh-worker-2`、`dsh-reviewer`），一次性管理员操作约 10 秒。
