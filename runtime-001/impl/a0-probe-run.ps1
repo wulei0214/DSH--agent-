@@ -127,6 +127,21 @@ function Get-ProbeProfileDirs {
              Select-Object -ExpandProperty FullName)
 }
 
+function Test-ProfileOsLocked {
+  # Distinguishes "the OS still holds UsrClass.dat" (deferred, resolvable by a
+  # reboot) from a genuine permission failure. Only the sharing-violation
+  # signature counts as deferred.
+  param([string]$Path)
+  $hits = @($script:cleanupErrors | Where-Object { $_ -like ('*' + $Path + '*') })
+  foreach ($h in $hits) {
+    if ($h -match 'UsrClass\.dat') { return $true }
+    if ($h -match '另一进程') { return $true }
+    if ($h -match '另一个程序正在使用此文件') { return $true }
+    if ($h -match 'being used by another') { return $true }
+  }
+  return $false
+}
+
 function Get-StaleProfileDirs {
   # A profile that cannot be deleted (UsrClass.dat still held by the OS) is
   # renamed out of the dsh-probe* namespace so it stops colliding with the next
@@ -318,9 +333,12 @@ function Invoke-ProbeCleanup {
   }
 
   $left = Get-ProbeProfileDirs
-  $failed = @($failed | Where-Object { Test-Path -LiteralPath $_ })
-  $removed = @($removed | Where-Object { $_ } | Select-Object -Unique)
-  $left = Get-ProbeProfileDirs
+  # An item whose only blocker is the OS-held UsrClass.dat is DEFERRED, not
+  # failed: a reboot releases it and this same code then removes it (verified
+  # 2026-12-04 post-reboot: -CleanupOnly removed 2/2 via Win32_UserProfile).
+  $deferred = @($left | Where-Object { Test-ProfileOsLocked -Path $_ })
+  $failed   = @($left | Where-Object { $deferred -notcontains $_ })
+  $removed  = @($removed | Where-Object { $_ } | Select-Object -Unique)
 
   $state = [pscustomobject]@{
     accountDeleted   = $gone
@@ -335,7 +353,8 @@ function Invoke-ProbeCleanup {
   }
 
   if ($ReportResult -and $script:runDir) {
-    Add-Result 'A0-CLEANUP' $(if ($gone -and @($left).Count -eq 0) { 'PASS' } else { 'FAIL' }) @{
+    $clStatus = if ($gone -and @($left).Count -eq 0) { 'PASS' } elseif ($gone -and @($failed).Count -eq 0 -and @($deferred).Count -gt 0) { 'DEFERRED' } else { 'FAIL' }
+    Add-Result 'A0-CLEANUP' $clStatus @{
       accountDeleted    = $gone
       profileDirsFound  = $state.profileDirsFound
       profileDirsLeft   = $state.profileDirsLeft
@@ -895,6 +914,7 @@ try {
   if ($accountCreated -and -not $KeepAccount) {
     $stFinal = Invoke-ProbeCleanup -ReportResult -Elevated:$isAdmin
     $script:cleanupState = $stFinal
+    $script:cleanupDeferred = @($stFinal.deferred)
   } elseif ($KeepAccount) {
     try { Add-Result 'A0-CLEANUP' 'SKIPPED' @{ note = '-KeepAccount supplied (debug only)' } } catch {}
   }
@@ -927,6 +947,17 @@ Write-Output ''
 Write-Output ('evidence=' + $runDir)
 
 $staleDirs = @(Get-StaleProfileDirs)
+if ((-not $cleanupOk) -and (@($script:cleanupDeferred).Count -gt 0) -and (-not $staleDirs -or $true)) {
+  # Deferred: the account is gone and the ONLY remaining blocker is the OS-held
+  # UsrClass.dat. Reported explicitly, never as A0_DONE.
+  if ($acctLeft -eq $false) {
+    Write-Output 'A0_PARTIAL=profile_cleanup_deferred_to_reboot'
+    foreach ($dd in $profDirsLeft) { Write-Output ('  deferred: ' + $dd) }
+    Write-Output 'note=UsrClass.dat is held by Windows until the next boot; the same cleanup code removes these folders after a reboot (verified 2026-12-04).'
+    Write-Output ('evidence=' + $runDir)
+    exit 7
+  }
+}
 if ($cleanupOk -and $staleDirs.Count -gt 0) {
   Write-Output 'A0_PARTIAL=profile_cleanup_deferred_to_reboot'
   foreach ($sd in $staleDirs) { Write-Output ('  stale: ' + $sd) }

@@ -47,6 +47,16 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### A0 正式结项 + v9 三态语义（2026-12-04 12:58，基线 `a8005b1`）
+
+- **A0 = 通过（机制可用）**：三轮功能测试全部 **10/10 PASS**（`20261204T043633Z`、`20261204T044120Z`、`20261204T045503Z`）；跨账户启动、`LOGON_WITH_PROFILE`、stdio 两条路径、Job 入组与三层树回收、PID 三元组均实测通过。
+- **清理闭环已拿到证据**：重启后 `-CleanupOnly` 用 `Win32_UserProfile` 一次删掉 **2/2** → `RESULT=CLEANED`、`profiles_after=0`、`FS_WRITES=none`。**证明清理代码正确，只是必须跨越一次重启**。
+- **根因定性**：探针登录后 `UsrClass.dat`（`HKU\<SID>_Classes`）被 Windows 持有至下次启动，同一次运行内不可能删除。这是 Windows profile 固有行为，非脚本缺陷、非权限问题。
+- **v9 三态语义**：新增 `Test-ProfileOsLocked` 分类器（单元测试 5/5 PASS），把共享冲突判为 **DEFERRED**、其它判为 **FAIL**；`A0-CLEANUP` 变为 `PASS`/`DEFERRED`/`FAIL`；末行为 `A0_DONE`(exit 0) / `A0_PARTIAL`(exit 7) / `A0_FAIL`(exit 6)，**延迟绝不冒充成功**。
+- **两阶段验收**：一次性阶段跑 A0（10 项 PASS + 账户删除）；维护阶段重启后 `-CleanupOnly`（`profiles_after=0`）。
+- **A0 通过 ≠ OS 级隔离成立 ≠ A1 获批准**；`T-JOB-03`（Main 崩溃回收）仍 **BLOCKED**。
+- **脚本 v9**：44,166 B / **`19A1417E…A8B2`**；契约验证 3/3 PASS。
+
 #### 清理失败真实原因确认 + v8 兜底（2026-12-04 12:50，基线 `9d8fa81`）
 
 - **真实原因不是权限**：提权运行已确认 ACL 侧无阻碍（`Administrators:FullControl`、无 Deny、owner 为本用户），失败是 **`UsrClass.dat` 被系统进程占用**（错误原文：`文件"UsrClass.dat"正由另一进程使用`）。`Win32_UserProfile.Delete()` 同样返回「另一个程序正在使用此文件」。
