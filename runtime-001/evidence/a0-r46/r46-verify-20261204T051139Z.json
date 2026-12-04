@@ -1,0 +1,343 @@
+﻿{
+    "check":  "RUNTIME-46 evidence consistency",
+    "stampUtc":  "20261204T051139Z",
+    "harness":  "F:\\DSH\\test_demo\\runtime-001\\impl\\a0-probe-run.ps1",
+    "partA_historicalReJudgment":  [
+                                       {
+                                           "run":  "20261203T174143Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "waitResult":  null,
+                                                                            "exitObserved":  null,
+                                                                            "exitCode":  null,
+                                                                            "reason":  "no waitResult recorded: exit state was never observed"
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  null,
+                                                                            "exitCode":  null,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  null,
+                                                                            "exitCode":  null,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "owner":  null,
+                                                                          "ownerIsProbe":  false,
+                                                                          "assignOk":  null,
+                                                                          "isInJob":  null,
+                                                                          "terminateJobOk":  null,
+                                                                          "waitAfterTerminate":  null,
+                                                                          "reason":  "owner not captured as dsh-probe"
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "jobPidsBefore":  null,
+                                                                          "jobPidsAfter":  null,
+                                                                          "probeCmdBefore":  null,
+                                                                          "probeCmdAfter":  null,
+                                                                          "resumeOk":  null,
+                                                                          "reason":  "no job PID list: tree coverage was measured by an image-name count only, which cannot prove all descendants were reclaimed"
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "owner":  null,
+                                                                          "capturedWhileAlive":  null,
+                                                                          "reason":  "identity triple incomplete"
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "FAIL",
+                                                                            "accountDeleted":  true,
+                                                                            "profileDirsLeft":  null,
+                                                                            "profileDirExisted":  true,
+                                                                            "profileRemoved":  false,
+                                                                            "failedDirs":  null,
+                                                                            "reason":  "profile folder was not removed"
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T174635Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T174727Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T175422Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T043633Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                            "ownerIsProbe":  true,
+                                                                            "waitResult":  null,
+                                                                            "exitObserved":  null,
+                                                                            "exitCode":  259,
+                                                                            "reason":  "no waitResult recorded: exit state was never observed"
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  true,
+                                                                            "exitCode":  0,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  true,
+                                                                            "exitCode":  0,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "owner":  null,
+                                                                          "ownerIsProbe":  false,
+                                                                          "assignOk":  true,
+                                                                          "isInJob":  true,
+                                                                          "terminateJobOk":  true,
+                                                                          "waitAfterTerminate":  0,
+                                                                          "reason":  "owner not captured as dsh-probe"
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "jobPidsBefore":  null,
+                                                                          "jobPidsAfter":  null,
+                                                                          "probeCmdBefore":  2,
+                                                                          "probeCmdAfter":  0,
+                                                                          "resumeOk":  null,
+                                                                          "reason":  "no job PID list: tree coverage was measured by an image-name count only, which cannot prove all descendants were reclaimed"
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                          "capturedWhileAlive":  true,
+                                                                          "reason":  "triple captured while alive with probe owner"
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "FAIL",
+                                                                            "accountDeleted":  true,
+                                                                            "profileDirsLeft":  1,
+                                                                            "profileDirExisted":  null,
+                                                                            "profileRemoved":  null,
+                                                                            "failedDirs":  "C:\\Users\\dsh-probe",
+                                                                            "reason":  "profile folder(s) left behind: not a cleanup PASS"
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T044120Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "NOT_VERIFIED",
+                                                                            "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                            "ownerIsProbe":  true,
+                                                                            "waitResult":  258,
+                                                                            "exitObserved":  false,
+                                                                            "exitCode":  259,
+                                                                            "reason":  "WAIT_TIMEOUT / exit code not observed; 259 is STILL_ACTIVE, not an exit code"
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  true,
+                                                                            "exitCode":  0,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  true,
+                                                                            "exitCode":  0,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                          "ownerIsProbe":  true,
+                                                                          "assignOk":  true,
+                                                                          "isInJob":  true,
+                                                                          "terminateJobOk":  true,
+                                                                          "waitAfterTerminate":  0,
+                                                                          "reason":  "assign/inJob/terminate/wait checked"
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "jobPidsBefore":  null,
+                                                                          "jobPidsAfter":  null,
+                                                                          "probeCmdBefore":  1,
+                                                                          "probeCmdAfter":  0,
+                                                                          "resumeOk":  null,
+                                                                          "reason":  "no job PID list: tree coverage was measured by an image-name count only, which cannot prove all descendants were reclaimed"
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                          "capturedWhileAlive":  true,
+                                                                          "reason":  "triple captured while alive with probe owner"
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "FAIL",
+                                                                            "accountDeleted":  true,
+                                                                            "profileDirsLeft":  2,
+                                                                            "profileDirExisted":  null,
+                                                                            "profileRemoved":  null,
+                                                                            "failedDirs":  [
+                                                                                               "C:\\Users\\dsh-probe",
+                                                                                               "C:\\Users\\dsh-probe.DESKTOP-V42JQB9"
+                                                                                           ],
+                                                                            "reason":  "profile folder(s) left behind: not a cleanup PASS"
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T045503Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "NOT_VERIFIED",
+                                                                            "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                            "ownerIsProbe":  true,
+                                                                            "waitResult":  258,
+                                                                            "exitObserved":  false,
+                                                                            "exitCode":  259,
+                                                                            "reason":  "WAIT_TIMEOUT / exit code not observed; 259 is STILL_ACTIVE, not an exit code"
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  true,
+                                                                            "exitCode":  0,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "owner":  null,
+                                                                            "ownerIsProbe":  false,
+                                                                            "markerSeen":  true,
+                                                                            "exitCode":  0,
+                                                                            "exited":  null,
+                                                                            "reason":  "owner is null / not dsh-probe: a captured marker alone cannot prove cross-account stdio"
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                          "ownerIsProbe":  true,
+                                                                          "assignOk":  true,
+                                                                          "isInJob":  true,
+                                                                          "terminateJobOk":  true,
+                                                                          "waitAfterTerminate":  0,
+                                                                          "reason":  "assign/inJob/terminate/wait checked"
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "jobPidsBefore":  null,
+                                                                          "jobPidsAfter":  null,
+                                                                          "probeCmdBefore":  1,
+                                                                          "probeCmdAfter":  0,
+                                                                          "resumeOk":  null,
+                                                                          "reason":  "no job PID list: tree coverage was measured by an image-name count only, which cannot prove all descendants were reclaimed"
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "owner":  "DESKTOP-V42JQB9\\dsh-probe",
+                                                                          "capturedWhileAlive":  true,
+                                                                          "reason":  "triple captured while alive with probe owner"
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "FAIL",
+                                                                            "accountDeleted":  true,
+                                                                            "profileDirsLeft":  1,
+                                                                            "profileDirExisted":  null,
+                                                                            "profileRemoved":  null,
+                                                                            "failedDirs":  "C:\\Users\\dsh-probe",
+                                                                            "reason":  "profile folder(s) left behind: not a cleanup PASS"
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "rehearsal-20261203T172616Z",
+                                           "tests":  {
+
+                                                     }
+                                       }
+                                   ],
+    "partB_harnessAssertions":  {
+                                    "no_keepaccount_bypass":  true,
+                                    "finally_cleanup_unconditional":  true,
+                                    "cross01_requires_wait_object_0":  true,
+                                    "cross01_rejects_259":  true,
+                                    "cross01_requires_zero_exit":  true,
+                                    "stdio_requires_owner":  true,
+                                    "stdio_requires_normal_exit_and_zero":  true,
+                                    "stdio02_requires_owner_and_exit":  true,
+                                    "job02_uses_queryinformationjobobject":  true,
+                                    "job02_no_image_name_count":  true,
+                                    "job02_no_fixed_sleep_as_proof":  true,
+                                    "job02_unreadable_list_is_not_verified":  true,
+                                    "job02_checks_still_alive_pids":  true,
+                                    "resume_thread_result_validated":  true
+                                },
+    "partB_allPassed":  true
+}

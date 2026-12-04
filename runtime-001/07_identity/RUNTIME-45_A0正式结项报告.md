@@ -1,5 +1,24 @@
 # RUNTIME-45 A0 正式结项报告（含清理闭环证据）
 
+> ## ⛔ 本报告结论已撤回（2026-12-04 13:12，RUNTIME-46）
+>
+> 按 `RUNTIME-46` 的更严格判据重判三轮历史证据，**本报告 §1/§2/§6 的「A0 通过」结论不成立**：
+>
+> | 测试 | 本报告原判 | RUNTIME-46 重判 |
+> |---|---|---|
+> | `T-CROSS-01` | PASS | **NOT_VERIFIED / INSUFFICIENT_EVIDENCE**（`WAIT_TIMEOUT`、`259=STILL_ACTIVE`） |
+> | `T-STDIO-01` | PASS | **INSUFFICIENT_EVIDENCE**（`owner=null`） |
+> | `T-STDIO-02` | PASS | **INSUFFICIENT_EVIDENCE**（`owner=null`） |
+> | `T-JOB-02` | PASS | **INSUFFICIENT_EVIDENCE**（仅数 `cmd.exe`，无 Job PID 列表） |
+>
+> **A0 未结项**。必须用修复后的 v10 脚本（`77A004AD…6B54`）重跑一次，才可能取得合格证据。
+> 本报告保留原文仅作历史记录，**不得**作为 A0 结项依据或 A1 审批依据。
+>
+> 仍成立的部分：`T-CROSS-02`（属主身份）、`T-CROSS-04`（句柄终止）、`T-JOB-01`（后两轮）、`T-REC-01`。
+> 仍不成立：OS 级隔离、A1 批准、`T-JOB-03`（BLOCKED）。
+>
+> 详见 `RUNTIME-46_证据一致性修复报告.md`。
+
 **任务编号**：`DSH-RUNTIME-002`
 **基线**：`main@a8005b1`
 **结项时间**：2026-12-04 12:58（Asia/Shanghai）
@@ -9,14 +28,15 @@
 
 ## 1. 结项结论（一句话）
 
-> **A0 = 通过（机制可用），并附一条明确的运维前提：探针 profile 的删除必须跨越一次重启。**
+> ~~**A0 = 通过（机制可用），并附一条明确的运维前提：探针 profile 的删除必须跨越一次重启。**~~
+> **（已撤回，见文首声明。现行口径：A0 未结项，待 v10 重跑。）**
 
 | 维度 | 结论 |
 |---|---|
-| 跨账户进程启动 | **PASS**（3 轮独立复现） |
+| 跨账户进程启动 | ~~PASS~~ → **UNVERIFIED**（重判后无合格退出证据） |
 | `LOGON_WITH_PROFILE` | **PASS** |
-| 跨账户 stdio（两条路径） | **PASS** |
-| 跨账户 Job（入组 + 三层树回收） | **PASS** |
+| 跨账户 stdio（两条路径） | ~~PASS~~ → **UNVERIFIED**（`owner=null`，不构成跨账户证据） |
+| 跨账户 Job（入组 + 三层树回收） | 入组 ~~PASS~~ → 后两轮仍成立；**三层树回收 UNVERIFIED**（无 Job PID 列表） |
 | PID 三元组采集 | **PASS** |
 | 账户删除 | **PASS**（3 轮均 `accountDeleted=true`） |
 | profile 目录删除 | **机制已验证，但需跨越重启**（见 §3） |

@@ -75,9 +75,6 @@
 .PARAMETER EvidenceRoot
   Where to write evidence. Default: <script>\..\evidence\a0-probe
 
-.PARAMETER KeepAccount
-  For debugging only: skip the disable/delete step. NOT for normal runs.
-
 .PARAMETER CleanupOnly
   Recovery mode: remove a leftover `dsh-probe` account and its profile. Runs no
   tests, creates no folder and no file. Safe to repeat.
@@ -93,7 +90,6 @@
 [CmdletBinding()]
 param(
   [string]$EvidenceRoot,
-  [switch]$KeepAccount,
   [switch]$CleanupOnly
 )
 
@@ -465,6 +461,48 @@ function Add-Result {
   Write-Output ('[' + $Id + '] ' + $Status)
 }
 
+function Get-JobPidList {
+  # Authoritative enumeration of every process currently assigned to the job.
+  # Counting cmd.exe by name is NOT sufficient evidence for tree reclamation:
+  # it misses ping.exe, conhost.exe and anything else the probe started.
+  param([IntPtr]$Job)
+
+  if ($Job -eq [IntPtr]::Zero) { return [pscustomobject]@{ ok = $false; pids = @(); error = 'null job handle' } }
+
+  # 4096 slots is far more than this probe can ever create.
+  $slots = 4096
+  $size = 8 + ($slots * [IntPtr]::Size)
+  $buf = [Runtime.InteropServices.Marshal]::AllocHGlobal($size)
+  try {
+    [Runtime.InteropServices.Marshal]::WriteInt32($buf, 0, $slots)
+    [Runtime.InteropServices.Marshal]::WriteInt32($buf, 4, 0)
+    $ret = 0
+    $ok = [A0]::QueryInformationJobObject($Job, [A0]::JobObjectBasicProcessIdList, $buf, $size, [ref]$ret)
+    if (-not $ok) {
+      return [pscustomobject]@{
+        ok = $false; pids = @()
+        error = ('QueryInformationJobObject failed, win32=' + [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+      }
+    }
+    $count = [Runtime.InteropServices.Marshal]::ReadInt32($buf, 4)
+    $ptrSize = [IntPtr]::Size
+    $offset = 8
+    $pids = @()
+    for ($i = 0; $i -lt $count; $i++) {
+      $v = if ($ptrSize -eq 8) {
+        [Runtime.InteropServices.Marshal]::ReadInt64($buf, $offset)
+      } else {
+        [Runtime.InteropServices.Marshal]::ReadInt32($buf, $offset)
+      }
+      $pids += [int]$v
+      $offset += $ptrSize
+    }
+    return [pscustomobject]@{ ok = $true; pids = $pids; error = $null }
+  } finally {
+    [Runtime.InteropServices.Marshal]::FreeHGlobal($buf)
+  }
+}
+
 function Get-OwnerOf {
   param([int]$ProcId)
   try {
@@ -545,11 +583,24 @@ public class A0 {
   [DllImport("kernel32.dll", SetLastError=true)]
   public static extern uint ResumeThread(IntPtr hThread);
 
+
+  [StructLayout(LayoutKind.Sequential)]
+  public struct JOBOBJECT_BASIC_PROCESS_ID_LIST {
+    public uint NumberOfAssignedProcesses;
+    public uint NumberOfProcessIdsInList;
+    public IntPtr ProcessIdList;   // ULONG_PTR[1] and beyond, caller allocates
+  }
+
+  [DllImport("kernel32.dll", SetLastError=true)]
+  public static extern bool QueryInformationJobObject(IntPtr job, int infoClass,
+    IntPtr info, int infoLength, out int returnLength);
+
   public const uint LOGON_WITH_PROFILE = 0x00000001;
   public const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
   public const uint CREATE_SUSPENDED           = 0x00000004;
   public const int  STARTF_USESTDHANDLES = 0x00000100;
   public const uint HANDLE_FLAG_INHERIT = 0x00000001;
+  public const int  JobObjectBasicProcessIdList = 3;
 }
 '@
 Add-Type -TypeDefinition $pinvoke -ErrorAction Stop
@@ -651,32 +702,44 @@ try {
   }
 
   # ---------------------------------------------------------------- T-CROSS-01/02
+  # R46-01: PASS requires ALL of the following, each backed by a machine value:
+  #   1) CreateProcessWithLogonW succeeded
+  #   2) the live process owner is dsh-probe (captured while it is still alive)
+  #   3) WaitForSingleObject returned WAIT_OBJECT_0 (0)
+  #   4) GetExitCodeProcess succeeded
+  #   5) the exit code is 0
+  # A timeout, an unavailable exit code or a non-zero code is never PASS.
+  # 259 (STILL_ACTIVE) is explicitly not an exit code.
   try {
-    $r = Invoke-AsProbe -Args '/c "echo A0CROSS & set USERPROFILE"' -WorkDir $probeWorkDir -TimeoutMs 60000
-    $owner = if ($r.pid) { Get-OwnerOf -ProcId $r.pid } else { $null }
+    # The first logon under a brand-new account creates its profile, which can
+    # take tens of seconds. 60 s timed out in earlier rounds, so allow 180 s.
+    $r = Invoke-AsProbe -Args '/c "echo A0CROSS & set USERPROFILE"' -WorkDir $probeWorkDir -TimeoutMs 180000
+    $owner = if ($r.pid) { Get-OwnerOf -ProcId $r.pid } else { $null }   # while alive
     if ($r.launched) {
-      $waitRc = [A0]::WaitForSingleObject($r.hProcess, 60000)
+      $waitRc = [A0]::WaitForSingleObject($r.hProcess, 180000)
       $code = 0
-      $null = [A0]::GetExitCodeProcess($r.hProcess, [ref]$code)
-      # 259 (STILL_ACTIVE) means the process had NOT finished when queried, so the
-      # value is not an exit code. Report it as such instead of recording 259 as
-      # if it were observed. Clean up the process either way.
-      $exitObserved = ($waitRc -eq 0) -and ($code -ne 259)
-      if ($waitRc -ne 0) {
+      $exitCallOk = [A0]::GetExitCodeProcess($r.hProcess, [ref]$code)
+      $exitObserved = ($waitRc -eq 0) -and $exitCallOk -and ($code -ne 259)
+      $ownerOk = ($owner -like ('*' + $probeName))
+      $crossStatus = if ($exitObserved -and $code -eq 0 -and $ownerOk) { 'PASS' }
+                     elseif (-not $exitObserved) { 'NOT VERIFIED' }
+                     else { 'FAIL' }
+      if (-not $exitObserved) {
         $null = [A0]::TerminateProcess($r.hProcess, 1)
         $null = [A0]::WaitForSingleObject($r.hProcess, 5000)
       }
       $null = [A0]::CloseHandle($r.hProcess)
       $null = [A0]::CloseHandle($r.hThread)
-      Add-Result 'T-CROSS-01' 'PASS' @{
-        pid = $r.pid; owner = $owner
+      Add-Result 'T-CROSS-01' $crossStatus @{
+        pid = $r.pid; owner = $owner; ownerIsProbe = $ownerOk
         waitResult = $waitRc
-        rawExitCode = $code
+        exitCodeCallOk = $exitCallOk
+        exitCode = $code
         exitObserved = $exitObserved
-        note = 'PASS rests on launch + observed owner. waitResult=258 means WAIT_TIMEOUT and rawExitCode=259 is STILL_ACTIVE, not an exit code.'
+        note = 'PASS requires launch + owner=dsh-probe + WAIT_OBJECT_0 + readable exit code == 0. 259 is STILL_ACTIVE, not an exit code.'
         launchedVia = 'CreateProcessWithLogonW + LOGON_WITH_PROFILE'
       }
-      Add-Result 'T-CROSS-02' $(if ($owner -like ('*' + $probeName)) { 'PASS' } else { 'FAIL' }) @{
+      Add-Result 'T-CROSS-02' $(if ($ownerOk) { 'PASS' } else { 'FAIL' }) @{
         expectedOwner = ($env:COMPUTERNAME + '\' + $probeName); observedOwner = $owner
         logonFlags = 'LOGON_WITH_PROFILE'
       }
@@ -708,14 +771,16 @@ try {
   } catch { Add-Result 'T-CROSS-04' 'FAIL' @{ error = $_.Exception.Message } }
 
   # ---------------------------------------------------------------- T-STDIO-01
-  # Uses ProcessStartInfo.UserName/Password/Domain so Process.Start($psi) really
-  # honours RedirectStandardOutput. The previous version built $psi with
-  # redirection but then called a credential overload that ignores $psi.
+  # R46-02: PASS requires ALL of: marker captured AND owner=dsh-probe (captured
+  # while the process is alive) AND normal exit AND exit code 0. A marker alone is
+  # NOT evidence of cross-account stdio.
+  # The command keeps the child alive for a few seconds on purpose: an immediate
+  # exit makes the owner query race the process teardown and return null.
   try {
     $sec01 = ConvertTo-SecureString $script:probePw -AsPlainText -Force
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName               = $script:cmdExe
-    $psi.Arguments              = '/c "echo DOTNETSTDIO"'
+    $psi.Arguments              = '/c "echo DOTNETSTDIO & ping -n 5 127.0.0.1 > nul"'
     $psi.WorkingDirectory       = $probeWorkDir
     $psi.UseShellExecute        = $false
     $psi.RedirectStandardInput  = $true
@@ -732,23 +797,27 @@ try {
         reason = 'Process.Start(ProcessStartInfo) returned no process object'
       }
     } else {
-      # Owner must be captured while the process is alive; after WaitForExit the
-      # PID is gone and Get-OwnerOf returns null (which is NOT evidence of a
-      # wrong owner, only of a late query).
-      $own01 = Get-OwnerOf -ProcId $p01.Id
+      $own01 = Get-OwnerOf -ProcId $p01.Id          # while the child is alive
       $out01 = $p01.StandardOutput.ReadToEnd()
       $err01 = $p01.StandardError.ReadToEnd()
-      $null  = $p01.WaitForExit(30000)
-      $marker = ($out01 -match 'DOTNETSTDIO')
-      Add-Result 'T-STDIO-01' $(if ($marker) { 'PASS' } else { 'FAIL' }) @{
+      $exited01 = $p01.WaitForExit(60000)
+      $code01 = if ($exited01) { $p01.ExitCode } else { $null }
+      $marker01 = ($out01 -match 'DOTNETSTDIO')
+      $ownOk01  = ($own01 -like ('*' + $probeName))
+      $st01 = if ($exited01 -and $code01 -eq 0 -and $marker01 -and $ownOk01) { 'PASS' }
+              elseif (-not $exited01) { 'NOT VERIFIED' }
+              else { 'FAIL' }
+      Add-Result 'T-STDIO-01' $st01 @{
         path       = 'ProcessStartInfo.UserName/Password/Domain + Redirect* + Process.Start(psi)'
         pid        = $p01.Id
         owner      = $own01
-        exitCode   = $p01.ExitCode
-        markerSeen = $marker
+        ownerIsProbe = $ownOk01
+        exited     = [bool]$exited01
+        exitCode   = $code01
+        markerSeen = $marker01
         stdoutLen  = $out01.Length
         stderrLen  = $err01.Length
-        ownerIsProbe = ($own01 -like ('*' + $probeName))
+        note = 'PASS requires marker + owner=dsh-probe captured while alive + normal exit + exit code 0.'
       }
     }
   } catch {
@@ -764,10 +833,10 @@ try {
       interpretation = 'This records the actual outcome of the attempted path only. It does NOT establish that the .NET credential overload cannot redirect stdio.'
     }
   }
-
   # ---------------------------------------------------------------- T-STDIO-02
   # Independent verification: CreateProcessWithLogonW + CreatePipe +
-  # STARTF_USESTDHANDLES, capturing the marker from the pipe.
+  # STARTF_USESTDHANDLES. R46-02: PASS requires marker + owner=dsh-probe (alive)
+  # + normal exit + exit code 0.
   try {
     $sa = New-Object A0+SECURITY_ATTRIBUTES
     $sa.nLength = [Runtime.InteropServices.Marshal]::SizeOf($sa)
@@ -786,7 +855,8 @@ try {
     $si2.hStdInput  = [IntPtr]::Zero
 
     $pi2 = New-Object A0+PROCESS_INFORMATION
-    $pipeArgs = '/c "echo PIPESTDIO"'
+    # Same reason as T-STDIO-01: keep it alive briefly so the owner is observable.
+    $pipeArgs = '/c "echo PIPESTDIO & ping -n 5 127.0.0.1 > nul"'
     $pipeCmdLine = '"' + $script:cmdExe + '" ' + $pipeArgs
     $ok2 = [A0]::CreateProcessWithLogonW($probeName, $env:COMPUTERNAME, $script:probePw,
              [A0]::LOGON_WITH_PROFILE, $script:cmdExe, $pipeCmdLine,
@@ -794,8 +864,7 @@ try {
              [ref]$si2, [ref]$pi2)
 
     if ($ok2) {
-      # capture the owner immediately: after WaitForSingleObject the PID is gone
-      $own2 = Get-OwnerOf -ProcId $pi2.dwProcessId
+      $own2 = Get-OwnerOf -ProcId $pi2.dwProcessId    # while the child is alive
       $null = [A0]::CloseHandle($hOutW)
       $buf = New-Object byte[] 4096
       $read = 0
@@ -804,22 +873,30 @@ try {
         [void]$sb.Append([Text.Encoding]::ASCII.GetString($buf, 0, $read))
         if ($sb.Length -gt 8192) { break }
       }
-      $null = [A0]::WaitForSingleObject($pi2.hProcess, 30000)
-      $code2 = 0; $null = [A0]::GetExitCodeProcess($pi2.hProcess, [ref]$code2)
-      # (owner already captured above, while the process was alive)
+      $wait2 = [A0]::WaitForSingleObject($pi2.hProcess, 60000)
+      $code2 = 0
+      $exitOk2 = [A0]::GetExitCodeProcess($pi2.hProcess, [ref]$code2)
       $null = [A0]::CloseHandle($pi2.hProcess)
       $null = [A0]::CloseHandle($pi2.hThread)
 
       $text   = $sb.ToString()
       $marker = ($text -match 'PIPESTDIO')
-      Add-Result 'T-STDIO-02' $(if ($marker) { 'PASS' } else { 'FAIL' }) @{
+      $ownOk2 = ($own2 -like ('*' + $probeName))
+      $exited2 = ($wait2 -eq 0) -and $exitOk2 -and ($code2 -ne 259)
+      $st2 = if ($exited2 -and $code2 -eq 0 -and $marker -and $ownOk2) { 'PASS' }
+             elseif (-not $exited2) { 'NOT VERIFIED' }
+             else { 'FAIL' }
+      Add-Result 'T-STDIO-02' $st2 @{
         path        = 'CreateProcessWithLogonW + CreatePipe + STARTF_USESTDHANDLES'
         pid         = $pi2.dwProcessId
         owner       = $own2
-        ownerIsProbe = ($own2 -like ('*' + $probeName))
+        ownerIsProbe = $ownOk2
+        waitResult  = $wait2
+        exited      = $exited2
         exitCode    = $code2
         capturedLen = $text.Length
         markerSeen  = $marker
+        note = 'PASS requires marker + owner=dsh-probe captured while alive + normal exit + exit code 0.'
       }
     } else {
       Add-Result 'T-STDIO-02' 'FAIL' @{ win32 = [Runtime.InteropServices.Marshal]::GetLastWin32Error() }
@@ -830,6 +907,8 @@ try {
   }
 
   # ---------------------------------------------------------------- T-JOB-01
+  # PASS requires: assign ok, process confirmed in the job, owner=dsh-probe,
+  # TerminateJobObject ok, and the process actually exited (WAIT_OBJECT_0).
   try {
     $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
     $r = Invoke-AsProbe -Args '/c "ping -n 20 127.0.0.1 > nul"' -WorkDir $probeWorkDir -TimeoutMs 60000
@@ -840,13 +919,19 @@ try {
       $null = [A0]::IsProcessInJob($r.hProcess, $job, [ref]$inJob)
       $term   = [A0]::TerminateJobObject($job, 1)
       $wait   = [A0]::WaitForSingleObject($r.hProcess, 15000)
-      # (owner captured above)
+      $jobPids = Get-JobPidList -Job $job
       $null = [A0]::CloseHandle($r.hProcess)
       $null = [A0]::CloseHandle($r.hThread)
-      Add-Result 'T-JOB-01' $(if ($assign -and $term -and ($wait -eq 0)) { 'PASS' } else { 'FAIL' }) @{
-        pid = $r.pid; owner = $ownJ; assignOk = $assign; isInJob = $inJob
+      $ownOkJ = ($ownJ -like ('*' + $probeName))
+      $stJ = if ($assign -and $inJob -and $term -and ($wait -eq 0) -and $ownOkJ) { 'PASS' }
+             elseif (-not $jobPids.ok) { 'NOT VERIFIED' }
+             else { 'FAIL' }
+      Add-Result 'T-JOB-01' $stJ @{
+        pid = $r.pid; owner = $ownJ; ownerIsProbe = $ownOkJ
+        assignOk = $assign; isInJob = $inJob
         terminateJobOk = $term; waitAfterTerminate = $wait
-        note = 'TerminateJobObject is the reliable path; KILL_ON_JOB_CLOSE proved unreliable earlier'
+        jobPidListOk = $jobPids.ok; jobPidsAfterTerminate = @($jobPids.pids)
+        note = 'PASS requires assign + isInJob + TerminateJobObject + WAIT_OBJECT_0 + owner=dsh-probe.'
       }
     } else {
       Add-Result 'T-JOB-01' 'BLOCKED' @{ win32 = $r.win32 }
@@ -855,6 +940,10 @@ try {
   } catch { Add-Result 'T-JOB-01' 'FAIL' @{ error = $_.Exception.Message } }
 
   # ---------------------------------------------------------------- T-JOB-02
+  # R46-03: the job PID list is the only authoritative evidence of the tree.
+  # Counting cmd.exe by image name is NOT sufficient - it misses ping.exe,
+  # conhost.exe and every other descendant. A fixed sleep is not evidence either.
+  # If the PID list cannot be read, the result is NOT VERIFIED, never PASS.
   try {
     $job2 = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
     $cmdArgs = '/c "start /b cmd /c start /b cmd /c ping -n 40 127.0.0.1 > nul & ping -n 40 127.0.0.1 > nul"'
@@ -862,21 +951,61 @@ try {
     # descendants are created AFTER the process is in the job.
     $r = Invoke-AsProbe -Args $cmdArgs -WorkDir $probeWorkDir -TimeoutMs 60000 -Suspend
     if ($r.launched) {
+      $ownJ2 = Get-OwnerOf -ProcId $r.pid     # while the process is alive
       $assign2 = [A0]::AssignProcessToJobObject($job2, $r.hProcess)
       # Resume only after the job assignment, so every descendant is captured.
-      $null = [A0]::ResumeThread($r.hThread)
+      $resumePrev = [A0]::ResumeThread($r.hThread)
+      $resumeOk = ($resumePrev -ne [uint32]::MaxValue)
       $null = [A0]::CloseHandle($r.hThread)
-      Start-Sleep -Seconds 3
-      $before = @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" -ErrorAction SilentlyContinue |
-                   Where-Object { (Get-OwnerOf -ProcId $_.ProcessId) -like ('*' + $probeName) })
+
+      # Wait for the descendants to exist, bounded and observable.
+      $deadline = (Get-Date).AddSeconds(20)
+      $listBefore = Get-JobPidList -Job $job2
+      while ($listBefore.ok -and @($listBefore.pids).Count -lt 3 -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Milliseconds 200
+        $listBefore = Get-JobPidList -Job $job2
+      }
+      $pidsBefore = @($listBefore.pids)
+
       $term2 = [A0]::TerminateJobObject($job2, 1)
-      Start-Sleep -Seconds 3
-      $after = @(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" -ErrorAction SilentlyContinue |
-                  Where-Object { (Get-OwnerOf -ProcId $_.ProcessId) -like ('*' + $probeName) })
+      $wait2 = [A0]::WaitForSingleObject($r.hProcess, 15000)
+
+      # Poll until the job is empty (or the deadline passes): this replaces the
+      # old fixed 3-second sleep.
+      $deadline2 = (Get-Date).AddSeconds(20)
+      $listAfter = Get-JobPidList -Job $job2
+      while ($listAfter.ok -and @($listAfter.pids).Count -gt 0 -and (Get-Date) -lt $deadline2) {
+        Start-Sleep -Milliseconds 200
+        $listAfter = Get-JobPidList -Job $job2
+      }
+      $pidsAfter = @($listAfter.pids)
+
+      # Independently confirm that every PID captured before the kill is gone.
+      $stillAlive = @($pidsBefore | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
       $null = [A0]::CloseHandle($r.hProcess)
-      Add-Result 'T-JOB-02' $(if ($term2 -and $after.Count -eq 0) { 'PASS' } else { 'FAIL' }) @{
-        assignOk = $assign2; probeCmdBefore = $before.Count; probeCmdAfter = $after.Count
-        note = 'suspended launch: descendants are created after job assignment, so all are captured'
+
+      $ownOkJ2 = ($ownJ2 -like ('*' + $probeName))
+      $listOk  = ($listBefore.ok -and $listAfter.ok)
+      $stJ2 = if (-not $listOk) { 'NOT VERIFIED' }
+              elseif ($assign2 -and $resumeOk -and $term2 -and $ownOkJ2 -and
+                      (@($pidsBefore).Count -gt 0) -and (@($pidsAfter).Count -eq 0) -and
+                      (@($stillAlive).Count -eq 0)) { 'PASS' }
+              else { 'FAIL' }
+      Add-Result 'T-JOB-02' $stJ2 @{
+        assignOk = $assign2
+        resumePrevSuspendCount = $resumePrev
+        resumeOk = $resumeOk
+        terminateJobOk = $term2
+        waitAfterTerminate = $wait2
+        owner = $ownJ2
+        ownerIsProbe = $ownOkJ2
+        jobPidsBefore = $pidsBefore
+        jobPidsBeforeCount = @($pidsBefore).Count
+        jobPidsAfter = $pidsAfter
+        jobPidsAfterCount = @($pidsAfter).Count
+        pidsStillAliveAfterKill = @($stillAlive)
+        jobPidListOk = $listOk
+        note = 'Tree evidence is QueryInformationJobObject(JobObjectBasicProcessIdList), not an image-name count and not a fixed sleep. NOT VERIFIED when the PID list is unreadable.'
       }
     } else {
       Add-Result 'T-JOB-02' 'BLOCKED' @{ win32 = $r.win32 }
@@ -910,13 +1039,12 @@ try {
   # Anything unexpected inside the test body still falls through to cleanup.
   try { Add-Result 'A0-BODY' 'FAIL' @{ error = $_.Exception.Message } } catch {}
 } finally {
-  # TASK-03: guaranteed cleanup once the account exists.
-  if ($accountCreated -and -not $KeepAccount) {
+  # TASK-03 / R46-04: guaranteed cleanup once the account exists. There is no
+  # bypass switch - any run that created the probe account must clean it up.
+  if ($accountCreated) {
     $stFinal = Invoke-ProbeCleanup -ReportResult -Elevated:$isAdmin
     $script:cleanupState = $stFinal
     $script:cleanupDeferred = @($stFinal.deferred)
-  } elseif ($KeepAccount) {
-    try { Add-Result 'A0-CLEANUP' 'SKIPPED' @{ note = '-KeepAccount supplied (debug only)' } } catch {}
   }
 }
 

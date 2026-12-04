@@ -150,7 +150,7 @@ Remove-LocalUser  -Name 'dsh-worker-1','dsh-worker-2','dsh-reviewer'
 
 ## 7. A0 结项情况（2026-12-04 补充）
 
-### 7.1 A0 功能验证：**已两轮独立复现，10/10 PASS**
+### 7.1 A0 功能验证：**已撤回**（RUNTIME-46 重判为证据不足）
 
 | 证据目录 | 结果 |
 |---|---|
@@ -167,7 +167,10 @@ Remove-LocalUser  -Name 'dsh-worker-1','dsh-worker-2','dsh-reviewer'
 | 跨账户 Job 可用 | `T-JOB-01.isInJob=true`、`waitAfterTerminate=0`；`T-JOB-02.probeCmdAfter=0`（三层树全回收） |
 | PID 三元组可采 | `T-REC-01.identity` = pid + startUtc + owner |
 
-**A0 = 机制可用（受控测试身份）**。
+> ⛔ **本节 7.1 的结论已于 2026-12-04 13:12 撤回（RUNTIME-46）。**
+> 按 `RUNTIME-46` 新判据重判三轮历史证据：`T-CROSS-01`（`WAIT_TIMEOUT`/`259=STILL_ACTIVE`）、`T-STDIO-01/02`（`owner=null`）、`T-JOB-02`（仅数 `cmd.exe`、无 Job PID 列表）**均不满足 PASS 条件**。
+> **A0 未结项**；必须用 v10 脚本（`77A004AD…6B54`）重跑取得合格证据后，本材料才具备提交条件。
+> 仍成立：`T-CROSS-02`（属主身份）、`T-CROSS-04`（句柄终止）、`T-JOB-01`（后两轮）、`T-REC-01`。
 **A0 ≠ OS 级隔离成立**：探针账户未入任何隔离组、无任何 ACL 授权，且新建标准账户仍继承 `F:\DSH` 的 `Authenticated Users:Modify`。
 **A0 通过 ≠ A1 已获批准**。
 
@@ -208,3 +211,28 @@ Remove-LocalUser  -Name 'dsh-worker-1','dsh-worker-2','dsh-reviewer'
 | 账户删除 | ✅ 已确认（两轮均 `accountDeleted=true`） |
 | 零越界（未改既有 ACL / 未建组 / 未建 DATA_ROOT） | ✅ 已自证 |
 | 证据入库 | ✅ `evidence/a0-probe/` + `evidence/a0-verify/` |
+---
+
+## 8. RUNTIME-46 之后的 A1 前置条件（状态同步）
+
+### 8.1 A1 的前置条件不再满足
+
+`RUNTIME-46` 重判后，A1 的入口条件从「A0 通过」变回「A0 待重跑」：
+
+| 前置条件 | 状态 |
+|---|---|
+| A0 跨账户机制取得合格证据 | ⛔ **未满足**（`T-CROSS-01` / `T-STDIO-01/02` / `T-JOB-02` 均 UNVERIFIED） |
+| A0 脚本判据符合 R46 要求 | ✅ 满足（v10，`77A004AD…6B54`，14 项断言全 PASS） |
+| 历史证据未被篡改 | ✅ 满足（`r46-verify.ps1` 只读重判，原件未动） |
+| 账户池常驻约束（C-A1-1~C-A1-5） | ✅ 已在 §7.3 写明 |
+
+### 8.2 因此
+
+> **本材料当前状态：`DRAFT - 不具备提交条件`。**
+> 需先用 v10 重跑 A0 取得合格证据，再由负责人复核后转为 `READY FOR APPROVAL`。
+
+### 8.3 重跑后 A1 规模与矩阵不变
+
+`RUNTIME-34` 的裁定（`DSH-ISOLATED` + `DSH-WORKERS` 两组、首期 3 账户
+`dsh-worker-1`/`dsh-worker-2`/`dsh-reviewer`、§7.3 五条常驻约束）**不受本轮影响**，
+仅「入口条件」与「A0 状态」同步更新。

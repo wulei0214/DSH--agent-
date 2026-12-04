@@ -47,6 +47,17 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### A0 结项结论撤回 + v10 判据修复（2026-12-04 13:12，基线 `876f3f6`）
+
+- **⛔ A0「通过」结论已撤回**：按 R46 新判据重判三轮历史证据，`T-CROSS-01`（`WAIT_TIMEOUT`、`259=STILL_ACTIVE`）、`T-STDIO-01/02`（`owner=null`）、`T-JOB-02`（仅数 `cmd.exe`、无 Job PID 列表）**均不满足 PASS**。A0 **未结项**，须用 v10 重跑。
+- **R46-01**：`T-CROSS-01` PASS 需同时满足「启动成功 + owner=dsh-probe + `WAIT_OBJECT_0` + 退出码可读且为 0」；超时记 `NOT VERIFIED` 并主动收尾；**`259` 永不作为退出码**；等待预算提升至 180 s（覆盖首次 profile 创建）。
+- **R46-02**：`T-STDIO-01/02` PASS 需「标记 + 存活期采集的 owner=dsh-probe + 正常退出 + 退出码 0」；探针命令改为 `echo <MARKER> & ping -n 5 ... > nul` 以存活数秒，使属主可观测（`owner=null` 时**绝不 PASS**）。
+- **R46-03**：`T-JOB-02` 改用 `QueryInformationJobObject(JobObjectBasicProcessIdList)` 读取 Job PID 列表，替代「按镜像名数 `cmd.exe`」与「固定 sleep」；并校验 `ResumeThread` 返回值、终止后逐个确认 PID 消失；列表不可读 → `NOT VERIFIED`。
+- **R46-04**：**删除 `-KeepAccount`** 及其全部分支，`finally` 中清理不可绕过。
+- **R46-05**：`r46-verify.ps1` **只读**重判历史证据（未修改任何原件），14 项断言全 PASS。
+- **脚本 v10**：49,918 B / **`77A004AD…6B54`**；`r46-verify.ps1` 13,599 B / `758CEF0A…6798`。
+- **A1 材料转为 `DRAFT - 不具备提交条件`**（RUNTIME-38 §8）。`T-JOB-03` 仍 **BLOCKED**。
+
 #### A0 正式结项 + v9 三态语义（2026-12-04 12:58，基线 `a8005b1`）
 
 - **A0 = 通过（机制可用）**：三轮功能测试全部 **10/10 PASS**（`20261204T043633Z`、`20261204T044120Z`、`20261204T045503Z`）；跨账户启动、`LOGON_WITH_PROFILE`、stdio 两条路径、Job 入组与三层树回收、PID 三元组均实测通过。
