@@ -130,10 +130,11 @@ reason=leftover probe profile folders are owned by deleted account SIDs; taking 
 | 项 | 值 |
 |---|---|
 | 路径 | `runtime-001/impl/a0-probe-run.ps1` |
-| 字节 | **34,475** |
-| SHA256 | **`EE4343BEBA2E6087441A44FA72F348FE2EA9592E0A28A0AA9EAE32DAD9357C5D`** |
+| 字节 | **33,714** |
+| SHA256 | **`83F5954E3BBB05BA56BF268D0AEDF348A19B24CE1573A87C6E65F11311C15EF6`** |
 | Parser | **PARSE OK** |
 | 常规测试项 | **10**（`A0-SETUP` + 8 个 `T-*` + `A0-CLEANUP`）；`Add-Result` id 共 12 |
+| 行尾 | **LF**（已统一，本地文件与仓库 blob 逐字节相同） |
 
 ---
 
