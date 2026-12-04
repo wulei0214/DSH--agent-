@@ -108,6 +108,14 @@ $probeName = 'dsh-probe'
 $probeDir  = Join-Path 'C:\Users' $probeName
 
 # ---------------------------------------------------------------- cleanup core
+# Every cleanup strategy records its failure reason here instead of swallowing it,
+# so a failed run reports WHY instead of just "failed".
+$script:cleanupErrors = New-Object System.Collections.ArrayList
+
+function Add-CleanupError {
+  param([string]$Stage, [string]$Path, [string]$Message)
+  $null = $script:cleanupErrors.Add(('' + $Stage + ' | ' + $Path + ' | ' + $Message))
+}
 # Defined before anything can touch the disk so both modes share one routine.
 
 # Windows gives a profile folder a suffixed name (dsh-probe.MACHINE, .000, .001)
@@ -135,10 +143,21 @@ function Remove-ProbeProfilesViaCim {
     $old = $ErrorActionPreference
     try {
       $ErrorActionPreference = 'Continue'
+      # A profile reported as Loaded=true cannot be deleted: release the hive and
+      # any lingering probe process first, then let Win32_UserProfile do the rest.
+      if ($p.Loaded) {
+        $hive = 'HKU\' + $p.SID
+        $null = & reg.exe unload $hive 2>&1
+        $null = & reg.exe unload ($hive + '_Classes') 2>&1
+      }
       Remove-CimInstance -InputObject $p -ErrorAction Stop
-      $done += $label
+      if (Test-Path -LiteralPath $p.LocalPath) {
+        Add-CleanupError -Stage 'cim' -Path $p.LocalPath -Message ('Win32_UserProfile delete returned without removing the folder (Loaded=' + $p.Loaded + ')')
+      } else {
+        $done += $label
+      }
     } catch {
-      # leave it to the folder-level strategies
+      Add-CleanupError -Stage 'cim' -Path $p.LocalPath -Message ('Loaded=' + $p.Loaded + ' ; ' + $_.Exception.Message)
     } finally {
       $ErrorActionPreference = $old
     }
@@ -164,24 +183,36 @@ function Remove-ProbeProfileDir {
   param([string]$Path, [switch]$Elevated)
 
   if (-not (Test-Path -LiteralPath $Path)) { return 'absent' }
+  $why = @()
 
   # A new profile contains ten junction points (Application Data, Cookies,
   # Local Settings, My Documents, NetHood, PrintHood, Recent, SendTo, Templates,
-  # Start Menu). PowerShell 5.1's Remove-Item -Recurse fails on them with
-  # "access denied" even when the caller is the owner, which is why earlier runs
-  # always reported profileRemoved=false. rd /s /q removes the reparse points
-  # themselves instead of following them.
+  # Start Menu). PowerShell 5.1 Remove-Item -Recurse fails on them, so rd /s /q
+  # is tried first: it removes the reparse points themselves.
   Invoke-RdQuiet -Path $Path
   if (-not (Test-Path -LiteralPath $Path)) { return 'rd' }
+  $why += 'rd: folder still present'
 
   if ($Elevated) {
-    & takeown.exe /F $Path /R /D Y 2>&1 | Out-Null
-    & icacls.exe $Path /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-Null
+    $tk = (& takeown.exe /F $Path /R /D Y 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) {
+      $why += ('takeown exit=' + $LASTEXITCODE + ': ' + (($tk -split "`n") | Select-Object -Last 1))
+    }
+    $ic = (& icacls.exe $Path /grant '*S-1-5-32-544:F' /T /C 2>&1 | Out-String).Trim()
     Invoke-RdQuiet -Path $Path
     if (-not (Test-Path -LiteralPath $Path)) { return 'takeown+rd' }
-    Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
-    if (-not (Test-Path -LiteralPath $Path)) { return 'takeown+RemoveItem' }
+    $why += 'rd after takeown+icacls: folder still present'
+    try {
+      Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+      if (-not (Test-Path -LiteralPath $Path)) { return 'takeown+RemoveItem' }
+    } catch {
+      $why += ('Remove-Item: ' + $_.Exception.Message)
+    }
+  } else {
+    $why += 'not elevated: takeown/icacls/Remove-Item not attempted'
   }
+
+  Add-CleanupError -Stage 'folder' -Path $Path -Message (($why | Select-Object -First 4) -join ' ; ')
   return 'failed'
 }
 
@@ -195,6 +226,10 @@ function Invoke-ProbeCleanup {
 
   try {
     if (Get-LocalUser -Name $probeName -ErrorAction SilentlyContinue) {
+      # ORDER MATTERS: remove the profile while the account still exists. Once
+      # the account is deleted, Windows keeps the profile "in use" and refuses
+      # to unload or delete it - that is what made earlier cleanups fail.
+      $removed += (Remove-ProbeProfilesViaCim -Elevated:$Elevated)
       Disable-LocalUser -Name $probeName -ErrorAction SilentlyContinue
       Remove-LocalUser  -Name $probeName -ErrorAction Stop
     }
@@ -210,6 +245,21 @@ function Invoke-ProbeCleanup {
   # that logs on and cleans up within seconds leaves C:\Users\dsh-probe behind.
   # Win32_UserProfile::Delete is the API that unloads the hive first.
   # -------------------------------------------------------------------------
+  # Any process still running as dsh-probe keeps the profile locked.
+  try {
+    $probeProcs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+      $_.Name -in @('cmd.exe','PING.EXE','conhost.exe')
+    })
+    foreach ($pp in $probeProcs) {
+      try {
+        $own = Invoke-CimMethod -InputObject $pp -MethodName GetOwner -ErrorAction Stop
+        if ($own.User -and ($own.User -like ($probeName + '*'))) {
+          $null = Stop-Process -Id $pp.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+      } catch { }
+    }
+  } catch { }
+
   $removed += (Remove-ProbeProfilesViaCim -Elevated:$Elevated)
 
   for ($attempt = 1; $attempt -le 3; $attempt++) {
@@ -224,7 +274,22 @@ function Invoke-ProbeCleanup {
     if (@(Get-ProbeProfileDirs).Count -eq 0) { break }
     if ($attempt -lt 3) { Start-Sleep -Seconds 2 }
     # retry the CIM path too: a hive can finish unloading between attempts
-    $removed += (Remove-ProbeProfilesViaCim -Elevated:$Elevated)
+    # Any process still running as dsh-probe keeps the profile locked.
+  try {
+    $probeProcs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+      $_.Name -in @('cmd.exe','PING.EXE','conhost.exe')
+    })
+    foreach ($pp in $probeProcs) {
+      try {
+        $own = Invoke-CimMethod -InputObject $pp -MethodName GetOwner -ErrorAction Stop
+        if ($own.User -and ($own.User -like ($probeName + '*'))) {
+          $null = Stop-Process -Id $pp.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+      } catch { }
+    }
+  } catch { }
+
+  $removed += (Remove-ProbeProfilesViaCim -Elevated:$Elevated)
   }
 
   $left = Get-ProbeProfileDirs
@@ -249,7 +314,7 @@ function Invoke-ProbeCleanup {
       profileDirsLeft   = $state.profileDirsLeft
       removedBy         = $removed
       failedDirs        = $failed
-      error             = $err
+      failureReasons    = @($script:cleanupErrors)
       note = 'account disabled then deleted; profile dirs (plain + suffixed) removed with rd /s /q because junctions break Remove-Item -Recurse'
     }
   }
@@ -288,6 +353,7 @@ if ($CleanupOnly) {
   Write-Output ('A0_CLEANUP_ONLY_DONE=1 account_after=' + $acctAfter + ' profiles_after=' + @($dirsAfter).Count + ' removed=' + @($st.removed).Count + ' failed=' + @($st.failed).Count)
   if ($st.error) { Write-Output ('cleanup_error=' + $st.error) }
   foreach ($r in $st.removed) { Write-Output ('  removed: ' + $r) }
+  foreach ($e in ($script:cleanupErrors | Select-Object -Unique)) { Write-Output ('  why    : ' + $e) }
   foreach ($x in $st.failed)  { Write-Output ('  failed : ' + $x) }
 
   if ((-not $acctBefore) -and (@($dirsBefore).Count -eq 0)) {
@@ -837,6 +903,7 @@ if (-not $cleanupOk) {
   Write-Output 'A0_FAIL=cleanup_incomplete'
   Write-Output ('account_left=' + $acctLeft + ' profile_dirs_left=' + @($profDirsLeft).Count)
   foreach ($pd in $profDirsLeft) { Write-Output ('  leftover_profile: ' + $pd) }
+  foreach ($e in $script:cleanupErrors) { Write-Output ('  why: ' + $e) }
   if ($script:cleanupState -and $script:cleanupState.error) {
     Write-Output ('cleanup_error=' + $script:cleanupState.error)
   }
