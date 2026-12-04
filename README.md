@@ -47,6 +47,15 @@
 - **残余风险**：`F:\` 根仍可被 Worker 建目录/删文件（建议接受并记录）；Worker 仍可**读** `F:\DSH`（Deny 只挡 W/D，是否连读也禁需裁定）；`C:\Windows\Temp` 与其他盘符未验证。
 - **本轮零变更**：未创建账户/组、未改任何 ACL（`F:\DSH`、`F:\DeepSeek Harness`、`F:\` 的 deny_count 均为 0）、未创建 DATA_ROOT、未写凭据、未执行任何 T01–T31 测试。
 
+#### A0 正常模式首轮全通 + 清理缺口修复 v6（2026-12-04 12:40，基线 `fe0bb3e`）
+
+- **A0 首轮 10 项功能测试全部 PASS**（证据 `runtime-001/evidence/a0-probe/20261204T043633Z/`）：跨账户启动 `owner=…\dsh-probe`、`LOGON_WITH_PROFILE` 生效、stdio 两条路（`ProcessStartInfo` 凭据重载 / `CreatePipe`+`STARTF_USESTDHANDLES`）均捕获标记、Job 入组与三层树回收干净（2→0）、PID 三元组可采。
+- **`A0-CLEANUP` FAIL**：账户已删，但 `C:\Users\dsh-probe` 删不掉。根因是 **`LOGON_WITH_PROFILE` 加载的 `NTUSER.DAT` hive 仍挂载**（`HKU\<SID>` 存在），`rd`/`icacls`/`Remove-Item` 全部失败——不是权限问题，是文件被注册表占用。
+- **v6 修复**：新增 `Remove-ProbeProfilesViaCim`，先走 `Win32_UserProfile` → `Remove-CimInstance`（该 API 先卸载 hive 再删目录并清 `ProfileList`）；清理改为 CIM→rd→takeown+icacls 三段式、最多 3 轮重试。
+- **两处数据质量修正**：`T-CROSS-01` 不再把 `259`(STILL_ACTIVE) 当退出码，改记 `waitResult/rawExitCode/exitObserved`；`T-STDIO-01/02`、`T-JOB-01` 的属主改为**进程存活时采集**（原来查询太晚导致 `owner=null` 被误读为属主不对）。
+- **脚本 v6**：38,302 B / **`667AE285…F3F3`**；三套验证全 PASS。
+- **口径纪律**：A0 通过 = 跨账户机制可用，**不等于** OS 级隔离成立；A0 通过**不等于** A1 获批准；`T-JOB-03`（Main 崩溃回收）仍 **BLOCKED**。
+
 #### 残留 profile 清理与 junction 根因修复 v5（2026-12-04 12:35，基线 `88fdf8d`）
 
 - **入口**：`runtime-001/07_identity/RUNTIME-41_残留profile清理与junction根因修复.md`。

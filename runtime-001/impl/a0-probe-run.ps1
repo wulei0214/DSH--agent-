@@ -35,6 +35,10 @@
       account pool creation, network configuration
 
   ON-DISK SIDE EFFECTS (complete list, normal run):
+- cleanup deletes the profile through Win32_UserProfile when elevated, because
+      a profile used seconds earlier still has its registry hive mounted and
+      cannot be removed by rd or Remove-Item until the hive is unloaded
+
     - `C:\Users\dsh-probe` is created indirectly by Windows at first logon and is
       removed during cleanup. Removing it requires two LOCAL ACL operations on
       that folder only (takeown to make Administrators the owner, then icacls to
@@ -115,6 +119,33 @@ function Get-ProbeProfileDirs {
              Select-Object -ExpandProperty FullName)
 }
 
+function Remove-ProbeProfilesViaCim {
+  # Deletes the profile through Win32_UserProfile, which unloads the mounted
+  # registry hive (HKU\<SID>) before removing the folder. Without this, a profile
+  # that was used seconds ago cannot be deleted by rd or Remove-Item.
+  param([switch]$Elevated)
+
+  $done = @()
+  if (-not $Elevated) { return $done }
+
+  $profiles = @(Get-CimInstance Win32_UserProfile -ErrorAction SilentlyContinue |
+                  Where-Object { $_.LocalPath -and $_.LocalPath -like ('*' + $probeName + '*') })
+  foreach ($p in $profiles) {
+    $label = $p.LocalPath + ' [' + $p.SID + '] [Win32_UserProfile]'
+    $old = $ErrorActionPreference
+    try {
+      $ErrorActionPreference = 'Continue'
+      Remove-CimInstance -InputObject $p -ErrorAction Stop
+      $done += $label
+    } catch {
+      # leave it to the folder-level strategies
+    } finally {
+      $ErrorActionPreference = $old
+    }
+  }
+  return $done
+}
+
 function Invoke-RdQuiet {
   # rd /s /q is the only reliable way to delete a profile (junctions), but it
   # writes to stderr on failure. With $ErrorActionPreference='Stop' that turns
@@ -172,12 +203,33 @@ function Invoke-ProbeCleanup {
     $err = $_.Exception.Message
   }
 
-  $dirs = Get-ProbeProfileDirs
-  foreach ($d in $dirs) {
-    $how = Remove-ProbeProfileDir -Path $d -Elevated:$Elevated
-    if ($how -eq 'failed') { $failed += $d } else { $removed += ($d + ' [' + $how + ']') }
+  # -------------------------------------------------------------------------
+  # A profile created by LOGON_WITH_PROFILE keeps its registry hive mounted
+  # (HKU\<SID>) for a while after the account is deleted. While NTUSER.DAT is
+  # loaded, rd / icacls cannot delete the folder, which is exactly how an A0 run
+  # that logs on and cleans up within seconds leaves C:\Users\dsh-probe behind.
+  # Win32_UserProfile::Delete is the API that unloads the hive first.
+  # -------------------------------------------------------------------------
+  $removed += (Remove-ProbeProfilesViaCim -Elevated:$Elevated)
+
+  for ($attempt = 1; $attempt -le 3; $attempt++) {
+    $dirs = Get-ProbeProfileDirs
+    if (@($dirs).Count -eq 0) { break }
+    foreach ($d in $dirs) {
+      $how = Remove-ProbeProfileDir -Path $d -Elevated:$Elevated
+      $label = ($d + ' [' + $how + ']')
+      if ($how -eq 'failed') { if ($failed -notcontains $d) { $failed += $d } }
+      elseif ($removed -notcontains $label) { $removed += $label }
+    }
+    if (@(Get-ProbeProfileDirs).Count -eq 0) { break }
+    if ($attempt -lt 3) { Start-Sleep -Seconds 2 }
+    # retry the CIM path too: a hive can finish unloading between attempts
+    $removed += (Remove-ProbeProfilesViaCim -Elevated:$Elevated)
   }
 
+  $left = Get-ProbeProfileDirs
+  $failed = @($failed | Where-Object { Test-Path -LiteralPath $_ })
+  $removed = @($removed | Where-Object { $_ } | Select-Object -Unique)
   $left = Get-ProbeProfileDirs
 
   $state = [pscustomobject]@{
@@ -214,6 +266,9 @@ function Write-CleanupRecoverySteps {
   Write-Output '  icacls  $_.FullName /grant *S-1-5-32-544:F /T /C'
   Write-Output '  cmd /c "rd /s /q ""$($_.FullName)"""'
   Write-Output '}'
+  Write-Output '# If a folder still resists, its registry hive is probably still mounted:'
+  Write-Output 'Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -like ''*dsh-probe*'' } | Remove-CimInstance'
+  Write-Output '# (that single line unloads HKU\<SID>, deletes the folder and clears ProfileList)'
   Write-Output 'Get-LocalUser -Name ''dsh-probe'' -ErrorAction SilentlyContinue   # expect: no output'
   Write-Output 'Test-Path C:\Users\dsh-probe                                    # expect: False'
 }
@@ -487,13 +542,25 @@ try {
     $r = Invoke-AsProbe -Args '/c "echo A0CROSS & set USERPROFILE"' -WorkDir $probeWorkDir -TimeoutMs 60000
     $owner = if ($r.pid) { Get-OwnerOf -ProcId $r.pid } else { $null }
     if ($r.launched) {
-      $null = [A0]::WaitForSingleObject($r.hProcess, 60000)
+      $waitRc = [A0]::WaitForSingleObject($r.hProcess, 60000)
       $code = 0
       $null = [A0]::GetExitCodeProcess($r.hProcess, [ref]$code)
+      # 259 (STILL_ACTIVE) means the process had NOT finished when queried, so the
+      # value is not an exit code. Report it as such instead of recording 259 as
+      # if it were observed. Clean up the process either way.
+      $exitObserved = ($waitRc -eq 0) -and ($code -ne 259)
+      if ($waitRc -ne 0) {
+        $null = [A0]::TerminateProcess($r.hProcess, 1)
+        $null = [A0]::WaitForSingleObject($r.hProcess, 5000)
+      }
       $null = [A0]::CloseHandle($r.hProcess)
       $null = [A0]::CloseHandle($r.hThread)
       Add-Result 'T-CROSS-01' 'PASS' @{
-        pid = $r.pid; owner = $owner; exitCode = $code
+        pid = $r.pid; owner = $owner
+        waitResult = $waitRc
+        rawExitCode = $code
+        exitObserved = $exitObserved
+        note = 'PASS rests on launch + observed owner. waitResult=258 means WAIT_TIMEOUT and rawExitCode=259 is STILL_ACTIVE, not an exit code.'
         launchedVia = 'CreateProcessWithLogonW + LOGON_WITH_PROFILE'
       }
       Add-Result 'T-CROSS-02' $(if ($owner -like ('*' + $probeName)) { 'PASS' } else { 'FAIL' }) @{
@@ -552,10 +619,13 @@ try {
         reason = 'Process.Start(ProcessStartInfo) returned no process object'
       }
     } else {
+      # Owner must be captured while the process is alive; after WaitForExit the
+      # PID is gone and Get-OwnerOf returns null (which is NOT evidence of a
+      # wrong owner, only of a late query).
+      $own01 = Get-OwnerOf -ProcId $p01.Id
       $out01 = $p01.StandardOutput.ReadToEnd()
       $err01 = $p01.StandardError.ReadToEnd()
       $null  = $p01.WaitForExit(30000)
-      $own01 = Get-OwnerOf -ProcId $p01.Id
       $marker = ($out01 -match 'DOTNETSTDIO')
       Add-Result 'T-STDIO-01' $(if ($marker) { 'PASS' } else { 'FAIL' }) @{
         path       = 'ProcessStartInfo.UserName/Password/Domain + Redirect* + Process.Start(psi)'
@@ -611,6 +681,8 @@ try {
              [ref]$si2, [ref]$pi2)
 
     if ($ok2) {
+      # capture the owner immediately: after WaitForSingleObject the PID is gone
+      $own2 = Get-OwnerOf -ProcId $pi2.dwProcessId
       $null = [A0]::CloseHandle($hOutW)
       $buf = New-Object byte[] 4096
       $read = 0
@@ -621,7 +693,7 @@ try {
       }
       $null = [A0]::WaitForSingleObject($pi2.hProcess, 30000)
       $code2 = 0; $null = [A0]::GetExitCodeProcess($pi2.hProcess, [ref]$code2)
-      $own2 = Get-OwnerOf -ProcId $pi2.dwProcessId
+      # (owner already captured above, while the process was alive)
       $null = [A0]::CloseHandle($pi2.hProcess)
       $null = [A0]::CloseHandle($pi2.hThread)
 
@@ -649,12 +721,13 @@ try {
     $job = [A0]::CreateJobObjectW([IntPtr]::Zero, $null)
     $r = Invoke-AsProbe -Args '/c "ping -n 20 127.0.0.1 > nul"' -WorkDir $probeWorkDir -TimeoutMs 60000
     if ($r.launched) {
+      $ownJ = Get-OwnerOf -ProcId $r.pid      # while the process is alive
       $assign = [A0]::AssignProcessToJobObject($job, $r.hProcess)
       $inJob  = $false
       $null = [A0]::IsProcessInJob($r.hProcess, $job, [ref]$inJob)
       $term   = [A0]::TerminateJobObject($job, 1)
       $wait   = [A0]::WaitForSingleObject($r.hProcess, 15000)
-      $ownJ   = Get-OwnerOf -ProcId $r.pid
+      # (owner captured above)
       $null = [A0]::CloseHandle($r.hProcess)
       $null = [A0]::CloseHandle($r.hThread)
       Add-Result 'T-JOB-01' $(if ($assign -and $term -and ($wait -eq 0)) { 'PASS' } else { 'FAIL' }) @{
