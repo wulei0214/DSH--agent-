@@ -1,0 +1,63 @@
+﻿{
+    "check":  "RUNTIME-48 negative self-check",
+    "stampUtc":  "20261204T053852Z",
+    "judgeLibrary":  "F:\\DSH\\test_demo\\runtime-001\\impl\\r46-judge.ps1",
+    "cases":  [
+                  {
+                      "id":  "NS-1-normal",
+                      "state":  "normal data",
+                      "target":  "T-JOB-02",
+                      "expect":  "FAIL",
+                      "actual":  "PASS",
+                      "caseExit":  1,
+                      "ok":  false
+                  },
+                  {
+                      "id":  "NS-2-single-fail",
+                      "state":  "single artificial inversion (terminateJobOk=false)",
+                      "target":  "T-JOB-02",
+                      "expect":  "FAIL",
+                      "actual":  "FAIL",
+                      "caseExit":  0,
+                      "ok":  true
+                  },
+                  {
+                      "id":  "NS-3-multi-fail",
+                      "state":  "multiple artificial inversions (assign/terminate/owner)",
+                      "target":  "T-JOB-02",
+                      "expect":  "FAIL",
+                      "actual":  "FAIL",
+                      "caseExit":  0,
+                      "ok":  true
+                  },
+                  {
+                      "id":  "NS-4-insufficient",
+                      "state":  "required field missing (jobPidListOk absent)",
+                      "target":  "T-JOB-02",
+                      "expect":  "INSUFFICIENT_EVIDENCE",
+                      "actual":  "INSUFFICIENT_EVIDENCE",
+                      "caseExit":  0,
+                      "ok":  true
+                  },
+                  {
+                      "id":  "NS-5-not-verified",
+                      "state":  "condition could not be observed (resumeOk=false)",
+                      "target":  "T-JOB-02",
+                      "expect":  "NOT_VERIFIED",
+                      "actual":  "NOT_VERIFIED",
+                      "caseExit":  0,
+                      "ok":  true
+                  },
+                  {
+                      "id":  "NS-6-deferred",
+                      "state":  "cleanup postponed to reboot",
+                      "target":  "A0-CLEANUP",
+                      "expect":  "DEFERRED",
+                      "actual":  "DEFERRED",
+                      "caseExit":  0,
+                      "ok":  true
+                  }
+              ],
+    "allPassed":  false,
+    "exitCode":  1
+}

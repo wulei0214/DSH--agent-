@@ -41,6 +41,8 @@ if (-not $ResultDir) { $ResultDir = Join-Path $repoRoot 'evidence\a0-r47' }
 New-Item -ItemType Directory -Force -Path $ResultDir | Out-Null
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 
+. (Join-Path $PSScriptRoot 'r46-judge.ps1')
+
 $text = Get-Content -LiteralPath $HarnessPath -Raw
 
 # ---------------------------------------------------------------- STATIC
@@ -87,8 +89,10 @@ $static = [ordered]@{
   emits_job02_jobpidlistok             = ($text -match 'jobPidListOk = \$listOk')
   emits_cleanup_full_fieldset          = (($text -match 'failedDirs') -and ($text -match 'deferred') -and ($text -match 'remainingDirs') -and ($text -match 'removedBy'))
 }
-$staticFailed = @($static.Keys | Where-Object { -not $static[$_] })
-$staticPassed = ($staticFailed.Count -eq 0)
+# R48-03: shared summariser (empty set and type-invalid entries cannot pass).
+$staticSummary = Get-AssertionSummary -Assertions $static
+$staticFailed  = @($staticSummary.failed)
+$staticPassed  = ($staticSummary.verdict -eq 'PASS')
 
 # ---------------------------------------------------------------- BEHAVIOURAL
 $evidenceRoot = Join-Path $repoRoot 'evidence\a0-probe'
@@ -125,8 +129,9 @@ $behaviour = [ordered]@{
   cleanuponly_reports_reason      = ($cleanupOut -match 'why\s*:') -or ($cleanupOut -match 'RESULT=NOTHING_TO_DO') -or ($cleanupOut -match 'RESULT=CLEANED')
   cleanuponly_declares_fs_neutral = ($cleanupOut -match 'A0_CLEANUP_ONLY_FS_WRITES=none') -or ($cleanupOut -match 'RESULT=INCOMPLETE')
 }
-$behaviourFailed = @($behaviour.Keys | Where-Object { -not $behaviour[$_] })
-$behaviourPassed = ($behaviourFailed.Count -eq 0)
+$behaviourSummary = Get-AssertionSummary -Assertions $behaviour
+$behaviourFailed  = @($behaviourSummary.failed)
+$behaviourPassed  = ($behaviourSummary.verdict -eq 'PASS')
 
 # ---------------------------------------------------------------- report
 $allOk = $staticPassed -and $behaviourPassed
@@ -172,4 +177,4 @@ Write-Output ('  normal_exit=' + $normalExit + ' cleanup_exit=' + $cleanupExit +
 Write-Output ('evidence_json=' + $jsonPath)
 Write-Output ('evidence_md=' + $mdPath)
 
-if ($allOk) { exit 0 } else { exit 1 }
+exit $(if ($allOk) { 0 } else { 1 })

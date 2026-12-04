@@ -1,0 +1,290 @@
+﻿{
+    "check":  "RUNTIME-48 counter-examples (strict typing)",
+    "stampUtc":  "20261204T053502Z",
+    "judgeLibrary":  "F:\\DSH\\test_demo\\runtime-001\\impl\\r46-judge.ps1",
+    "totalCases":  28,
+    "passedCases":  28,
+    "allPassed":  true,
+    "results":  [
+                    {
+                        "case":  "R48-01",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "required boolean field missing"
+                    },
+                    {
+                        "case":  "R48-02",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "required boolean field is $null"
+                    },
+                    {
+                        "case":  "R48-03",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "required boolean field is the string \"true\""
+                    },
+                    {
+                        "case":  "R48-04",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "required boolean field is the integer 1"
+                    },
+                    {
+                        "case":  "R48-05",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "required boolean field is explicitly false"
+                    },
+                    {
+                        "case":  "R48-06",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "CLEANUP collection field missing"
+                    },
+                    {
+                        "case":  "R48-07",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "CLEANUP collection field is $null (not an empty array)"
+                    },
+                    {
+                        "case":  "R48-08",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "CLEANUP collection field is a string"
+                    },
+                    {
+                        "case":  "R48-09",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "PASS",
+                        "actualVerdict":  "PASS",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "CLEANUP collection field is a valid empty array"
+                    },
+                    {
+                        "case":  "R48-10",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "CLEANUP collection field is a non-empty array"
+                    },
+                    {
+                        "case":  "R48-11",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "DEFERRED",
+                        "actualVerdict":  "DEFERRED",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "deferred non-empty: postponed, not completed"
+                    },
+                    {
+                        "case":  "R48-12",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "remainingDirs non-empty"
+                    },
+                    {
+                        "case":  "R48-13",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "PIDs remain in the job after TerminateJobObject"
+                    },
+                    {
+                        "case":  "R48-14",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "PID list empty before terminate: no tree exercised"
+                    },
+                    {
+                        "case":  "R48-15",
+                        "target":  "ASSERTIONS",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  1,
+                        "actualExit":  1,
+                        "ok":  true,
+                        "note":  "single assertion failure"
+                    },
+                    {
+                        "case":  "R48-16",
+                        "target":  "ASSERTIONS",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  1,
+                        "actualExit":  1,
+                        "ok":  true,
+                        "note":  "multiple assertion failures"
+                    },
+                    {
+                        "case":  "R48-17",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "PASS",
+                        "actualVerdict":  "PASS",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "normal data passes"
+                    },
+                    {
+                        "case":  "R48-18",
+                        "target":  "ASSERTIONS",
+                        "expectVerdict":  "PASS",
+                        "actualVerdict":  "PASS",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "all assertions true"
+                    },
+                    {
+                        "case":  "R48-19",
+                        "target":  "T-JOB-02",
+                        "expectVerdict":  "NOT_VERIFIED",
+                        "actualVerdict":  "NOT_VERIFIED",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "condition could not be observed (never resumed)"
+                    },
+                    {
+                        "case":  "R48-20",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "PASS",
+                        "actualVerdict":  "PASS",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "cleanup fully clean"
+                    },
+                    {
+                        "case":  "R48-21",
+                        "target":  "T-CROSS-01",
+                        "expectVerdict":  "NOT_VERIFIED",
+                        "actualVerdict":  "NOT_VERIFIED",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "WAIT_TIMEOUT / 259 is STILL_ACTIVE"
+                    },
+                    {
+                        "case":  "R48-22",
+                        "target":  "T-STDIO-01",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "owner=null is invalid evidence, marker alone cannot pass"
+                    },
+                    {
+                        "case":  "R48-23",
+                        "target":  "T-STDIO-01",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "markerSeen is the string \"true\", not a boolean"
+                    },
+                    {
+                        "case":  "R48-24",
+                        "target":  "T-STDIO-02",
+                        "expectVerdict":  "PASS",
+                        "actualVerdict":  "PASS",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "all stdio conditions satisfied with correct types"
+                    },
+                    {
+                        "case":  "R48-25",
+                        "target":  "ASSERTIONS",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  1,
+                        "actualExit":  1,
+                        "ok":  true,
+                        "note":  "empty assertion set proves nothing"
+                    },
+                    {
+                        "case":  "R48-26",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "PASS",
+                        "actualVerdict":  "PASS",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "removed may be empty but must be a real collection"
+                    },
+                    {
+                        "case":  "R48-27",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "FAIL",
+                        "actualVerdict":  "FAIL",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "profile folder still in the dsh-probe* namespace"
+                    },
+                    {
+                        "case":  "R48-28",
+                        "target":  "A0-CLEANUP",
+                        "expectVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "actualVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "expectExit":  0,
+                        "actualExit":  0,
+                        "ok":  true,
+                        "note":  "accountDeleted as string is not boolean evidence"
+                    }
+                ]
+}

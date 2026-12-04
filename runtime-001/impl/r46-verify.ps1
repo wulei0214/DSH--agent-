@@ -110,7 +110,10 @@ $assertions = [ordered]@{
   resume_thread_result_validated =
     ($text -match '\$resumeOk = \(\$resumePrev -ne \[uint32\]::MaxValue\)')
 }
-$assertionsPassed = -not @($assertions.Values | Where-Object { -not $_ })
+# R48-03: use the shared summariser. `-not @(...)` is a single-value operation in
+# PowerShell, so a set containing one false entry could be reported as passing.
+$assertionSummary = Get-AssertionSummary -Assertions $assertions
+$assertionsPassed = ($assertionSummary.verdict -eq 'PASS')
 
 # ---------------------------------------------------------------- report
 $report = [ordered]@{
@@ -121,6 +124,7 @@ $report = [ordered]@{
   partA_historicalReJudgment = $judged
   partB_harnessAssertions = $assertions
   partB_allPassed = $assertionsPassed
+  partB_summary   = $assertionSummary
 }
 $jsonPath = Join-Path $ResultDir ('r46-verify-' + $stamp + '.json')
 $report | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $jsonPath -Encoding UTF8
@@ -166,4 +170,4 @@ Write-Output ''
 Write-Output ('evidence_json=' + $jsonPath)
 Write-Output ('evidence_md=' + $mdPath)
 
-if ($assertionsPassed) { exit 0 } else { exit 1 }
+exit (Get-AssertionExitCode $assertionSummary)

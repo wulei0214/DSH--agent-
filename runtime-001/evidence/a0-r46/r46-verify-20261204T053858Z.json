@@ -1,0 +1,409 @@
+﻿{
+    "check":  "RUNTIME-46/47 evidence consistency",
+    "stampUtc":  "20261204T053858Z",
+    "harness":  "F:\\DSH\\test_demo\\runtime-001\\impl\\a0-probe-run.ps1",
+    "judgeLibrary":  "F:\\DSH\\test_demo\\runtime-001\\impl\\r46-judge.ps1",
+    "partA_historicalReJudgment":  [
+                                       {
+                                           "run":  "20261203T174143Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: waitResult=MISSING, exitCode=MISSING, owner=MISSING, exitObserved=MISSING",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "waitResult=MISSING",
+                                                                                                                   "exitCode=MISSING",
+                                                                                                                   "owner=MISSING",
+                                                                                                                   "exitObserved=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exitCode=MISSING, markerSeen=MISSING, exited=MISSING, owner=MISSING",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exitCode=MISSING",
+                                                                                                                   "markerSeen=MISSING",
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exitCode=MISSING, markerSeen=MISSING, exited=MISSING, owner=MISSING",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exitCode=MISSING",
+                                                                                                                   "markerSeen=MISSING",
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "invalid evidence: terminateJobOk=MISSING, assignOk=MISSING, isInJob=MISSING, waitAfterTerminate=MISSING, owner=MISSING",
+                                                                          "evidence":  {
+                                                                                           "invalidFields":  [
+                                                                                                                 "terminateJobOk=MISSING",
+                                                                                                                 "assignOk=MISSING",
+                                                                                                                 "isInJob=MISSING",
+                                                                                                                 "waitAfterTerminate=MISSING",
+                                                                                                                 "owner=MISSING"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "invalid evidence: jobPidsAfter=MISSING, ownerIsProbe=MISSING, resumeOk=MISSING, pidsStillAliveAfterKill=MISSING, terminateJobOk=MISSING, assignOk=MISSING, jobPidListOk=MISSING, jobPidsBefore=MISSING",
+                                                                          "evidence":  {
+                                                                                           "invalidFields":  [
+                                                                                                                 "jobPidsAfter=MISSING",
+                                                                                                                 "ownerIsProbe=MISSING",
+                                                                                                                 "resumeOk=MISSING",
+                                                                                                                 "pidsStillAliveAfterKill=MISSING",
+                                                                                                                 "terminateJobOk=MISSING",
+                                                                                                                 "assignOk=MISSING",
+                                                                                                                 "jobPidListOk=MISSING",
+                                                                                                                 "jobPidsBefore=MISSING"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "BLOCKED",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "identity triple was never recorded",
+                                                                          "evidence":  {
+
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: profileDirsLeft=MISSING, failedDirs=MISSING, removed=MISSING, deferred=MISSING, remainingDirs=MISSING",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+
+                                                                                                               ],
+                                                                                             "invalidFields":  [
+                                                                                                                   "profileDirsLeft=MISSING",
+                                                                                                                   "failedDirs=MISSING",
+                                                                                                                   "removed=MISSING",
+                                                                                                                   "deferred=MISSING",
+                                                                                                                   "remainingDirs=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T174635Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T174727Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261203T175422Z",
+                                           "tests":  {
+
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T043633Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: waitResult=MISSING, exitObserved=MISSING",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "waitResult=MISSING",
+                                                                                                                   "exitObserved=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exited=MISSING, owner=NULL",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=NULL"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exited=MISSING, owner=NULL",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=NULL"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "invalid evidence: owner=NULL",
+                                                                          "evidence":  {
+                                                                                           "invalidFields":  "owner=NULL"
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "invalid evidence: jobPidsAfter=MISSING, ownerIsProbe=MISSING, resumeOk=MISSING, pidsStillAliveAfterKill=MISSING, terminateJobOk=MISSING, jobPidListOk=MISSING, jobPidsBefore=MISSING",
+                                                                          "evidence":  {
+                                                                                           "invalidFields":  [
+                                                                                                                 "jobPidsAfter=MISSING",
+                                                                                                                 "ownerIsProbe=MISSING",
+                                                                                                                 "resumeOk=MISSING",
+                                                                                                                 "pidsStillAliveAfterKill=MISSING",
+                                                                                                                 "terminateJobOk=MISSING",
+                                                                                                                 "jobPidListOk=MISSING",
+                                                                                                                 "jobPidsBefore=MISSING"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "pid + startUtc + owner captured while alive",
+                                                                          "evidence":  {
+                                                                                           "owner":  "DESKTOP-V42JQB9\\dsh-probe"
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: removed=MISSING, deferred=MISSING, remainingDirs=MISSING ; observable disqualifier: failedDirs non-empty, profileDirsLeft=1",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+                                                                                                                   "failedDirs non-empty",
+                                                                                                                   "profileDirsLeft=1"
+                                                                                                               ],
+                                                                                             "invalidFields":  [
+                                                                                                                   "removed=MISSING",
+                                                                                                                   "deferred=MISSING",
+                                                                                                                   "remainingDirs=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T044120Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "NOT_VERIFIED",
+                                                                            "reason":  "WAIT_TIMEOUT (258): the process did not exit within the budget",
+                                                                            "evidence":  {
+
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exited=MISSING, owner=NULL",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=NULL"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exited=MISSING, owner=NULL",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=NULL"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "assign + inJob + terminate + WAIT_OBJECT_0 + owner=dsh-probe",
+                                                                          "evidence":  {
+
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "invalid evidence: jobPidsAfter=MISSING, ownerIsProbe=MISSING, resumeOk=MISSING, pidsStillAliveAfterKill=MISSING, terminateJobOk=MISSING, jobPidListOk=MISSING, jobPidsBefore=MISSING",
+                                                                          "evidence":  {
+                                                                                           "invalidFields":  [
+                                                                                                                 "jobPidsAfter=MISSING",
+                                                                                                                 "ownerIsProbe=MISSING",
+                                                                                                                 "resumeOk=MISSING",
+                                                                                                                 "pidsStillAliveAfterKill=MISSING",
+                                                                                                                 "terminateJobOk=MISSING",
+                                                                                                                 "jobPidListOk=MISSING",
+                                                                                                                 "jobPidsBefore=MISSING"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "pid + startUtc + owner captured while alive",
+                                                                          "evidence":  {
+                                                                                           "owner":  "DESKTOP-V42JQB9\\dsh-probe"
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: removed=MISSING, deferred=MISSING, remainingDirs=MISSING ; observable disqualifier: failedDirs non-empty, profileDirsLeft=2",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+                                                                                                                   "failedDirs non-empty",
+                                                                                                                   "profileDirsLeft=2"
+                                                                                                               ],
+                                                                                             "invalidFields":  [
+                                                                                                                   "removed=MISSING",
+                                                                                                                   "deferred=MISSING",
+                                                                                                                   "remainingDirs=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "20261204T045503Z",
+                                           "tests":  {
+                                                         "T-CROSS-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "NOT_VERIFIED",
+                                                                            "reason":  "WAIT_TIMEOUT (258): the process did not exit within the budget",
+                                                                            "evidence":  {
+
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-01":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exited=MISSING, owner=NULL",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=NULL"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-STDIO-02":  {
+                                                                            "recorded":  "PASS",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: exited=MISSING, owner=NULL",
+                                                                            "evidence":  {
+                                                                                             "invalidFields":  [
+                                                                                                                   "exited=MISSING",
+                                                                                                                   "owner=NULL"
+                                                                                                               ]
+                                                                                         }
+                                                                        },
+                                                         "T-JOB-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "assign + inJob + terminate + WAIT_OBJECT_0 + owner=dsh-probe",
+                                                                          "evidence":  {
+
+                                                                                       }
+                                                                      },
+                                                         "T-JOB-02":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                          "reason":  "invalid evidence: jobPidsAfter=MISSING, ownerIsProbe=MISSING, resumeOk=MISSING, pidsStillAliveAfterKill=MISSING, terminateJobOk=MISSING, jobPidListOk=MISSING, jobPidsBefore=MISSING",
+                                                                          "evidence":  {
+                                                                                           "invalidFields":  [
+                                                                                                                 "jobPidsAfter=MISSING",
+                                                                                                                 "ownerIsProbe=MISSING",
+                                                                                                                 "resumeOk=MISSING",
+                                                                                                                 "pidsStillAliveAfterKill=MISSING",
+                                                                                                                 "terminateJobOk=MISSING",
+                                                                                                                 "jobPidListOk=MISSING",
+                                                                                                                 "jobPidsBefore=MISSING"
+                                                                                                             ]
+                                                                                       }
+                                                                      },
+                                                         "T-REC-01":  {
+                                                                          "recorded":  "PASS",
+                                                                          "reJudged":  "PASS",
+                                                                          "reason":  "pid + startUtc + owner captured while alive",
+                                                                          "evidence":  {
+                                                                                           "owner":  "DESKTOP-V42JQB9\\dsh-probe"
+                                                                                       }
+                                                                      },
+                                                         "A0-CLEANUP":  {
+                                                                            "recorded":  "FAIL",
+                                                                            "reJudged":  "INSUFFICIENT_EVIDENCE",
+                                                                            "reason":  "invalid evidence: removed=MISSING, deferred=MISSING, remainingDirs=MISSING ; observable disqualifier: failedDirs non-empty, profileDirsLeft=1",
+                                                                            "evidence":  {
+                                                                                             "disqualifiers":  [
+                                                                                                                   "failedDirs non-empty",
+                                                                                                                   "profileDirsLeft=1"
+                                                                                                               ],
+                                                                                             "invalidFields":  [
+                                                                                                                   "removed=MISSING",
+                                                                                                                   "deferred=MISSING",
+                                                                                                                   "remainingDirs=MISSING"
+                                                                                                               ]
+                                                                                         }
+                                                                        }
+                                                     }
+                                       },
+                                       {
+                                           "run":  "rehearsal-20261203T172616Z",
+                                           "tests":  {
+
+                                                     }
+                                       }
+                                   ],
+    "partB_harnessAssertions":  {
+                                    "no_keepaccount_bypass":  true,
+                                    "finally_cleanup_unconditional":  true,
+                                    "cross01_requires_wait_object_0":  true,
+                                    "cross01_rejects_259":  true,
+                                    "cross01_requires_zero_exit":  true,
+                                    "stdio_requires_owner":  true,
+                                    "stdio_requires_normal_exit_and_zero":  true,
+                                    "stdio02_requires_owner_and_exit":  true,
+                                    "job02_uses_queryinformationjobobject":  true,
+                                    "job02_no_image_name_count":  true,
+                                    "job02_no_fixed_sleep_as_proof":  true,
+                                    "job02_unreadable_list_is_not_verified":  true,
+                                    "job02_checks_still_alive_pids":  true,
+                                    "resume_thread_result_validated":  true
+                                },
+    "partB_allPassed":  true,
+    "partB_summary":  {
+                          "verdict":  "PASS",
+                          "total":  14,
+                          "failed":  [
+
+                                     ],
+                          "reason":  "all 14 assertions passed"
+                      }
+}
