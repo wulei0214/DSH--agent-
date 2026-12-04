@@ -196,3 +196,55 @@ A0_CLEANUP_ONLY_FS_WRITES=none
 ## 9. 停止点
 
 修复与推送后停止。不执行 A0，不进入 A1。
+
+---
+
+## 10. 提权执行结果：已闭环（2026-12-04 12:35）
+
+负责人在**管理员 PowerShell 5.1** 中执行 `-CleanupOnly`，输出如下：
+
+```text
+A0_CLEANUP_ONLY=1 account_before=False profiles_before=3 elevated=True
+A0_CLEANUP_ONLY_DONE=1 account_after=False profiles_after=0 removed=3 failed=0
+  removed: C:\Users\dsh-probe.DESKTOP-V42JQB9 [rd]
+  removed: C:\Users\dsh-probe.DESKTOP-V42JQB9.000 [rd]
+  removed: C:\Users\dsh-probe.DESKTOP-V42JQB9.001 [rd]
+A0_CLEANUP_ONLY_RESULT=CLEANED
+A0_CLEANUP_ONLY_FS_WRITES=none
+```
+
+抽帧归档：`evidence/a0-verify/cleanuponly-elevated-20261204T043509Z.md`
+
+### 10.1 Main 独立复核（不依赖截图）
+
+| 检查 | 结果 |
+|---|---|
+| `dsh-probe` 账户 | `False` |
+| `dsh*` 账户总数 | `0` |
+| `C:\Users\dsh-probe*` 目录数 | **`0`** |
+| `C:\Users\dsh-probe` | `False` |
+| `DSH*` 组 | `0` |
+| `DSH-DATA` | 未创建 |
+| `F:\DSH` / `F:\` / `Harness` Deny | `0` / `0` / `0` |
+
+### 10.2 一个重要的设计验证
+
+三个目录全部由 **`[rd]`** 删除，**没有用到 `takeown`+`icacls`**。
+
+这验证了 F2 的降级顺序是对的：**先试 `rd /s /q`，失败再动 ACL**。
+在提权场景下 `rd` 一步到位——**ACL 操作根本不需要**。
+
+> 也就是说：原先"清理 profile 必须改 ACL"的假设是错的。
+> ACL 操作只在我那次**非提权但已成为属主**的特殊场景下才是必要的（为核实内容）。
+
+### 10.3 A0 前置条件现已全部满足
+
+| 前置条件 | 状态 |
+|---|---|
+| `dsh-probe` 账户不存在 | ✅ |
+| `C:\Users\dsh-probe*` 全部清除 | ✅ |
+| 脚本 v5 Parser OK | ✅ |
+| `-CleanupOnly` 已验证不产生文件系统内容 | ✅ |
+| 无残留探针进程 | ✅ |
+
+**A0 正常模式已解除阻塞**，等待负责人授权执行。
