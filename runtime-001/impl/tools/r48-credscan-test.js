@@ -183,6 +183,46 @@ check('B10', 'a token starting beyond the overlap is not invented', () => {
   return { ok: r.ok && a === 1 && b === 1, detail: 'openai=' + a + ' gemini=' + b };
 });
 
+// ---------------------------------------------------------------- 9 short read (partial, >= primaryLen)
+check('B12', 'short read with primaryLen <= got < want fails (overlap not read)', () => {
+  // File is 100 bytes; chunkSize 16 + overlap 64 => want = 80 for chunk 1.
+  // A reader that yields only 60 bytes returns >= primaryLen(16) but < want(80):
+  // revision 2b's old check accepted this and reported success.
+  const buf = Buffer.alloc(100, 0x78);                     // 'x'
+  const p = tmpFile('b12.bin', buf);
+  const capped = (fd, buffer, off, len, pos) => {
+    const room = 60;                                        // total bytes this reader will ever yield
+    if (off >= room) return 0;
+    const n = Math.min(len, room - off);
+    const src = Buffer.alloc(n, 0x78);
+    return fs.readSync(fd, buffer, off, n, pos) && n;        // real read, then cap length
+  };
+  const r = scanFile(p, { chunkSize: 16, overlap: 64, readSync: capped });
+  return {
+    ok: (r.ok === false) && /short read/.test(r.error || '') && /want 80/.test(r.error || ''),
+    detail: 'ok=' + r.ok + ' error="' + (r.error || '') + '"'
+  };
+});
+
+check('B13', 'complete read of the same window still succeeds', () => {
+  const buf = Buffer.alloc(100, 0x78);
+  const p = tmpFile('b13.bin', buf);
+  const r = scanFile(p, { chunkSize: 16, overlap: 64 });
+  return {
+    ok: r.ok && r.bytesRead === r.bytesScanned && r.chunks === Math.ceil(100 / 16),
+    detail: 'bytesRead=' + r.bytesRead + ' bytesScanned=' + r.bytesScanned + ' chunks=' + r.chunks
+  };
+});
+
+check('B14', 'boundary identifier still counted once after the strict short-read check', () => {
+  const head = Buffer.from('a'.repeat(11), 'latin1');
+  const buf = Buffer.concat([head, Buffer.from(MARK, 'latin1'), Buffer.from('b'.repeat(20), 'latin1')]);
+  const p = tmpFile('b14.bin', buf);
+  const r = scanFile(p, { chunkSize: 16, overlap: 64 });
+  const n = (r.findings['env:*API_KEY'] || {})[MARK] || 0;
+  return { ok: r.ok && n === 1, detail: 'hit=' + n + ' chunks=' + r.chunks };
+});
+
 // ---------------------------------------------------------------- cleanup + report
 try { fs.rmSync(tmpRoot, { recursive: true, force: true }); } catch (_) {}
 

@@ -68,12 +68,16 @@ function scanChunkText(text, primaryLen, counts) {
   }
 }
 
-/** Read exactly `want` bytes at `offset`, looping over short reads. */
-function readExact(fd, want, offset) {
+/**
+ * Read exactly `want` bytes at `offset`, looping over short reads.
+ * @param {function} readSync injectable for short-read tests; defaults to fs.readSync
+ */
+function readExact(fd, want, offset, readSync) {
+  const read = readSync || fs.readSync;
   const buf = Buffer.alloc(want);           // zero-filled, and only `want` bytes
   let got = 0;
   while (got < want) {
-    const n = fs.readSync(fd, buf, got, want - got, offset + got);
+    const n = read(fd, buf, got, want - got, offset + got);
     if (n === 0) break;                      // EOF earlier than expected
     got += n;
   }
@@ -108,9 +112,13 @@ function scanFile(filePath, options) {
     while (offset < size) {
       const primaryLen = Math.min(chunkSize, size - offset);
       const want = Math.min(primaryLen + overlap, size - offset);
-      const buf = readExact(fd, want, offset);
-      if (buf.length < primaryLen) {
-        throw new Error('short read at offset ' + offset + ' (got ' + buf.length + ', need ' + primaryLen + ')');
+      const buf = readExact(fd, want, offset, options && options.readSync);
+      // Must be the FULL window: `primaryLen <= buf.length < want` means the
+      // overlap was not actually read, so a boundary identifier could be missed
+      // while still reporting success.
+      if (buf.length !== want) {
+        throw new Error('short read at offset ' + offset +
+                        ' (got ' + buf.length + ', want ' + want + ', primary ' + primaryLen + ')');
       }
       // latin1 is 1 byte per char, so string offsets == byte offsets.
       const chunkText = buf.toString('latin1');

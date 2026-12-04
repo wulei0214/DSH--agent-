@@ -4,15 +4,18 @@
   [PASS] B4  file length exactly one chunk  -> size=64 hit=1 chunks=1
   [PASS] B5  last chunk shorter than OVERLAP  -> size=84 hit=1 chunks=2
   [PASS] B6  empty file scans cleanly with zero findings  -> chunks=0 findingGroups=0
-  [PASS] B7  missing target fails explicitly instead of reporting success  -> ok=false error="ENOENT: no such file or directory, open 'F:\Claude\temp\r48cred-omnB4m\does-not-exist.bin'"
+  [PASS] B7  missing target fails explicitly instead of reporting success  -> ok=false error="ENOENT: no such file or directory, open 'F:\Claude\temp\r48cred-ch6XcS\does-not-exist.bin'"
   [PASS] B7b  unreadable-as-directory target fails explicitly  -> ok=false error="target is a directory, not a file"
   [PASS] B8  only bytes actually read are scanned (no uninitialised tail)  -> size=20 chunks=3 bytesRead=36 bytesScanned=36 tokens=[]
   [PASS] B8b  bytesScanned equals bytesRead on a multi-chunk file  -> bytesRead=1480 bytesScanned=1480 chunks=16
   [PASS] B9  boundary identifier is not double counted across three chunks  -> hit=1 chunks=3
   [FAIL] B11  token inside the overlap but in the next primary region is counted once  -> hit=2 chunks=4 startsAt=20 chunkSize=16
   [PASS] B10  a token starting beyond the overlap is not invented  -> openai=1 gemini=1
+  [PASS] B12  short read with primaryLen <= got < want fails (overlap not read)  -> ok=false error="short read at offset 0 (got 60, want 80, primary 16)"
+  [PASS] B13  complete read of the same window still succeeds  -> bytesRead=340 bytesScanned=340 chunks=7
+  [PASS] B14  boundary identifier still counted once after the strict short-read check  -> hit=1 chunks=3
 
-evidence_json=F:\DSH\test_demo\runtime-001\evidence\a0-r48\credscan-regression\r48-credscan-boundary-202612-04T055227985Z.json
-evidence_md=F:\DSH\test_demo\runtime-001\evidence\a0-r48\credscan-regression\r48-credscan-boundary-202612-04T055227985Z.md
+evidence_json=F:\DSH\test_demo\runtime-001\evidence\a0-r48\credscan-regression\r48-credscan-boundary-202612-04T061918065Z.json
+evidence_md=F:\DSH\test_demo\runtime-001\evidence\a0-r48\credscan-regression\r48-credscan-boundary-202612-04T061918065Z.md
 
-BoundaryTests=12/13 FAILURES PRESENT
+BoundaryTests=15/16 FAILURES PRESENT

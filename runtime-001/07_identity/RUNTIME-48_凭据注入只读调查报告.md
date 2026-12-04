@@ -377,3 +377,87 @@ node .\runtime-001\impl\tools\r48-credscan.js "F:\DeepSeek Harness\resources\app
 ```
 
 退出码：测试全通过 **0**，失败 **1**；扫描失败 **3**，成功 **0**。
+---
+
+## 12. 短读判据最终收紧（2026-12-04 14:20）
+
+### 12.1 仍然存在的缺陷
+
+rev2 的短读判据写成了：
+
+```javascript
+const buf = readExact(fd, want, offset);
+if (buf.length < primaryLen) { throw new Error(...); }   // ← 过松
+```
+
+`want = primaryLen + overlap`（受文件尾限制）。于是 `primaryLen <= buf.length < want` 这种**部分短读**会被放行：**primary 区读到了，但 OVERLAP 没读全**，跨界标识符可能被漏检，却依然报告扫描成功。
+
+### 12.2 修复
+
+```javascript
+const buf = readExact(fd, want, offset, options && options.readSync);
+// Must be the FULL window: `primaryLen <= buf.length < want` means the overlap
+// was not actually read, so a boundary identifier could be missed while still
+// reporting success.
+if (buf.length !== want) {
+  throw new Error('short read at offset ' + offset +
+                  ' (got ' + buf.length + ', want ' + want + ', primary ' + primaryLen + ')');
+}
+```
+
+- 判据由 `< primaryLen` 改为 **`!== want`**；
+- 任何未完整读取 `want` 的情况 → `ok=false` + 明确错误（含 `got` / `want` / `primary`）；
+- CLI 走 `console.error('scan_failed=...')` → **退出码 3**。
+
+### 12.3 新增测试
+
+| 用例 | 场景 | 断言 | 结果 |
+|---|---|---|---|
+| `B12` | 注入"只返回 60 字节"的读取器（`primaryLen=16 ≤ 60 < want=80`） | `ok=false`、错误含 `short read` 与 `want 80` | ✅ |
+| `B13` | 同一窗口**完整**读取 | `ok=true`、`bytesRead==bytesScanned`、chunks=7 | ✅ |
+| `B14` | 跨界标识符在收紧判据后仍只计 1 次 | 命中 1 | ✅ |
+
+`readExact` 增加可注入 `readSync` 参数（默认 `fs.readSync`），使短读可被**确定性复现**，而非依赖真实磁盘行为。
+
+### 12.4 边界测试总表（16/16 PASS）
+
+```powershell
+node .\runtime-001\impl\tools\r48-credscan-test.js "<evidence-dir>"
+# BoundaryTests=16/16 ALL PASS   exit=0
+```
+
+`B1`–`B14` 覆盖：块内 / 跨界恰好 1 次 / 小于块 / 恰好等于块 / 末块短于 overlap / 空文件 / 不存在 / 目录 / 未初始化尾区（字节计数相等）/ 多块字节计数 / 跨三块不重复 / overlap 属下一 primary 只计 1 / overlap 外不臆造 / **部分短读必须失败** / **完整读取通过** / **收紧后跨界仍计 1**。
+
+### 12.5 三类回归注入（均被捕获）
+
+| 注入 | 模拟缺陷 | 失败用例 | 退出码 |
+|---|---|---|---|
+| **A** 移除 `m.index >= primaryLen` 跳过 | 重叠区重复计数 | `B11`（hit=2） | **1** |
+| **B** 分配 `len+overlap` 后整块扫描 | rev1 扫描未读尾区 | `B8`/`B8b`（`bytesScanned=12324` vs `bytesRead=36`） | **1** |
+| **C** 把判据改回 `< primaryLen` | **本次缺陷**（overlap 未读却成功） | `B12`（`ok=true`、`error=""`） | **1** |
+
+注入 C 是本轮缺陷的等价复现：**旧判据下 B12 直接 `ok=true`**，说明新测试确实能抓住"部分短读"。
+
+还原后 16/16 复通过。transcript：`evidence/a0-r48/credscan-regression/injected-{A,B,C}-*.transcript.txt`
+
+### 12.6 重扫结果（第二次回扫）
+
+```
+container=app.asar size=209083008 chunks=25   scan_exit=0
+[env:DSH_*] 118   [env:*API_KEY] 49   [env:*_TOKEN] 104
+DEEPSEEK_API_KEY x140   .credentials.yaml x35   keychain x14
+```
+
+与 §11.5 完全一致。**收紧短读判据不改变真实扫描结果**——说明 `app.asar` 的读取本身没有触发部分短读（该缺陷只在异常 I/O 下暴露）。
+
+transcript：`evidence/a0-r48/credscan-fixed/asar-scan-fixed-r3.transcript.txt`
+
+### 12.7 结论影响
+
+| 项 | 变化 |
+|---|---|
+| §1–§3 事实判断（明文 YAML / 环境变量支持 / 子进程继承） | **不变** |
+| §11.6 "是否使用 OS 密钥库" = UNKNOWN / NOT VERIFIED | **不变** |
+| C-CRED-1 ~ C-CRED-5 | **不变** |
+
+本轮属**方法学加固**：把一个"只在异常 I/O 下暴露、但会让结论不可信"的判据缺陷封死。
