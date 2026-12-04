@@ -1,0 +1,374 @@
+{
+    "suite":  "RUNTIME-50 WD-02 negative tests",
+    "label":  "R51-PREFIX-HONEST",
+    "stampUtc":  "2026-12-04T15:08:48.9540346Z",
+    "baseEvidence":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49\\20261204T144553Z-WD-02-main-killed",
+    "verifyScript":  "F:\\Claude\\temp\\r51-prefix-impl\\r49-watchdog-verify.ps1",
+    "recheckScript":  "F:\\Claude\\temp\\r51-prefix-impl\\r49-watchdog-recheck.ps1",
+    "baselinePasses":  true,
+    "total":  38,
+    "rejected":  1,
+    "knownLimitations":  [
+                             "N34"
+                         ],
+    "knownLimitationCount":  1,
+    "divergences":  [
+                        {
+                            "id":  "N29",
+                            "verify":  "PASS",
+                            "recheck":  "FAIL"
+                        },
+                        {
+                            "id":  "N37",
+                            "verify":  "FAIL",
+                            "recheck":  "PASS"
+                        }
+                    ],
+    "divergenceCount":  2,
+    "allRejected":  false,
+    "results":  [
+                    {
+                        "id":  "N01",
+                        "desc":  "heartbeatCount = 0",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N02",
+                        "desc":  "heartbeatTimeline = []",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N03",
+                        "desc":  "kill-proof.json deleted",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N04",
+                        "desc":  "killedUtc earlier than lastHeartbeatUtc",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N04b",
+                        "desc":  "killedUtc equals lastHeartbeatUtc",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N05",
+                        "desc":  "one PID startUtc = \"\"",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N06",
+                        "desc":  "one PID startUtc is an integer (wrong type)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N07",
+                        "desc":  "one PID startUtc is unparseable",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N08",
+                        "desc":  "external lineage snapshot absent",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N09",
+                        "desc":  "external snapshot drops one known descendant",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N10",
+                        "desc":  "external observation contradicts watchdog (pid still alive)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N11",
+                        "desc":  "external scan marked incomplete",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N12",
+                        "desc":  "one pid reported as reused / not gone",
+                        "expect":  "reject",
+                        "verifyActual":  "FAIL",
+                        "recheckActual":  "FAIL",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  true
+                    },
+                    {
+                        "id":  "N13",
+                        "desc":  "perPidGone startUtc disagrees with pidsBeforeTriples",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N14",
+                        "desc":  "normalClose flipped true to skip per-pid + external checks",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N15",
+                        "desc":  "a member claims to be its own parent",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N16",
+                        "desc":  "two members are each other\u0027s parent (cycle)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N17",
+                        "desc":  "one non-job descendant removed from BOTH snapshots",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N18",
+                        "desc":  "heartbeatCount exceeds timeline length (beats claimed, not recorded)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N19",
+                        "desc":  "heartbeatCount below timeline length (beats dropped from the record)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N20",
+                        "desc":  "lastHeartbeatUtc points at the first beat instead of the last",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N21",
+                        "desc":  "accountingAfter read failed (must not be read as 0)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N22",
+                        "desc":  "accountingBefore.activeProcesses disagrees with the strict PID list",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N23",
+                        "desc":  "accountingAfter.activeProcesses is 1 (members supposedly still alive)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N24",
+                        "desc":  "strict PID list reported truncated (buffer too small)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N25",
+                        "desc":  "run.state.json deleted (must be missing evidence, not unchecked)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N26",
+                        "desc":  "state.events = [] (no observable trail)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N27",
+                        "desc":  "state.watchdogStageFinal = null",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N28",
+                        "desc":  "stageFinal=RECLAIMED while verdict=FAIL (success-shaped terminal state)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N29",
+                        "desc":  "mainJobMembership emptied (cross-process anchor removed)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "FAIL",
+                        "verdictFamilyAgrees":  false,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N30",
+                        "desc":  "heartbeatCountAtKill=99 exceeds the final count (A21 divergence probe)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N31",
+                        "desc":  "member list shrunk 5-\u003e3 with triples/perPid reduced consistently",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N32",
+                        "desc":  "all startUtc replaced by one fabricated value (internally consistent)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N33",
+                        "desc":  "killedUtc in 2030 (physically implausible kill moment)",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N34",
+                        "desc":  "TotalProcesses inflated in BOTH snapshots (KNOWN LIMITATION, cannot be detected in-run)",
+                        "expect":  "documented-limitation",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false,
+                        "isKnownLimitation":  true
+                    },
+                    {
+                        "id":  "N35",
+                        "desc":  "TotalProcesses shrunk to active, erasing the exited-process trace",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N36",
+                        "desc":  "strict list claims assigned/returned=5 but carries 3 pids",
+                        "expect":  "reject",
+                        "verifyActual":  "PASS",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  true,
+                        "rejected":  false
+                    },
+                    {
+                        "id":  "N37",
+                        "desc":  "jobOwned=false while jobIdentity.proven=true (direct contradiction)",
+                        "expect":  "reject",
+                        "verifyActual":  "FAIL",
+                        "recheckActual":  "PASS",
+                        "verdictFamilyAgrees":  false,
+                        "rejected":  false
+                    }
+                ]
+}

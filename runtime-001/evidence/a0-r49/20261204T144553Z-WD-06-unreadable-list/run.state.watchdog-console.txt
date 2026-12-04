@@ -1,0 +1,5 @@
+WATCHDOG_RESULT=NOT_VERIFIED
+WATCHDOG_STAGE=FAILED
+WATCHDOG_PID=15476
+WATCHDOG_SELF_IN_JOB=False
+evidence=F:\DSH\test_demo\draft\gh-sync\runtime-001\evidence\a0-r49\20261204T144553Z-WD-06-unreadable-list\run.state.watchdog-verdict.json

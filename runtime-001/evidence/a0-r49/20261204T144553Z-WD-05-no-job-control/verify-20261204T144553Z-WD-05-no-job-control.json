@@ -1,0 +1,64 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T144553Z-WD-05-no-job-control",
+    "stampUtc":  "2026-12-04T14:46:51.8776981Z",
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=7836 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=28369 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_conditions":  {
+                                                "verdict":  "NOT_VERIFIED",
+                                                "reason":  "injection: no reclaim performed (terminateJobOk=False identityProven=True jobPidListOk=True observedBefore=NONEMPTY)"
+                                            },
+                     "fault_injection_no_false_success":  {
+                                                              "verdict":  "PASS",
+                                                              "reason":  "behaviour only (not reclamation): selfResult=FAIL terminateJobOk=False"
+                                                          },
+                     "job_accounting":  {
+                                            "verdict":  "N/A",
+                                            "reason":  "normal-close or injection case: accounting reclaim check not applicable"
+                                        },
+                     "external_lineage":  {
+                                              "verdict":  "N/A",
+                                              "reason":  "injection case: no reclaim performed, external lineage not required"
+                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "state.stage=RUNNING watchdogResult=FAIL watchdogStageFinal=FAILED events=NONEMPTY"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "reason":  "mainPid=30192 heartbeats=2 timeline=NONEMPTY lastHeartbeatUtc=2026-12-04T14:46:48.4462106Z killedUtc=2026-12-04T14:46:48.5775470Z killAfterHeartbeat=True killProofPresent=True heartbeatAtKillAgrees=True"
+                                       },
+                     "main_membership_anchor":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "both sides record the same 5 pids: 19536,24076,28424,28432,31204"
+                                                }
+                 },
+    "problems":  [
+                     "injection case: reclamation not proven (by design)"
+                 ],
+    "verdict":  "NOT_VERIFIED"
+}

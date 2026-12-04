@@ -1,0 +1,65 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T144553Z-WD-06-unreadable-list",
+    "stampUtc":  "2026-12-04T14:46:58.3417804Z",
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=15476 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=6179 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_authoritative":  {
+                                                   "verdict":  "NOT_VERIFIED",
+                                                   "reason":  "job PID list could not be read (injected)"
+                                               },
+                     "fault_injection_no_false_success":  {
+                                                              "verdict":  "PASS",
+                                                              "reason":  "behaviour only (not reclamation): selfResult=NOT_VERIFIED terminateJobOk=False"
+                                                          },
+                     "job_accounting":  {
+                                            "verdict":  "N/A",
+                                            "reason":  "normal-close or injection case: accounting reclaim check not applicable"
+                                        },
+                     "external_lineage":  {
+                                              "verdict":  "N/A",
+                                              "reason":  "injection case: no reclaim performed, external lineage not required"
+                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "state.stage=RUNNING watchdogResult=NOT_VERIFIED watchdogStageFinal=FAILED events=NONEMPTY"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "reason":  "mainPid=31960 heartbeats=2 timeline=NONEMPTY lastHeartbeatUtc=2026-12-04T14:46:54.8836517Z killedUtc=2026-12-04T14:46:55.0244933Z killAfterHeartbeat=True killProofPresent=True heartbeatAtKillAgrees=True"
+                                       },
+                     "main_membership_anchor":  {
+                                                    "verdict":  "INSUFFICIENT_EVIDENCE",
+                                                    "reason":  "mainSide=17908,28264,31116,32984,34520 watchdog= onlyWatchdog= onlyMain=17908,28264,31116,32984,34520"
+                                                }
+                 },
+    "problems":  [
+                     "job pid list unreadable",
+                     "watchdog and Main disagree on the job member set"
+                 ],
+    "verdict":  "NOT_VERIFIED"
+}

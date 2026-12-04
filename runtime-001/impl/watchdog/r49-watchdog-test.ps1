@@ -29,6 +29,10 @@ $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $WD = Join-Path $PSScriptRoot 'wd-watchdog.ps1'
 $MAIN = Join-Path $PSScriptRoot 'wd-main.ps1'
 $VERIFY = Join-Path $PSScriptRoot 'r49-watchdog-verify.ps1'
+# R51-02 (L-4): the second, independently written judge must be part of the ACCEPTANCE
+# gate, not only of the negative-test harness. Otherwise a check that exists in one
+# judge and is missing from the other is never noticed during a normal run.
+$RECHECK = Join-Path $PSScriptRoot 'r49-watchdog-recheck.ps1'
 $psExe = (Get-Command powershell.exe).Source
 
 $results = @()
@@ -220,19 +224,42 @@ function Complete-CaseLineageCapture {
 
 function Invoke-Verify {
   param([string]$CaseDir, [string]$CaseName, [string]$Expect, [string]$Note)
+  # D-03: the expectation must match the frozen table. A mismatch means someone edited
+  # either the table or a call site without the other, which is exactly the drift this
+  # guard exists to catch.
+  if ($EXPECTED_VERDICTS.Contains($CaseName)) {
+    $frozen = $EXPECTED_VERDICTS[$CaseName]
+    if ($Expect -ne $frozen) {
+      throw ('expectation drift for ' + $CaseName + ': call site says "' + $Expect + '" but the frozen table says "' + $frozen + '". Changing an expected verdict requires owner approval.')
+    }
+    $script:expectUsed[$CaseName] = $true
+  }
   $out = & $VERIFY -CaseDir $CaseDir 2>&1
   $code = $LASTEXITCODE
   $verdictLine = @($out | Select-String -Pattern '^VERIFY_VERDICT=')[-1]
   $verdict = if ($verdictLine) { ($verdictLine.Line -split '=')[1] } else { 'UNKNOWN' }
-  $ok = ($verdict -eq $Expect)
+
+  # R51-02 (L-4): run the independent second judge as part of acceptance. A case only
+  # passes when BOTH judges agree with the expected verdict. Divergence means one
+  # implementation is missing a check the other has, which must not be silently
+  # accepted (previously only the negative suite compared the two).
+  $rout = & $RECHECK -CaseDir $CaseDir 2>&1
+  $rline = @($rout | Select-String -Pattern '^RECHECK_VERDICT=')[-1]
+  $rverdict = if ($rline) { ($rline.Line -split '=')[1] } else { 'UNKNOWN' }
+  $judgesAgree = ($verdict -eq $rverdict)
+
+  $ok = ($verdict -eq $Expect) -and ($rverdict -eq $Expect) -and $judgesAgree
   # Script scope is required: a function-local += would shadow the driver array.
   $script:results += [pscustomobject]@{
     case = $CaseName; expected = $Expect; actual = $verdict
+    recheck = $rverdict; judgesAgree = $judgesAgree
     verifierExit = $code; ok = $ok; note = $Note; dir = (Split-Path $CaseDir -Leaf)
   }
   Write-Output ('  ' + $(if ($ok) { '[PASS]' } else { '[FAIL]' }) + ' ' + $CaseName +
-                ' expect=' + $Expect + ' actual=' + $verdict + ' verify_exit=' + $code + '  (' + $Note + ')')
-  return [pscustomobject]@{ verdict = $verdict; exit = $code; ok = $ok }
+                ' expect=' + $Expect + ' verify=' + $verdict + ' recheck=' + $rverdict +
+                $(if (-not $judgesAgree) { ' <JUDGE-DIVERGENCE>' } else { '' }) +
+                ' verify_exit=' + $code + '  (' + $Note + ')')
+  return [pscustomobject]@{ verdict = $verdict; recheck = $rverdict; exit = $code; ok = $ok }
 }
 
 function Stop-WdProcs {
@@ -272,6 +299,24 @@ function Clear-ProbeTreesVerified {
 }
 
 $selected = { param($id) (-not $Only) -or ($Only -contains $id) }
+
+# D-03 (R51-04): the expected verdicts are FROZEN here, in one table, and every case
+# asserts against it. They must not be edited to follow an observed output: changing
+# an expectation requires its own justification and the owner's approval. The table
+# exists so such a change is a visible, reviewable diff instead of a quiet `-Expect`
+# tweak buried in a case body.
+$EXPECTED_VERDICTS = [ordered]@{
+  'WD-01' = 'PASS'              # normal exit: no kill used, job drained
+  'WD-02' = 'PASS'              # force-killed Main: identity + accounting + lineage all hold
+  'WD-03' = 'PASS'              # multi-level tree fully reclaimed
+  'WD-04' = 'PASS'              # heartbeat delay does not trigger a kill
+  'WD-05' = 'NOT_VERIFIED'      # control lost: reclamation not performed, so not proven
+  'WD-06' = 'NOT_VERIFIED'      # member list unreadable: downgrade, never a pass
+  'WD-07' = 'FAIL'              # residual pid must be rejected
+  'WD-08' = 'LOST'              # watchdog killed: the guarantee is gone
+}
+# Refuse to run if the table and the call sites have drifted apart.
+$expectUsed = @{}
 $problemsFromDriver = @()
 
 # ---------------------------------------------------------------- WD-01
@@ -684,10 +729,13 @@ if (& $selected 'WD-08') {
   try { Stop-Process -Id $wdPid -Force -ErrorAction Stop; $wdKilled = $true } catch { }
 
   # Record the worker tree before Main dies, then kill Main.
-  $treeBefore = @()
-  Get-CimInstance Win32_Process -Filter "Name='cmd.exe' OR Name='PING.EXE'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -and $_.CommandLine.Contains('ping -n 600 127.0.0.1') } |
-    ForEach-Object { $treeBefore += [int]$_.ProcessId }
+  # D-01 (R51-04): this used CommandLine.Contains('ping -n 600 ...'), which is
+  # case-sensitive and therefore missed PING.EXE (and any wrapper whose command line
+  # varied). Use the same lineage enumerator the other cases use: pid + ppid +
+  # creation time, no command-line text matching.
+  $treeCapture = Invoke-WdLineageScan -RootPids @([int]$run.process.Id) -MustIncludePids @() -Passes 3 -PassDelayMs 200
+  $treeBefore = @($treeCapture.members | ForEach-Object { [int]$_.pid })
+  $treeBeforeMembers = @($treeCapture.members)
   try { Stop-Process -Id $run.process.Id -Force -ErrorAction Stop } catch { }
 
   # Wait until the watchdog process is really gone, then let any survivor settle.
@@ -695,19 +743,39 @@ if (& $selected 'WD-08') {
   while ((Get-Date) -lt $dl -and (Get-Process -Id $wdPid -ErrorAction SilentlyContinue)) { Start-Sleep -Milliseconds 100 }
   Start-Sleep -Milliseconds 1500
 
-  $survivors = @($treeBefore | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
+  # Survivors are re-checked by pid AND creation time, so a recycled pid cannot be
+  # mistaken for a surviving worker (same rule as Test-WdLineageGone).
+  $gone = Test-WdLineageGone -Members $treeBeforeMembers -TimeoutMs 8000 -PollMs 150
+  $survivors = @($gone.stillAlive)
   [IO.File]::WriteAllText((Join-Path $d 'lost-proof.json'),
     ([ordered]@{
       watchdogPid = $wdPid; watchdogKilled = $wdKilled; heartbeatsBeforeKill = $hb.heartbeats
-      treePidsBefore = $treeBefore; survivorsAfter = $survivors; survivorCount = $survivors.Count
+      treePidsBefore = $treeBefore; survivorsAfter = $survivors; survivorCount = @($survivors).Count
+      treeBeforeMembers = @($treeBeforeMembers)
+      scanComplete = $treeCapture.scanComplete; scanAuthoritative = $treeCapture.authoritative
+      checks = @($gone.checks); indeterminate = @($gone.indeterminate)
       observedUtc = (Get-Date).ToUniversalTime().ToString('o')
-    } | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
+    } | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
   Write-Output ('  watchdog_killed=' + $wdKilled + ' tree_before=' + $treeBefore.Count + ' survivors=' + $survivors.Count)
 
   Invoke-Verify -CaseDir $d -CaseName 'WD-08' -Expect 'LOST' -Note 'watchdog killed: reclamation guarantee lost' | Out-Null
   }
   Stop-WdProcs; $null = Clear-ProbeTreesVerified
 }
+
+# ---------------------------------------------------------------- D-03 self-check
+# Every frozen expectation must actually have been exercised by a case in this run.
+# A silently skipped case would otherwise leave its expectation unverified.
+$missingExpect = @()
+foreach ($k in $EXPECTED_VERDICTS.Keys) {
+  if (-not $Only -and -not $expectUsed.ContainsKey($k)) { $missingExpect += $k }
+}
+if ($missingExpect.Count -gt 0) {
+  $problemsFromDriver += ('expectations-never-exercised:' + ($missingExpect -join ','))
+  Write-Output ('  [WARN] frozen expectations never exercised: ' + ($missingExpect -join ','))
+}
+Write-Output ('  expectations_frozen=' + $EXPECTED_VERDICTS.Count + ' exercised=' + $expectUsed.Count +
+              ' ' + (($EXPECTED_VERDICTS.Keys | ForEach-Object { $_ + '=' + $EXPECTED_VERDICTS[$_] }) -join ' '))
 
 # ---------------------------------------------------------------- summary
 $passed = @($results | Where-Object { $_.ok }).Count

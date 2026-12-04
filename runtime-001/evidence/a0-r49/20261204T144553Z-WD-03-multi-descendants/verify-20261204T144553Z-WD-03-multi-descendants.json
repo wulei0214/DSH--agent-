@@ -1,0 +1,64 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T144553Z-WD-03-multi-descendants",
+    "stampUtc":  "2026-12-04T14:46:30.5565985Z",
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=23852 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=22120 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_conditions":  {
+                                                "verdict":  "PASS",
+                                                "reason":  "before=NONEMPTY after=EMPTY alive=EMPTY terminate=True emptyObserved=True identity=True failed="
+                                            },
+                     "per_pid_gone":  {
+                                          "verdict":  "PASS",
+                                          "reason":  "entries=10 pidsBefore=10 notGone=0 uncovered=0 identityBad=0"
+                                      },
+                     "job_accounting":  {
+                                            "verdict":  "PASS",
+                                            "reason":  "beforeActive=10 beforeTotal=12 beforeStrictCount=10 afterActive=0 afterTotal=12 afterStrictCount=0 :: ActiveProcesses reached 0 and agrees with the strict PID list; TotalProcesses only checked for monotonicity/boundedness, its absolute value has no external anchor"
+                                        },
+                     "external_lineage":  {
+                                              "verdict":  "PASS",
+                                              "reason":  "extBefore=14 extAfterChecks=14 jobPidsCovered=10/10 extStillAlive=0 complete=True/True authoritative=True :: every observed descendant is gone; NOTHING is claimed about processes that were never observed (see report: PPID scans cannot see WMI-spawned children)"
+                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "state.stage=RUNNING watchdogResult=PASS watchdogStageFinal=RECLAIMED events=NONEMPTY"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "reason":  "mainPid=20408 heartbeats=7 timeline=NONEMPTY lastHeartbeatUtc=2026-12-04T14:46:23.3725537Z killedUtc=2026-12-04T14:46:23.5135338Z killAfterHeartbeat=True killProofPresent=True heartbeatAtKillAgrees=True"
+                                       },
+                     "main_membership_anchor":  {
+                                                    "verdict":  "PASS",
+                                                    "reason":  "both sides record the same 10 pids: 4328,4572,15180,19596,26032,27428,28224,29472,34276,34344"
+                                                }
+                 },
+    "problems":  [
+
+                 ],
+    "verdict":  "PASS"
+}

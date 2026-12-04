@@ -1,0 +1,98 @@
+{
+    "schema":  1,
+    "role":  "watchdog",
+    "runTag":  "run.state",
+    "watchdogPid":  15476,
+    "watchdogTriple":  {
+                           "pid":  15476,
+                           "startUtc":  "2026-12-04T14:46:54.0890583Z",
+                           "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                           "capturedWhileAlive":  true
+                       },
+    "jobOwned":  true,
+    "jobIdentity":  {
+                        "attemptCount":  1,
+                        "opened":  true,
+                        "openWin32":  0,
+                        "fingerprintExpected":  6179,
+                        "fingerprintObserved":  6179,
+                        "fingerprintOk":  true,
+                        "membershipRegions":  [
+
+                                              ],
+                        "proven":  true,
+                        "error":  null
+                    },
+    "stageFinal":  "FAILED",
+    "mainLost":  true,
+    "normalClose":  false,
+    "selfInJob":  false,
+    "selfInJobBasis":  "IsProcessInJob(self, opened job)",
+    "injections":  {
+                       "noJobControl":  false,
+                       "unreadableList":  true
+                   },
+    "reclaim":  {
+                    "reason":  "lease expired (age=3.07s, mainPid alive=False)",
+                    "jobHandlePresent":  true,
+                    "identityProven":  true,
+                    "identityError":  null,
+                    "jobPidListOk":  false,
+                    "jobPidsBefore":  [
+
+                                      ],
+                    "jobPidsBeforeCount":  0,
+                    "pidsBeforeTriples":  [
+
+                                          ],
+                    "terminateJobOk":  false,
+                    "terminateWin32":  null,
+                    "jobPidsAfter":  [
+
+                                     ],
+                    "jobPidsAfterCount":  null,
+                    "jobEmptyObserved":  false,
+                    "jobEmptyPollCount":  0,
+                    "pidsStillAlive":  [
+
+                                       ],
+                    "perPidGone":  [
+
+                                   ],
+                    "accountingBefore":  null,
+                    "accountingSamplesBefore":  [
+
+                                                ],
+                    "strictListBefore":  null,
+                    "strictListAfter":  null,
+                    "error":  "injected: QueryInformationJobObject unavailable"
+                },
+    "failure":  null,
+    "result":  "NOT_VERIFIED",
+    "events":  [
+                   {
+                       "t":  "2026-12-04T14:46:55.0280441Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_opened",
+                       "detail":  "name=Local\\DSH-WD-5d77981e-44d5-4e51-bf48-4ea6275ef3aa handle=2564 expectedFingerprint=6179"
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:55.0736595Z",
+                       "actor":  "watchdog",
+                       "kind":  "identity_proven",
+                       "detail":  "activeProcessLimit=6179 expected=6179"
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:58.0061647Z",
+                       "actor":  "watchdog",
+                       "kind":  "main_lost",
+                       "detail":  "lease expired (age=3.07s, mainPid alive=False)"
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:58.0126032Z",
+                       "actor":  "watchdog",
+                       "kind":  "reclaim_not_verified",
+                       "detail":  "injected unreadable pid list"
+                   }
+               ]
+}

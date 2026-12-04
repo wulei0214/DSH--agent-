@@ -1,0 +1,5 @@
+WATCHDOG_RESULT=FAIL
+WATCHDOG_STAGE=FAILED
+WATCHDOG_PID=7836
+WATCHDOG_SELF_IN_JOB=False
+evidence=F:\DSH\test_demo\draft\gh-sync\runtime-001\evidence\a0-r49\20261204T144553Z-WD-05-no-job-control\run.state.watchdog-verdict.json

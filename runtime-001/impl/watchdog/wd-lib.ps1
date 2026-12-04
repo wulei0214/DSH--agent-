@@ -48,6 +48,22 @@ public class WD {
     public IntPtr ProcessIdList;
   }
 
+  // R51-02 (L-3): Job accounting. These counters are maintained by the kernel for
+  // the job object itself, so they are an observation independent of any JSON the
+  // watchdog or the driver wrote. TotalProcesses counts every process that has ever
+  // been assigned; ActiveProcesses is the live membership count.
+  [StructLayout(LayoutKind.Sequential)]
+  public struct JOBOBJECT_BASIC_ACCOUNTING_INFORMATION {
+    public long TotalUserTime;
+    public long TotalKernelTime;
+    public long ThisPeriodTotalUserTime;
+    public long ThisPeriodTotalKernelTime;
+    public uint TotalPageFaultCount;
+    public uint TotalProcesses;
+    public uint ActiveProcesses;
+    public uint TotalTerminatedProcesses;
+  }
+
   [StructLayout(LayoutKind.Sequential)]
   public struct IO_COUNTERS {
     public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount;
@@ -130,6 +146,7 @@ public class WD {
   public const uint PROCESS_TERMINATE = 0x0001;
   public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
   public const uint THREAD_SUSPEND_RESUME = 0x0002;
+  public const int  JobObjectBasicAccountingInformation = 1;
   public const int  JobObjectBasicProcessIdList = 3;
   public const int  JobObjectExtendedLimitInformation = 9;
   public const uint JOB_OBJECT_ALL_ACCESS = 0x1F001F;
@@ -275,6 +292,120 @@ function Get-WdProcessTriple {
 function Test-WdPidAlive {
   param([int]$ProcId)
   return [bool](Get-Process -Id $ProcId -ErrorAction SilentlyContinue)
+}
+
+function Get-WdJobAccounting {
+  # R51-02 (L-3): read the kernel-maintained accounting counters for a job object.
+  # This is an INDEPENDENT observation: it comes from the job itself through our own
+  # handle, not from anything the watchdog or the driver serialised to JSON.
+  #
+  # Returns ok=false with an error when the read fails - a failed read must never be
+  # mistaken for "zero active processes".
+  param([IntPtr]$Job)
+  if ($Job -eq [IntPtr]::Zero) {
+    return [pscustomobject]@{ ok = $false; error = 'null job handle'; win32 = 0
+      totalProcesses = $null; activeProcesses = $null; totalTerminated = $null }
+  }
+  $acct = New-Object WD+JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
+  $size = [Runtime.InteropServices.Marshal]::SizeOf($acct)
+  $buf = [Runtime.InteropServices.Marshal]::AllocHGlobal($size)
+  try {
+    $ret = 0
+    $ok = [WD]::QueryInformationJobObject($Job, [WD]::JobObjectBasicAccountingInformation, $buf, $size, [ref]$ret)
+    $w = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+    if (-not $ok) {
+      return [pscustomobject]@{ ok = $false
+        error = ('QueryInformationJobObject(BasicAccounting) failed, win32=' + $w); win32 = $w
+        totalProcesses = $null; activeProcesses = $null; totalTerminated = $null
+        returnedLength = $ret; expectedLength = $size }
+    }
+    if ($ret -ne 0 -and $ret -lt $size) {
+      return [pscustomobject]@{ ok = $false
+        error = ('short accounting read: got ' + $ret + ' want ' + $size); win32 = $w
+        totalProcesses = $null; activeProcesses = $null; totalTerminated = $null
+        returnedLength = $ret; expectedLength = $size }
+    }
+    $back = [Runtime.InteropServices.Marshal]::PtrToStructure($buf, [type]('WD+JOBOBJECT_BASIC_ACCOUNTING_INFORMATION'))
+    return [pscustomobject]@{
+      ok = $true; error = $null; win32 = $w
+      totalProcesses   = [uint32]$back.TotalProcesses
+      activeProcesses  = [uint32]$back.ActiveProcesses
+      totalTerminated  = [uint32]$back.TotalTerminatedProcesses
+      totalPageFaults  = [uint32]$back.TotalPageFaultCount
+      returnedLength   = $ret; expectedLength = $size
+    }
+  } finally {
+    [Runtime.InteropServices.Marshal]::FreeHGlobal($buf)
+  }
+}
+
+function Get-WdJobPidListStrict {
+  # R51-02 (L-3): a PID list read is only usable when we can prove it was NOT
+  # truncated. QueryInformationJobObject reports NumberOfAssignedProcesses (total)
+  # and NumberOfProcessIdsInList (how many fit). If the caller's buffer was too
+  # small, the API succeeds but the list is partial - and a partial list is exactly
+  # how "some members still alive" would be silently hidden.
+  #
+  # This wrapper grows the buffer until it is provably large enough, then re-reads
+  # and refuses to return a list that still does not cover every assigned process.
+  param([IntPtr]$Job, [int]$InitialSlots = 64, [int]$MaxSlots = 65536)
+  if ($Job -eq [IntPtr]::Zero) {
+    return [pscustomobject]@{ ok = $false; pids = @(); complete = $false
+      assigned = $null; returned = $null; error = 'null job handle' }
+  }
+
+  $slots = $InitialSlots
+  while ($slots -le $MaxSlots) {
+    $size = 8 + ($slots * [IntPtr]::Size)
+    $buf = [Runtime.InteropServices.Marshal]::AllocHGlobal($size)
+    try {
+      [Runtime.InteropServices.Marshal]::WriteInt32($buf, 0, $slots)
+      [Runtime.InteropServices.Marshal]::WriteInt32($buf, 4, 0)
+      $ret = 0
+      $ok = [WD]::QueryInformationJobObject($Job, [WD]::JobObjectBasicProcessIdList, $buf, $size, [ref]$ret)
+      $w = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+      if (-not $ok) {
+        # ERROR_MORE_DATA (234) means our buffer was too small, NOT that the job is
+        # unreadable. The API still fills NumberOfAssignedProcesses so we can size
+        # the next attempt. Treating 234 as a hard failure would either abort on a
+        # healthy job or, worse, be read as "no members" by a careless caller.
+        if ($w -eq 234) {
+          $need = [int][Runtime.InteropServices.Marshal]::ReadInt32($buf, 0)
+          $slots = [Math]::Max($slots * 4, [Math]::Max($need + 8, 32))
+          continue
+        }
+        return [pscustomobject]@{ ok = $false; pids = @(); complete = $false
+          assigned = $null; returned = $null
+          error = ('QueryInformationJobObject(BasicProcessIdList) failed, win32=' + $w) }
+      }
+      $assigned = [uint32][Runtime.InteropServices.Marshal]::ReadInt32($buf, 0)
+      $count    = [uint32][Runtime.InteropServices.Marshal]::ReadInt32($buf, 4)
+      $ptrSize  = [IntPtr]::Size
+      $offset = 8
+      $pids = @()
+      for ($i = 0; $i -lt $count; $i++) {
+        $v = if ($ptrSize -eq 8) {
+          [Runtime.InteropServices.Marshal]::ReadInt64($buf, $offset)
+        } else {
+          [Runtime.InteropServices.Marshal]::ReadInt32($buf, $offset)
+        }
+        $pids += [int]$v
+        $offset += $ptrSize
+      }
+      # Complete only when the whole assigned set fit AND we got that many back.
+      if ([int64]$count -ge [int64]$assigned) {
+        return [pscustomobject]@{ ok = $true; pids = $pids; complete = $true
+          assigned = [int]$assigned; returned = [int]$count; error = $null }
+      }
+      # Truncated: the caller's buffer was too small. Grow and retry.
+      $slots = [Math]::Max($slots * 4, [int]$assigned + 8)
+    } finally {
+      [Runtime.InteropServices.Marshal]::FreeHGlobal($buf)
+    }
+  }
+  return [pscustomobject]@{ ok = $false; pids = @(); complete = $false
+    assigned = $null; returned = $null
+    error = ('PID list still truncated after growing to ' + $MaxSlots + ' slots') }
 }
 
 function Get-WdJobPidList {
@@ -577,13 +708,17 @@ function Invoke-WdLineageScan {
   foreach ($snap in $snapshots) {
     $passSets += ,(@($snap | ForEach-Object { [int]$_.ProcessId }) | Sort-Object)
   }
+  # Authoritative means: the MEMBER SET (the descendant closure) was the same in every
+  # pass. It does NOT mean the whole machine was frozen - comparing all system pids
+  # would never be stable and would make every scan on a live host non-authoritative
+  # (that was a real defect: WD-01/WD-02 were failed for a busy-machine reason, not a
+  # real one). What matters is whether the tree we care about held still.
   $authoritative = $true
-  $ref = $passSets[0]
-  foreach ($ps in $passSets) {
-    if (($ps -join ',') -ne ($ref -join ',')) { $authoritative = $false }
-  }
-  # Authoritative membership means: no member was a transient across passes.
   if ($races.Count -gt 0) { $authoritative = $false }
+  # Additionally: every member must have been seen in EVERY pass.
+  foreach ($m in $members) {
+    if ($m.observable -eq $true -and [int]$m.seenInPasses -lt $snapshots.Count) { $authoritative = $false }
+  }
 
   return [pscustomobject]@{
     ok = $true

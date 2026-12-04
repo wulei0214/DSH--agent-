@@ -1,0 +1,98 @@
+{
+    "watchdogPid":  21424,
+    "watchdogKilled":  true,
+    "heartbeatsBeforeKill":  2,
+    "treePidsBefore":  [
+                           32584,
+                           28200,
+                           20608,
+                           14712,
+                           664
+                       ],
+    "survivorsAfter":  [
+                           20608,
+                           14712,
+                           664
+                       ],
+    "survivorCount":  3,
+    "treeBeforeMembers":  [
+                              {
+                                  "pid":  32584,
+                                  "ppid":  27260,
+                                  "name":  "powershell.exe",
+                                  "startUtc":  "2026-12-04T14:46:59.9565360Z",
+                                  "observable":  true,
+                                  "seenInPasses":  3
+                              },
+                              {
+                                  "pid":  28200,
+                                  "ppid":  32584,
+                                  "name":  "conhost.exe",
+                                  "startUtc":  "2026-12-04T14:46:59.9735800Z",
+                                  "observable":  true,
+                                  "seenInPasses":  3
+                              },
+                              {
+                                  "pid":  20608,
+                                  "ppid":  32584,
+                                  "name":  "cmd.exe",
+                                  "startUtc":  "2026-12-04T14:47:00.9496630Z",
+                                  "observable":  true,
+                                  "seenInPasses":  3
+                              },
+                              {
+                                  "pid":  14712,
+                                  "ppid":  20608,
+                                  "name":  "conhost.exe",
+                                  "startUtc":  "2026-12-04T14:47:00.9641770Z",
+                                  "observable":  true,
+                                  "seenInPasses":  3
+                              },
+                              {
+                                  "pid":  664,
+                                  "ppid":  20608,
+                                  "name":  "PING.EXE",
+                                  "startUtc":  "2026-12-04T14:47:00.9938250Z",
+                                  "observable":  true,
+                                  "seenInPasses":  3
+                              }
+                          ],
+    "scanComplete":  true,
+    "scanAuthoritative":  true,
+    "checks":  [
+                   {
+                       "pid":  32584,
+                       "startUtc":  "2026-12-04T14:46:59.9565360Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  28200,
+                       "startUtc":  "2026-12-04T14:46:59.9735800Z",
+                       "alive":  false,
+                       "reason":  "no process at pid"
+                   },
+                   {
+                       "pid":  20608,
+                       "startUtc":  "2026-12-04T14:47:00.9496630Z",
+                       "alive":  true,
+                       "reason":  "same pid and same creation time: original still alive"
+                   },
+                   {
+                       "pid":  14712,
+                       "startUtc":  "2026-12-04T14:47:00.9641770Z",
+                       "alive":  true,
+                       "reason":  "same pid and same creation time: original still alive"
+                   },
+                   {
+                       "pid":  664,
+                       "startUtc":  "2026-12-04T14:47:00.9938250Z",
+                       "alive":  true,
+                       "reason":  "same pid and same creation time: original still alive"
+                   }
+               ],
+    "indeterminate":  [
+
+                      ],
+    "observedUtc":  "2026-12-04T14:47:12.7791071Z"
+}

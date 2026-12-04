@@ -345,6 +345,162 @@ if ($wd) {
   if ($nc -ne $true) { $isKillPath = $true }
   if ($ml -eq $true) { $isKillPath = $true }
 }
+# ---------------------------------------------------------------- E7b job accounting
+# R51-02 (L-3): the Job member set needs an anchor that does NOT come from JSON the
+# subject produced. Windows maintains counters inside the job object; reading them
+# through a handle is an independent observation. This finding consumes those
+# counters and cross-checks them against the recorded PID lists.
+# Rules:
+#   - any failed/unreadable/truncated accounting read -> INSUFFICIENT_EVIDENCE
+#     (never "0 processes" by default)
+#   - before: ActiveProcesses must equal the strict list size and cover every pid
+#   - after : ActiveProcesses must be exactly 0 and the list must be empty
+#   - contradictions between accounting and PID lists -> FAIL
+# NOTE: this proves the JOB's own state only. It says nothing about processes that
+# never entered the job; see E8 for that (deliberately limited) claim.
+$acctB = if ($rec) { Get-Dv $rec 'accountingBefore' } else { $null }
+$acctA = if ($rec) { Get-Dv $rec 'accountingAfter' } else { $null }
+$strictB = if ($rec) { Get-Dv $rec 'strictListBefore' } else { $null }
+$strictA = if ($rec) { Get-Dv $rec 'strictListAfter' } else { $null }
+# Injection flags are needed by several findings; resolve them ONCE, before any use.
+$injNoJobCtlA = if ($wd) { Get-Dv (Get-Dv $wd 'injections') 'noJobControl' } else { $null }
+$injUnreadA   = if ($wd) { Get-Dv (Get-Dv $wd 'injections') 'unreadableList' } else { $null }
+
+if ($wd -and $mode -ne $true -and $injNoJobCtlA -ne $true -and $injUnreadA -ne $true) {
+  $acctBad = @()
+  if ($null -eq $acctB) { $acctBad += 'accountingBefore absent' }
+  if ($null -eq $acctA) { $acctBad += 'accountingAfter absent' }
+  if ($null -eq $strictB) { $acctBad += 'strictListBefore absent' }
+  if ($null -eq $strictA) { $acctBad += 'strictListAfter absent' }
+
+  if ($acctBad.Count -gt 0) {
+    Add-Finding 'job_accounting' 'INSUFFICIENT_EVIDENCE' ($acctBad -join ' | ')
+    $problems += 'job accounting evidence missing'
+  } else {
+    # Readability first: a failed read is missing evidence, not a zero count.
+    $readBad = @()
+    if ((Get-Dv $acctB 'ok') -ne $true) { $readBad += ('before-read-failed: ' + [string](Get-Dv $acctB 'error')) }
+    if ((Get-Dv $acctA 'ok') -ne $true) { $readBad += ('after-read-failed: ' + [string](Get-Dv $acctA 'error')) }
+    if ((Get-Dv $strictB 'ok') -ne $true) { $readBad += ('before-list-failed: ' + [string](Get-Dv $strictB 'error')) }
+    if ((Get-Dv $strictA 'ok') -ne $true) { $readBad += ('after-list-failed: ' + [string](Get-Dv $strictA 'error')) }
+    if ((Get-Dv $strictB 'complete') -ne $true) { $readBad += 'before-list-truncated' }
+    if ((Get-Dv $strictA 'complete') -ne $true) { $readBad += 'after-list-truncated' }
+
+    if ($readBad.Count -gt 0) {
+      Add-Finding 'job_accounting' 'INSUFFICIENT_EVIDENCE' ($readBad -join ' | ')
+      $problems += 'job accounting unreadable or PID list truncated'
+    } else {
+      $beforeActive = Get-Dv $acctB 'activeProcesses'
+      $afterActive  = Get-Dv $acctA 'activeProcesses'
+      $beforeTotal  = Get-Dv $acctB 'totalProcesses'
+      $afterTotal   = Get-Dv $acctA 'totalProcesses'
+      $sBp = @($strictB.pids | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ })
+      $sAp = @($strictA.pids | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ })
+
+      $typeOk = (($beforeActive -is [int]) -or ($beforeActive -is [long])) -and
+                (($afterActive -is [int]) -or ($afterActive -is [long])) -and
+                (($beforeTotal -is [int]) -or ($beforeTotal -is [long])) -and
+                (($afterTotal -is [int]) -or ($afterTotal -is [long]))
+      if (-not $typeOk) {
+        Add-Finding 'job_accounting' 'INSUFFICIENT_EVIDENCE' ('counter types wrong: active=' + $beforeActive + '/' + $afterActive + ' total=' + $beforeTotal + '/' + $afterTotal)
+        $problems += 'job accounting counters of wrong type'
+      } else {
+        $mismatch = @()
+        if ([int64]$beforeActive -ne [int64]$sBp.Count) {
+          $mismatch += ('before-active(' + $beforeActive + ')!=strictList(' + $sBp.Count + ')')
+        }
+        if ([int64]$beforeTotal -lt [int64]$beforeActive) {
+          $mismatch += ('before-total(' + $beforeTotal + ')<active(' + $beforeActive + ')')
+        }
+        if ([int64]$afterActive -ne 0) { $mismatch += ('after-active=' + $afterActive + ' (must be 0)') }
+        if ([int64]$afterTotal -lt [int64]$beforeTotal) { $mismatch += ('after-total(' + $afterTotal + ')<before(' + $beforeTotal + ')') }
+        if ($sAp.Count -ne 0) { $mismatch += ('after-strict-list-not-empty:' + ($sAp -join ',')) }
+
+        # ---- R51-02 (L-3d): TotalProcesses needs an independent UPPER/LOWER anchor ----
+        # TotalProcesses is a monotonic lifetime counter (verified on this host: it only
+        # grows; TotalTerminatedProcesses stays 0). Without a bound, a subject can edit
+        # before/after to any self-consistent values and erase the trace of a process
+        # that left the job. Two things make that detectable:
+        #   (a) the counter can never DECREASE across the samples taken during the run;
+        #   (b) it must be at least the highest ActiveProcesses ever observed, because
+        #       every process that was active at some point was counted.
+        $samples = @($rec.accountingSamplesBefore | Where-Object { $null -ne $_ })
+        if ($samples.Count -lt 2) {
+          $mismatch += ('accountingSamplesBefore=' + $samples.Count + ' (need >= 2 for monotonicity)')
+        } else {
+          $prevTotal = $null
+          $maxActive = 0
+          $prevT = $null
+          foreach ($sample in $samples) {
+            $stOk = Get-Dv $sample 'ok'
+            if ($stOk -ne $true) { $mismatch += 'a-sample-unreadable'; break }
+            $stTotal = Get-Dv $sample 'totalProcesses'
+            $stActive = Get-Dv $sample 'activeProcesses'
+            $stTime = Test-UtcField (Get-Dv $sample 't')
+            if ((($stTotal -isnot [int]) -and ($stTotal -isnot [long]))) { $mismatch += 'sample-total-type'; break }
+            if ((($stActive -isnot [int]) -and ($stActive -isnot [long]))) { $mismatch += 'sample-active-type'; break }
+            if ($null -ne $prevTotal -and [int64]$stTotal -lt [int64]$prevTotal) {
+              $mismatch += ('sample-total-regressed:' + $prevTotal + '->' + $stTotal)
+            }
+            if ([int64]$stActive -gt [int64]$maxActive) { $maxActive = [int64]$stActive }
+            $prevTotal = $stTotal
+            if ($null -ne $prevT -and $null -ne $stTime -and $stTime -lt $prevT) {
+              $mismatch += 'sample-timestamps-not-monotonic'
+            }
+            if ($null -ne $stTime) { $prevT = $stTime }
+          }
+          # The final before-sample must not undercut the series it belonged to.
+          if ($null -ne $prevTotal -and [int64]$beforeTotal -lt [int64]$prevTotal) {
+            $mismatch += ('final-total(' + $beforeTotal + ')<last-sample(' + $prevTotal + ')')
+          }
+          if ([int64]$beforeTotal -lt [int64]$maxActive) {
+            $mismatch += ('total(' + $beforeTotal + ')<maxObservedActive(' + $maxActive + ')')
+          }
+          # Lifetime total can never be less than the current live count at the end.
+          if ([int64]$afterTotal -lt [int64]$maxActive) {
+            $mismatch += ('afterTotal(' + $afterTotal + ')<maxObservedActive(' + $maxActive + ')')
+          }
+        }
+
+        # Accounting must agree with the ordinary (subject-reported) list too.
+        $plainPids = @($rec.jobPidsBefore | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ })
+        $notInStrict = @($plainPids | Where-Object { $sBp -notcontains $_ })
+        if ($notInStrict.Count -gt 0) { $mismatch += ('jobPidsBefore-not-in-strict-list:' + ($notInStrict -join ',')) }
+
+        # The strict list must be internally consistent too: the API reports how many it
+        # was asked about and how many it returned; a mismatch means it was truncated
+        # even though "complete" was claimed.
+        $stAssign = Get-Dv $strictB 'assigned'
+        $stReturn = Get-Dv $strictB 'returned'
+        if ((($stAssign -is [int]) -or ($stAssign -is [long]))) {
+          if ([int64]$stAssign -ne [int64]$sBp.Count) { $mismatch += ('strictAssigned(' + $stAssign + ')!=pids(' + $sBp.Count + ')') }
+          if ((($stReturn -is [int]) -or ($stReturn -is [long])) -and ([int64]$stReturn -ne [int64]$sBp.Count)) {
+            $mismatch += ('strictReturned(' + $stReturn + ')!=pids(' + $sBp.Count + ')')
+          }
+        }
+
+        $detail = ('beforeActive=' + $beforeActive + ' beforeTotal=' + $beforeTotal + ' beforeStrictCount=' + $sBp.Count +
+                   ' afterActive=' + $afterActive + ' afterTotal=' + $afterTotal + ' afterStrictCount=' + $sAp.Count)
+        if ($mismatch.Count -gt 0) {
+          Add-Finding 'job_accounting' 'FAIL' ($detail + ' | ' + ($mismatch -join '; '))
+          $problems += 'job accounting contradicts the PID lists'
+        } else {
+          # R51-02 (L-3e): state exactly what the PASS rests on. TotalProcesses is a
+          # lifetime counter with no external absolute reference, so a value inflated
+          # consistently in every snapshot cannot be detected from inside one run. The
+          # PASS therefore rests on ActiveProcesses reaching 0 and on agreement with
+          # the strict PID list - not on the plausibility of TotalProcesses.
+          Add-Finding 'job_accounting' 'PASS' ($detail +
+            ' :: ActiveProcesses reached 0 and agrees with the strict PID list;' +
+            ' TotalProcesses only checked for monotonicity/boundedness, its absolute value has no external anchor')
+        }
+      }
+    }
+  }
+} elseif ($wd) {
+  Add-Finding 'job_accounting' 'N/A' 'normal-close or injection case: accounting reclaim check not applicable'
+}
+
 # ---------------------------------------------------------------- E8 external lineage
 # R50-03: the Job member list alone cannot answer "did anything escape the job?".
 # It only answers "who is IN the job right now". Proving the WORKER TREE is gone
@@ -430,6 +586,68 @@ if ($isInjection) {
   $notInExt = @($jobPids | Where-Object { $extPids -notcontains [int]$_ })
   if ($jobPids.Count -gt 0 -and $notInExt.Count -gt 0) {
     $extProblems += ('jobPidsNotCoveredByExternal=' + ($notInExt -join ','))
+  }
+
+  # ---- R51-02 (L-3b): detect a SHRUNK member list ----
+  # Only checking "every job pid is in the external set" lets a subject shrink its own
+  # list: 5 recorded, 3 claimed, all 3 covered, the 2 dropped ones unnoticed.
+  #
+  # The external set is the whole Main DESCENDANT tree and legitimately contains
+  # non-job processes (conhost.exe, the watchdog, helper shells), so "external member
+  # not in the job list" is NOT evidence of a defect on its own.
+  #
+  # The reliable size anchor is the KERNEL counter: accountingBefore.activeProcesses is
+  # how many processes the job actually had live. If that exceeds the number of pids
+  # the subject reported, the list was shrunk - and no label can fake this, because the
+  # counter is maintained by Windows inside the job object.
+  $acctBForSize = if ($rec) { Get-Dv $rec 'accountingBefore' } else { $null }
+  $strictBForSize = if ($rec) { Get-Dv $rec 'strictListBefore' } else { $null }
+  if ($null -ne $acctBForSize -and (Get-Dv $acctBForSize 'ok') -eq $true) {
+    $acctActive = Get-Dv $acctBForSize 'activeProcesses'
+    if ((($acctActive -is [int]) -or ($acctActive -is [long]))) {
+      if ([int64]$acctActive -gt [int64]$jobPids.Count) {
+        $extProblems += ('accountingActive(' + $acctActive + ')>jobListCount(' + $jobPids.Count + ')')
+      }
+    }
+  }
+  # Same question via the strict (truncation-checked) PID list: it is read by the
+  # observer itself, so its size must agree with the subject's claimed member count.
+  if ($null -ne $strictBForSize -and (Get-Dv $strictBForSize 'complete') -eq $true) {
+    $strictPids = @($strictBForSize.pids | Where-Object { $null -ne $_ })
+    $missingFromJob = @($strictPids | ForEach-Object { [int]$_ } | Where-Object { $jobPids -notcontains $_ })
+    if ($missingFromJob.Count -gt 0) {
+      $extProblems += ('strictListMembersMissingFromJobList=' + ($missingFromJob -join ','))
+    }
+  }
+
+  # ---- R51-02 (L-3c): cross-check identity across the two observations ----
+  # A pid+startUtc pair is only meaningful if BOTH sides agree on it. Each side being
+  # internally consistent is not enough: a wholly fabricated identity set passes every
+  # single-sided check. Compare per-pid creation times between the job's record and
+  # the external snapshot.
+  $extStartByPid = @{}
+  foreach ($m in $bMembers) {
+    $mp = Get-Dv $m 'pid'
+    $ms = Get-Dv $m 'startUtc'
+    if ($null -ne $mp) { $extStartByPid[[int]$mp] = Test-UtcField $ms }
+  }
+  $idCrossBad = @()
+  $jobTriples = @()
+  if ($rec) { $jobTriples = @($rec.pidsBeforeTriples | Where-Object { $null -ne $_ }) }
+  foreach ($t in $jobTriples) {
+    $tp = Get-Dv $t 'pid'
+    if ($null -eq $tp) { continue }
+    $tid = [int]$tp
+    if (-not $extStartByPid.ContainsKey($tid)) { continue }   # absence handled above
+    $jobStart = Test-UtcField (Get-Dv $t 'startUtc')
+    $extStart = $extStartByPid[$tid]
+    if (($null -eq $jobStart) -or ($null -eq $extStart)) { $idCrossBad += ('pid=' + $tid + ':unparseable'); continue }
+    if ([Math]::Abs(([datetime]$jobStart - [datetime]$extStart).TotalSeconds) -gt 2) {
+      $idCrossBad += ('pid=' + $tid + ':job=' + $jobStart.ToString('o') + ' ext=' + $extStart.ToString('o'))
+    }
+  }
+  if ($idCrossBad.Count -gt 0) {
+    $extProblems += ('identityCrossMismatch=' + ($idCrossBad -join ';'))
   }
 
   # Every external member must have identity (pid + startUtc parseable).
@@ -553,19 +771,50 @@ if ($isInjection) {
     Add-Finding 'external_lineage' 'INSUFFICIENT_EVIDENCE' ($detail + ' :: ' + ($extProblems -join ' | '))
     $problems += 'external lineage evidence incomplete or non-authoritative'
   } else {
-    Add-Finding 'external_lineage' 'PASS' ($detail + ' :: every observed descendant is gone and none escaped coverage')
+    Add-Finding 'external_lineage' 'PASS' ($detail + ' :: every observed descendant is gone; NOTHING is claimed about processes that were never observed (see report: PPID scans cannot see WMI-spawned children)')
   }
 }
 
 # ---------------------------------------------------------------- E10 state agreement
-if ($state) {
+# R51-02 (L-5): a missing or empty run.state.json was previously "not checked",
+# which silently turned absent evidence into no finding at all. Absent evidence is
+# INSUFFICIENT_EVIDENCE - never a silent pass.
+if ($null -eq $state) {
+  Add-Finding 'state_reflects_outcome' 'INSUFFICIENT_EVIDENCE' 'run.state.json missing or unparseable: state machine observation unavailable'
+  $problems += 'shared state missing'
+} else {
   $stage = Get-Dv $state 'stage'
   $wdResult = Get-Dv $state 'watchdogResult'
   $wdFinal  = Get-Dv $state 'watchdogStageFinal'
-  $agree = ($null -ne $wdResult)
-  Add-Finding 'state_reflects_outcome' $(if ($agree) { 'PASS' } else { 'INSUFFICIENT_EVIDENCE' }) `
-    ('state.stage=' + $stage + ' watchdogResult=' + $wdResult + ' watchdogStageFinal=' + $wdFinal)
-  if (-not $agree) { $problems += 'shared state does not reflect the watchdog outcome' }
+  $stEvents = Get-CollectionState $state 'events'
+  $stBad = @()
+  if (-not ($wdResult -is [string]) -or [string]::IsNullOrWhiteSpace([string]$wdResult)) { $stBad += ('watchdogResult=' + $wdResult) }
+  if (-not ($wdFinal -is [string]) -or [string]::IsNullOrWhiteSpace([string]$wdFinal)) { $stBad += ('watchdogStageFinal=' + $wdFinal) }
+  if (-not ($stage -is [string]) -or [string]::IsNullOrWhiteSpace([string]$stage)) { $stBad += ('stage=' + $stage) }
+  # An empty event log means the run left no observable trail: the terminal state
+  # cannot be corroborated, so it is missing evidence rather than a clean result.
+  if ($stEvents -ne 'NONEMPTY') { $stBad += ('events=' + $stEvents) }
+
+  # The watchdog's own terminal stage must not contradict its verdict.
+  if (($wdResult -is [string]) -and ($wdFinal -is [string])) {
+    if ($wdResult -eq 'PASS' -and $wdFinal -ne 'RECLAIMED' -and $wdFinal -ne 'CLOSED') {
+      $stBad += ('verdict=PASS but stageFinal=' + $wdFinal)
+    }
+    if ($wdResult -ne 'PASS' -and $wdFinal -eq 'RECLAIMED') {
+      # R50 reviewer finding: stageFinal used to say RECLAIMED even when the verdict
+      # was FAIL/NOT_VERIFIED, i.e. "main was lost" was recorded as "reclaimed".
+      $stBad += ('stageFinal=RECLAIMED while verdict=' + $wdResult)
+    }
+  }
+
+  $detail = ('state.stage=' + $stage + ' watchdogResult=' + $wdResult +
+             ' watchdogStageFinal=' + $wdFinal + ' events=' + $stEvents)
+  if ($stBad.Count -gt 0) {
+    Add-Finding 'state_reflects_outcome' 'INSUFFICIENT_EVIDENCE' ($detail + ' | ' + ($stBad -join '; '))
+    $problems += 'shared state missing required terminal fields or contradicts the verdict'
+  } else {
+    Add-Finding 'state_reflects_outcome' 'PASS' $detail
+  }
 }
 
 # ---------------------------------------------------------------- E9 main evidence
@@ -639,12 +888,27 @@ if ($null -eq $main) {
   for ($i = 1; $i -lt $tlTimes.Count; $i++) {
     if ($tlTimes[$i] -lt $tlTimes[$i - 1]) { $tlMono = $false; break }
   }
-  # lastHeartbeatUtc must sit at or after the last recorded beat and not precede
-  # the first one. A value outside the timeline's span is forged.
-  $lastHbConsistent = $true
-  if (($null -ne $lastHbDt) -and ($null -ne $tlFirst) -and ($null -ne $tlLast)) {
-    if ($lastHbDt -lt $tlFirst) { $lastHbConsistent = $false }
-    if ($lastHbDt -gt $tlLast.AddSeconds(5)) { $lastHbConsistent = $false }
+
+  # R51-02 (L-2): the declared heartbeat COUNT must equal the recorded beats. A count
+  # larger than the timeline means beats were claimed but not evidenced; a smaller
+  # count means beats were dropped from the record. Either way the liveness proof is
+  # incomplete, so this is INSUFFICIENT_EVIDENCE rather than a pass.
+  $hbCountMatches = $false
+  if ((($hr -is [int]) -or ($hr -is [long])) -and ($tlOk)) {
+    $hbCountMatches = ([int64]$hr -eq [int64]$tlBeats.Count)
+  }
+
+  # R51-02 (L-2): lastHeartbeatUtc must BE the last recorded beat (to the second),
+  # not merely somewhere inside the span. Wider tolerance let a forged value slip in.
+  $lastHbConsistent = $false
+  if (($null -ne $lastHbDt) -and ($null -ne $tlLast)) {
+    $deltaMs = [Math]::Abs(($lastHbDt - $tlLast).TotalMilliseconds)
+    $lastHbConsistent = ($deltaMs -le 250)
+  }
+  # It must also not precede the first beat.
+  $lastHbInSpan = $true
+  if (($null -ne $lastHbDt) -and ($null -ne $tlFirst)) {
+    if ($lastHbDt -lt $tlFirst) { $lastHbInSpan = $false }
   }
   # The kill must be plausible: not in the future, and not absurdly long after the
   # last beat. A far-future killedUtc trivially satisfies "killed > heartbeat".
@@ -702,9 +966,19 @@ if ($null -eq $main) {
   } elseif (-not $tlMono) {
     Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: heartbeatTimeline is not chronological')
     $problems += 'heartbeat timeline goes backwards'
+  } elseif (-not $hbCountMatches) {
+    # R51-02 (L-2)
+    Add-Finding 'main_evidence' 'INSUFFICIENT_EVIDENCE' (($parts -join ' ') +
+      ' :: heartbeatCount(' + $hr + ') != heartbeatTimeline.Count(' + $tlBeats.Count + ')')
+    $problems += 'declared heartbeat count does not match the recorded beats'
   } elseif (-not $lastHbConsistent) {
-    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: lastHeartbeatUtc is inconsistent with the heartbeat timeline span')
-    $problems += 'lastHeartbeatUtc contradicts the recorded timeline (forged or corrupted)'
+    # R51-02 (L-2): must equal the LAST beat, not merely sit inside the span.
+    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') +
+      ' :: lastHeartbeatUtc is not the last recorded beat (last=' + $(if ($tlLast) { $tlLast.ToString('o') } else { 'none' }) + ')')
+    $problems += 'lastHeartbeatUtc contradicts the final timeline entry (forged or corrupted)'
+  } elseif (-not $lastHbInSpan) {
+    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: lastHeartbeatUtc precedes the first recorded beat')
+    $problems += 'lastHeartbeatUtc is before the timeline started'
   } elseif (-not $orderOk) {
     Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: killedUtc is NOT strictly after lastHeartbeatUtc')
     $problems += 'killedUtc not after lastHeartbeatUtc: the kill did not follow a live heartbeat'
@@ -717,6 +991,53 @@ if ($null -eq $main) {
   } else {
     Add-Finding 'main_evidence' 'PASS' ($parts -join ' ')
   }
+}
+
+# ---------------------------------------------------------------- E9b main-side anchor
+# R51-02 (L-4): the two judges used to disagree on this: one ignored mainJobMembership
+# entirely (attack A24, emptying it changed nothing), the other failed on an empty
+# block. Unified rule, applied in BOTH judges:
+#   - kill path: Main's own job-membership record is a REQUIRED anchor. Missing,
+#     empty, or disagreeing with the watchdog's member set => INSUFFICIENT_EVIDENCE
+#     (it is the only cross-process corroboration of the member list).
+#   - normal-close / injection: not applicable.
+if ($wd -and $null -ne $main -and $isKillPath) {
+  $mj = $null
+  if ($main.PSObject.Properties['mainJobMembership']) { $mj = $main.mainJobMembership }
+  $mjEntries = if ($null -eq $mj) { @() } else { @($mj | Where-Object { $null -ne $_ }) }
+  if ($mjEntries.Count -eq 0) {
+    Add-Finding 'main_membership_anchor' 'INSUFFICIENT_EVIDENCE' 'mainJobMembership missing or empty on the kill path: member list has no cross-process anchor'
+    $problems += 'Main-side membership anchor missing'
+  } else {
+    $mjPids = @()
+    foreach ($e in $mjEntries) {
+      $jp = $e.jobPids
+      if ($null -eq $jp) { continue }
+      foreach ($p in @($jp)) { if ($null -ne $p) { $mjPids += [int]$p } }
+    }
+    $mjPids = @($mjPids | Sort-Object -Unique)
+    $wdPids = @()
+    if ($rec) { $wdPids = @($rec.jobPidsBefore | Where-Object { $null -ne $_ } | ForEach-Object { [int]$_ }) }
+    $onlyWd = @($wdPids | Where-Object { $mjPids -notcontains $_ })
+    $onlyMj = @($mjPids | Where-Object { $wdPids -notcontains $_ })
+    if ($mjPids.Count -eq 0) {
+      Add-Finding 'main_membership_anchor' 'INSUFFICIENT_EVIDENCE' 'mainJobMembership carries no pids'
+      $problems += 'Main-side membership anchor has no pids'
+    } elseif ($onlyWd.Count -gt 0 -or $onlyMj.Count -gt 0) {
+      # The two processes observed the same job at slightly different times, so a
+      # late-exiting member can legitimately appear in one list only. Disagreement
+      # beyond that (wd pids NOT in Main's record at all) means the recording is not
+      # trustworthy, so it cannot serve as an anchor.
+      Add-Finding 'main_membership_anchor' 'INSUFFICIENT_EVIDENCE' `
+        ('mainSide=' + ($mjPids -join ',') + ' watchdog=' + ($wdPids -join ',') +
+         ' onlyWatchdog=' + ($onlyWd -join ',') + ' onlyMain=' + ($onlyMj -join ','))
+      $problems += 'watchdog and Main disagree on the job member set'
+    } else {
+      Add-Finding 'main_membership_anchor' 'PASS' ('both sides record the same ' + $mjPids.Count + ' pids: ' + ($mjPids -join ','))
+    }
+  }
+} elseif ($wd) {
+  Add-Finding 'main_membership_anchor' 'N/A' 'not a kill-path case or Main verdict absent'
 }
 
 # ---------------------------------------------------------------- overall

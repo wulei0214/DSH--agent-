@@ -163,6 +163,13 @@ function Invoke-Reclaim {
     jobEmptyPollCount  = 0
     pidsStillAlive     = @()
     perPidGone         = @()
+    # R51-02 (L-3): kernel-maintained counters, read through OUR OWN job handle.
+    # This is the external anchor for the member set: it comes from the job object,
+    # not from anything either party serialised to JSON.
+    accountingBefore   = $null
+    accountingSamplesBefore = @()
+    strictListBefore   = $null
+    strictListAfter    = $null
     error              = $null
   }
 
@@ -218,6 +225,48 @@ function Invoke-Reclaim {
   }
   $reclaim.jobPidsBefore = @($before.pids)
   $reclaim.jobPidsBeforeCount = @($before.pids).Count
+
+  # ---- R51-02 (L-3): independent accounting observation BEFORE termination ----
+  # Sample the counters REPEATEDLY, not once. TotalProcesses is a monotonic lifetime
+  # counter (verified on this host: it only ever grows, TotalTerminatedProcesses stays
+  # 0), so a single before/after pair can be forged by editing both numbers to any
+  # self-consistent values. A series of samples taken while the run progresses cannot
+  # be flattened that way without contradicting itself.
+  $acctSamples = @()
+  for ($si = 0; $si -lt 3; $si++) {
+    $s = Get-WdJobAccounting -Job $job
+    $acctSamples += [ordered]@{
+      t = (Get-Date).ToUniversalTime().ToString('o')
+      ok = [bool]$s.ok
+      totalProcesses  = $s.totalProcesses
+      activeProcesses = $s.activeProcesses
+      totalTerminated = $s.totalTerminated
+      error = $s.error
+    }
+    if ($si -lt 2) { Start-Sleep -Milliseconds 120 }
+  }
+  $acctB = Get-WdJobAccounting -Job $job
+  $reclaim.accountingBefore = [ordered]@{
+    ok = [bool]$acctB.ok
+    totalProcesses  = $acctB.totalProcesses
+    activeProcesses = $acctB.activeProcesses
+    totalTerminated = $acctB.totalTerminated
+    error = $acctB.error
+  }
+  $reclaim.accountingSamplesBefore = @($acctSamples)
+  $strictB = Get-WdJobPidListStrict -Job $job
+  $reclaim.strictListBefore = [ordered]@{
+    ok = [bool]$strictB.ok
+    complete = [bool]$strictB.complete
+    assigned = $strictB.assigned
+    returned = $strictB.returned
+    pids = @($strictB.pids)
+    error = $strictB.error
+  }
+  Add-WdVerdictEvent 'accounting_before' ('ok=' + $acctB.ok + ' total=' + $acctB.totalProcesses +
+    ' active=' + $acctB.activeProcesses + ' terminated=' + $acctB.totalTerminated +
+    ' strictListComplete=' + $strictB.complete + ' assigned=' + $strictB.assigned)
+
   # Capture pid + start time for each member WHILE it is alive, so a later
   # "gone" check cannot be satisfied by pid reuse.
   $triples = @()
@@ -270,12 +319,85 @@ function Invoke-Reclaim {
   $reclaim.perPidGone = @($perPid)
   Add-WdVerdictEvent 'per_pid_check' ('checked=' + @($perPid).Count + ' alive=' + (@($stillAlive).Count))
 
+  # ---- R51-02 (L-3): independent accounting observation AFTER termination ----
+  $acctA = Get-WdJobAccounting -Job $job
+  $reclaim.accountingAfter = [ordered]@{
+    ok = [bool]$acctA.ok
+    totalProcesses  = $acctA.totalProcesses
+    activeProcesses = $acctA.activeProcesses
+    totalTerminated = $acctA.totalTerminated
+    error = $acctA.error
+  }
+  $strictA = Get-WdJobPidListStrict -Job $job
+  $reclaim.strictListAfter = [ordered]@{
+    ok = [bool]$strictA.ok
+    complete = [bool]$strictA.complete
+    assigned = $strictA.assigned
+    returned = $strictA.returned
+    pids = @($strictA.pids)
+    error = $strictA.error
+  }
+  Add-WdVerdictEvent 'accounting_after' ('ok=' + $acctA.ok + ' total=' + $acctA.totalProcesses +
+    ' active=' + $acctA.activeProcesses + ' terminated=' + $acctA.totalTerminated +
+    ' strictListComplete=' + $strictA.complete + ' assigned=' + $strictA.assigned)
+
+  # ---- R51-02 (L-3) verdict inputs: accounting must be READABLE and CONSISTENT ----
+  # A failed accounting read is never treated as "zero processes"; it is a missing
+  # observation. Windows does not reliably populate TotalTerminatedProcesses, so
+  # that counter is recorded but NOT required to be non-zero (documented behaviour,
+  # verified on this host: it stayed 0 after a successful terminate).
+  $acctProblems = @()
+  if (-not $acctB.ok) { $acctProblems += ('before-unreadable:' + [string]$acctB.error) }
+  if (-not $acctA.ok) { $acctProblems += ('after-unreadable:' + [string]$acctA.error) }
+  if (-not $strictB.ok) { $acctProblems += ('before-list-failed:' + [string]$strictB.error) }
+  if (-not $strictA.ok) { $acctProblems += ('after-list-failed:' + [string]$strictA.error) }
+  if (-not $strictB.complete) { $acctProblems += 'before-list-truncated' }
+  if (-not $strictA.complete) { $acctProblems += 'after-list-truncated' }
+
+  $acctConsistent = $null
+  if ($acctProblems.Count -eq 0) {
+    $acctProblems = @()
+    # Before: accounting active count must equal the strict list size and both must
+    # cover the same members the ordinary read returned.
+    $strictBPids = @($strictB.pids | ForEach-Object { [int]$_ })
+    $plainBPids  = @($before.pids | ForEach-Object { [int]$_ })
+    if ([int64]$acctB.activeProcesses -ne [int64]$strictBPids.Count) {
+      $acctProblems += ('before-active(' + $acctB.activeProcesses + ')!=list(' + $strictBPids.Count + ')')
+    }
+    $missingInStrict = @($plainBPids | Where-Object { $strictBPids -notcontains $_ })
+    if ($missingInStrict.Count -gt 0) {
+      $acctProblems += ('before-list-does-not-cover:' + ($missingInStrict -join ','))
+    }
+    if ([int64]$acctB.totalProcesses -lt [int64]$acctB.activeProcesses) {
+      $acctProblems += ('before-total(' + $acctB.totalProcesses + ')<active(' + $acctB.activeProcesses + ')')
+    }
+    # After: the whole point - the kernel must report zero live members.
+    if ([int64]$acctA.activeProcesses -ne 0) {
+      $acctProblems += ('after-active-not-zero:' + $acctA.activeProcesses)
+    }
+    if ([int64]$acctA.totalProcesses -lt [int64]$acctB.totalProcesses) {
+      $acctProblems += ('after-total-shrank:' + $acctA.totalProcesses + '<' + $acctB.totalProcesses)
+    }
+    if (@($strictA.pids).Count -ne 0) {
+      $acctProblems += ('after-list-not-empty:' + (@($strictA.pids) -join ','))
+    }
+    $acctConsistent = ($acctProblems.Count -eq 0)
+  }
+  $reclaim.accountingConsistent = $acctConsistent
+  $reclaim.accountingProblems = @($acctProblems)
+  if ($acctProblems.Count -gt 0) {
+    Add-WdVerdictEvent 'accounting_inconsistent' ($acctProblems -join ' | ')
+  } else {
+    Add-WdVerdictEvent 'accounting_consistent' ('before=' + $acctB.activeProcesses + ' after=' + $acctA.activeProcesses)
+  }
+
   $strictFail =
     (-not $reclaim.identityProven) -or
     (-not $reclaim.terminateJobOk) -or
     ($reclaim.jobPidsBeforeCount -lt 1) -or
     (-not $reclaim.jobEmptyObserved) -or
-    (@($stillAlive).Count -ne 0)
+    (@($stillAlive).Count -ne 0) -or
+    ($acctConsistent -ne $true)
   $verdict.reclaim = $reclaim
   if ($strictFail) {
     $verdict.result = 'FAIL'
@@ -520,8 +642,16 @@ if ($verdict.result -eq 'PASS') {
   }
 }
 
-$finalStage = if ($verdict.normalClose) { 'CLOSED' } elseif ($verdict.mainLost) { 'RECLAIMED' } else { 'FAILED' }
-if ($verdict.result -eq 'FAIL' -and -not $verdict.mainLost -and -not $verdict.normalClose) { $finalStage = 'FAILED' }
+# R51-02 (L-5): the terminal stage must describe what actually happened.
+# The old rule mapped "Main was lost" to RECLAIMED unconditionally, so a FAILED or
+# NOT_VERIFIED reclaim still reported stageFinal=RECLAIMED - which reads as success.
+# Now: RECLAIMED only when the verdict is PASS; CLOSED only for a normal close;
+# anything else is FAILED.
+$finalStage =
+  if ($verdict.result -eq 'PASS' -and $verdict.normalClose) { 'CLOSED' }
+  elseif ($verdict.result -eq 'PASS' -and $verdict.mainLost) { 'RECLAIMED' }
+  elseif ($verdict.mainLost) { 'FAILED' }
+  else { 'FAILED' }
 $verdict.stageFinal = $finalStage
 
 # Keep Main's view consistent with the watchdog's outcome.

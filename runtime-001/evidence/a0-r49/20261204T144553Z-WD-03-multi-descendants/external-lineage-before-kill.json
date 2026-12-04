@@ -1,0 +1,149 @@
+{
+    "scanPurpose":  "before-kill descendant closure, external to the job",
+    "scanUtc":  "2026-12-04T14:46:23.4889216Z",
+    "rootPids":  [
+                     20408
+                 ],
+    "externalParentPids":  [
+                               27260
+                           ],
+    "exitedParentPids":  [
+                             9776,
+                             34340
+                         ],
+    "passes":  3,
+    "scanComplete":  true,
+    "scanAuthoritative":  true,
+    "members":  [
+                    {
+                        "pid":  20408,
+                        "ppid":  27260,
+                        "name":  "powershell.exe",
+                        "startUtc":  "2026-12-04T14:46:19.6125290Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  4328,
+                        "ppid":  34344,
+                        "name":  "conhost.exe",
+                        "startUtc":  "2026-12-04T14:46:21.0328760Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  4572,
+                        "ppid":  20408,
+                        "name":  "cmd.exe",
+                        "startUtc":  "2026-12-04T14:46:20.6393770Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  15180,
+                        "ppid":  19596,
+                        "name":  "PING.EXE",
+                        "startUtc":  "2026-12-04T14:46:21.0793320Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  19596,
+                        "ppid":  9776,
+                        "name":  "cmd.exe",
+                        "startUtc":  "2026-12-04T14:46:21.0688990Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  26032,
+                        "ppid":  34340,
+                        "name":  "cmd.exe",
+                        "startUtc":  "2026-12-04T14:46:20.6882600Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  27428,
+                        "ppid":  26032,
+                        "name":  "PING.EXE",
+                        "startUtc":  "2026-12-04T14:46:20.6977680Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  28224,
+                        "ppid":  34344,
+                        "name":  "PING.EXE",
+                        "startUtc":  "2026-12-04T14:46:21.0642190Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  29472,
+                        "ppid":  4572,
+                        "name":  "conhost.exe",
+                        "startUtc":  "2026-12-04T14:46:20.6541020Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  34276,
+                        "ppid":  4572,
+                        "name":  "PING.EXE",
+                        "startUtc":  "2026-12-04T14:46:20.6827640Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  34344,
+                        "ppid":  20408,
+                        "name":  "cmd.exe",
+                        "startUtc":  "2026-12-04T14:46:21.0249550Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  23852,
+                        "ppid":  20408,
+                        "name":  "powershell.exe",
+                        "startUtc":  "2026-12-04T14:46:20.5887960Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  10688,
+                        "ppid":  20408,
+                        "name":  "conhost.exe",
+                        "startUtc":  "2026-12-04T14:46:19.6305490Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    },
+                    {
+                        "pid":  28964,
+                        "ppid":  23852,
+                        "name":  "conhost.exe",
+                        "startUtc":  "2026-12-04T14:46:20.6071800Z",
+                        "observable":  true,
+                        "seenInPasses":  3
+                    }
+                ],
+    "raceWarnings":  [
+
+                     ],
+    "passedWithErrors":  [
+
+                         ],
+    "jobPidsAfterScan":  [
+                             4328,
+                             4572,
+                             15180,
+                             19596,
+                             26032,
+                             27428,
+                             28224,
+                             29472,
+                             34276,
+                             34344
+                         ]
+}

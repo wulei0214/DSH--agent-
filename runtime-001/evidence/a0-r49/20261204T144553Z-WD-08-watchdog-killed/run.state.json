@@ -1,0 +1,52 @@
+{
+    "schema":  1,
+    "jobId":  "e3a4bcb5-b0c3-442c-95db-d6e6845ea01a",
+    "stage":  "RUNNING",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T14:47:00.8014070Z",
+    "heartbeatUtc":  "2026-12-04T14:47:02.6461469Z",
+    "mainPid":  32584,
+    "mainStartUtc":  "2026-12-04T14:46:59.9565361Z",
+    "watchdogPid":  21424,
+    "watchdogStartUtc":  "2026-12-04T14:47:00.9000877Z",
+    "workers":  [
+                    {
+                        "pid":  20608,
+                        "tid":  4756,
+                        "triple":  {
+                                       "pid":  20608,
+                                       "startUtc":  "2026-12-04T14:47:00.9496633Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T14:47:00.9225717Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=21424 extra="
+                   },
+                   {
+                       "t":  "2026-12-04T14:47:01.3197779Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=20608 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T14:47:01.3660575Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=kill"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobFingerprint":  39908,
+    "jobName":  "Local\\DSH-WD-e3a4bcb5-b0c3-442c-95db-d6e6845ea01a"
+}

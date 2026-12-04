@@ -1,0 +1,68 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev2)",
+    "case":  "20261204T144553Z-WD-07-residual-pid",
+    "stampUtc":  "2026-12-04T14:46:59.3360891Z",
+    "evidence":  {
+                     "watchdogVerdict":  "20261204T144553Z-WD-07-residual-pid.watchdog-verdict.json",
+                     "mainVerdict":  null,
+                     "stateFile":  null
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "reason":  "file=20261204T144553Z-WD-07-residual-pid.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "reason":  "pid=27260 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "selfInJob=False basis="
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "reason":  "openedByName=1 fingerprint=4242 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_conditions":  {
+                                                "verdict":  "FAIL",
+                                                "reason":  "before=NONEMPTY after=NONEMPTY alive=NONEMPTY terminate=True emptyObserved=False identity=True failed=jobPidsAfter,jobEmptyObserved,pidsStillAlive"
+                                            },
+                     "per_pid_gone":  {
+                                          "verdict":  "FAIL",
+                                          "reason":  "entries=2 pidsBefore=2 notGone=1 uncovered=0 identityBad=2 [pid=11111:perPid-startUtc-invalid; pid=22222:perPid-startUtc-invalid]"
+                                      },
+                     "job_accounting":  {
+                                            "verdict":  "INSUFFICIENT_EVIDENCE",
+                                            "reason":  "accountingBefore absent | accountingAfter absent | strictListBefore absent | strictListAfter absent"
+                                        },
+                     "external_lineage":  {
+                                              "verdict":  "INSUFFICIENT_EVIDENCE",
+                                              "reason":  "no external lineage evidence: before=False after=False :: Job member list alone cannot prove no descendant escaped the job"
+                                          },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "INSUFFICIENT_EVIDENCE",
+                                                    "reason":  "run.state.json missing or unparseable: state machine observation unavailable"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "INSUFFICIENT_EVIDENCE",
+                                           "reason":  "main verdict file missing (expected when Main was force-killed)"
+                                       },
+                     "main_membership_anchor":  {
+                                                    "verdict":  "N/A",
+                                                    "reason":  "not a kill-path case or Main verdict absent"
+                                                }
+                 },
+    "problems":  [
+                     "reclaim conditions failed: jobPidsAfter,jobEmptyObserved,pidsStillAlive",
+                     "not every captured pid proven gone with valid identity",
+                     "job accounting evidence missing",
+                     "external lineage evidence missing: cannot rule out escaped descendants",
+                     "shared state missing"
+                 ],
+    "verdict":  "FAIL"
+}

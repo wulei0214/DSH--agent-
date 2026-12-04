@@ -3,7 +3,24 @@
 **基线**：`b653a52`
 **执行时间**：2026-12-04 19:45–21:05（Asia/Shanghai）
 **独立复核**：`RUNTIME-50_独立复核报告.md`（Reviewer 判 **FAIL / 三项均未完成**，列出 17 项成功攻击）
-**本轮状态**：**未推送**，等负责人裁定
+
+> ## 状态勘误（RUNTIME-51 补记，2026-12-04）
+>
+> 本报告撰写时（21:05）状态为「未推送」。**该表述已不成立**，现更正如下，历史判定不删除：
+>
+> | 项 | 事实 |
+> |---|---|
+> | 推送状态 | **已推送**（负责人指示后执行） |
+> | 远程 `main` | `2c020899c31d5a81e841ea8c44cce7f955527170` |
+> | 代码版本 | 同上，本地与远程一致，未推送提交 0 |
+> | 负向证据归档 | `runtime-001/evidence/a0-r50/20261204T132913Z/`（含 `MANIFEST.json`） |
+> | Reviewer FAIL 对应的历史代码 | `b653a52`（R50 加固前，判定器 SHA `3F040E7B…` / `CAFA22B2…`） |
+> | 后续作者修复的代码 | `2c02089`（判定器 SHA `D294012E…` / `D30239F3…`） |
+> | 最终代码是否经独立复核 | **否**。Reviewer 的 FAIL 针对的是 `2c02089` 之前的演进版本，且复核期间代码被改动；对 `2c02089` 冻结版本的独立复核见 RUNTIME-51（`RUNTIME-51_独立复核报告.md`） |
+>
+> **另发现两处原报告缺陷，已在本轮修正：**
+> 1. 原报告写「证据：`runtime-001/evidence/a0-r50/negative-prefix.json`」，该路径**当时不存在**——文件实际落在仓库外的 `F:\DSH\test_demo\runtime-001\evidence\a0-r50\`。本轮已归档进仓库并加时间戳目录。
+> 2. 当时 `negative-prefix.json` 的 `baseEvidence` 指向 `20261204T121832Z`，该目录已被清理，**证据不可复现**。本轮以 `20261204T125850Z` 为共同 base 重新生成，两组证据使用**同一份** base，唯一变量是判定器代码版本。
 
 ---
 
@@ -193,7 +210,7 @@ SEED_GAP_CONFIRMED=True
 | 修复前 `b653a52` | **1 / 18** | PASS |
 | 本轮整改后 | **18 / 18** | PASS |
 
-证据：`runtime-001/evidence/a0-r50/negative-prefix.json`、`negative-postfix.json`。
+证据（已归档，含代码 SHA 对应清单）：`runtime-001/evidence/a0-r50/20261204T132913Z/negative-prefix.json`、`negative-postfix.json`、`MANIFEST.json`。
 
 ### 5.1 一处必须承认的过程问题
 
@@ -318,4 +335,4 @@ WatchdogTests=8/8 ALL PASS, allPassed=true, driverProblems=[]
 
 按任务书 §6「证据不足就是证据不足」，**不将 R50-03 记为完成**。
 
-按 §7 停止，等负责人裁定。**未推送**。
+按 §7 停止。**当时未推送；现已推送 `2c02089`（见文首状态勘误）。**

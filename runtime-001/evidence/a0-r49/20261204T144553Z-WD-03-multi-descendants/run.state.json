@@ -1,0 +1,73 @@
+{
+    "schema":  1,
+    "jobId":  "de6303fa-3cc0-488a-b8d8-6ffce4c216b7",
+    "stage":  "RUNNING",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T14:46:20.4866045Z",
+    "heartbeatUtc":  "2026-12-04T14:46:23.3536348Z",
+    "mainPid":  20408,
+    "mainStartUtc":  "2026-12-04T14:46:19.6125297Z",
+    "watchdogPid":  23852,
+    "watchdogStartUtc":  "2026-12-04T14:46:20.5887968Z",
+    "workers":  [
+                    {
+                        "pid":  4572,
+                        "tid":  11624,
+                        "triple":  {
+                                       "pid":  4572,
+                                       "startUtc":  "2026-12-04T14:46:20.6393772Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    },
+                    {
+                        "pid":  34344,
+                        "tid":  28472,
+                        "triple":  {
+                                       "pid":  34344,
+                                       "startUtc":  "2026-12-04T14:46:21.0249552Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T14:46:20.6114908Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=23852 extra="
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:21.0180324Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=4572 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:21.3793812Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=34344 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:21.4305374Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=kill"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobFingerprint":  22120,
+    "jobName":  "Local\\DSH-WD-de6303fa-3cc0-488a-b8d8-6ffce4c216b7",
+    "watchdogResult":  "PASS",
+    "watchdogStageFinal":  "RECLAIMED"
+}

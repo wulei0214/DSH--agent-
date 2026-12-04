@@ -1,0 +1,62 @@
+{
+    "evidenceSet":  "RUNTIME-50 negative-test suite, archived for RUNTIME-51",
+    "archiveDir":  "runtime-001/evidence/a0-r50/20261204T132913Z",
+    "archivedUtc":  "2026-12-04T13:32:17.4079999Z",
+    "baselineCommit":  "b653a52",
+    "finalCodeCommit":  "2c020899c31d5a81e841ea8c44cce7f955527170",
+    "controlledVariable":  "Both runs use the SAME base evidence; the ONLY variable is judge code version.",
+    "runTimestampUtc":  {
+                            "prefix":  "2026-12-04T13:30:43.0270823Z",
+                            "postfix":  "2026-12-04T13:05:37.4613047Z"
+                        },
+    "verifierSha256":  "D294012E3218EB5F8D8250D2F768040EA281836F22FE5ACEB359119C8B2F4352",
+    "recheckSha256":  "D30239F365AC08D50D021EE6583822F68093749FF095B80FEFA78C70096AF65E",
+    "negativeTestsSha256":  "9697D8741FF4A5F90EB094C8A749369CF20B3F25E7AA64030C399E88BC1E9382",
+    "wdLibSha256":  "7D27F8BA5006DF565CC569DA86FEBA5D15067BC72DAD27AFEC8888A14BAB5A96",
+    "wdMainSha256":  "8244E250CE69A03691CA4BE163466FCDB05DBE5690CE5EA9C6AD364323B83F90",
+    "wdWatchdogSha256":  "8ED54C581D518D3702FF97C11A965DC7C626CD4DC51091A8FDEBF8B514AD7E3A",
+    "prefixVerifierSha256":  "3F040E7B3EFB76841165BBCEF9AF54B4CA176B4FD2AC0F7B1E658DAD09034D90",
+    "prefixRecheckSha256":  "CAFA22B2213B639CEE97FB643A0F304191F6A54A39F78AE6A44A1BE76DEC383F",
+    "prefixSha256":  "5084219D2640494BBE01AE2FDACC83AAD6FCFC77FAB052F9F933C67E69EA4CF1",
+    "postfixSha256":  "2A88901EF98527D0CDD180C6B7904E909A955F56721582A0B6FB6EFAF315999A",
+    "expectedCount":  {
+                          "prefix":  18,
+                          "postfix":  18
+                      },
+    "rejectedCount":  {
+                          "prefix":  1,
+                          "postfix":  18
+                      },
+    "baselinePasses":  {
+                           "prefix":  true,
+                           "postfix":  true
+                       },
+    "baseEvidence":  {
+                         "prefix":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49\\20261204T125850Z-WD-02-main-killed",
+                         "postfix":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49\\20261204T125850Z-WD-02-main-killed"
+                     },
+    "baseEvidencePresent":  {
+                                "prefix":  true,
+                                "postfix":  true
+                            },
+    "caseIds":  [
+                    "N01",
+                    "N02",
+                    "N03",
+                    "N04",
+                    "N04b",
+                    "N05",
+                    "N06",
+                    "N07",
+                    "N08",
+                    "N09",
+                    "N10",
+                    "N11",
+                    "N12",
+                    "N13",
+                    "N14",
+                    "N15",
+                    "N16",
+                    "N17"
+                ]
+}

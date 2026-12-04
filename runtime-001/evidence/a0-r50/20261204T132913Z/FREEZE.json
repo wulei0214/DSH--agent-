@@ -1,0 +1,51 @@
+{
+    "freezePurpose":  "RUNTIME-51 FINAL freeze v2 (v1 void: negative-suite counting was fixed)",
+    "frozenUtc":  "2026-12-04T15:09:23.6771840Z",
+    "baseCommit":  "2c020899c31d5a81e841ea8c44cce7f955527170",
+    "worktreeNote":  "R51 changes UNCOMMITTED on top of 2c02089. v2 supersedes v1: the negative suite no longer counts the N34 known limitation as a rejection.",
+    "files":  {
+                  "wd-lib.ps1":  {
+                                     "sha256":  "0B234BEC2B4032FE18A8BE6D01661AE00A38DC4CBC57A0DB73F06A556393001D",
+                                     "bytes":  34450
+                                 },
+                  "wd-main.ps1":  {
+                                      "sha256":  "8244E250CE69A03691CA4BE163466FCDB05DBE5690CE5EA9C6AD364323B83F90",
+                                      "bytes":  11069
+                                  },
+                  "wd-watchdog.ps1":  {
+                                          "sha256":  "4E27E87435C2C001C05FA09089A15501A73641FDD2B6A72D9E5A63B92B1D235B",
+                                          "bytes":  29949
+                                      },
+                  "r49-watchdog-verify.ps1":  {
+                                                  "sha256":  "3C85FFC853F647CCD2A9352C6F6F4BFDDA55FA6F9CBFE2B74E4D9EBDBFE88830",
+                                                  "bytes":  60337
+                                              },
+                  "r49-watchdog-recheck.ps1":  {
+                                                   "sha256":  "B76E1E468DB3936E3E05A5A0C5D72C7D3CB9AE5F5E7FF94AE62754BE13670EF3",
+                                                   "bytes":  35980
+                                               },
+                  "r49-watchdog-test.ps1":  {
+                                                "sha256":  "A61DE2D675901A5D379327AA90E95B6E7B177A833662B64EB8C455FE5730A282",
+                                                "bytes":  42988
+                                            },
+                  "r50-negative-tests.ps1":  {
+                                                 "sha256":  "218F22BE357828F3B177336B59005E31E54BDC6E9B2CE973EDA167BA5CDFFC84",
+                                                 "bytes":  29814
+                                             }
+              },
+    "evidence":  {
+                     "wd02Dir":  "runtime-001/evidence/a0-r49/20261204T144553Z-WD-02-main-killed",
+                     "watchdogVerdict":  "2334EEC5A50C10BDFD23AFCEFFBB971DA6EDA7CF010E1EE13C5F1697E116E59C",
+                     "accountingBefore":  "{\"ok\":true,\"totalProcesses\":6,\"activeProcesses\":5,\"totalTerminated\":0,\"error\":null}",
+                     "accountingAfter":  "{\"ok\":true,\"totalProcesses\":6,\"activeProcesses\":0,\"totalTerminated\":0,\"error\":null}",
+                     "accountingSampleCount":  3
+                 },
+    "negativeEvidence":  {
+                             "dir":  "runtime-001/evidence/a0-r50/20261204T132913Z",
+                             "prefix":  "B4699D2339F282BB2725D2402A71F2C27E2770969A0A4A3FF3700711E6B59FB9",
+                             "postfix":  "1BEEFDF2A0865808A41D31953EC60D2611BF45764F07E8C5FBE373B392315593",
+                             "prefixRejected":  "1/38",
+                             "postfixRejected":  "37/38",
+                             "knownLimitation":  "N34 (TotalProcesses inflation) is NOT rejected and is EXCLUDED from the rejected count"
+                         }
+}

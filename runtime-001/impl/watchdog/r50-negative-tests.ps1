@@ -72,18 +72,35 @@ function Invoke-BothJudges {
 }
 
 function Add-Result {
-  param([string]$Id, [string]$Desc, [string]$Expect, $Judge)
+  param([string]$Id, [string]$Desc, [string]$Expect, $Judge, [switch]$AllowBothPass)
   # A negative case is satisfied when NEITHER judge says PASS.
   $okVerify  = ($Judge.verify  -ne 'PASS')
   $okRecheck = ($Judge.recheck -ne 'PASS')
   $ok = $okVerify -and $okRecheck
+  # R51-02 (L-4): the two judges must also AGREE on the non-passing verdict family.
+  # Divergent verdicts mean one implementation lacks a check the other has - that is
+  # a judge defect even when both happen to refuse a PASS.
+  $fam = { param($v)
+    if ($v -eq 'PASS') { 'PASS' }
+    elseif ($v -eq 'LOST') { 'LOST' }
+    elseif ($v -eq 'FAIL') { 'FAIL' }
+    elseif ($v -eq 'NOT_VERIFIED') { 'NOT_VERIFIED' }
+    elseif ($v -eq 'INSUFFICIENT_EVIDENCE') { 'INSUFFICIENT' }
+    else { 'OTHER' }
+  }
+  $fv = & $fam $Judge.verify
+  $fr = & $fam $Judge.recheck
+  $agrees = ($fv -eq $fr)
   $script:results += [pscustomobject]@{
     id = $Id; desc = $Desc; expect = $Expect
     verifyActual = $Judge.verify; recheckActual = $Judge.recheck
+    verdictFamilyAgrees = $agrees
     rejected = $ok
   }
-  Write-Output ('  [' + $(if ($ok) { 'REJECTED ' } else { 'STILL-PASS' }) + '] ' + $Id + ' :: ' + $Desc +
-                '  verify=' + $Judge.verify + ' recheck=' + $Judge.recheck)
+  $mark = if ($ok -and $agrees) { 'REJECTED ' } elseif ($ok) { 'REJECT-DIVERGE' } else { 'STILL-PASS' }
+  Write-Output ('  [' + $mark + '] ' + $Id + ' :: ' + $Desc +
+                '  verify=' + $Judge.verify + ' recheck=' + $Judge.recheck +
+                $(if (-not $agrees) { '  <-- judges diverge' } else { '' }))
 }
 
 # ---------------------------------------------------------------- sanity baseline
@@ -306,16 +323,209 @@ if ((Test-Path -LiteralPath $bp) -and (Test-Path -LiteralPath $ap)) {
   Write-Output '  [SKIP] N17'
 }
 
+# ---------------------------------------------------------------- N18 count > timeline (L-2)
+$d = New-Case '18-count-gt-timeline'
+$p = Join-Path $d 'run.state.main-verdict.json'; $j = Read-J $p
+$j.heartbeatCount = [int]$j.heartbeatCount + 5
+Write-J $p $j
+Add-Result 'N18' 'heartbeatCount exceeds timeline length (beats claimed, not recorded)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N19 count < timeline (L-2)
+$d = New-Case '19-count-lt-timeline'
+$p = Join-Path $d 'run.state.main-verdict.json'; $j = Read-J $p
+if ([int]$j.heartbeatCount -gt 1) { $j.heartbeatCount = [int]$j.heartbeatCount - 2 }
+Write-J $p $j
+Add-Result 'N19' 'heartbeatCount below timeline length (beats dropped from the record)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N20 lastHeartbeatUtc != last beat (L-2)
+$d = New-Case '20-lasthb-not-last'
+$p = Join-Path $d 'run.state.main-verdict.json'; $j = Read-J $p
+$tl = @($j.heartbeatTimeline)
+if ($tl.Count -ge 2) { $j.lastHeartbeatUtc = $tl[0].t }   # first beat, not the last
+Write-J $p $j
+Add-Result 'N20' 'lastHeartbeatUtc points at the first beat instead of the last' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N21 accounting read failed (L-3)
+$d = New-Case '21-accounting-unreadable'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.reclaim.accountingAfter.ok = $false
+$j.reclaim.accountingAfter.error = 'sabotage: QueryInformationJobObject failed'
+$j.reclaim.accountingAfter.activeProcesses = $null
+Write-J $p $j
+Add-Result 'N21' 'accountingAfter read failed (must not be read as 0)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N22 accounting vs list mismatch (L-3)
+$d = New-Case '22-accounting-mismatch'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+# Claim a different active count than the strict list actually holds.
+$j.reclaim.accountingBefore.activeProcesses = [int]$j.reclaim.accountingBefore.activeProcesses + 2
+Write-J $p $j
+Add-Result 'N22' 'accountingBefore.activeProcesses disagrees with the strict PID list' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N23 accounting after != 0 (L-3)
+$d = New-Case '23-accounting-after-nonzero'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.reclaim.accountingAfter.activeProcesses = 1
+Write-J $p $j
+Add-Result 'N23' 'accountingAfter.activeProcesses is 1 (members supposedly still alive)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N24 strict list truncated (L-3)
+$d = New-Case '24-strict-list-truncated'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.reclaim.strictListBefore.complete = $false
+$j.reclaim.strictListBefore.returned = 2
+$j.reclaim.strictListBefore.assigned = 5
+Write-J $p $j
+Add-Result 'N24' 'strict PID list reported truncated (buffer too small)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N25 run.state.json deleted (L-5)
+$d = New-Case '25-state-deleted'
+Remove-Item (Join-Path $d 'run.state.json') -Force
+Add-Result 'N25' 'run.state.json deleted (must be missing evidence, not unchecked)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N26 events = [] (L-5)
+$d = New-Case '26-events-empty'
+$p = Join-Path $d 'run.state.json'; $j = Read-J $p
+$j.events = @()
+Write-J $p $j
+Add-Result 'N26' 'state.events = [] (no observable trail)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N27 stageFinal null (L-5)
+$d = New-Case '27-stagefinal-null'
+$p = Join-Path $d 'run.state.json'; $j = Read-J $p
+$j.watchdogStageFinal = $null
+Write-J $p $j
+Add-Result 'N27' 'state.watchdogStageFinal = null' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N28 stageFinal RECLAIMED with non-PASS verdict (L-5)
+$d = New-Case '28-reclaimed-without-pass'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.result = 'FAIL'
+$j.stageFinal = 'RECLAIMED'
+Write-J $p $j
+$sp = Join-Path $d 'run.state.json'; $sj = Read-J $sp
+$sj.watchdogResult = 'FAIL'
+$sj.watchdogStageFinal = 'RECLAIMED'
+Write-J $sp $sj
+Add-Result 'N28' 'stageFinal=RECLAIMED while verdict=FAIL (success-shaped terminal state)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N29 mainJobMembership emptied (A24/L-4)
+$d = New-Case '29-membership-emptied'
+$p = Join-Path $d 'run.state.main-verdict.json'; $j = Read-J $p
+$j.mainJobMembership = @()
+Write-J $p $j
+Add-Result 'N29' 'mainJobMembership emptied (cross-process anchor removed)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N30 heartbeatCountAtKill out of range (A21/L-4)
+$d = New-Case '30-hbatkill-out-of-range'
+$p = Join-Path $d 'kill-proof.json'; $j = Read-J $p
+$j.heartbeatCountAtKill = 99
+Write-J $p $j
+Add-Result 'N30' 'heartbeatCountAtKill=99 exceeds the final count (A21 divergence probe)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N31 member set shrunk 5->3 (L-3b)
+# Found by the R51 reviewer: the coverage check was one-directional, so a subject could
+# delete its own members and still pass. The kernel's ActiveProcesses counter (and the
+# observer's strict PID list) are the independent sizes that catch this.
+$d = New-Case '31-membership-shrunk'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$all = @($j.reclaim.jobPidsBefore)
+if ($all.Count -ge 5) {
+  $keep = @($all)[0..2]
+  $j.reclaim.jobPidsBefore = @($keep)
+  $j.reclaim.jobPidsBeforeCount = $keep.Count
+  $j.reclaim.pidsBeforeTriples = @($j.reclaim.pidsBeforeTriples | Where-Object { $keep -contains [int]$_.pid })
+  $j.reclaim.perPidGone       = @($j.reclaim.perPidGone       | Where-Object { $keep -contains [int]$_.pid })
+  Write-J $p $j
+  Add-Result 'N31' 'member list shrunk 5->3 with triples/perPid reduced consistently' 'reject' (Invoke-BothJudges -Dir $d)
+} else {
+  $script:results += [pscustomobject]@{ id='N31'; desc='membership shrunk'; expect='reject'; verifyActual='NOT-APPLICABLE'; recheckActual='NOT-APPLICABLE'; verdictFamilyAgrees=$true; rejected=$false }
+  Write-Output '  [SKIP] N31'
+}
+
+# ---------------------------------------------------------------- N32 startUtc wholesale replaced (L-3c)
+# All creation times replaced by one fabricated value. Each side is internally
+# consistent, so only cross-checking job vs external identity catches it.
+$d = New-Case '32-startutc-wholesale'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+foreach ($t in @($j.reclaim.pidsBeforeTriples)) { $t.startUtc = '2020-01-01T00:00:00.0000000Z' }
+foreach ($e in @($j.reclaim.perPidGone))       { $e.startUtc = '2020-01-01T00:00:00.0000000Z' }
+Write-J $p $j
+Add-Result 'N32' 'all startUtc replaced by one fabricated value (internally consistent)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N33 killedUtc far future (A18 divergence)
+$d = New-Case '33-killedutc-future'
+$p = Join-Path $d 'kill-proof.json'; $j = Read-J $p
+$j.killedUtc = '2030-06-01T00:00:00.0000000Z'
+Write-J $p $j
+Add-Result 'N33' 'killedUtc in 2030 (physically implausible kill moment)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N34 TotalProcesses inflated (A5)
+# Found by the R51 reviewer: TotalProcesses had no upper bound, so a subject could set
+# it to any self-consistent value in both the before and after snapshots.
+$d = New-Case '34-total-inflated'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.reclaim.accountingBefore.totalProcesses = [int]$j.reclaim.accountingBefore.totalProcesses + 5
+$j.reclaim.accountingAfter.totalProcesses  = [int]$j.reclaim.accountingAfter.totalProcesses + 5
+Write-J $p $j
+# N34 is a KNOWN, DOCUMENTED LIMITATION rather than an expected rejection.
+# TotalProcesses is a kernel lifetime counter with no external absolute reference, so
+# inflating it identically in every snapshot cannot be detected from inside one run.
+# The judge no longer claims otherwise (its PASS text now says the absolute value has
+# no anchor). Recorded here so the limitation stays visible instead of being silently
+# graded as a failure the code cannot fix.
+$j34 = Invoke-BothJudges -Dir $d
+# HONESTY: this case is NOT rejected by the judges. Counting it as "rejected" would
+# inflate the headline number (the R51 reviewer caught exactly that). It is recorded as
+# a known limitation, kept OUT of the rejected count, and reported separately.
+$script:results += [pscustomobject]@{
+  id = 'N34'; desc = 'TotalProcesses inflated in BOTH snapshots (KNOWN LIMITATION, cannot be detected in-run)'
+  expect = 'documented-limitation'
+  verifyActual = $j34.verify; recheckActual = $j34.recheck
+  verdictFamilyAgrees = ($j34.verify -eq $j34.recheck)
+  rejected = $false
+  isKnownLimitation = $true
+}
+Write-Output ('  [LIMITATION] N34 :: NOT rejected (verify=' + $j34.verify + ' recheck=' + $j34.recheck + ') - TotalProcesses inflation is undetectable in-run; recorded as a known limitation, excluded from the rejected count')
+
+# ---------------------------------------------------------------- N35 TotalProcesses shrunk to active (A11)
+$d = New-Case '35-total-equals-active'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.reclaim.accountingBefore.totalProcesses = [int]$j.reclaim.accountingBefore.activeProcesses
+$j.reclaim.accountingAfter.totalProcesses  = [int]$j.reclaim.accountingAfter.activeProcesses
+Write-J $p $j
+Add-Result 'N35' 'TotalProcesses shrunk to active, erasing the exited-process trace' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N36 strict list counts vs array (A2)
+$d = New-Case '36-strict-counts-lie'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.reclaim.strictListBefore.returned = 5
+$j.reclaim.strictListBefore.assigned = 5
+$j.reclaim.strictListBefore.pids = @(@($j.reclaim.strictListBefore.pids)[0..2])
+Write-J $p $j
+Add-Result 'N36' 'strict list claims assigned/returned=5 but carries 3 pids' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- N37 jobOwned contradicts proven (A4)
+$d = New-Case '37-owned-contradiction'
+$p = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $p
+$j.jobOwned = $false
+$j.jobIdentity.proven = $true
+Write-J $p $j
+Add-Result 'N37' 'jobOwned=false while jobIdentity.proven=true (direct contradiction)' 'reject' (Invoke-BothJudges -Dir $d)
+
 # ---------------------------------------------------------------- summary
 $rejectedCount = @($results | Where-Object { $_.rejected }).Count
 $total = $results.Count
 $sabotageCases = @($results | Where-Object { $_.verifyActual -ne 'NO-EXTERNAL-FILE' })
 $sabotaged = $sabotageCases.Count
 $rejectedSabotage = @($sabotageCases | Where-Object { $_.rejected }).Count
+$diverged = @($sabotageCases | Where-Object { $_.verdictFamilyAgrees -eq $false })
 
 Write-Output ''
 Write-Output ('BASELINE_PASSES=' + $baselineOk)
-Write-Output ('NEGATIVE_CASES=' + $sabotaged + ' REJECTED=' + $rejectedSabotage + '/' + $sabotaged)
+$limitCount = @($sabotageCases | Where-Object { $_.isKnownLimitation -eq $true }).Count
+Write-Output ('NEGATIVE_CASES=' + $sabotaged + ' REJECTED=' + $rejectedSabotage + '/' + $sabotaged +
+              ' (known limitations NOT counted as rejected: ' + $limitCount + ')')
 Write-Output ('JUDGE_LABEL=' + $Label)
 
 $report = [ordered]@{
@@ -328,7 +538,13 @@ $report = [ordered]@{
   baselinePasses = $baselineOk
   total        = $sabotaged
   rejected     = $rejectedSabotage
-  allRejected  = ($sabotaged -gt 0) -and ($rejectedSabotage -eq $sabotaged)
+  knownLimitations = @($sabotageCases | Where-Object { $_.isKnownLimitation -eq $true } | ForEach-Object { $_.id })
+  knownLimitationCount = $limitCount
+  # R51-02 (L-4): a run only counts as clean when both judges refused AND agreed on
+  # the verdict family. Divergence points at a missing check in one implementation.
+  divergences  = @($diverged | ForEach-Object { [ordered]@{ id = $_.id; verify = $_.verifyActual; recheck = $_.recheckActual } })
+  divergenceCount = @($diverged).Count
+  allRejected  = ($sabotaged -gt 0) -and ($rejectedSabotage -eq $sabotaged) -and (@($diverged).Count -eq 0)
   results      = $results
 }
 

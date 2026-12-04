@@ -1,0 +1,54 @@
+{
+    "schema":  1,
+    "jobId":  "7e1f899a-7840-47e6-b0bb-c041305109c4",
+    "stage":  "RUNNING",
+    "leaseSeconds":  3,
+    "createdUtc":  "2026-12-04T14:46:47.5281141Z",
+    "heartbeatUtc":  "2026-12-04T14:46:48.4462106Z",
+    "mainPid":  30192,
+    "mainStartUtc":  "2026-12-04T14:46:46.6819461Z",
+    "watchdogPid":  7836,
+    "watchdogStartUtc":  "2026-12-04T14:46:47.6287023Z",
+    "workers":  [
+                    {
+                        "pid":  31204,
+                        "tid":  5324,
+                        "triple":  {
+                                       "pid":  31204,
+                                       "startUtc":  "2026-12-04T14:46:47.6791013Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "events":  [
+                   {
+                       "t":  "2026-12-04T14:46:47.6464667Z",
+                       "actor":  "main",
+                       "kind":  "watchdog_started",
+                       "detail":  "pid=7836 extra=-InjectNoJobControl"
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:48.0662924Z",
+                       "actor":  "main",
+                       "kind":  "worker_assigned",
+                       "detail":  "pid=31204 assigned=True prev=1"
+                   },
+                   {
+                       "t":  "2026-12-04T14:46:48.1115341Z",
+                       "actor":  "main",
+                       "kind":  "running",
+                       "detail":  "mode=kill"
+                   }
+               ],
+    "reclaim":  null,
+    "result":  null,
+    "failure":  null,
+    "jobFingerprint":  28369,
+    "jobName":  "Local\\DSH-WD-7e1f899a-7840-47e6-b0bb-c041305109c4",
+    "watchdogResult":  "FAIL",
+    "watchdogStageFinal":  "FAILED"
+}
