@@ -945,6 +945,52 @@ $wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
 $j.watchdogTriple.owner = 'wulei'
 Write-J $wp $j
 Add-Result 'L4-44' 'watchdogTriple.owner has no DOMAIN\user form (second review X7: the two judges disagreed)' 'reject' (Invoke-BothJudges -Dir $d)
+# ================================================================ RUNTIME-52 second-review regressions (round 2)
+# R14 (normalClose laundering), R11' (type contract), R13 (declared ACL isolation).
+
+# ---------------------------------------------------------------- L4-45 normalClose laundering (R14 / X3)
+# Flip 6 subject-writable fields, KEEP the driver's kill-proof.json and the external
+# snapshots. Before the fix both judges gave claim PASS / PASS with no trust anchor.
+$d = New-Case '52-l4-normalclose-launder'
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.normalClose = $true
+$j.mainLost = $false
+$j.stageFinal = 'CLOSED'
+$j.reclaim.terminateJobOk = $false
+Write-J $wp $j
+$sp = Join-Path $d 'run.state.json'; $sj = Read-J $sp
+$sj.stage = 'CLOSED'; $sj.watchdogStageFinal = 'CLOSED'
+Write-J $sp $sj
+$mp = Join-Path $d 'run.state.main-verdict.json'; $m = Read-J $mp
+$m.result = 'COMPLETE'
+Write-J $mp $m
+Add-Result 'L4-45' 'normalClose laundering: 6 fields flipped, kill-proof.json and external snapshots KEPT (second review R14/X3: was claim double PASS)' 'reject' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- L4-46 jobIdentity.opened as string "true" (R11'/X11)
+$d = New-Case '52-l4-opened-string'
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.jobIdentity.opened = 'true'
+Write-J $wp $j
+Add-Result 'L4-46' 'jobIdentity.opened = "true" (string, not boolean) (second review X11: judges diverged)' 'insufficient-structural' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- L4-47 capturedWhileAlive as string "true" (R11'/X14)
+$d = New-Case '52-l4-captured-string'
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.watchdogTriple.capturedWhileAlive = 'true'
+Write-J $wp $j
+Add-Result 'L4-47' 'watchdogTriple.capturedWhileAlive = "true" (string, not boolean) (second review X14: judges diverged)' 'insufficient-structural' (Invoke-BothJudges -Dir $d)
+
+# ---------------------------------------------------------------- L3-I aclIsolated as string "true" (R13/X13)
+$d = New-Case '52-l3-aclisolated-string'
+$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
+$j.reclaim | Add-Member -NotePropertyName evidenceProvenance -NotePropertyValue ([pscustomobject]@{
+  channel = 'kernel-live'; writerSid = 'S-1-5-21-3333-3333-3333-1001'; readerSid = 'S-1-5-21-3333-3333-3333-1002'
+  subjectSid = 'S-1-5-21-3333-3333-3333-1003'; aclIsolated = 'true'
+  collectedAtUtc = '2026-12-04T14:46:17.6000000Z'; nonce = 'r52-x13-0001'; sequence = 3
+}) -Force
+Write-J $wp $j
+Add-Result 'L3-I' 'evidenceProvenance.aclIsolated = "true" (string, not boolean) (second review R13/X13)' 'insufficient' (Invoke-BothJudges -Dir $d)
+
 # ================================================================ summary
 $skipped    = @($results | Where-Object { $_.skipped -eq $true })
 $executed   = @($results | Where-Object { $_.skipped -ne $true -and $_.isKnownLimitation -ne $true })

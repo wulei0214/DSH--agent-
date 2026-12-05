@@ -96,7 +96,7 @@ if ($wd) {
   $triple = Val $wd 'watchdogTriple'
   $alive = Val $triple 'capturedWhileAlive'
   $owner = Val $triple 'owner'
-  if (($wp -is [int]) -and (IsBool $alive) -and ($alive -eq $true) -and ($owner -is [string]) -and $owner.Contains('\')) {
+  if (($wp -is [int]) -and (IsBool $alive) -and ($alive -eq $true) -and ($owner -is [string]) -and ([string]$owner -match '^[^\\\s]+\\[^\\\s]+$')) {
     Set-Check 'B_watchdog_identity' 'PASS' ('pid=' + $wp + ' owner=' + $owner + ' capturedWhileAlive=True')
   } else {
     Set-Check 'B_watchdog_identity' 'INSUFFICIENT_EVIDENCE' ('pid=' + $wp + ' alive=' + $alive + ' (' + $(if ($null -eq $alive) { 'null' } else { $alive.GetType().Name }) + ') owner=' + $owner)
@@ -137,6 +137,10 @@ if ($wd) {
     # non-boolean "proven" is missing evidence (INSUFFICIENT), not an observed violation.
     if (-not (IsBool $proven)) {
       Set-Check 'D_job_object_identity' 'INSUFFICIENT_EVIDENCE' ('proven=' + $proven + ' is not a boolean')
+    } elseif (-not (IsBool $opened)) {
+      # RUNTIME-52 (second review R11'/X11): a non-boolean opened flag is a type defect in
+      # the evidence (missing evidence), exactly as the first judge now classifies it.
+      Set-Check 'D_job_object_identity' 'INSUFFICIENT_EVIDENCE' ('opened=' + $opened + ' is not a boolean (' + $(if ($null -ne $opened) { $opened.GetType().Name } else { 'null' }) + ')')
     } else {
       if ($ownedContra) { $ok = $false }
       Set-Check 'D_job_object_identity' $(if ($ok) { 'PASS' } else { 'FAIL' }) `
@@ -150,6 +154,26 @@ if ($wd) {
   $normalClose = Val $wd 'normalClose'
   $rec = Val $wd 'reclaim'
   if ($normalClose -eq $true) {
+    # RUNTIME-52 (second review R14): the directory, not the flag, decides. A kill-proof
+    # file is written by the test driver; its presence contradicts "no kill occurred".
+    $ncKpFile = Get-ChildItem -LiteralPath $CaseDir -Filter 'kill-proof.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($ncKpFile) {
+      $ncKpObj = $null
+      try { $ncKpObj = Get-Content -LiteralPath $ncKpFile.FullName -Raw | ConvertFrom-Json } catch { $ncKpObj = $null }
+      $ncKilled = ConvertTo-UtcString (Val $ncKpObj 'killedUtc')
+      Set-Check 'E0_normal_close_vs_kill_proof' 'FAIL' ('normalClose=true but ' + $ncKpFile.Name + ' records a kill at ' + $(if ($ncKilled) { $ncKilled } else { '(unparseable)' }))
+    } else {
+      Set-Check 'E0_normal_close_vs_kill_proof' 'PASS' 'no kill-proof file: nothing contradicts the normal-close claim'
+    }
+    if ($main) {
+      $ncRes2 = Val $main 'result'
+      $ncFin2 = ConvertTo-UtcString (Val $main 'finishedUtc')
+      if (($ncRes2 -eq 'COMPLETE') -and ($null -ne $ncFin2)) {
+        Set-Check 'E0b_normal_close_main_completed' 'PASS' ('main.result=COMPLETE finishedUtc=' + $ncFin2)
+      } else {
+        Set-Check 'E0b_normal_close_main_completed' 'FAIL' ('main.result=' + $ncRes2 + ' finishedUtc=' + $ncFin2)
+      }
+    }
     if ($null -eq $rec) {
       Set-Check 'E_normal_close_no_kill' 'INSUFFICIENT_EVIDENCE' 'normalClose true but no reclaim block'
     } else {
@@ -298,6 +322,9 @@ if ($main) {
   $wdNormal = if ($wd) { Val $wd 'normalClose' } else { $null }
   $wdLost = if ($wd) { Val $wd 'mainLost' } else { $null }
   $killPath = ($wdNormal -ne $true) -or ($wdLost -eq $true)
+  # RUNTIME-52 (R14): a kill-proof file contradicts the normal-close claim; treat such a
+  # case as the kill path so the strict branch applies (same rule as the first judge).
+  if ($killProof) { $killPath = $true }
 
   $hbOk = (($hb -is [int]) -or ($hb -is [long])) -and ([int64]$hb -ge 1)
   $tlCount = if ($null -eq $tl -or $tl -is [string]) { -1 } else { @($tl).Count }
@@ -769,8 +796,23 @@ if ($wd) {
 # RUNTIME-52 (L-2): an increasing JSON series is written by the subject. Proving that
 # beats were EMITTED needs an observer on a different principal with a sealed record.
 # Absent that material this is INSUFFICIENT_EVIDENCE - never PASS by omission.
-if (-not $wd -or -not $killPath) {
-  Set-Check 'N_clock_independence' 'N/A' 'not a kill-path case' 'independence'
+if (-not $wd) {
+  Set-Check 'N_clock_independence' 'N/A' 'no watchdog verdict' 'independence'
+} elseif (-not $killPath) {
+  # RUNTIME-52 (R14): a genuine normal close is still a SELF-REPORTED completion. It must
+  # not be able to reach claim PASS without an operator-trusted observer.
+  $ncOwnR = Get-SameOwnerPrincipal $CaseDir
+  $ncWhyR = @()
+  if (-not $ncOwnR.readable -or [string]::IsNullOrWhiteSpace([string]$ncOwnR.owner)) { $ncWhyR += 'evidence ownership unreadable (fail closed)' }
+  elseif ($ncOwnR.sameAsJudge) { $ncWhyR += ('judge and evidence share the SAME owner principal (' + $ncOwnR.owner + ')') }
+  elseif ([string]::IsNullOrWhiteSpace([string]$TrustedObserverSid)) { $ncWhyR += 'no -TrustedObserverSid supplied' }
+  elseif ($ncOwnR.owner -ne $TrustedObserverSid) { $ncWhyR += 'evidence owner is not the operator-trusted observer' }
+  if ($null -eq (Val $main 'heartbeatIndependence')) { $ncWhyR += 'no heartbeatIndependence block' }
+  if ($ncWhyR.Count -gt 0) {
+    Set-Check 'N_clock_independence' 'INSUFFICIENT_EVIDENCE' ('normal-close path :: ' + ($ncWhyR -join ' | ') + ' :: self-reported completion is not independently observed') 'independence'
+  } else {
+    Set-Check 'N_clock_independence' 'PASS' 'normal-close path :: operator-trusted observer' 'independence'
+  }
 } elseif ($null -eq $main) {
   Set-Check 'N_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict to cross-examine' 'independence'
 } else {
@@ -929,7 +971,15 @@ if (-not $wd -or -not $killPath -or $hasInj -or $null -eq $rec) {
     if (-not (($ch -is [string]) -and (@('kernel-live', 'os-channel') -contains $ch))) { $pvWhy += ('channel=' + $ch) }
     if (-not ($wr -is [string])) { $pvWhy += 'writerSid missing' } elseif (-not ($sb -is [string])) { $pvWhy += 'subjectSid missing' } elseif ($wr -eq $sb) { $pvWhy += 'writerSid == subjectSid' }
     if (-not ($rd -is [string])) { $pvWhy += 'readerSid missing' } elseif (($sb -is [string]) -and ($rd -eq $sb)) { $pvWhy += 'readerSid == subjectSid' }
-    if ((Val $pv 'aclIsolated') -ne $true) { $pvWhy += 'aclIsolated != true' }
+    $pvAcl = Val $pv 'aclIsolated'
+    if (-not (IsBool $pvAcl)) { $pvWhy += ('aclIsolated is not a boolean (' + $(if ($null -ne $pvAcl) { $pvAcl.GetType().Name } else { 'null' }) + ')') }
+    elseif ($pvAcl -ne $true) { $pvWhy += 'aclIsolated != true' }
+    # RUNTIME-52 (R13): observe, do not trust. Try to create a file in the evidence
+    # directory; success means this process can alter the evidence.
+    $pvProbe = Join-Path $CaseDir ('.r52-write-probe-' + [guid]::NewGuid().ToString('N'))
+    $pvWritable = $false
+    try { [IO.File]::WriteAllText($pvProbe, 'probe'); $pvWritable = $true; Remove-Item -LiteralPath $pvProbe -Force -ErrorAction SilentlyContinue } catch { }
+    if ($pvWritable) { $pvWhy += 'WRITE PROBE SUCCEEDED: evidence directory is writable by the judging process' }
     if ($null -eq (ConvertTo-UtcString (Val $pv 'collectedAtUtc'))) { $pvWhy += 'collectedAtUtc missing/unparseable' }
     if (-not ((Val $pv 'nonce') -is [string]) -or [string]::IsNullOrWhiteSpace([string](Val $pv 'nonce'))) { $pvWhy += 'nonce missing' }
     $sq = Val $pv 'sequence'
@@ -939,7 +989,7 @@ if (-not $wd -or -not $killPath -or $hasInj -or $null -eq $rec) {
     Set-Check 'P_evidence_independence' 'INSUFFICIENT_EVIDENCE' `
       ('independence :: ' + ($pvWhy -join ' | ') + ' :: need a distinct observer principal, an unwritable evidence path, a bound nonce/sequence and a live kernel channel; copies of the same JSON are not independent') 'independence'
   } else {
-    Set-Check 'P_evidence_independence' 'PASS' ('independence :: channel=' + $ch + ' writer=' + $wr + ' subject=' + $sb + ' aclIsolated=true') 'independence'
+    Set-Check 'P_evidence_independence' 'PASS' ('independence :: channel=' + $ch + ' writer=' + $wr + ' subject=' + $sb + ' aclIsolated=true (strict bool) writeProbe=denied') 'independence'
   }
 }
 

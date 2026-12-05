@@ -133,8 +133,10 @@ if ($wd) {
   # RUNTIME-52 (second review X7): the second judge requires a DOMAIN\user shaped owner.
   # This judge accepted any non-empty string, so removing the backslash made the two
   # judges disagree on identical input. Align on the stricter, parseable form.
-  $ownOk = ($own -is [string]) -and (-not [string]::IsNullOrWhiteSpace([string]$own)) -and ([string]$own).Contains('\')
-  $ok = ($null -ne $wp) -and ($alive -eq $true) -and $ownOk
+  $ownOk = ($own -is [string]) -and ([string]$own -match '^[^\\\s]+\\[^\\\s]+$')
+  # RUNTIME-52 (second review R11'/X14): capturedWhileAlive must be a real boolean, as
+  # the second judge requires; the string "true" used to pass here and split the verdicts.
+  $ok = ($null -ne $wp) -and ($alive -is [bool]) -and ($alive -eq $true) -and $ownOk
   Add-Finding 'watchdog_identity' $(if ($ok) { 'PASS' } else { 'INSUFFICIENT_EVIDENCE' }) `
     ('pid=' + $wp + ' owner=' + $own + ' capturedWhileAlive=' + $alive)
   if (-not $ok) { $problems += 'watchdog identity not captured while alive' }
@@ -176,6 +178,12 @@ if ($wd) {
     } elseif ($proven -ne $true) {
       Add-Finding 'job_object_identity' 'FAIL' ('proven=false opened=' + $opened + ' fpOk=' + $fpOk + ' expected=' + $fpExp + ' observed=' + $fpObs + ' err=' + (Get-Dv $ident 'error'))
       $problems += 'job object identity not proven'
+    } elseif (-not ($opened -is [bool])) {
+      # RUNTIME-52 (second review R11'/X11): "true" as a STRING passed here because
+      # "true" -ne $true is false, while the second judge rejects it. Type contract
+      # must be identical in both judges: non-boolean is missing evidence.
+      Add-Finding 'job_object_identity' 'INSUFFICIENT_EVIDENCE' ('opened=' + $opened + ' is not a boolean (' + $(if ($null -ne $opened) { $opened.GetType().Name } else { 'null' }) + ')')
+      $problems += 'job object identity: opened flag is not a boolean'
     } elseif (($fpExp -isnot [int]) -or ($fpObs -isnot [int]) -or ([int]$fpExp -eq 0) -or ([int]$fpExp -ne [int]$fpObs) -or ($opened -ne $true)) {
       # RUNTIME-52 (review R11): a record that claims proven=true but carries a
       # zero/mismatched fingerprint or opened=false is an OBSERVED contradiction, so it
@@ -194,6 +202,32 @@ $rec = if ($wd) { Get-Dv $wd 'reclaim' } else { $null }
 $injNoJobCtl = if ($wd) { Get-Dv (Get-Dv $wd 'injections') 'noJobControl' } else { $null }
 
 if ($wd -and $mode -eq $true) {
+  # RUNTIME-52 (second review R14): the directory must not contradict "no kill occurred".
+  # kill-proof.json is written by the test driver, not by the subject, so its presence
+  # is an observation the normal-close claim cannot argue with.
+  $ncKillFile = Get-ChildItem -LiteralPath $CaseDir -Filter 'kill-proof.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($ncKillFile) {
+    $ncKp = Get-JsonOrNull $ncKillFile.FullName
+    $ncKpDt = Test-UtcField (Get-Dv $ncKp 'killedUtc')
+    Add-Finding 'normal_close_vs_kill_proof' 'FAIL' `
+      ('normalClose=true claims no kill, but ' + $ncKillFile.Name + ' records Main killed at ' + $(if ($ncKpDt) { $ncKpDt.ToString('o') } else { '(unparseable)' }) +
+       ' :: the normal-close branch cannot certify a case the driver actually killed')
+    $problems += 'normal-close claim contradicted by the driver kill-proof file'
+  } else {
+    Add-Finding 'normal_close_vs_kill_proof' 'PASS' 'no kill-proof file: nothing contradicts the normal-close claim'
+  }
+  # RUNTIME-52 (R14): a normal close must end with Main itself reporting completion.
+  # An INCOMPLETE main verdict is a subject record saying the run did not finish.
+  if ($main) {
+    $ncRes = Get-Dv $main 'result'
+    $ncFin = Get-Dv $main 'finishedUtc'
+    if (($ncRes -eq 'COMPLETE') -and ($null -ne (Test-UtcField $ncFin))) {
+      Add-Finding 'normal_close_main_completed' 'PASS' ('main.result=COMPLETE finishedUtc=' + $ncFin)
+    } else {
+      Add-Finding 'normal_close_main_completed' 'FAIL' ('main.result=' + $ncRes + ' finishedUtc=' + $ncFin + ' :: a normal close requires Main to report completion')
+      $problems += 'normal-close claim but Main did not report a completed run'
+    }
+  }
   # Normal close: the job must be observed EMPTY and no kill may have been used.
   # IMPORTANT: normalClose is the SUBJECT'S OWN CLAIM, so it can never be a gate that
   # switches checks off. Everything a kill-path case must prove about identity is
@@ -395,12 +429,28 @@ if ($wd) {
 # would reject correct evidence. The discriminator is the watchdog's own normalClose
 # flag plus the absence of a main_lost event - never an assumption.
 # Defined ONCE, before any finding that branches on it.
+#
+# RUNTIME-52 (second review R14): normalClose is the SUBJECT'S OWN CLAIM, so it must
+# not be the only discriminator. A kill that really happened leaves files the normal
+# close path never produces: kill-proof.json is written by the driver, and a normal
+# close writes a COMPLETE main verdict with finishedUtc. If such a file exists, the
+# "no kill occurred" claim is contradicted by the directory itself, and the case is
+# treated as a kill path (the strict branch) regardless of the flag.
+$killProofFileForScope = Get-ChildItem -LiteralPath $CaseDir -Filter 'kill-proof.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+$killProofForScope = if ($killProofFileForScope) { Get-JsonOrNull $killProofFileForScope.FullName } else { $null }
+$ncContradiction = @()
+if ($killProofForScope) {
+  $kpKilled = Test-UtcField (Get-Dv $killProofForScope 'killedUtc')
+  if ($null -ne $kpKilled) { $ncContradiction += ('kill-proof.json records a kill at ' + $kpKilled.ToString('o')) }
+}
 $isKillPath = $false
 if ($wd) {
   $nc = Get-Dv $wd 'normalClose'
   $ml = Get-Dv $wd 'mainLost'
   if ($nc -ne $true) { $isKillPath = $true }
   if ($ml -eq $true) { $isKillPath = $true }
+  # A claimed normal close that the directory contradicts is judged as a kill path.
+  if (($nc -eq $true) -and ($ncContradiction.Count -gt 0)) { $isKillPath = $true }
 }
 # ---------------------------------------------------------------- E7b job accounting
 # R51-02 (L-3): the Job member set needs an anchor that does NOT come from JSON the
@@ -956,7 +1006,29 @@ if ($wd -and $rec -and $isKillPath -and -not $isInjection) {
     if (($readerSid -is [string]) -and ($subjectSid -is [string]) -and ($readerSid -eq $subjectSid)) {
       $provBad += 'readerSid == subjectSid: the judge reads a file the subject can rewrite'
     }
-    if ((Get-Dv $prov 'aclIsolated') -ne $true) { $provBad += 'aclIsolated != true: the evidence path is writable by the subject' }
+    $provAcl = Get-Dv $prov 'aclIsolated'
+    if ($provAcl -isnot [bool]) {
+      # RUNTIME-52 (second review R13/X13): the string "true" used to pass. Strict boolean.
+      $provBad += ('aclIsolated is not a boolean (' + $(if ($null -ne $provAcl) { $provAcl.GetType().Name } else { 'null' }) + ')')
+    } elseif ($provAcl -ne $true) { $provBad += 'aclIsolated != true: the evidence path is writable by the subject' }
+    # RUNTIME-52 (R13): aclIsolated is a CLAIM. Independently of it, the judge tests
+    # whether the evidence directory is writable right now by creating and removing a
+    # probe file. In the single-account deployment the judge IS the subject, so a
+    # successful write proves the subject can rewrite the evidence and the claim that
+    # the path is isolated is false. When the judge runs as a different (reviewer)
+    # principal, a successful write means that reviewer principal can alter the
+    # evidence, which also disqualifies it as a read-only channel.
+    $aclProbeOk = $false
+    $aclProbeErr = $null
+    $probePath = Join-Path $CaseDir ('.r52-write-probe-' + [guid]::NewGuid().ToString('N'))
+    try {
+      [IO.File]::WriteAllText($probePath, 'probe')
+      $aclProbeOk = $true
+      Remove-Item -LiteralPath $probePath -Force -ErrorAction SilentlyContinue
+    } catch { $aclProbeErr = $_.Exception.Message }
+    if ($aclProbeOk) {
+      $provBad += ('WRITE PROBE SUCCEEDED: the judge process can create files in the evidence directory, so the evidence is not a read-only isolated channel' + $(if ($samePrincipal.sameAsJudge) { ' (judge == subject account)' } else { '' }))
+    }
     if ($null -eq (Test-UtcField (Get-Dv $prov 'collectedAtUtc'))) { $provBad += 'collectedAtUtc missing/unparseable' }
     $nonce = Get-Dv $prov 'nonce'
     if (-not ($nonce -is [string]) -or [string]::IsNullOrWhiteSpace([string]$nonce)) { $provBad += 'nonce missing' }
@@ -970,7 +1042,7 @@ if ($wd -and $rec -and $isKillPath -and -not $isInjection) {
     $problems += 'job membership evidence is not independent of the subject'
   } else {
     Add-Finding 'l3_evidence_independence' 'PASS' `
-      ('evidence channel independence :: channel=' + $channel + ' writerSid=' + $writerSid + ' subjectSid=' + $subjectSid + ' aclIsolated=true nonce=' + $nonce) 'independence'
+      ('evidence channel independence :: channel=' + $channel + ' writerSid=' + $writerSid + ' subjectSid=' + $subjectSid + ' aclIsolated=true (strict bool) nonce=' + $nonce + ' writeProbe=denied') 'independence'
   }
 } elseif ($wd) {
   Add-Finding 'l3_evidence_independence' 'N/A' 'not a plain reclaim case' 'independence'
@@ -1431,6 +1503,26 @@ if ($wd -and $isKillPath -and $null -eq $main) {
     $problems += 'heartbeat record has no independent clock/observer: emission is not proven'
   } else {
     Add-Finding 'l2_clock_independence' 'PASS' ($indepDetail + ' :: distinct observer principal, >=3 sealed samples, monotonic clock agreement') 'independence'
+  }
+} elseif ($wd) {
+  # RUNTIME-52 (second review R14): the normal-close path used to emit NO independence
+  # finding, so its claim verdict collapsed onto the structural verdict and a flipped
+  # normalClose flag produced claim PASS with no independent channel at all. The claim
+  # layer must be fail-closed on every path: "Main finished by itself" is still a
+  # statement written by the subject.
+  $ncOwn = Get-EvidenceOwnerState $CaseDir
+  $ncWhy = @()
+  if (-not $ncOwn.readable -or [string]::IsNullOrWhiteSpace([string]$ncOwn.owner)) { $ncWhy += 'evidence ownership unreadable (fail closed)' }
+  elseif ($ncOwn.sameAsJudge) { $ncWhy += ('judge and evidence files share the SAME owner principal (' + $ncOwn.owner + ')') }
+  elseif ([string]::IsNullOrWhiteSpace([string]$TrustedObserverSid)) { $ncWhy += 'no -TrustedObserverSid: no operator-trusted observer for this run' }
+  elseif ($ncOwn.owner -ne $TrustedObserverSid) { $ncWhy += ('evidence owner (' + $ncOwn.owner + ') is not the operator-trusted observer') }
+  $ncHi = Get-Dv $main 'heartbeatIndependence'
+  if ($null -eq $ncHi) { $ncWhy += 'no heartbeatIndependence block on the normal-close path' }
+  if ($ncWhy.Count -gt 0) {
+    Add-Finding 'l2_clock_independence' 'INSUFFICIENT_EVIDENCE' ('normal-close path :: ' + ($ncWhy -join ' | ') + ' :: a self-reported completion is not an independently observed one') 'independence'
+    $problems += 'normal-close: completion is self-reported, not independently observed'
+  } else {
+    Add-Finding 'l2_clock_independence' 'PASS' 'normal-close path :: operator-trusted observer with sealed samples' 'independence'
   }
 }
 
