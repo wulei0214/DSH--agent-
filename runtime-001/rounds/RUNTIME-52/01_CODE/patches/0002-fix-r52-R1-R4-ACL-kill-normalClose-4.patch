@@ -1,0 +1,511 @@
+From a9e746f9752d13ee34f12c73de57b6d0ba0acf43 Mon Sep 17 00:00:00 2001
+From: "wulei.0214" <1485379702@qq.com>
+Date: Sat, 5 Dec 2026 01:46:27 +0800
+Subject: [PATCH 2/4] =?UTF-8?q?fix(r52):=20=E7=8B=AC=E7=AB=8B=E5=A4=8D?=
+ =?UTF-8?q?=E6=A0=B8=20R1-R4=20=E4=BF=AE=E5=A4=8D=EF=BC=88ACL=20=E5=B1=9E?=
+ =?UTF-8?q?=E4=B8=BB=E5=88=A4=E4=B8=BB=E4=BD=93=E3=80=81=E8=B0=83=E7=94=A8?=
+ =?UTF-8?q?=E6=96=B9=E5=91=A8=E6=9C=9F=E4=BC=98=E5=85=88=E3=80=81kill=20?=
+ =?UTF-8?q?=E8=AF=81=E6=8D=AE=E6=97=B6=E5=BA=8F=E3=80=81normalClose=20?=
+ =?UTF-8?q?=E5=A4=96=E9=83=A8=E8=B0=B1=E7=B3=BB=EF=BC=9B=E6=96=B0=E5=A2=9E?=
+ =?UTF-8?q?=204=20=E4=BE=8B=E5=9B=9E=E5=BD=92=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../impl/watchdog/r49-watchdog-recheck.ps1    | 116 +++++++++++++----
+ .../impl/watchdog/r49-watchdog-verify.ps1     | 121 +++++++++++++-----
+ .../impl/watchdog/r52-negative-tests.ps1      |  83 +++++++++++-
+ 3 files changed, 261 insertions(+), 59 deletions(-)
+
+diff --git a/runtime-001/impl/watchdog/r49-watchdog-recheck.ps1 b/runtime-001/impl/watchdog/r49-watchdog-recheck.ps1
+index 51d4347..4ff14ce 100644
+--- a/runtime-001/impl/watchdog/r49-watchdog-recheck.ps1
++++ b/runtime-001/impl/watchdog/r49-watchdog-recheck.ps1
+@@ -49,6 +49,27 @@ function ConvertTo-UtcString {
+ }
+ function IsBool { param($V) return ($V -is [bool]) }
+ function ArrCount { param($V) if ($null -eq $V) { return -1 }; if ($V -is [string]) { return -1 }; return @($V).Count }
++function Get-SameOwnerPrincipal {
++  # RUNTIME-52 (review R1), independent implementation: decide "same principal" from the
++  # NTFS owner of the evidence (a fact the subject cannot change without taking
++  # ownership), never from the JSON owner field.
++  param([string]$Dir)
++  $me = $null
++  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { return $null }
++  if ([string]::IsNullOrWhiteSpace($me)) { return $null }
++  $targets = @($Dir) + @(
++    (Join-Path $Dir 'run.state.watchdog-verdict.json'),
++    (Join-Path $Dir 'run.state.main-verdict.json'),
++    (Join-Path $Dir 'kill-proof.json')
++  )
++  foreach ($t in $targets) {
++    if (-not (Test-Path -LiteralPath $t)) { continue }
++    $o = $null
++    try { $o = (Get-Acl -LiteralPath $t).Owner } catch { $o = $null }
++    if (-not [string]::IsNullOrWhiteSpace([string]$o) -and ($o -eq $me)) { return $me }
++  }
++  return $null
++}
+ 
+ $wd = Read-JsonFile '*.watchdog-verdict.json'
+ $main = Read-JsonFile '*.main-verdict.json'
+@@ -107,11 +128,17 @@ if ($wd) {
+     # verdicts (A4: jobOwned=false with proven=true -> verify FAIL, recheck PASS).
+     $ownedJ = Val $wd 'jobOwned'
+     $ownedContra = (($ownedJ -is [bool]) -and ($proven -is [bool]) -and ($ownedJ -ne $proven))
+-    if ($ownedContra) { $ok = $false }
+-    Set-Check 'D_job_object_identity' $(if ($ok) { 'PASS' } else { 'FAIL' }) `
+-      ('opened=' + $opened + ' proven=' + $proven + ' jobOwned=' + $ownedJ +
+-       $(if ($ownedContra) { ' <contradiction>' } else { '' }) +
+-       ' expected=' + $exp + ' observed=' + $obs + ' (must be equal non-zero ints)')
++    # RUNTIME-52 (review R11): align the four-state family with the first judge: a
++    # non-boolean "proven" is missing evidence (INSUFFICIENT), not an observed violation.
++    if (-not (IsBool $proven)) {
++      Set-Check 'D_job_object_identity' 'INSUFFICIENT_EVIDENCE' ('proven=' + $proven + ' is not a boolean')
++    } else {
++      if ($ownedContra) { $ok = $false }
++      Set-Check 'D_job_object_identity' $(if ($ok) { 'PASS' } else { 'FAIL' }) `
++        ('opened=' + $opened + ' proven=' + $proven + ' jobOwned=' + $ownedJ +
++         $(if ($ownedContra) { ' <contradiction>' } else { '' }) +
++         ' expected=' + $exp + ' observed=' + $obs + ' (must be equal non-zero ints)')
++    }
+   }
+ 
+   # ------------------------------------------------------------- C5 normal close path
+@@ -312,14 +339,19 @@ if ($main) {
+       $nR = Val $beatsR[$i] 'n'
+       if (-not ((($nR -is [int]) -or ($nR -is [long]))) -or ([int64]$nR -ne ($i + 1))) { $ordR = $false }
+     }
+-    # (c) cadence from evidence or caller - never a constant in this file
++    # (c) cadence: the caller's configuration wins; an evidence value that contradicts
++    # it is an observed contradiction (review finding R2).
+     $perR = [int64]0
+     $perSrc = 'none'
++    $perConflict = $false
+     $perRaw = Val $main 'heartbeatPeriodMs'
+-    if ((($perRaw -is [int]) -or ($perRaw -is [long])) -and ([int64]$perRaw -ge 50) -and ([int64]$perRaw -le 60000)) {
+-      $perR = [int64]$perRaw; $perSrc = 'evidence'
+-    } elseif (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
++    $perEv = [int64]0
++    if ((($perRaw -is [int]) -or ($perRaw -is [long])) -and ([int64]$perRaw -ge 50) -and ([int64]$perRaw -le 60000)) { $perEv = [int64]$perRaw }
++    if (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
+       $perR = [int64]$HeartbeatPeriodMs; $perSrc = 'caller'
++      if (($perEv -gt 0) -and ([Math]::Abs($perEv - $perR) -gt [Math]::Max(50, $perR * 0.2))) { $perConflict = $true }
++    } elseif ($perEv -gt 0) {
++      $perR = $perEv; $perSrc = 'evidence'
+     }
+     $gapWhy = @()
+     if (($perR -gt 0) -and $strictR) {
+@@ -397,6 +429,7 @@ if ($main) {
+           elseif (-not $hbKillBeatOk) { 'FAIL' }
+           elseif ($anchorMissing.Count -gt 0) { 'INSUFFICIENT_EVIDENCE' }
+           elseif ($anchorBad.Count -gt 0) { 'FAIL' }
++          elseif ($perConflict) { 'FAIL' }
+           elseif ($perR -eq 0) { 'INSUFFICIENT_EVIDENCE' }
+           elseif ($gapWhy.Count -gt 0) { 'FAIL' }
+           else { 'PASS' }
+@@ -520,7 +553,31 @@ if ($wd) {
+   if ($isInjK) {
+     Set-Check 'K_external_lineage' 'N/A' 'injection case: no reclaim performed'
+   } elseif (($wdNormal -eq $true) -and ($wdLost -ne $true)) {
+-    Set-Check 'K_external_lineage' 'N/A' 'normal-close path: no kill, no escape window'
++    # RUNTIME-52 (review R4): the R50 fix required an external lineage snapshot on the
++    # normal-close path too. This judge had kept the old "no kill, no escape window"
++    # exemption, which re-opened the bypass (flip normalClose -> this judge passes).
++    # Mirror the first judge's rule so both refuse the same input.
++    if ($null -eq $extB -or $null -eq $extA) {
++      Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' `
++        'normal-close claim without an external lineage snapshot: "drained" is asserted, not proven'
++    } else {
++      $ncMem = @($extB.members | Where-Object { $null -ne $_ })
++      $ncChk = @($extA.checks | Where-Object { $null -ne $_ })
++      $ncAlive = @($ncChk | Where-Object { (Val $_ 'alive') -eq $true })
++      $ncBad = @()
++      if ((Val $extB 'scanComplete') -ne $true) { $ncBad += 'before-incomplete' }
++      if ((Val $extB 'scanAuthoritative') -ne $true) { $ncBad += 'before-not-authoritative' }
++      if ((Val $extA 'scanComplete') -ne $true) { $ncBad += 'after-incomplete' }
++      if ($ncMem.Count -eq 0) { $ncBad += 'before-empty' }
++      if ($ncMem.Count -ne $ncChk.Count) { $ncBad += ('setChanged=' + $ncMem.Count + '/' + $ncChk.Count) }
++      if ($ncAlive.Count -gt 0) {
++        Set-Check 'K_external_lineage' 'FAIL' ('normal-close claim but external shows survivors: ' + (@($ncAlive | ForEach-Object { Val $_ 'pid' }) -join ','))
++      } elseif ($ncBad.Count -gt 0) {
++        Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' ('normal-close lineage gap: ' + ($ncBad -join ' | '))
++      } else {
++        Set-Check 'K_external_lineage' 'PASS' ('normal close corroborated externally: members=' + $ncMem.Count + ' stillAlive=0')
++      }
++    }
+   } elseif ($null -eq $extB -or $null -eq $extA) {
+     Set-Check 'K_external_lineage' 'INSUFFICIENT_EVIDENCE' `
+       ('before=' + [bool]$extB + ' after=' + [bool]$extA + ' :: job members only, tree escape not excluded')
+@@ -631,6 +688,21 @@ if ($wd) {
+     }
+     if ($xBad.Count -gt 0) { $bad += ('identityCrossMismatch=' + ($xBad -join ';')) }
+ 
++    # RUNTIME-52 (review R3): a pre-kill snapshot cannot contain a process that started
++    # after the snapshot time.
++    $scanAt = ConvertTo-UtcString (Val $extB 'scanUtc')
++    if ($null -ne $scanAt) {
++      $scanD = [datetime]::Parse($scanAt, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
++      $late = @()
++      foreach ($m in $bMem) {
++        $mst = ConvertTo-UtcString (Val $m 'startUtc')
++        if ($null -eq $mst) { continue }
++        $mstD = [datetime]::Parse($mst, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
++        if ($mstD -gt $scanD.AddSeconds(2)) { $late += [string](Val $m 'pid') }
++      }
++      if ($late.Count -gt 0) { $bad += ('memberStartedAfterScan=' + ($late -join ',')) }
++    }
++
+     # R50-03 (independent): a silently shortened member set must be caught by
+     # internal consistency, not by trusting the "complete" flag.
+     if ($bMem.Count -ne $aChk.Count) { $bad += ('setChanged=' + $bMem.Count + '/' + $aChk.Count) }
+@@ -698,14 +770,9 @@ if (-not $wd -or -not $killPath) {
+   Set-Check 'N_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict to cross-examine' 'independence'
+ } else {
+   $clockWhy = @()
+-  # RUNTIME-52: observed by this judge. Same principal => the subject can rewrite it.
+-  $l2Owner = $null
+-  if ($main) { $l2Owner = Val (Val $main 'mainTriple') 'owner' }
+-  $l2Me = $null
+-  try { $l2Me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $l2Me = $null }
+-  if (($l2Owner -is [string]) -and ($l2Me -is [string]) -and ($l2Owner -eq $l2Me)) {
+-    $clockWhy += ('judge and subject are the SAME principal (' + $l2Owner + ')')
+-  }
++  # RUNTIME-52 (review R1): filesystem-observed, not JSON-claimed.
++  $l2Same = Get-SameOwnerPrincipal $CaseDir
++  if ($null -ne $l2Same) { $clockWhy += ('judge and evidence files share the SAME owner principal (' + $l2Same + ')') }
+   $obs = Val $main 'heartbeatIndependence'
+   if ($null -eq $obs) {
+     $clockWhy += 'no heartbeatIndependence block'
+@@ -810,9 +877,9 @@ if (-not $wd -or -not $killPath) {
+   }
+   if ($leftOver.Count -gt 0) {
+     Set-Check 'O_descendant_accounting' 'INSUFFICIENT_EVIDENCE' `
+-      ('non-job descendants in the window are not in jobPidsBefore: ' + ($leftOver -join ', '))
++      ('non-job descendants in the window are not in jobPidsBefore: ' + ($leftOver -join ', ') + ' :: HEURISTIC (name/ppid/startUtc/external are subject-writable)')
+   } else {
+-    Set-Check 'O_descendant_accounting' 'PASS' ('jobPids=' + $jobSetR.Count + ' extMembers=' + @($extB.members).Count + ' unaccounted=0')
++    Set-Check 'O_descendant_accounting' 'PASS' ('jobPids=' + $jobSetR.Count + ' extMembers=' + @($extB.members).Count + ' unaccounted=0 :: HEURISTIC ONLY')
+   }
+ }
+ 
+@@ -825,14 +892,13 @@ if (-not $wd -or -not $killPath -or $hasInj -or $null -eq $rec) {
+   $pv = Val $rec 'evidenceProvenance'
+   $pvWhy = @()
+   # RUNTIME-52: same-principal is observed by the judge, not claimed by the JSON.
++  $pvSame = Get-SameOwnerPrincipal $CaseDir
+   $pvOwner = $null
+   if ($main) { $pvOwner = Val (Val $main 'mainTriple') 'owner' }
+-  $pvMe = $null
+-  try { $pvMe = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $pvMe = $null }
+-  if (-not ($pvOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pvOwner)) {
++  if ($null -ne $pvSame) {
++    $pvWhy += ('judge and evidence files share the SAME owner principal (' + $pvSame + ')')
++  } elseif (-not ($pvOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$pvOwner)) {
+     $pvWhy += 'subject principal missing'
+-  } elseif (($pvMe -is [string]) -and ($pvOwner -eq $pvMe)) {
+-    $pvWhy += ('judge and subject are the SAME principal (' + $pvOwner + ')')
+   }
+   if ($null -eq $pv) {
+     $pvWhy += 'no evidenceProvenance block'
+diff --git a/runtime-001/impl/watchdog/r49-watchdog-verify.ps1 b/runtime-001/impl/watchdog/r49-watchdog-verify.ps1
+index c81606e..79c5d65 100644
+--- a/runtime-001/impl/watchdog/r49-watchdog-verify.ps1
++++ b/runtime-001/impl/watchdog/r49-watchdog-verify.ps1
+@@ -73,6 +73,28 @@ function Get-JsonOrNull {
+   try { return (Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json) } catch { return $null }
+ }
+ 
++function Test-SamePrincipalAsSubject {
++  # RUNTIME-52 (review finding R1): the subject identity must NOT be taken from a JSON
++  # field the subject can rewrite. This reads the NTFS OWNER of the evidence directory
++  # and of the core evidence files and compares it with the identity running THIS judge.
++  # Changing the JSON "owner" string does not change the filesystem owner.
++  # Returns the matching principal name, or $null when they differ / cannot be read.
++  param([string]$Dir)
++  $me = $null
++  try { $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { return $null }
++  if ([string]::IsNullOrWhiteSpace($me)) { return $null }
++  $owners = @()
++  try { $owners += (Get-Acl -LiteralPath $Dir).Owner } catch { }
++  foreach ($fn in @('run.state.watchdog-verdict.json', 'run.state.main-verdict.json', 'kill-proof.json', 'run.state.json')) {
++    $p = Join-Path $Dir $fn
++    if (Test-Path -LiteralPath $p) { try { $owners += (Get-Acl -LiteralPath $p).Owner } catch { } }
++  }
++  foreach ($o in $owners) {
++    if (-not [string]::IsNullOrWhiteSpace([string]$o) -and ($o -eq $me)) { return $me }
++  }
++  return $null
++}
++
+ $wdFile   = Get-ChildItem -LiteralPath $CaseDir -Filter '*.watchdog-verdict.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+ $mainFile = Get-ChildItem -LiteralPath $CaseDir -Filter '*.main-verdict.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+ $stateFile = Get-ChildItem -LiteralPath $CaseDir -Filter '*.state.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+@@ -137,9 +159,12 @@ if ($wd) {
+     } elseif ($proven -ne $true) {
+       Add-Finding 'job_object_identity' 'FAIL' ('proven=false opened=' + $opened + ' fpOk=' + $fpOk + ' expected=' + $fpExp + ' observed=' + $fpObs + ' err=' + (Get-Dv $ident 'error'))
+       $problems += 'job object identity not proven'
+-    } elseif (($fpExp -isnot [int]) -or ($fpObs -isnot [int]) -or ([int]$fpExp -ne [int]$fpObs)) {
+-      Add-Finding 'job_object_identity' 'INSUFFICIENT_EVIDENCE' ('expected=' + $fpExp + ' (' + $fpExp.GetType().Name + ') observed=' + $fpObs + ' (' + $fpObs.GetType().Name + ')')
+-      $problems += 'identity fingerprint values missing or mismatched'
++    } elseif (($fpExp -isnot [int]) -or ($fpObs -isnot [int]) -or ([int]$fpExp -eq 0) -or ([int]$fpExp -ne [int]$fpObs) -or ($opened -ne $true)) {
++      # RUNTIME-52 (review R11): a record that claims proven=true but carries a
++      # zero/mismatched fingerprint or opened=false is an OBSERVED contradiction, so it
++      # is FAIL in both judges (the second judge already judged it FAIL).
++      Add-Finding 'job_object_identity' 'FAIL' ('proven=true contradicts opened=' + $opened + ' expected=' + $fpExp + ' observed=' + $fpObs + ' (need non-zero equal ints and opened=true)')
++      $problems += 'identity fingerprint values invalid or object not opened by name'
+     } else {
+       Add-Finding 'job_object_identity' 'PASS' ('openedByName=1 fingerprint=' + $fpObs + ' (matched the value Main wrote into the object)')
+     }
+@@ -675,6 +700,19 @@ if ($isInjection) {
+   }
+   if ($extIdentityBad.Count -gt 0) { $extProblems += ('extIdentityBad=' + ($extIdentityBad -join ';')) }
+ 
++  # RUNTIME-52 (review R3): a "before the kill" snapshot cannot contain a process that
++  # started after the snapshot was taken. Without this, a member added after the kill
++  # could be used to shift the window / trigger a judge discrepancy.
++  $scanUtc = Test-UtcField (Get-Dv $extBefore 'scanUtc')
++  if ($null -ne $scanUtc) {
++    $lateMembers = @()
++    foreach ($m in $bMembers) {
++      $msu2 = Test-UtcField (Get-Dv $m 'startUtc')
++      if (($null -ne $msu2) -and ($msu2 -gt $scanUtc.AddSeconds(2))) { $lateMembers += [string](Get-Dv $m 'pid') }
++    }
++    if ($lateMembers.Count -gt 0) { $extProblems += ('memberStartedAfterScan=' + ($lateMembers -join ',')) }
++  }
++
+   # ---- R50-03d: self-consistency of the external set ----
+   # An external scan that silently drops members is indistinguishable from one that
+   # found fewer members, UNLESS the evidence is internally cross-checked:
+@@ -816,7 +854,13 @@ if (-not $wd) {
+   $acctStart = $null
+   if ($main) { $acctStart = Test-UtcField (Get-Dv (Get-Dv $main 'mainTriple') 'startUtc') }
+   if ($null -eq $acctStart -and $state) { $acctStart = Test-UtcField (Get-Dv $state 'mainStartUtc') }
+-  $acctEnd = Test-UtcField (Get-Dv $killProof 'killedUtc')
++  # Review finding R3: $killProof is only assigned later in this file, so reading it
++  # here silently yielded $null and disabled the "after the kill" upper bound. Read the
++  # kill proof locally instead.
++  $acctKp = $null
++  $acctKpFile = Get-ChildItem -LiteralPath $CaseDir -Filter 'kill-proof.json' -File -ErrorAction SilentlyContinue | Select-Object -First 1
++  if ($acctKpFile) { $acctKp = Get-JsonOrNull $acctKpFile.FullName }
++  $acctEnd = Test-UtcField (Get-Dv $acctKp 'killedUtc')
+   $unaccounted = @()
+   foreach ($m in @($extBefore.members | Where-Object { $null -ne $_ })) {
+     $mp2 = Get-Dv $m 'pid'
+@@ -835,11 +879,12 @@ if (-not $wd) {
+   if ($unaccounted.Count -gt 0) {
+     Add-Finding 'l3_descendant_accounting' 'INSUFFICIENT_EVIDENCE' `
+       ('observed non-job Main descendants inside the job window are absent from jobPidsBefore: ' + ($unaccounted -join ' | ') +
+-       ' :: member-set completeness is not accounted for') 
++       ' :: member-set completeness is not accounted for. HEURISTIC WARNING: name/ppid/startUtc and the external snapshot are subject-writable, so this check can be evaded by a subject that rewrites them; a PASS here is not proof of completeness.') 
+     $problems += 'unaccounted Main descendants observed during the job window'
+   } else {
+     Add-Finding 'l3_descendant_accounting' 'PASS' `
+-      ('every non-conhost, non-watchdog descendant observed in the window is either a job member or Main; jobPids=' + $acctJobPids.Count + ' extMembers=' + @($extBefore.members).Count)
++      ('every non-conhost, non-watchdog descendant observed in the window is either a job member or Main; jobPids=' + $acctJobPids.Count + ' extMembers=' + @($extBefore.members).Count +
++       ' :: HEURISTIC ONLY (name/ppid/startUtc/external are subject-writable; see review findings R5/R6)')
+   }
+ }
+ 
+@@ -854,20 +899,17 @@ if ($wd -and $rec -and $isKillPath -and -not $isInjection) {
+   $prov = Get-Dv $rec 'evidenceProvenance'
+   $provBad = @()
+   # RUNTIME-52: the decisive independence fact is observed by THIS judge, not taken
+-  # from the JSON: who owns the process that produced the evidence, versus who is
+-  # running the judgment. A claimed provenance block cannot lift this - if both are
+-  # the same principal, the subject can rewrite every file the judge reads.
++  # from the JSON: the NTFS owner of the evidence versus the identity running the
++  # judgment. A claimed provenance block cannot lift this - if they match, the subject
++  # can rewrite every file the judge reads. (Review finding R1: the JSON owner string
++  # is subject-writable, so it is no longer the basis of this decision.)
++  $samePrincipal = Test-SamePrincipalAsSubject $CaseDir
+   $subjectOwner = $null
+   if ($main) { $subjectOwner = Get-Dv (Get-Dv $main 'mainTriple') 'owner' }
+-  if (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
+-    if ($wd) { $ww = @((Get-Dv $wd 'workers') | Where-Object { $null -ne $_ }); if ($ww.Count -gt 0) { $subjectOwner = Get-Dv (Get-Dv $ww[0] 'triple') 'owner' } }
+-  }
+-  $judgePrincipal = $null
+-  try { $judgePrincipal = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $judgePrincipal = $null }
+-  if (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
++  if ($null -ne $samePrincipal) {
++    $provBad += ('judge and evidence files share the SAME owner principal (' + $samePrincipal + '): every evidence file is writable by the judged party')
++  } elseif (-not ($subjectOwner -is [string]) -or [string]::IsNullOrWhiteSpace([string]$subjectOwner)) {
+     $provBad += 'subject principal (mainTriple.owner) missing: independence cannot be established'
+-  } elseif (($subjectOwner -is [string]) -and ($judgePrincipal -is [string]) -and ($subjectOwner -eq $judgePrincipal)) {
+-    $provBad += ('judge and subject are the SAME principal (' + $subjectOwner + '): every evidence file is writable by the judged party')
+   }
+   if ($null -eq $prov) {
+     $provBad += 'no evidenceProvenance block on the reclaim record'
+@@ -1042,19 +1084,31 @@ if ($null -eq $main) {
+     }
+   }
+ 
+-  # RUNTIME-52 (L-2): cadence. The configured period comes from the evidence
+-  # (heartbeatPeriodMs written by the producer) or from the caller's
+-  # -HeartbeatPeriodMs. It is NEVER hard-coded here. With no period available the
+-  # interval cannot be called sane, so the case reports INSUFFICIENT_EVIDENCE.
++  # RUNTIME-52 (L-2): cadence. The CALLER's -HeartbeatPeriodMs is the run's actual
++  # configuration and therefore wins; the evidence field is only a fallback. If the two
++  # disagree materially the record contradicts the run configuration and the case is
++  # FAIL, so a subject cannot lower its own bar by writing heartbeatPeriodMs. With no
++  # period at all the check is INSUFFICIENT_EVIDENCE - the judge never hard-codes one.
++  # (Review finding R2: evidence used to override the caller.)
+   $hbPeriodRaw = Get-Dv $main 'heartbeatPeriodMs'
++  $hbPeriodEvidence = [int64]0
++  $hbPeriodCaller = [int64]0
++  if ((($hbPeriodRaw -is [int]) -or ($hbPeriodRaw -is [long])) -and ([int64]$hbPeriodRaw -ge 50) -and ([int64]$hbPeriodRaw -le 60000)) {
++    $hbPeriodEvidence = [int64]$hbPeriodRaw
++  }
++  if (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) { $hbPeriodCaller = [int64]$HeartbeatPeriodMs }
+   $hbPeriod = [int64]0
+   $hbPeriodSource = 'none'
+-  if ((($hbPeriodRaw -is [int]) -or ($hbPeriodRaw -is [long])) -and ([int64]$hbPeriodRaw -ge 50) -and ([int64]$hbPeriodRaw -le 60000)) {
+-    $hbPeriod = [int64]$hbPeriodRaw
+-    $hbPeriodSource = 'evidence:heartbeatPeriodMs'
+-  } elseif (($HeartbeatPeriodMs -ge 50) -and ($HeartbeatPeriodMs -le 60000)) {
+-    $hbPeriod = [int64]$HeartbeatPeriodMs
++  $hbPeriodConflict = $false
++  if ($hbPeriodCaller -gt 0) {
++    $hbPeriod = $hbPeriodCaller
+     $hbPeriodSource = 'caller:-HeartbeatPeriodMs'
++    if (($hbPeriodEvidence -gt 0) -and ([Math]::Abs($hbPeriodEvidence - $hbPeriodCaller) -gt [Math]::Max(50, $hbPeriodCaller * 0.2))) {
++      $hbPeriodConflict = $true
++    }
++  } elseif ($hbPeriodEvidence -gt 0) {
++    $hbPeriod = $hbPeriodEvidence
++    $hbPeriodSource = 'evidence:heartbeatPeriodMs'
+   }
+   $intervalBad = @()
+   if (($hbPeriod -gt 0) -and $tlStrict) {
+@@ -1231,6 +1285,10 @@ if ($null -eq $main) {
+   } elseif ($anchorViolation.Count -gt 0) {
+     Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') + ' :: timeline contradicts the event order: ' + ($anchorViolation -join '; '))
+     $problems += 'heartbeat timeline contradicts Main start / running-event order'
++  } elseif ($hbPeriodConflict) {
++    Add-Finding 'main_evidence' 'FAIL' (($parts -join ' ') +
++      ' :: evidence heartbeatPeriodMs (' + $hbPeriodEvidence + ') contradicts the run configuration supplied by the caller (' + $hbPeriodCaller + ')')
++    $problems += 'evidence declares a heartbeat period that contradicts the run configuration'
+   } elseif ($hbPeriod -eq 0) {
+     # RUNTIME-52 (L-2): refusing to hard-code a cadence. Without the configured
+     # period neither this judge nor any reader can say whether the intervals are sane.
+@@ -1258,13 +1316,10 @@ if ($wd -and $isKillPath -and $null -eq $main) {
+   Add-Finding 'l2_clock_independence' 'INSUFFICIENT_EVIDENCE' 'no Main verdict: no beat record to cross-examine' 'independence'
+ } elseif ($wd -and $isKillPath) {
+   $indepBad = @()
+-  # RUNTIME-52: observed by this judge, not claimed by the JSON. If the beat record's
+-  # owner is the same principal as the judge, the record is writable by the subject.
+-  $l2Subject = Get-Dv (Get-Dv $main 'mainTriple') 'owner'
+-  $l2Judge = $null
+-  try { $l2Judge = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name } catch { $l2Judge = $null }
+-  if (($l2Subject -is [string]) -and ($l2Judge -is [string]) -and ($l2Subject -eq $l2Judge)) {
+-    $indepBad += ('judge and subject are the SAME principal (' + $l2Subject + '): the subject can rewrite the beat record')
++  # RUNTIME-52 (review R1): the principal check is filesystem-observed, not JSON-claimed.
++  $l2Same = Test-SamePrincipalAsSubject $CaseDir
++  if ($null -ne $l2Same) {
++    $indepBad += ('judge and evidence files share the SAME owner principal (' + $l2Same + '): the subject can rewrite the beat record')
+   }
+   $hi = Get-Dv $main 'heartbeatIndependence'
+   if ($null -eq $hi) {
+diff --git a/runtime-001/impl/watchdog/r52-negative-tests.ps1 b/runtime-001/impl/watchdog/r52-negative-tests.ps1
+index 35bc9c9..3980953 100644
+--- a/runtime-001/impl/watchdog/r52-negative-tests.ps1
++++ b/runtime-001/impl/watchdog/r52-negative-tests.ps1
+@@ -824,6 +824,87 @@ $m = Set-MainMembershipMembers $m $script:dropPids
+ Write-J $mp $m
+ Add-Result 'L4-41' 'partial forgery: member set and Main synced to 3 but accountingBefore still says 5' 'reject' (Invoke-BothJudges -Dir $d)
+ 
++# ================================================================ RUNTIME-52 review regressions
++# Cases added after the first independent review (findings R1-R4). Each one reproduces
++# a defect the reviewer found in the first R52 build and must now be refused.
++
++# ---------------------------------------------------------------- L2-08 forged cadence in evidence
++$d = New-Case '52-l2-forged-cadence'
++$p = Join-Path $d 'run.state.main-verdict.json'; $j = Read-J $p
++$t0 = [datetime]::Parse([string](@(Get-BeatTimes $j)[0]), [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
++$fast = @()
++for ($i = 0; $i -lt 7; $i++) { $fast += $t0.AddMilliseconds([int64](30 * $i)).ToString('o') }
++$j = Set-BeatTimeline $j $fast
++$j | Add-Member -NotePropertyName heartbeatPeriodMs -NotePropertyValue 50 -Force
++Write-J $p $j
++Add-Result 'L2-08' '7 beats 30 ms apart + evidence claims period=50 ms although the run was configured at 300 ms (review R2)' 'reject' (Invoke-BothJudges -Dir $d)
++
++# ---------------------------------------------------------------- L3-G forged owner + independence blocks
++# Review R1: the first build decided "same principal" from mainTriple.owner, which the
++# subject writes. Rewriting it to another name plus adding a full provenance block made
++# both judges PASS at claim level. The ACL owner cannot be rewritten without taking
++# ownership, so the fixed judges must stay INSUFFICIENT.
++$d = New-Case '52-l3-forged-owner'
++$mp = Join-Path $d 'run.state.main-verdict.json'; $m = Read-J $mp
++$m.mainTriple.owner = 'NT AUTHORITY\obs-svc'
++$m | Add-Member -NotePropertyName heartbeatIndependence -NotePropertyValue ([pscustomobject]@{
++  observerPid = 41040; observerSid = 'S-1-5-18'; subjectSid = 'S-1-5-21-1111-1111-1111-1001'; sealed = $true
++  samples = @(
++    [pscustomobject]@{ utc = '2026-12-04T14:46:10.7000000Z'; monoMs = 100; count = 1 }
++    [pscustomobject]@{ utc = '2026-12-04T14:46:11.3000000Z'; monoMs = 700; count = 3 }
++    [pscustomobject]@{ utc = '2026-12-04T14:46:12.5000000Z'; monoMs = 1900; count = 6 }
++  )
++}) -Force
++$baseT = [datetime]::Parse([string](@($m.heartbeatTimeline))[0].t, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
++foreach ($b in @($m.heartbeatTimeline)) {
++  $btD = [datetime]::Parse([string]$b.t, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
++  $b | Add-Member -NotePropertyName monoMs -NotePropertyValue ([int64][Math]::Round(($btD - $baseT).TotalMilliseconds)) -Force
++}
++Write-J $mp $m
++$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
++$j.reclaim | Add-Member -NotePropertyName evidenceProvenance -NotePropertyValue ([pscustomobject]@{
++  channel = 'kernel-live'; writerSid = 'S-1-5-18'; readerSid = 'S-1-5-21-1111-1111-1111-1002'
++  subjectSid = 'S-1-5-21-1111-1111-1111-1001'; aclIsolated = $true
++  collectedAtUtc = '2026-12-04T14:46:17.6000000Z'; nonce = 'r52-review-forged-0001'; sequence = 3
++}) -Force
++Write-J $wp $j
++Add-Result 'L3-G' 'forged mainTriple.owner + provenance/observer blocks (ACL owner unchanged) (review R1)' 'insufficient' (Invoke-BothJudges -Dir $d)
++
++# ---------------------------------------------------------------- L4-42 member started after the pre-kill scan
++$d = New-Case '52-l4-postkill-member'
++$bp = Join-Path $d 'external-lineage-before-kill.json'; $ap = Join-Path $d 'external-lineage-after-reclaim.json'
++$e = Read-J $bp; $a = Read-J $ap
++$mv = Read-J (Join-Path $d 'run.state.main-verdict.json')
++$scanT = [datetime]::Parse([string]$e.scanUtc, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind)
++$startT = $scanT.AddSeconds(5.3).ToString('o')
++$e.members = @($e.members) + [pscustomobject]@{ pid = 49998; ppid = [int]$mv.mainPid; name = 'cmd.exe'; startUtc = $startT; observable = $true; seenInPasses = 1 }
++Write-J $bp $e
++$a.checks = @($a.checks) + [pscustomobject]@{ pid = 49998; startUtc = $startT; alive = $false; reason = 'sabotage: pre-kill snapshot contains a future process' }
++if ($a.PSObject.Properties['stillAlive']) { $a.stillAlive = @($a.checks | Where-Object { $_.alive -eq $true }).Count }
++Write-J $ap $a
++Add-Result 'L4-42' 'pre-kill external snapshot contains a member that starts after the snapshot time (review R3)' 'reject' (Invoke-BothJudges -Dir $d)
++
++# ---------------------------------------------------------------- L4-43 normalClose without external lineage
++$d = New-Case '52-l4-normalclose-no-lineage'
++$wp = Join-Path $d 'run.state.watchdog-verdict.json'; $j = Read-J $wp
++$j.normalClose = $true
++$j.mainLost = $false
++$j.result = 'PASS'
++$j.stageFinal = 'CLOSED'
++$j.reclaim.terminateJobOk = $false
++$j.reclaim.jobPidsAfter = @()
++$j.reclaim.jobEmptyObserved = $true
++$j.reclaim.jobPidListOk = $true
++Write-J $wp $j
++$sp = Join-Path $d 'run.state.json'; $sj = Read-J $sp
++$sj.stage = 'CLOSED'; $sj.watchdogResult = 'PASS'; $sj.watchdogStageFinal = 'CLOSED'
++Write-J $sp $sj
++$mp = Join-Path $d 'run.state.main-verdict.json'; $m = Read-J $mp
++$m.result = 'COMPLETE'
++Write-J $mp $m
++Get-ChildItem $d -Filter 'external-lineage-*.json' -ErrorAction SilentlyContinue | Remove-Item -Force
++Add-Result 'L4-43' 'normalClose flipped true with external lineage removed (recheck used to exempt this path) (review R4)' 'reject' (Invoke-BothJudges -Dir $d)
++
+ # ================================================================ summary
+ $skipped    = @($results | Where-Object { $_.skipped -eq $true })
+ $executed   = @($results | Where-Object { $_.skipped -ne $true -and $_.isKnownLimitation -ne $true })
+@@ -894,4 +975,4 @@ if ($OutFile) {
+ 
+ Remove-Item $scratchRoot -Recurse -Force -ErrorAction SilentlyContinue
+ 
+-if ($report.allRejected) { exit 0 } else { exit 1 }
+\ No newline at end of file
++if ($report.allRejected) { exit 0 } else { exit 1 }
+-- 
+2.35.0.windows.1
+

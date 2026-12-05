@@ -1,0 +1,108 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev3, RUNTIME-52)",
+    "case":  "20261205T034218Z-WD-01-normal-exit",
+    "stampUtc":  "2026-12-05T03:42:40.4997687Z",
+    "heartbeatPeriodMs":  300,
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "scope":  "structural",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "scope":  "structural",
+                                               "reason":  "pid=14784 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "scope":  "structural",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "scope":  "structural",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "scope":  "structural",
+                                                 "reason":  "openedByName=1 fingerprint=1908 (matched the value Main wrote into the object)"
+                                             },
+                     "normal_close_vs_kill_proof":  {
+                                                        "verdict":  "PASS",
+                                                        "scope":  "structural",
+                                                        "reason":  "no kill-proof file: nothing contradicts the normal-close claim"
+                                                    },
+                     "normal_close_main_completed":  {
+                                                         "verdict":  "PASS",
+                                                         "scope":  "structural",
+                                                         "reason":  "main.result=COMPLETE finishedUtc=2026-12-05T03:42:33.2730569Z"
+                                                     },
+                     "normal_close_no_kill":  {
+                                                  "verdict":  "PASS",
+                                                  "scope":  "structural",
+                                                  "reason":  "terminateJobOk=False jobPidsAfter=EMPTY jobPidListOk=True jobEmptyObserved=True"
+                                              },
+                     "normal_close_consistency":  {
+                                                      "verdict":  "PASS",
+                                                      "scope":  "structural",
+                                                      "reason":  "normalClose agrees with mainLost/stage/per-pid evidence"
+                                                  },
+                     "normal_close_worker_identity":  {
+                                                          "verdict":  "PASS",
+                                                          "scope":  "structural",
+                                                          "reason":  "workers=1 :: every worker has pid + valid startUtc + assigned=true"
+                                                      },
+                     "job_accounting":  {
+                                            "verdict":  "N/A",
+                                            "scope":  "structural",
+                                            "reason":  "normal-close or injection case: accounting reclaim check not applicable"
+                                        },
+                     "external_lineage":  {
+                                              "verdict":  "PASS",
+                                              "scope":  "structural",
+                                              "reason":  "normal close corroborated externally: members=9 stillAlive=0"
+                                          },
+                     "l3_descendant_accounting":  {
+                                                      "verdict":  "N/A",
+                                                      "scope":  "structural",
+                                                      "reason":  "normal close: no kill window"
+                                                  },
+                     "l3_evidence_independence":  {
+                                                      "verdict":  "N/A",
+                                                      "scope":  "independence",
+                                                      "reason":  "not a plain reclaim case"
+                                                  },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "scope":  "structural",
+                                                    "reason":  "state.stage=SHUTDOWN_REQUESTED watchdogResult=PASS watchdogStageFinal=CLOSED events=NONEMPTY"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "PASS",
+                                           "scope":  "structural",
+                                           "reason":  "normal-close path: mainPid=27548 heartbeats=38 timeline=NONEMPTY mainResult=COMPLETE (kill-proof not required: no kill occurred)"
+                                       },
+                     "l2_clock_independence":  {
+                                                   "verdict":  "INSUFFICIENT_EVIDENCE",
+                                                   "scope":  "independence",
+                                                   "reason":  "normal-close path :: judge and evidence files share the SAME owner principal (DESKTOP-V42JQB9\\wu\u0027lei) | no heartbeatIndependence block on the normal-close path :: a self-reported completion is not an independently observed one"
+                                               },
+                     "main_membership_anchor":  {
+                                                    "verdict":  "N/A",
+                                                    "scope":  "structural",
+                                                    "reason":  "not a kill-path case or Main verdict absent"
+                                                }
+                 },
+    "problems":  [
+                     "normal-close: completion is self-reported, not independently observed"
+                 ],
+    "structuralVerdict":  "PASS",
+    "verdict":  "INSUFFICIENT_EVIDENCE"
+}

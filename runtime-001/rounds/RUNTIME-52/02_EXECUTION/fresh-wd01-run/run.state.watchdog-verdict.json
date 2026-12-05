@@ -1,0 +1,85 @@
+{
+    "schema":  1,
+    "role":  "watchdog",
+    "runTag":  "run.state",
+    "watchdogPid":  14784,
+    "watchdogTriple":  {
+                           "pid":  14784,
+                           "startUtc":  "2026-12-05T03:42:20.3224672Z",
+                           "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                           "capturedWhileAlive":  true
+                       },
+    "jobOwned":  true,
+    "jobIdentity":  {
+                        "attemptCount":  1,
+                        "opened":  true,
+                        "openWin32":  0,
+                        "fingerprintExpected":  1908,
+                        "fingerprintObserved":  1908,
+                        "fingerprintOk":  true,
+                        "membershipRegions":  [
+
+                                              ],
+                        "proven":  true,
+                        "error":  null
+                    },
+    "stageFinal":  "CLOSED",
+    "mainLost":  false,
+    "normalClose":  true,
+    "selfInJob":  false,
+    "selfInJobBasis":  "IsProcessInJob(self, opened job)",
+    "injections":  {
+                       "noJobControl":  false,
+                       "unreadableList":  false
+                   },
+    "reclaim":  {
+                    "reason":  "normal close",
+                    "jobPidListOk":  true,
+                    "jobPidsBefore":  [
+
+                                      ],
+                    "jobPidsBeforeCount":  0,
+                    "terminateJobOk":  false,
+                    "jobPidsAfter":  [
+
+                                     ],
+                    "jobPidsAfterCount":  0,
+                    "jobEmptyObserved":  true,
+                    "jobEmptyPollCount":  1,
+                    "pidsStillAlive":  [
+
+                                       ],
+                    "perPidGone":  [
+
+                                   ],
+                    "error":  null
+                },
+    "failure":  null,
+    "result":  "PASS",
+    "events":  [
+                   {
+                       "t":  "2026-12-05T03:42:21.4229650Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_opened",
+                       "detail":  "name=Local\\DSH-WD-5cce5a5e-3df0-48c3-aa53-c170882316bb handle=2536 expectedFingerprint=1908"
+                   },
+                   {
+                       "t":  "2026-12-05T03:42:21.4691650Z",
+                       "actor":  "watchdog",
+                       "kind":  "identity_proven",
+                       "detail":  "activeProcessLimit=1908 expected=1908"
+                   },
+                   {
+                       "t":  "2026-12-05T03:42:33.1304805Z",
+                       "actor":  "watchdog",
+                       "kind":  "shutdown_requested",
+                       "detail":  "normal close path"
+                   },
+                   {
+                       "t":  "2026-12-05T03:42:33.1621917Z",
+                       "actor":  "watchdog",
+                       "kind":  "normal_close_passed",
+                       "detail":  "workers exited without a kill; polls=1"
+                   }
+               ]
+}

@@ -1,0 +1,21 @@
+RECHECK_CASE=20261204T144553Z-WD-02-main-killed
+  [PASS] (structural) A_raw_watchdog_verdict :: watchdog verdict file present
+  [PASS] (structural) B_watchdog_identity :: pid=34732 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] (structural) C_watchdog_not_in_watched_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] (structural) D_job_object_identity :: opened=True proven=True jobOwned=True expected=8749 observed=8749 (must be equal non-zero ints)
+  [N/A] (structural) E_normal_close_no_kill :: not a normal-close case
+  [PASS] (structural) F_reclaim_conditions :: listOk=True identityProven=True terminate=True beforeCount=5 afterCount=0 emptyObserved=True stillAlive=0
+  [PASS] (structural) G_per_pid_gone :: entries=5 beforeCount=5 bad=0 missing= identityBad=0
+  [N/A] (structural) H_no_false_success :: not an injection case
+  [PASS] (structural) I_main_evidence :: mainPid=29200 heartbeats=7 timelineCount=7 countMatches=True strictIncrease=True ordinals=True periodMs=300(caller) lastHeartbeatUtc=2026-12-04T14:46:12.5668862Z killedUtc=2026-12-04T14:46:12.7838924Z lastIsLastBeat=True killAfterHeartbeat=True killPlausible=True hbAtKill=3 hbAtKillOk=True hbAtKillBeatBeforeKill=True anchorMissing= anchorBad= killProofPresent=True
+  [PASS] (structural) J_main_saw_worker_in_job :: membershipEntries=1 inJob=1 samePidSet=5:25812,27164,27676,29452,34264
+  [PASS] (structural) L_job_accounting :: beforeActive=5 beforeTotal=6 beforeList=5 afterActive=0 afterTotal=6 afterList=0 :: kernel counters agree, ActiveProcesses==0
+  [PASS] (structural) K_external_lineage :: extMembers=9 jobPidsCovered=5/5 stillAlive=0
+  [INSUFFICIENT_EVIDENCE] (independence) N_clock_independence :: independence :: judge and evidence files share the SAME owner principal (DESKTOP-V42JQB9\wu'lei) | no heartbeatIndependence block | a beat has no monoMs :: need an observer outside Main, a distinct SID, a sealed observation record and per-beat monotonic timestamps
+  [PASS] (structural) O_descendant_accounting :: jobPids=5 extMembers=9 unaccounted=0 :: HEURISTIC ONLY
+  [INSUFFICIENT_EVIDENCE] (independence) P_evidence_independence :: independence :: judge and evidence files share the SAME owner principal (DESKTOP-V42JQB9\wu'lei) | no evidenceProvenance block :: need a distinct observer principal, an unwritable evidence path, a bound nonce/sequence and a live kernel channel; copies of the same JSON are not independent
+  [PASS] (structural) M_state_reflects_outcome :: stage=RUNNING result=PASS final=RECLAIMED events=3
+RECHECK_STRUCTURAL_VERDICT=PASS
+RECHECK_VERDICT=INSUFFICIENT_EVIDENCE
+FIRST_VERIFIER_VERDICT=PASS
+RECHECK_AGREES=False

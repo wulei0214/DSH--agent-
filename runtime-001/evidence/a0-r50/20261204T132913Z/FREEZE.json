@@ -1,8 +1,16 @@
 {
+    "r52Erratum":  {
+                       "date":  "2026-12-05",
+                       "items":  "E6",
+                       "basis":  "RUNTIME-52 re-verified: the 7 on-disk scripts are committed as 4d2c6ca (parent 2c02089); the worktree was clean at freeze time",
+                       "note":  "This object corrects worktreeNote only; files/evidence/negativeEvidence hashes are unchanged and were re-verified by RUNTIME-52"
+                   },
     "freezePurpose":  "RUNTIME-51 FINAL freeze v2 (v1 void: negative-suite counting was fixed)",
     "frozenUtc":  "2026-12-04T15:09:23.6771840Z",
     "baseCommit":  "2c020899c31d5a81e841ea8c44cce7f955527170",
-    "worktreeNote":  "R51 changes UNCOMMITTED on top of 2c02089. v2 supersedes v1: the negative suite no longer counts the N34 known limitation as a rejection.",
+    "worktreeNote":  "CORRECTED by RUNTIME-52 (E6): R51's 7-script change set was committed as 4d2c6ca (parent 2c02089) before this freeze; the worktree was clean at freeze time (2026-12-04T15:09Z). The original note claiming the changes were uncommitted was wrong; see worktreeNoteOriginal.",
+    "worktreeNoteCorrectedBy":  "RUNTIME-52",
+    "worktreeNoteOriginal":  "R51 changes UNCOMMITTED on top of 2c02089. v2 supersedes v1: the negative suite no longer counts the N34 known limitation as a rejection.",
     "files":  {
                   "wd-lib.ps1":  {
                                      "sha256":  "0B234BEC2B4032FE18A8BE6D01661AE00A38DC4CBC57A0DB73F06A556393001D",

@@ -1,4 +1,12 @@
 {
+    "r52Erratum":  {
+                       "date":  "2026-12-05",
+                       "items":  "E7",
+                       "note":  "RUNTIME-52 independent review: this manifest records RUNTIME-50-era code and the 18-case suite (baselineCommit b653a52, finalCodeCommit 2c02089, hashes conflict with FREEZE.json) and is void; all original fields are retained for traceability"
+                   },
+    "void":  true,
+    "voidReason":  "records RUNTIME-50-era code and the 18-case suite; superseded by FREEZE.json (R51, 7 files) and RUNTIME-52 CODE_MANIFEST; do not use for any R51/R52 conclusion",
+    "voidedBy":  "RUNTIME-52",
     "evidenceSet":  "RUNTIME-50 negative-test suite, archived for RUNTIME-51",
     "archiveDir":  "runtime-001/evidence/a0-r50/20261204T132913Z",
     "archivedUtc":  "2026-12-04T13:32:17.4079999Z",

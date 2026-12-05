@@ -1,0 +1,4 @@
+83fbe53d77a8dd67b0a07b062cbb766844ace44d fix(r52): 二轮复核 R14/R13/R11 修复（normalClose 与 kill-proof 互斥、ACL 隔离实测写探针、类型契约对齐）；套件 62 例
+c40a9528c1cef3a98ce910236affd1244b3fea62 fix(r52): 二轮复核 X1b 独立门 fail-closed（-TrustedObserverSid 信任锚）+ X7 属主格式对齐；新增 2 例回归
+a9e746f9752d13ee34f12c73de57b6d0ba0acf43 fix(r52): 独立复核 R1-R4 修复（ACL 属主判主体、调用方周期优先、kill 证据时序、normalClose 外部谱系；新增 4 例回归）
+b85d4f3a268e186cf6a495fd9857a8a3dd9db03c fix(r52): L-2 时间线严格递增与节奏校验、L-3 后代记账与证据独立性门、L-4 PID 集合对齐；新增 52 例攻击套件

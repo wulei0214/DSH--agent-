@@ -1,5 +1,12 @@
 # RUNTIME-51 最终独立复核状态说明
 
+> **R52 勘误块（2026-12-05，勘误编号 E2/E4/E5/E8）**
+>
+> 依据：仓库外对抗复核报告 `F:\DSH\review\r51-final\RUNTIME-51_FINAL_v2_独立对抗复核报告.md`（25154 B，SHA256 `3D7E5EB672696B94C30B36968C1D643B45648D655425664E305BBB2450351282`，2026-12-05 完成）、`FREEZE.json` v2、`RUNTIME-51_执行报告.md` §8.4。
+> E2：R51 冻结时独立复核确未完成，本说明成立；后续复核报告已在仓库外完成，引用路径见执行报告 §6.2。
+> E4/E5：L-2/L-3/L-4 的「已关闭」结论已被 R51 反例推翻，当前为**未关闭**；「38 例零分歧」不构成语义等价证明。
+> E8：本文 §7 与执行报告 §8.4 采用同一套统一结论。
+
 **结论：独立复核未完成（NOT_DONE）。**
 
 本文件不是复核报告，而是对「为什么没有最终独立复核报告」的如实说明，以免后续读者误以为已完成。
@@ -47,7 +54,7 @@ v2 Reviewer 在被终止前，已在进度文件中记录：
 | 冻结哈希 9/9 一致 | 一致 | `FREEZE.json` v2 |
 | 负向套件：修复前 | **1/38** 被拒 | `negative-prefix.json` |
 | 负向套件：修复后 | **37/38** 被拒 + 1 项明示限制 | `negative-postfix.json` |
-| 双判定器分歧 | **0** | postfix `divergenceCount=0` |
+| 双判定器分歧 | **0**（仅该批 38 例输入；不构成语义等价证明） | postfix `divergenceCount=0` |
 | 全量回归 | 8/8 达成各自判定 | `r49-watchdog-summary-20261204T144553Z.json` |
 | accounting 真实读数 | `total=6 active=5→0`，3 次采样 | `run.state.watchdog-verdict.json` |
 | WD-02 双判定器 | verify=PASS / recheck=PASS | 本地实跑 |
@@ -77,6 +84,8 @@ v2 Reviewer 在被终止前，已在进度文件中记录：
 
 **当前应记为：`T-JOB-03 = INSUFFICIENT_EVIDENCE（待最终独立复核）`。**
 
+R52 补充：后续对抗复核已于 2026-12-05 完成并确认该判定，**维持 `INSUFFICIENT_EVIDENCE`**；即使 L-5、38 项负向证据、WD-02 内核读取等局部项目 PASS，也不得据此把 `T-JOB-03` 升级为 PASS。
+
 ---
 
 ## 6. 建议
@@ -85,4 +94,17 @@ v2 Reviewer 在被终止前，已在进度文件中记录：
 2. **缩小复核包**：只给 `FREEZE.json` v2 + 7 个脚本 + 2 份负向证据 + WD-02 目录，不附带任何报告，减少上下文压力。
 3. **分两段**：第一段只核哈希与 L-2/L-5（较快），第二段核 L-3/L-4 与攻击。
 
-在此之前，**不应推送 R51 的代码改动**，也不应把 `T-JOB-03` 升级为 PASS。
+在此之前，**不应推送 R51 的代码改动**，也不应把 `T-JOB-03` 升级为 PASS。R51 的 7 个脚本改动已本地提交为 `4d2c6ca`（父 `2c02089`，未推送）；是否推送仍以 RUNTIME-52 修复与独立复核结论为准。
+
+---
+
+## 7. R52 统一结论（与《RUNTIME-51_执行报告》§8.4 逐条一致）
+
+1. **L-5 PASS**：删除 `run.state.json`、`events=[]`、`stageFinal=null`、`RECLAIMED` 但 `result=FAIL` 四种场景，双判定器均判 `INSUFFICIENT_EVIDENCE`。
+2. **38 项负向测试 PASS，但覆盖范围有限**：37/38 拒绝 + `N34` 明示限制（`TotalProcesses` 双快照同步放大无法在单次运行内检出）；`N34` 未伪装为拒绝。
+3. **WD-02 内核读取真实性 PASS**：`QueryInformationJobObject` 计数为真实内核读数（`total=6 ≥ active=5`、`active 5→0`、strict `5→0`），但不构成不可伪造的锚。
+4. **L-2 / L-3 / L-4 未关闭（`INSUFFICIENT_EVIDENCE`）**，以 RUNTIME-52 修复及独立复核结果为准。R51 反例：心跳时间线压平为同一时间戳；成员集连同 `accountingBefore`/`strictListBefore`/采样/Main 记录同步缩小后 verify 与 recheck 均 PASS；第 39 例得 `verify=INSUFFICIENT_EVIDENCE` / `recheck=PASS`，证伪「38 例零分歧 ⇒ 语义等价」。
+5. **T-JOB-03 维持 `INSUFFICIENT_EVIDENCE`**，不得因局部项目 PASS 自动升级。
+6. **无逃逸后代仍未证明**：纯 PPID 遍历对 WMI 派生进程不可见，不宣称系统范围无逃逸。
+
+> 复核事实来源：`F:\DSH\review\r51-final\RUNTIME-51_FINAL_v2_独立对抗复核报告.md`（25154 B / SHA256 `3D7E5EB6…1282`，R52 复算）。

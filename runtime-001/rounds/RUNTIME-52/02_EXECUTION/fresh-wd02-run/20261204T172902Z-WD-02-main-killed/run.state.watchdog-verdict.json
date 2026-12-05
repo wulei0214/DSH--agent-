@@ -1,0 +1,279 @@
+{
+    "schema":  1,
+    "role":  "watchdog",
+    "runTag":  "run.state",
+    "watchdogPid":  34728,
+    "watchdogTriple":  {
+                           "pid":  34728,
+                           "startUtc":  "2026-12-04T17:29:04.7417817Z",
+                           "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                           "capturedWhileAlive":  true
+                       },
+    "jobOwned":  true,
+    "jobIdentity":  {
+                        "attemptCount":  1,
+                        "opened":  true,
+                        "openWin32":  0,
+                        "fingerprintExpected":  21130,
+                        "fingerprintObserved":  21130,
+                        "fingerprintOk":  true,
+                        "membershipRegions":  [
+
+                                              ],
+                        "proven":  true,
+                        "error":  null
+                    },
+    "stageFinal":  "RECLAIMED",
+    "mainLost":  true,
+    "normalClose":  false,
+    "selfInJob":  false,
+    "selfInJobBasis":  "IsProcessInJob(self, opened job)",
+    "injections":  {
+                       "noJobControl":  false,
+                       "unreadableList":  false
+                   },
+    "reclaim":  {
+                    "reason":  "lease expired (age=3.06s, mainPid alive=False)",
+                    "jobHandlePresent":  true,
+                    "identityProven":  true,
+                    "identityError":  null,
+                    "jobPidListOk":  true,
+                    "jobPidsBefore":  [
+                                          20912,
+                                          28680,
+                                          26224,
+                                          31832,
+                                          26152
+                                      ],
+                    "jobPidsBeforeCount":  5,
+                    "pidsBeforeTriples":  [
+                                              {
+                                                  "pid":  20912,
+                                                  "startUtc":  "2026-12-04T17:29:04.8093781Z",
+                                                  "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                                  "capturedWhileAlive":  true
+                                              },
+                                              {
+                                                  "pid":  28680,
+                                                  "startUtc":  "2026-12-04T17:29:04.8232252Z",
+                                                  "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                                  "capturedWhileAlive":  true
+                                              },
+                                              {
+                                                  "pid":  26224,
+                                                  "startUtc":  "2026-12-04T17:29:04.8512940Z",
+                                                  "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                                  "capturedWhileAlive":  true
+                                              },
+                                              {
+                                                  "pid":  31832,
+                                                  "startUtc":  "2026-12-04T17:29:04.8559320Z",
+                                                  "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                                  "capturedWhileAlive":  true
+                                              },
+                                              {
+                                                  "pid":  26152,
+                                                  "startUtc":  "2026-12-04T17:29:04.8646541Z",
+                                                  "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                                  "capturedWhileAlive":  true
+                                              }
+                                          ],
+                    "terminateJobOk":  true,
+                    "terminateWin32":  203,
+                    "jobPidsAfter":  [
+
+                                     ],
+                    "jobPidsAfterCount":  0,
+                    "jobEmptyObserved":  true,
+                    "jobEmptyPollCount":  1,
+                    "pidsStillAlive":  [
+
+                                       ],
+                    "perPidGone":  [
+                                       {
+                                           "pid":  20912,
+                                           "startUtc":  "2026-12-04T17:29:04.8093781Z",
+                                           "gone":  true,
+                                           "timedOut":  false,
+                                           "checks":  1,
+                                           "lastReason":  "no process at pid",
+                                           "aliveAfterReclaim":  false
+                                       },
+                                       {
+                                           "pid":  28680,
+                                           "startUtc":  "2026-12-04T17:29:04.8232252Z",
+                                           "gone":  true,
+                                           "timedOut":  false,
+                                           "checks":  1,
+                                           "lastReason":  "no process at pid",
+                                           "aliveAfterReclaim":  false
+                                       },
+                                       {
+                                           "pid":  26224,
+                                           "startUtc":  "2026-12-04T17:29:04.8512940Z",
+                                           "gone":  true,
+                                           "timedOut":  false,
+                                           "checks":  1,
+                                           "lastReason":  "no process at pid",
+                                           "aliveAfterReclaim":  false
+                                       },
+                                       {
+                                           "pid":  31832,
+                                           "startUtc":  "2026-12-04T17:29:04.8559320Z",
+                                           "gone":  true,
+                                           "timedOut":  false,
+                                           "checks":  1,
+                                           "lastReason":  "no process at pid",
+                                           "aliveAfterReclaim":  false
+                                       },
+                                       {
+                                           "pid":  26152,
+                                           "startUtc":  "2026-12-04T17:29:04.8646541Z",
+                                           "gone":  true,
+                                           "timedOut":  false,
+                                           "checks":  1,
+                                           "lastReason":  "no process at pid",
+                                           "aliveAfterReclaim":  false
+                                       }
+                                   ],
+                    "accountingBefore":  {
+                                             "ok":  true,
+                                             "totalProcesses":  6,
+                                             "activeProcesses":  5,
+                                             "totalTerminated":  0,
+                                             "error":  null
+                                         },
+                    "accountingSamplesBefore":  [
+                                                    {
+                                                        "t":  "2026-12-04T17:29:10.6784502Z",
+                                                        "ok":  true,
+                                                        "totalProcesses":  6,
+                                                        "activeProcesses":  5,
+                                                        "totalTerminated":  0,
+                                                        "error":  null
+                                                    },
+                                                    {
+                                                        "t":  "2026-12-04T17:29:10.8115895Z",
+                                                        "ok":  true,
+                                                        "totalProcesses":  6,
+                                                        "activeProcesses":  5,
+                                                        "totalTerminated":  0,
+                                                        "error":  null
+                                                    },
+                                                    {
+                                                        "t":  "2026-12-04T17:29:10.9350515Z",
+                                                        "ok":  true,
+                                                        "totalProcesses":  6,
+                                                        "activeProcesses":  5,
+                                                        "totalTerminated":  0,
+                                                        "error":  null
+                                                    }
+                                                ],
+                    "strictListBefore":  {
+                                             "ok":  true,
+                                             "complete":  true,
+                                             "assigned":  5,
+                                             "returned":  5,
+                                             "pids":  [
+                                                          20912,
+                                                          28680,
+                                                          26224,
+                                                          31832,
+                                                          26152
+                                                      ],
+                                             "error":  null
+                                         },
+                    "strictListAfter":  {
+                                            "ok":  true,
+                                            "complete":  true,
+                                            "assigned":  0,
+                                            "returned":  0,
+                                            "pids":  [
+
+                                                     ],
+                                            "error":  null
+                                        },
+                    "error":  null,
+                    "accountingAfter":  {
+                                            "ok":  true,
+                                            "totalProcesses":  6,
+                                            "activeProcesses":  0,
+                                            "totalTerminated":  0,
+                                            "error":  null
+                                        },
+                    "accountingConsistent":  true,
+                    "accountingProblems":  [
+
+                                           ]
+                },
+    "failure":  null,
+    "result":  "PASS",
+    "events":  [
+                   {
+                       "t":  "2026-12-04T17:29:05.7636352Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_opened",
+                       "detail":  "name=Local\\DSH-WD-819eca24-e8cc-4a12-a530-f58e89e559f4 handle=2672 expectedFingerprint=21130"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:05.8080480Z",
+                       "actor":  "watchdog",
+                       "kind":  "identity_proven",
+                       "detail":  "activeProcessLimit=21130 expected=21130"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:10.6470264Z",
+                       "actor":  "watchdog",
+                       "kind":  "main_lost",
+                       "detail":  "lease expired (age=3.06s, mainPid alive=False)"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:10.9531304Z",
+                       "actor":  "watchdog",
+                       "kind":  "accounting_before",
+                       "detail":  "ok=True total=6 active=5 terminated=0 strictListComplete=True assigned=5"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:12.8159632Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_pids_before",
+                       "detail":  "20912,28680,26224,31832,26152"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:12.8189619Z",
+                       "actor":  "watchdog",
+                       "kind":  "terminate_job_object",
+                       "detail":  "ok=True win32=203"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:12.8362559Z",
+                       "actor":  "watchdog",
+                       "kind":  "job_pids_after",
+                       "detail":  "pids= polls=1"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:12.9251413Z",
+                       "actor":  "watchdog",
+                       "kind":  "per_pid_check",
+                       "detail":  "checked=5 alive=0"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:12.9261502Z",
+                       "actor":  "watchdog",
+                       "kind":  "accounting_after",
+                       "detail":  "ok=True total=6 active=0 terminated=0 strictListComplete=True assigned=0"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:12.9379840Z",
+                       "actor":  "watchdog",
+                       "kind":  "accounting_consistent",
+                       "detail":  "before=5 after=0"
+                   },
+                   {
+                       "t":  "2026-12-04T17:29:12.9429841Z",
+                       "actor":  "watchdog",
+                       "kind":  "reclaim_passed",
+                       "detail":  "before=5 after=0"
+                   }
+               ]
+}

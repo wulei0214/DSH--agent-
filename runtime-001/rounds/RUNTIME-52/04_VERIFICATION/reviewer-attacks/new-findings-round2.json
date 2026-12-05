@@ -1,0 +1,140 @@
+{
+    "suite":  "RUNTIME-52 second review - new probes (round 2)",
+    "stampUtc":  "2026-12-04T18:17:51.9657488Z",
+    "evidenceDirAcl":  {
+                           "path":  "F:\\Claude\\temp\\r52-review2\\attacks\\X13-aclisolated-string",
+                           "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                           "allow":  [
+                                         {
+                                             "identity":  "BUILTIN\\Administrators",
+                                             "rights":  "FullControl",
+                                             "inherited":  true
+                                         },
+                                         {
+                                             "identity":  "BUILTIN\\Administrators",
+                                             "rights":  "268435456",
+                                             "inherited":  true
+                                         },
+                                         {
+                                             "identity":  "NT AUTHORITY\\SYSTEM",
+                                             "rights":  "FullControl",
+                                             "inherited":  true
+                                         },
+                                         {
+                                             "identity":  "NT AUTHORITY\\SYSTEM",
+                                             "rights":  "268435456",
+                                             "inherited":  true
+                                         },
+                                         {
+                                             "identity":  "NT AUTHORITY\\Authenticated Users",
+                                             "rights":  "Modify, Synchronize",
+                                             "inherited":  true
+                                         },
+                                         {
+                                             "identity":  "NT AUTHORITY\\Authenticated Users",
+                                             "rights":  "-536805376",
+                                             "inherited":  true
+                                         },
+                                         {
+                                             "identity":  "BUILTIN\\Users",
+                                             "rights":  "ReadAndExecute, Synchronize",
+                                             "inherited":  true
+                                         },
+                                         {
+                                             "identity":  "BUILTIN\\Users",
+                                             "rights":  "-1610612736",
+                                             "inherited":  true
+                                         }
+                                     ]
+                       },
+    "records":  [
+                    {
+                        "id":  "X11-jobidentity-opened-string",
+                        "layer":  "verify",
+                        "note":  "jobIdentity.opened is the STRING \"true\"",
+                        "shimMode":  "",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-verify.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X11-jobidentity-opened-string -HeartbeatPeriodMs 300",
+                        "exitCode":  6,
+                        "structural":  "PASS",
+                        "claim":  "INSUFFICIENT_EVIDENCE",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X11-jobidentity-opened-string.verify.txt"
+                    },
+                    {
+                        "id":  "X11-jobidentity-opened-string",
+                        "layer":  "recheck",
+                        "note":  "jobIdentity.opened is the STRING \"true\"",
+                        "shimMode":  "",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-recheck.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X11-jobidentity-opened-string -HeartbeatPeriodMs 300",
+                        "exitCode":  4,
+                        "structural":  "FAIL",
+                        "claim":  "FAIL",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X11-jobidentity-opened-string.recheck.txt"
+                    },
+                    {
+                        "id":  "X12-watchdog-owner-slash-only",
+                        "layer":  "verify",
+                        "note":  "watchdogTriple.owner = a single backslash (X7 shape check)",
+                        "shimMode":  "",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-verify.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X12-watchdog-owner-slash-only -HeartbeatPeriodMs 300",
+                        "exitCode":  6,
+                        "structural":  "PASS",
+                        "claim":  "INSUFFICIENT_EVIDENCE",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X12-watchdog-owner-slash-only.verify.txt"
+                    },
+                    {
+                        "id":  "X12-watchdog-owner-slash-only",
+                        "layer":  "recheck",
+                        "note":  "watchdogTriple.owner = a single backslash (X7 shape check)",
+                        "shimMode":  "",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-recheck.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X12-watchdog-owner-slash-only -HeartbeatPeriodMs 300",
+                        "exitCode":  6,
+                        "structural":  "PASS",
+                        "claim":  "INSUFFICIENT_EVIDENCE",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X12-watchdog-owner-slash-only.recheck.txt"
+                    },
+                    {
+                        "id":  "X13-aclisolated-string",
+                        "layer":  "verify",
+                        "note":  "aclIsolated is the STRING \"true\"; owner shimmed to the operator anchor",
+                        "shimMode":  "foreign-owner",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\run-shimmed-judge-anchor.ps1 -Judge F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-verify.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X13-aclisolated-string -Mode foreign-owner",
+                        "exitCode":  0,
+                        "structural":  "PASS",
+                        "claim":  "PASS",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X13-aclisolated-string.verify.txt"
+                    },
+                    {
+                        "id":  "X13-aclisolated-string",
+                        "layer":  "recheck",
+                        "note":  "aclIsolated is the STRING \"true\"; owner shimmed to the operator anchor",
+                        "shimMode":  "foreign-owner",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\run-shimmed-judge-anchor.ps1 -Judge F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-recheck.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X13-aclisolated-string -Mode foreign-owner",
+                        "exitCode":  0,
+                        "structural":  "PASS",
+                        "claim":  "PASS",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X13-aclisolated-string.recheck.txt"
+                    },
+                    {
+                        "id":  "X14-capturedWhileAlive-string",
+                        "layer":  "verify",
+                        "note":  "watchdogTriple.capturedWhileAlive is the STRING \"true\"",
+                        "shimMode":  "",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-verify.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X14-capturedWhileAlive-string -HeartbeatPeriodMs 300",
+                        "exitCode":  6,
+                        "structural":  "PASS",
+                        "claim":  "INSUFFICIENT_EVIDENCE",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X14-capturedWhileAlive-string.verify.txt"
+                    },
+                    {
+                        "id":  "X14-capturedWhileAlive-string",
+                        "layer":  "recheck",
+                        "note":  "watchdogTriple.capturedWhileAlive is the STRING \"true\"",
+                        "shimMode":  "",
+                        "command":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File F:\\Claude\\temp\\r52-review2\\attacks\\_run2\\impl\\r49-watchdog-recheck.ps1 -CaseDir F:\\Claude\\temp\\r52-review2\\attacks\\X14-capturedWhileAlive-string -HeartbeatPeriodMs 300",
+                        "exitCode":  6,
+                        "structural":  "INSUFFICIENT_EVIDENCE",
+                        "claim":  "INSUFFICIENT_EVIDENCE",
+                        "log":  "F:\\Claude\\temp\\r52-review2\\attacks\\logs\\X14-capturedWhileAlive-string.recheck.txt"
+                    }
+                ]
+}

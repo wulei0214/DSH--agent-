@@ -1,0 +1,95 @@
+{
+    "check":  "RUNTIME-49 watchdog evidence verification (rev3, RUNTIME-52)",
+    "case":  "20261204T144553Z-WD-02-main-killed",
+    "stampUtc":  "2026-12-05T03:45:34.4348539Z",
+    "heartbeatPeriodMs":  0,
+    "evidence":  {
+                     "watchdogVerdict":  "run.state.watchdog-verdict.json",
+                     "mainVerdict":  "run.state.main-verdict.json",
+                     "stateFile":  "run.state.json"
+                 },
+    "findings":  {
+                     "watchdog_verdict_present":  {
+                                                      "verdict":  "PASS",
+                                                      "scope":  "structural",
+                                                      "reason":  "file=run.state.watchdog-verdict.json"
+                                                  },
+                     "watchdog_identity":  {
+                                               "verdict":  "PASS",
+                                               "scope":  "structural",
+                                               "reason":  "pid=34732 owner=DESKTOP-V42JQB9\\wu\u0027lei capturedWhileAlive=True"
+                                           },
+                     "watchdog_not_in_job":  {
+                                                 "verdict":  "PASS",
+                                                 "scope":  "structural",
+                                                 "reason":  "selfInJob=False basis=IsProcessInJob(self, opened job)"
+                                             },
+                     "job_owned":  {
+                                       "verdict":  "PASS",
+                                       "scope":  "structural",
+                                       "reason":  "jobOwned=True"
+                                   },
+                     "job_object_identity":  {
+                                                 "verdict":  "PASS",
+                                                 "scope":  "structural",
+                                                 "reason":  "openedByName=1 fingerprint=8749 (matched the value Main wrote into the object)"
+                                             },
+                     "reclaim_conditions":  {
+                                                "verdict":  "PASS",
+                                                "scope":  "structural",
+                                                "reason":  "before=NONEMPTY after=EMPTY alive=EMPTY terminate=True emptyObserved=True identity=True failed="
+                                            },
+                     "per_pid_gone":  {
+                                          "verdict":  "PASS",
+                                          "scope":  "structural",
+                                          "reason":  "entries=5 pidsBefore=5 notGone=0 uncovered=0 identityBad=0"
+                                      },
+                     "job_accounting":  {
+                                            "verdict":  "PASS",
+                                            "scope":  "structural",
+                                            "reason":  "beforeActive=5 beforeTotal=6 beforeStrictCount=5 afterActive=0 afterTotal=6 afterStrictCount=0 :: ActiveProcesses reached 0 and agrees with the strict PID list; TotalProcesses only checked for monotonicity/boundedness, its absolute value has no external anchor"
+                                        },
+                     "external_lineage":  {
+                                              "verdict":  "PASS",
+                                              "scope":  "structural",
+                                              "reason":  "extBefore=9 extAfterChecks=9 jobPidsCovered=5/5 extStillAlive=0 complete=True/True authoritative=True :: every observed descendant is gone; NOTHING is claimed about processes that were never observed (see report: PPID scans cannot see WMI-spawned children)"
+                                          },
+                     "l3_descendant_accounting":  {
+                                                      "verdict":  "PASS",
+                                                      "scope":  "structural",
+                                                      "reason":  "every non-conhost, non-watchdog descendant observed in the window is either a job member or Main; jobPids=5 extMembers=9 :: HEURISTIC ONLY (name/ppid/startUtc/external are subject-writable; see review findings R5/R6)"
+                                                  },
+                     "l3_evidence_independence":  {
+                                                      "verdict":  "INSUFFICIENT_EVIDENCE",
+                                                      "scope":  "independence",
+                                                      "reason":  "evidence channel independence :: judge and evidence files share the SAME owner principal (DESKTOP-V42JQB9\\wu\u0027lei): every evidence file is writable by the judged party | no evidenceProvenance block on the reclaim record :: missing preconditions: (1) an observer principal distinct from the judged subject, (2) an evidence path the subject cannot write (OS ACL isolation), (3) a nonce/sequence bound to that channel, (4) a live kernel-query channel rather than a post-run JSON audit. Copies of the same JSON in the same account/directory are NOT an independent channel."
+                                                  },
+                     "state_reflects_outcome":  {
+                                                    "verdict":  "PASS",
+                                                    "scope":  "structural",
+                                                    "reason":  "state.stage=RUNNING watchdogResult=PASS watchdogStageFinal=RECLAIMED events=NONEMPTY"
+                                                },
+                     "main_evidence":  {
+                                           "verdict":  "INSUFFICIENT_EVIDENCE",
+                                           "scope":  "structural",
+                                           "reason":  "mainPid=29200 heartbeats=7 timeline=NONEMPTY strictIncrease=True ordinals=True periodMs=0(none) lastHeartbeatUtc=2026-12-04T14:46:12.5668862Z killedUtc=2026-12-04T14:46:12.7838924Z killAfterHeartbeat=True killProofPresent=True heartbeatAtKillAgrees=True :: configured heartbeat period unknown (no heartbeatPeriodMs in evidence, no -HeartbeatPeriodMs argument): cadence cannot be validated"
+                                       },
+                     "l2_clock_independence":  {
+                                                   "verdict":  "INSUFFICIENT_EVIDENCE",
+                                                   "scope":  "independence",
+                                                   "reason":  "clock/observer independence :: judge and evidence files share the SAME owner principal (DESKTOP-V42JQB9\\wu\u0027lei): the subject can rewrite the beat record | no heartbeatIndependence block: no observer outside Main ever sampled the beat counter | beat idx=0 has no monoMs :: missing preconditions: (1) an observer process outside Main, (2) a distinct principal (SID) for that observer, (3) a sealed append-only observation record, (4) per-beat monotonic timestamps. Without them a strictly increasing record is consistency, not proof of emission."
+                                               },
+                     "main_membership_anchor":  {
+                                                    "verdict":  "PASS",
+                                                    "scope":  "structural",
+                                                    "reason":  "both sides record the same 5 pids: 25812,27164,27676,29452,34264"
+                                                }
+                 },
+    "problems":  [
+                     "job membership evidence is not independent of the subject",
+                     "heartbeat cadence cannot be validated without the configured period",
+                     "heartbeat record has no independent clock/observer: emission is not proven"
+                 ],
+    "structuralVerdict":  "INSUFFICIENT_EVIDENCE",
+    "verdict":  "INSUFFICIENT_EVIDENCE"
+}

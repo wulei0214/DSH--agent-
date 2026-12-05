@@ -1,0 +1,107 @@
+{
+    "schema":  1,
+    "role":  "main",
+    "runTag":  "run.state",
+    "mode":  "kill",
+    "mainPid":  33572,
+    "mainTriple":  {
+                       "pid":  33572,
+                       "startUtc":  "2026-12-04T17:29:03.6686786Z",
+                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                       "capturedWhileAlive":  true
+                   },
+    "jobName":  "Local\\DSH-WD-819eca24-e8cc-4a12-a530-f58e89e559f4",
+    "jobOwned":  true,
+    "jobFingerprint":  {
+                           "requested":  21130,
+                           "setOk":  true,
+                           "setWin32":  203,
+                           "readBackOk":  true,
+                           "readBackLimitFlags":  8,
+                           "readBackActiveProcessLimit":  21130
+                       },
+    "workers":  [
+                    {
+                        "pid":  20912,
+                        "tid":  35708,
+                        "triple":  {
+                                       "pid":  20912,
+                                       "startUtc":  "2026-12-04T17:29:04.8093781Z",
+                                       "owner":  "DESKTOP-V42JQB9\\wu\u0027lei",
+                                       "capturedWhileAlive":  true
+                                   },
+                        "assigned":  true,
+                        "resumePrevSuspendCount":  1,
+                        "resumed":  true
+                    }
+                ],
+    "heartbeatCount":  8,
+    "heartbeatTimeline":  [
+                              {
+                                  "n":  1,
+                                  "t":  "2026-12-04T17:29:05.3104427Z",
+                                  "monoMs":  13
+                              },
+                              {
+                                  "n":  2,
+                                  "t":  "2026-12-04T17:29:05.6319047Z",
+                                  "monoMs":  334
+                              },
+                              {
+                                  "n":  3,
+                                  "t":  "2026-12-04T17:29:05.9393177Z",
+                                  "monoMs":  641
+                              },
+                              {
+                                  "n":  4,
+                                  "t":  "2026-12-04T17:29:06.2539446Z",
+                                  "monoMs":  956
+                              },
+                              {
+                                  "n":  5,
+                                  "t":  "2026-12-04T17:29:06.5750659Z",
+                                  "monoMs":  1277
+                              },
+                              {
+                                  "n":  6,
+                                  "t":  "2026-12-04T17:29:06.9010732Z",
+                                  "monoMs":  1603
+                              },
+                              {
+                                  "n":  7,
+                                  "t":  "2026-12-04T17:29:07.2248138Z",
+                                  "monoMs":  1926
+                              },
+                              {
+                                  "n":  8,
+                                  "t":  "2026-12-04T17:29:07.5329581Z",
+                                  "monoMs":  2235
+                              }
+                          ],
+    "lastHeartbeatUtc":  "2026-12-04T17:29:07.5329581Z",
+    "shutdownRequested":  false,
+    "finishedUtc":  null,
+    "result":  "INCOMPLETE",
+    "failure":  null,
+    "watchdogExtraArgs":  [
+
+                          ],
+    "watchdogPid":  34728,
+    "mainJobMembership":  [
+                              {
+                                  "t":  "2026-12-04T17:29:05.2778569Z",
+                                  "workerPid":  20912,
+                                  "jobPidListOk":  true,
+                                  "jobPids":  [
+                                                  20912,
+                                                  28680,
+                                                  26224,
+                                                  31832,
+                                                  26152
+                                              ],
+                                  "workerInJob":  true,
+                                  "descendantCount":  5
+                              }
+                          ],
+    "heartbeatPeriodMs":  300
+}

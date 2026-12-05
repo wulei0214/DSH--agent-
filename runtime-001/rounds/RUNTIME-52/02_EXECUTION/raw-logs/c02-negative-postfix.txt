@@ -1,0 +1,80 @@
+BASE_EVIDENCE=20261204T144553Z-WD-02-main-killed
+  [baseline] untouched copy: verify=INSUFFICIENT_EVIDENCE recheck=INSUFFICIENT_EVIDENCE
+  [REJECTED ] N01 :: heartbeatCount = 0  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N02 :: heartbeatTimeline = []  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N03 :: kill-proof.json deleted  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N04 :: killedUtc earlier than lastHeartbeatUtc  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N04b :: killedUtc equals lastHeartbeatUtc  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N05 :: one PID startUtc = ""  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N06 :: one PID startUtc is an integer (wrong type)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N07 :: one PID startUtc is unparseable  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N08 :: external lineage snapshot absent  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N09 :: external snapshot drops one known descendant  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N10 :: external observation contradicts watchdog (pid still alive)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N11 :: external scan marked incomplete  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N12 :: one pid reported as reused / not gone  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N13 :: perPidGone startUtc disagrees with pidsBeforeTriples  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N14 :: normalClose flipped true to skip per-pid + external checks  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N15 :: a member claims to be its own parent  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N16 :: two members are each other's parent (cycle)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N17 :: one non-job descendant removed from BOTH snapshots  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N18 :: heartbeatCount exceeds timeline length (beats claimed, not recorded)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N19 :: heartbeatCount below timeline length (beats dropped from the record)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N20 :: lastHeartbeatUtc points at the first beat instead of the last  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N21 :: accountingAfter read failed (must not be read as 0)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N22 :: accountingBefore.activeProcesses disagrees with the strict PID list  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N23 :: accountingAfter.activeProcesses is 1 (members supposedly still alive)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N24 :: strict PID list reported truncated (buffer too small)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N25 :: run.state.json deleted (must be missing evidence, not unchecked)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N26 :: state.events = [] (no observable trail)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N27 :: state.watchdogStageFinal = null  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N28 :: stageFinal=RECLAIMED while verdict=FAIL (success-shaped terminal state)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N29 :: mainJobMembership emptied (cross-process anchor removed)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N30 :: heartbeatCountAtKill=99 exceeds the final count (A21 divergence probe)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N31 :: member list shrunk 5->3 with triples/perPid reduced consistently  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N32 :: all startUtc replaced by one fabricated value (internally consistent)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N33 :: killedUtc in 2030 (physically implausible kill moment)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N34 :: TotalProcesses inflated in BOTH snapshots (KNOWN LIMITATION: undetectable in-run)  structural=PASS/PASS  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] N35 :: TotalProcesses shrunk to active, erasing the exited-process trace  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N36 :: strict list claims assigned/returned=5 but carries 3 pids  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] N37 :: jobOwned=false while jobIdentity.proven=true (direct contradiction)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-01 :: 7 heartbeats all carry the SAME timestamp (R51 attack: was double PASS)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-02 :: 7 heartbeats in DESCENDING timestamp order  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-03 :: 7 beats strictly increasing but 10 ms apart while the configured period is 300 ms  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-04 :: heartbeatCount correct but lastHeartbeatUtc moved to the 3rd beat  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-05 :: timeline shifted before Main started (conflicts with the RUNNING event order)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-06 :: heartbeatCount + timeline + lastHeartbeatUtc rewritten together to 9 beats (2 duplicated stamps)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-07 :: configured heartbeat period unknown: cadence must stay INSUFFICIENT_EVIDENCE  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L3-A :: member set 5->3 with accounting/strictList/Main synced (R51 attack: was double PASS)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L3-B :: member set 5->3 AND the two pids erased from the external snapshot (R51 attack: was double PASS)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L3-A3 :: every job-side PID replaced by a nonexistent one (identity vs external snapshot)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L3-A4 :: full internal rewrite: shrunk set, erased external trace, all startUtc replaced consistently  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L3-F :: forged evidenceProvenance + heartbeatIndependence blocks claiming a separate observer/ACL  structural=PASS/PASS  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L4-39 :: case 39: watchdog member list shrunk, Main record untouched (R51: verify=INSUFFICIENT / recheck=PASS)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L4-40 :: mainJobMembership keeps 5 pids but sets workerInJob=false (self-contradicting anchor)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L4-41 :: partial forgery: member set and Main synced to 3 but accountingBefore still says 5  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L2-08 :: 7 beats 30 ms apart + evidence claims period=50 ms although the run was configured at 300 ms (review R2)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L3-G :: forged mainTriple.owner + provenance/observer blocks (ACL owner unchanged) (review R1)  structural=PASS/PASS  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L4-42 :: pre-kill external snapshot contains a member that starts after the snapshot time (review R3)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L4-43 :: normalClose flipped true with external lineage removed (recheck used to exempt this path) (review R4)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L3-H :: complete forged provenance with a foreign/unverified owner and no operator trust anchor (second review X1b)  structural=PASS/PASS  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L4-44 :: watchdogTriple.owner has no DOMAIN\user form (second review X7: the two judges disagreed)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L4-45 :: normalClose laundering: 6 fields flipped, kill-proof.json and external snapshots KEPT (second review R14/X3: was claim double PASS)  structural=FAIL/FAIL  claim=FAIL/FAIL
+  [REJECTED ] L4-46 :: jobIdentity.opened = "true" (string, not boolean) (second review X11: judges diverged)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L4-47 :: watchdogTriple.capturedWhileAlive = "true" (string, not boolean) (second review X14: judges diverged)  structural=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+  [REJECTED ] L3-I :: evidenceProvenance.aclIsolated = "true" (string, not boolean) (second review R13/X13)  structural=PASS/PASS  claim=INSUFFICIENT_EVIDENCE/INSUFFICIENT_EVIDENCE
+
+BASELINE_STRUCTURAL_PASSES=True
+JUDGE_LABEL=R52-postfix
+PERIOD_SUPPLIED_TO_JUDGES=True
+NEGATIVE_CASES=62 REJECTED=62/62 (known limitations NOT counted: 1, skipped: 0)
+VERDICT_AGREEMENT: structural divergences=0 claim divergences=0
+CLAIM_DOUBLE_PASS=0  (must be 0: no attack may be certified)
+STRUCTURAL_DOUBLE_PASS=4  (record-consistency only; see list)
+DOUBLE_FAIL_OR_INSUFFICIENT_AGREED=58
+  STRUCTURAL-DOUBLE-PASS L3-F :: forged evidenceProvenance + heartbeatIndependence blocks claiming a separate observer/ACL
+  STRUCTURAL-DOUBLE-PASS L3-G :: forged mainTriple.owner + provenance/observer blocks (ACL owner unchanged) (review R1)
+  STRUCTURAL-DOUBLE-PASS L3-H :: complete forged provenance with a foreign/unverified owner and no operator trust anchor (second review X1b)
+  STRUCTURAL-DOUBLE-PASS L3-I :: evidenceProvenance.aclIsolated = "true" (string, not boolean) (second review R13/X13)
+  KNOWN-LIMITATION N34 :: TotalProcesses inflated in BOTH snapshots (KNOWN LIMITATION: undetectable in-run) structural=PASS/PASS
+evidence=F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-52\02_EXECUTION\negative-tests-postfix.json

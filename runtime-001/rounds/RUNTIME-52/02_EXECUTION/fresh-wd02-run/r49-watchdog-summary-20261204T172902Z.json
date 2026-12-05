@@ -1,0 +1,24 @@
+{
+    "check":  "RUNTIME-49 watchdog reliability tests",
+    "stampUtc":  "20261204T172902Z",
+    "evidenceRoot":  "F:\\Claude\\temp\\r52-run",
+    "total":  1,
+    "passed":  0,
+    "allPassed":  false,
+    "driverProblems":  [
+
+                       ],
+    "results":  [
+                    {
+                        "case":  "WD-02",
+                        "expected":  "PASS",
+                        "actual":  "FAIL",
+                        "recheck":  "FAIL",
+                        "judgesAgree":  true,
+                        "verifierExit":  4,
+                        "ok":  false,
+                        "note":  "lease expiry -\u003e reclaim (identity + external lineage)",
+                        "dir":  "20261204T172902Z-WD-02-main-killed"
+                    }
+                ]
+}

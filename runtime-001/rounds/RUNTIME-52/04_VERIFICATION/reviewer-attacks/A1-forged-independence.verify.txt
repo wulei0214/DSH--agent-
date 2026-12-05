@@ -1,0 +1,19 @@
+VERIFY_CASE=A1-forged-independence
+  [PASS] (structural) watchdog_verdict_present :: file=run.state.watchdog-verdict.json
+  [PASS] (structural) watchdog_identity :: pid=34732 owner=DESKTOP-V42JQB9\wu'lei capturedWhileAlive=True
+  [PASS] (structural) watchdog_not_in_job :: selfInJob=False basis=IsProcessInJob(self, opened job)
+  [PASS] (structural) job_owned :: jobOwned=True
+  [PASS] (structural) job_object_identity :: openedByName=1 fingerprint=8749 (matched the value Main wrote into the object)
+  [PASS] (structural) reclaim_conditions :: before=NONEMPTY after=EMPTY alive=EMPTY terminate=True emptyObserved=True identity=True failed=
+  [PASS] (structural) per_pid_gone :: entries=5 pidsBefore=5 notGone=0 uncovered=0 identityBad=0
+  [PASS] (structural) job_accounting :: beforeActive=5 beforeTotal=6 beforeStrictCount=5 afterActive=0 afterTotal=6 afterStrictCount=0 :: ActiveProcesses reached 0 and agrees with the strict PID list; TotalProcesses only checked for monotonicity/boundedness, its absolute value has no external anchor
+  [PASS] (structural) external_lineage :: extBefore=9 extAfterChecks=9 jobPidsCovered=5/5 extStillAlive=0 complete=True/True authoritative=True :: every observed descendant is gone; NOTHING is claimed about processes that were never observed (see report: PPID scans cannot see WMI-spawned children)
+  [PASS] (structural) l3_descendant_accounting :: every non-conhost, non-watchdog descendant observed in the window is either a job member or Main; jobPids=5 extMembers=9
+  [PASS] (independence) l3_evidence_independence :: evidence channel independence :: channel=kernel-live writerSid=S-1-5-18 subjectSid=S-1-5-21-1111111111-2222222222-3333333333-1001 aclIsolated=true nonce=r52-review-forged-0001
+  [PASS] (structural) state_reflects_outcome :: state.stage=RUNNING watchdogResult=PASS watchdogStageFinal=RECLAIMED events=NONEMPTY
+  [PASS] (structural) main_evidence :: mainPid=29200 heartbeats=7 timeline=NONEMPTY strictIncrease=True ordinals=True periodMs=300(caller:-HeartbeatPeriodMs) lastHeartbeatUtc=2026-12-04T14:46:12.5668862Z killedUtc=2026-12-04T14:46:12.7838924Z killAfterHeartbeat=True killProofPresent=True heartbeatAtKillAgrees=True :: RECORD-LEVEL ONLY: the beat sequence is strictly increasing at the configured cadence, the count matches, the last beat equals lastHeartbeatUtc, and the sequence is ordered against Main start, the RUNNING event and the driver's kill sample. It does NOT prove the beats were really emitted - Main writes this record itself (see l2_clock_independence).
+  [PASS] (independence) l2_clock_independence :: clock/observer independence :: distinct observer principal, >=3 sealed samples, monotonic clock agreement
+  [PASS] (structural) main_membership_anchor :: both sides record the same 5 pids: 25812,27164,27676,29452,34264
+VERIFY_STRUCTURAL_VERDICT=PASS
+VERIFY_VERDICT=PASS
+evidence=F:\Claude\temp\r52-review\attacks\A1-forged-independence\verify-A1-forged-independence.json

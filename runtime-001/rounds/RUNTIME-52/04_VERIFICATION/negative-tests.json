@@ -1,0 +1,130 @@
+{
+    "round":  "RUNTIME-52",
+    "generatedUtc":  "2026-12-05T03:45:56.4380696Z",
+    "headCommit":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+    "baseCommit":  "4d2c6ca",
+    "codeCommits":  [
+                        "b85d4f3",
+                        "a9e746f",
+                        "c40a952",
+                        "83fbe53"
+                    ],
+    "postfix":  {
+                    "label":  "R52-postfix",
+                    "total":  62,
+                    "rejected":  62,
+                    "claimDoublePassCount":  0,
+                    "structuralDoublePassCount":  4,
+                    "structuralDivergenceCount":  0,
+                    "claimDivergenceCount":  0,
+                    "doubleFailOrInsufficientAgreed":  58,
+                    "baselineStructuralPasses":  true,
+                    "knownLimitations":  [
+                                             "N34"
+                                         ],
+                    "allRejected":  true
+                },
+    "prefix":  {
+                   "label":  "R51-prefix",
+                   "total":  62,
+                   "rejected":  42,
+                   "claimDoublePassCount":  13,
+                   "structuralDoublePassCount":  13,
+                   "structuralDivergenceCount":  7,
+                   "claimDivergenceCount":  7,
+                   "doubleFailOrInsufficientAgreed":  42,
+                   "baselineStructuralPasses":  false,
+                   "allRejected":  false
+               },
+    "prefixClaimDoublePassIds":  [
+                                     "L2-01",
+                                     "L2-03",
+                                     "L2-05",
+                                     "L2-06",
+                                     "L2-07",
+                                     "L3-A",
+                                     "L3-F",
+                                     "L2-08",
+                                     "L3-G",
+                                     "L4-42",
+                                     "L3-H",
+                                     "L4-45",
+                                     "L3-I"
+                                 ],
+    "prefixStructuralDivergences":  [
+                                        {
+                                            "id":  "L2-02",
+                                            "verify":  "FAIL",
+                                            "recheck":  "PASS"
+                                        },
+                                        {
+                                            "id":  "L4-39",
+                                            "verify":  "INSUFFICIENT_EVIDENCE",
+                                            "recheck":  "FAIL"
+                                        },
+                                        {
+                                            "id":  "L4-40",
+                                            "verify":  "PASS",
+                                            "recheck":  "FAIL"
+                                        },
+                                        {
+                                            "id":  "L4-43",
+                                            "verify":  "INSUFFICIENT_EVIDENCE",
+                                            "recheck":  "PASS"
+                                        },
+                                        {
+                                            "id":  "L4-44",
+                                            "verify":  "PASS",
+                                            "recheck":  "INSUFFICIENT_EVIDENCE"
+                                        },
+                                        {
+                                            "id":  "L4-46",
+                                            "verify":  "PASS",
+                                            "recheck":  "FAIL"
+                                        },
+                                        {
+                                            "id":  "L4-47",
+                                            "verify":  "PASS",
+                                            "recheck":  "INSUFFICIENT_EVIDENCE"
+                                        }
+                                    ],
+    "postfixStructuralDoublePassIds":  [
+                                           "L3-F",
+                                           "L3-G",
+                                           "L3-H",
+                                           "L3-I"
+                                       ],
+    "reviewRounds":  {
+                         "round1":  {
+                                        "report":  "04_VERIFICATION/independent-review-round1.md",
+                                        "findings":  "R1-R12",
+                                        "fixCommits":  [
+                                                           "a9e746f",
+                                                           "c40a952"
+                                                       ],
+                                        "newRegressions":  [
+                                                               "L2-08",
+                                                               "L3-G",
+                                                               "L4-42",
+                                                               "L4-43",
+                                                               "L3-H",
+                                                               "L4-44"
+                                                           ]
+                                    },
+                         "round2":  {
+                                        "report":  "04_VERIFICATION/independent-review.md",
+                                        "findings":  "R13,R14,R11-prime",
+                                        "fixCommits":  [
+                                                           "83fbe53"
+                                                       ],
+                                        "newRegressions":  [
+                                                               "L4-45",
+                                                               "L4-46",
+                                                               "L4-47",
+                                                               "L3-I"
+                                                           ]
+                                    }
+                     },
+    "caveat":  "claimDoublePass=0 is true a priori under a single account (honest baseline cannot reach claim PASS). The discriminating signal is structural rejection + per-case four-state + independent reviewer attacks, not this counter.",
+    "note":  "Full per-case records in 02_EXECUTION/negative-tests-{postfix,prefix}.json. Prefix judges are the R51 code extracted byte-exactly from 4d2c6ca."
+}

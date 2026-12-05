@@ -1,0 +1,5 @@
+WATCHDOG_RESULT=PASS
+WATCHDOG_STAGE=CLOSED
+WATCHDOG_PID=14784
+WATCHDOG_SELF_IN_JOB=False
+evidence=F:\Claude\temp\r52-run2\20261205T034218Z-WD-01-normal-exit\run.state.watchdog-verdict.json

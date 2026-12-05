@@ -1,0 +1,157 @@
+{
+    "round":  "RUNTIME-52",
+    "generatedUtc":  "2026-12-05T03:45:56.4716750Z",
+    "headCommit":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+    "commands":  [
+                     {
+                         "id":  "C01-git-status",
+                         "args":  [
+                                      "-C",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync",
+                                      "status",
+                                      "--short"
+                                  ],
+                         "startUtc":  "2026-12-05T03:42:52.0526721Z",
+                         "endUtc":  "2026-12-05T03:42:52.1145586Z",
+                         "durationMs":  61,
+                         "exitCode":  0,
+                         "headSha":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+                         "logFile":  "02_EXECUTION/raw-logs/c01-git-status.txt",
+                         "logSha256":  "4BFE85E04B5F3EB03B1991EF02395F913A3FE0121E9D58AE9C583D853BFD6BA7"
+                     },
+                     {
+                         "id":  "C02-negative-postfix",
+                         "args":  [
+                                      "-NoProfile",
+                                      "-ExecutionPolicy",
+                                      "Bypass",
+                                      "-File",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\impl\\watchdog\\r52-negative-tests.ps1",
+                                      "-VerifyScript",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\impl\\watchdog\\r49-watchdog-verify.ps1",
+                                      "-RecheckScript",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\impl\\watchdog\\r49-watchdog-recheck.ps1",
+                                      "-EvidenceRoot",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49",
+                                      "-Label",
+                                      "R52-postfix",
+                                      "-OutFile",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-52\\02_EXECUTION\\negative-tests-postfix.json"
+                                  ],
+                         "startUtc":  "2026-12-05T03:42:52.1251458Z",
+                         "endUtc":  "2026-12-05T03:44:18.0486124Z",
+                         "durationMs":  85923,
+                         "exitCode":  0,
+                         "headSha":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+                         "logFile":  "02_EXECUTION/raw-logs/c02-negative-postfix.txt",
+                         "logSha256":  "13B3AE83FF3CA690593B456A3FA2A2F60CDFD5FE9A8CECAA120F315B7610B79B"
+                     },
+                     {
+                         "id":  "C03-negative-prefix",
+                         "args":  [
+                                      "-NoProfile",
+                                      "-ExecutionPolicy",
+                                      "Bypass",
+                                      "-File",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\impl\\watchdog\\r52-negative-tests.ps1",
+                                      "-VerifyScript",
+                                      "F:\\Claude\\temp\\r52-prefix\\r49-watchdog-verify.ps1",
+                                      "-RecheckScript",
+                                      "F:\\Claude\\temp\\r52-prefix\\r49-watchdog-recheck.ps1",
+                                      "-EvidenceRoot",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49",
+                                      "-Label",
+                                      "R51-prefix",
+                                      "-OutFile",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-52\\02_EXECUTION\\negative-tests-prefix.json"
+                                  ],
+                         "startUtc":  "2026-12-05T03:44:18.0517093Z",
+                         "endUtc":  "2026-12-05T03:45:33.0312865Z",
+                         "durationMs":  74980,
+                         "exitCode":  1,
+                         "headSha":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+                         "logFile":  "02_EXECUTION/raw-logs/c03-negative-prefix.txt",
+                         "logSha256":  "7DC6FB03C6B790C074C0AE01B2019B2CCA2824F3FACC9EA55C1C82564A7B7F4E"
+                     },
+                     {
+                         "id":  "C04-verify-period",
+                         "args":  [
+                                      "-NoProfile",
+                                      "-ExecutionPolicy",
+                                      "Bypass",
+                                      "-File",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\impl\\watchdog\\r49-watchdog-verify.ps1",
+                                      "-CaseDir",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49\\20261204T144553Z-WD-02-main-killed",
+                                      "-ResultDir",
+                                      "F:\\Claude\\temp\\r52-c04",
+                                      "-HeartbeatPeriodMs",
+                                      "300"
+                                  ],
+                         "startUtc":  "2026-12-05T03:45:33.0366035Z",
+                         "endUtc":  "2026-12-05T03:45:33.7773941Z",
+                         "durationMs":  740,
+                         "exitCode":  6,
+                         "headSha":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+                         "logFile":  "02_EXECUTION/raw-logs/c04-verify-period.txt",
+                         "logSha256":  "9354C1D679F99AA571F800CDF8E209C3C82A5ECCD0E1E7F07250104A73E669E7"
+                     },
+                     {
+                         "id":  "C05-verify-no-period",
+                         "args":  [
+                                      "-NoProfile",
+                                      "-ExecutionPolicy",
+                                      "Bypass",
+                                      "-File",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\impl\\watchdog\\r49-watchdog-verify.ps1",
+                                      "-CaseDir",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49\\20261204T144553Z-WD-02-main-killed",
+                                      "-ResultDir",
+                                      "F:\\Claude\\temp\\r52-c05"
+                                  ],
+                         "startUtc":  "2026-12-05T03:45:33.7812206Z",
+                         "endUtc":  "2026-12-05T03:45:34.4722651Z",
+                         "durationMs":  691,
+                         "exitCode":  6,
+                         "headSha":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+                         "logFile":  "02_EXECUTION/raw-logs/c05-verify-no-period.txt",
+                         "logSha256":  "2ED3508A0BE449024F794EA6DF87180A2A73087A137CC2F0B53E104C66B55969"
+                     },
+                     {
+                         "id":  "C06-recheck-period",
+                         "args":  [
+                                      "-NoProfile",
+                                      "-ExecutionPolicy",
+                                      "Bypass",
+                                      "-File",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\impl\\watchdog\\r49-watchdog-recheck.ps1",
+                                      "-CaseDir",
+                                      "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\evidence\\a0-r49\\20261204T144553Z-WD-02-main-killed",
+                                      "-HeartbeatPeriodMs",
+                                      "300"
+                                  ],
+                         "startUtc":  "2026-12-05T03:45:34.4743081Z",
+                         "endUtc":  "2026-12-05T03:45:35.1111457Z",
+                         "durationMs":  636,
+                         "exitCode":  6,
+                         "headSha":  "83fbe53d77a8dd67b0a07b062cbb766844ace44d",
+                         "logFile":  "02_EXECUTION/raw-logs/c06-recheck-period.txt",
+                         "logSha256":  "4FA75965EF6E4577953CD4F18ECDA91574AC17CA695723B41D413236B19152CC"
+                     }
+                 ],
+    "gateG2":  {
+                   "l2_attacks":  "PASS structural (8/8 incl. forged cadence); claim INSUFFICIENT_EVIDENCE by design",
+                   "l3_attacks":  "PASS at claim layer (A/B/A3/A4/F/G/H/I never reach claim PASS); structural layer still passes 4 forged-provenance cases",
+                   "l4_case39":  "PASS (verify=FAIL recheck=FAIL, 0 divergence)",
+                   "l5_regression":  "PASS (N25-N28 still rejected)",
+                   "legacy_38":  "PASS (37 structural rejections + N34 documented limitation)",
+                   "review_round1_attacks":  "refused or INSUFFICIENT (X1..X9)",
+                   "review_round2_attacks":  "refused or INSUFFICIENT (X1,X2,X2b,X3,X3b,X4,X5,X6,X7,X8,X9,X11,X13,X14)",
+                   "fresh_real_run":  "WD-02 FAIL (R52-ENV-01: WPS helpers survived); WD-01 normal-close structural PASS / claim INSUFFICIENT"
+               },
+    "reviewerIndependence":  {
+                                 "round1":  "independent sub-session, blind, staged copy only",
+                                 "round2":  "different independent sub-session, fix-verification + new attacks",
+                                 "developerSelfReview":  "not counted as independent"
+                             }
+}
