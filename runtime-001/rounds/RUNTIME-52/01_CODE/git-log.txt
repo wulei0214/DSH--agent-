@@ -1,3 +1,4 @@
+7c70f5347ded64f21e661c7cb5f3c408e1382983 2026-12-05 11:47:41 +0800 wulei.0214 docs(r52): R51 勘误 E1-E8、L-3 独立证据通道设计、标准交付包与两轮独立复核记录
 83fbe53d77a8dd67b0a07b062cbb766844ace44d 2026-12-05 11:42:46 +0800 wulei.0214 fix(r52): 二轮复核 R14/R13/R11 修复（normalClose 与 kill-proof 互斥、ACL 隔离实测写探针、类型契约对齐）；套件 62 例
 c40a9528c1cef3a98ce910236affd1244b3fea62 2026-12-05 02:08:14 +0800 wulei.0214 fix(r52): 二轮复核 X1b 独立门 fail-closed（-TrustedObserverSid 信任锚）+ X7 属主格式对齐；新增 2 例回归
 a9e746f9752d13ee34f12c73de57b6d0ba0acf43 2026-12-05 01:46:27 +0800 wulei.0214 fix(r52): 独立复核 R1-R4 修复（ACL 属主判主体、调用方周期优先、kill 证据时序、normalClose 外部谱系；新增 4 例回归）
@@ -6,3 +7,6 @@ b85d4f3a268e186cf6a495fd9857a8a3dd9db03c 2026-12-05 01:31:07 +0800 wulei.0214 fi
 2c020899c31d5a81e841ea8c44cce7f955527170 2026-12-04 21:06:17 +0800 wulei.0214 fix(r50): WD-02 判定器加固（心跳/PID 身份/外部血缘）+ 18 项负向测试；R50-03 核心命题如实判为不可达
 b653a520fbf7c2e68a87654d57fd95a708328bad 2026-12-04 19:29:24 +0800 wulei.0214 docs(r49): 独立 Reviewer 复核完成，T-JOB-03 定为 PASS（强限定）——三方裁决
 87673eb68145b11007bc756922baac183be541f0 2026-12-04 19:13:37 +0800 wulei.0214 docs(r49): T-JOB-03 由 PASS 降级为 INSUFFICIENT_EVIDENCE——对抗复核发现 WD-02 缺外部进程枚举
+32857e6c246b1cb64614b0d1082bc947224292aa 2026-12-04 17:29:07 +0800 wulei.0214 fix(r49): WD-02 根因修复——Watchdog 不再自建 Job，改为按名打开并证明对象身份
+742b976f58e638be687267c291b10d449878842d 2026-12-04 14:57:40 +0800 wulei.0214 feat(r49): T-JOB-03 独立 Watchdog 实现（具名 Job 接管 + 租约判活 + 独立复核器）；WD-01 PASS、WD-02 FAIL，未通过验收
+35e0606e55f1fbfcbd14d06424de0d80efecff31 2026-12-04 14:20:14 +0800 wulei.0214 fix(r48): 凭据扫描器短读判据收紧为 buf.length !== want——部分短读（overlap 未读全）不再报成功

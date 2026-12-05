@@ -1,6 +1,7 @@
- M runtime-001/07_identity/RUNTIME-51_执行报告.md
- M runtime-001/07_identity/RUNTIME-51_最终复核状态说明.md
- M runtime-001/evidence/a0-r50/20261204T132913Z/FREEZE.json
- M runtime-001/evidence/a0-r50/20261204T132913Z/MANIFEST.json
-?? runtime-001/07_identity/RUNTIME-52_L3_独立证据通道设计.md
-?? runtime-001/rounds/
+ M runtime-001/rounds/RUNTIME-52/01_CODE/CODE_MANIFEST.json
+ M runtime-001/rounds/RUNTIME-52/01_CODE/commit-list.txt
+ M runtime-001/rounds/RUNTIME-52/01_CODE/git-diff-stat.txt
+ M runtime-001/rounds/RUNTIME-52/01_CODE/git-log.txt
+ M runtime-001/rounds/RUNTIME-52/01_CODE/git-status.txt
+ M runtime-001/rounds/RUNTIME-52/01_CODE/patches/cumulative.diff
+?? runtime-001/rounds/RUNTIME-52/01_CODE/RUNTIME-52.bundle

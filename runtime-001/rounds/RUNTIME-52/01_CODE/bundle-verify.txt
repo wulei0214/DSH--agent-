@@ -1,0 +1,12 @@
+﻿The bundle contains this ref:
+7c70f5347ded64f21e661c7cb5f3c408e1382983 refs/heads/round/runtime-52
+The bundle requires this ref:
+4d2c6cadf962698e2a523b747ac869f4e2473492 
+git.exe : F:/DSH/test_demo/draft/gh-sync/runtime-001/rounds/RUNTIME-52/01_CODE/RUNTIME-52.bundle is okay
+At F:\Claude\temp\finalize-r52.ps1:67 char:79
++ ...  'Continue'; $bv = (& git -C $repo bundle verify $bundle 2>&1 | Out-S ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (F:/DSH/test_dem....bundle is okay:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+

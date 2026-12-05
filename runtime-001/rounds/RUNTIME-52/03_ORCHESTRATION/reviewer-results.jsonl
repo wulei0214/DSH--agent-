@@ -1,0 +1,63 @@
+{
+    "round":  "RUNTIME-52",
+    "generatedUtc":  "2026-12-05T03:49:27.8715702Z",
+    "reviewers":  [
+                      {
+                          "id":  "reviewer-round1",
+                          "independent":  true,
+                          "session":  "separate sub-session (blind)",
+                          "scope":  "F:\\Claude\\temp\\r52-review only",
+                          "report":  "04_VERIFICATION/independent-review-round1.md",
+                          "verdictSummary":  "TASK-01/02/03 FAIL; 12 findings R1-R12",
+                          "reviewedBuild":  "b85d4f3"
+                      },
+                      {
+                          "id":  "reviewer-round2",
+                          "independent":  true,
+                          "session":  "different sub-session (fix verification + new attacks)",
+                          "scope":  "F:\\Claude\\temp\\r52-review2 only",
+                          "report":  "04_VERIFICATION/independent-review.md",
+                          "verdictSummary":  "R1/R2/R3/R4/X1b/X7 PASS; R11 FAIL; new R13/R14 critical",
+                          "reviewedBuild":  "c40a952"
+                      }
+                  ],
+    "developerSelfReviewCounted":  false,
+    "postReviewFixes":  [
+                            {
+                                "commit":  "a9e746f",
+                                "addresses":  "R1,R2,R3,R4,R11(partial)",
+                                "regression":  [
+                                                   "L2-08",
+                                                   "L3-G",
+                                                   "L4-42",
+                                                   "L4-43"
+                                               ]
+                            },
+                            {
+                                "commit":  "c40a952",
+                                "addresses":  "X1b,X7",
+                                "regression":  [
+                                                   "L3-H",
+                                                   "L4-44"
+                                               ]
+                            },
+                            {
+                                "commit":  "83fbe53",
+                                "addresses":  "R14,R13,R11-prime",
+                                "regression":  [
+                                                   "L4-45",
+                                                   "L4-46",
+                                                   "L4-47",
+                                                   "L3-I"
+                                               ]
+                            }
+                        ],
+    "openFindings":  [
+                         "R5",
+                         "R6",
+                         "R7(partial)",
+                         "R8(caveat)",
+                         "R12"
+                     ],
+    "note":  "Reviewer findings were reproduced by Main before each fix (X3/X11/X13/X14 re-run on c40a952) and re-run after the fix on 83fbe53. Reviewer conclusions are recorded verbatim in the two reports; this file only indexes them."
+}
