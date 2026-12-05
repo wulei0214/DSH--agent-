@@ -1,3 +1,5 @@
+1c47c0acd7916b29611d16c92c9d24e3c8ef5f09 2026-12-05 11:51:27 +0800 wulei.0214 docs(r52): 最终报告与哈希清单
+dc9abeaddf58d52687abdf17eecf74e3bbe6d75f 2026-12-05 11:49:49 +0800 wulei.0214 chore(r52): 交付包封板（CODE_MANIFEST 定稿、Git Bundle、SHA256SUMS、编排与复核索引）
 7c70f5347ded64f21e661c7cb5f3c408e1382983 2026-12-05 11:47:41 +0800 wulei.0214 docs(r52): R51 勘误 E1-E8、L-3 独立证据通道设计、标准交付包与两轮独立复核记录
 83fbe53d77a8dd67b0a07b062cbb766844ace44d 2026-12-05 11:42:46 +0800 wulei.0214 fix(r52): 二轮复核 R14/R13/R11 修复（normalClose 与 kill-proof 互斥、ACL 隔离实测写探针、类型契约对齐）；套件 62 例
 c40a9528c1cef3a98ce910236affd1244b3fea62 2026-12-05 02:08:14 +0800 wulei.0214 fix(r52): 二轮复核 X1b 独立门 fail-closed（-TrustedObserverSid 信任锚）+ X7 属主格式对齐；新增 2 例回归

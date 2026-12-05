@@ -1,456 +1,576 @@
 {
     "round":  "RUNTIME-52",
-    "generatedUtc":  "2026-12-05T03:49:26.8247318Z",
+    "generatedUtc":  "2026-12-05T04:00:15.5256261Z",
     "baseCommit":  "4d2c6ca",
-    "headCommit":  "7c70f5347ded64f21e661c7cb5f3c408e1382983",
-    "branch":  "round/runtime-52",
-    "commitsInRound":  5,
-    "pushed":  false,
-    "pushesPerformed":  0,
-    "statusLine":  "## round/runtime-52",
+    "headCommit":  "1c47c0acd7916b29611d16c92c9d24e3c8ef5f09",
+    "branch":  "main",
+    "commitsInRound":  7,
+    "pushed":  true,
+    "hashConvention":  "judgeHashes[].blobSha256 / committedFiles[].blobSha256 are SHA256 of the git BLOB (platform independent). worktree* fields are the checked-out bytes on this Windows host (core.autocrlf=true; *.ps1 has no .gitattributes rule, so blob is LF and worktree is CRLF).",
+    "rb52Fix":  "Rebuilt after a self-check found 48 SHA256SUMS mismatches and 3 mangled CJK paths: the earlier manifest hashed CRLF worktree bytes while .gitattributes forces LF for md/json/txt, and it recorded git-quoted paths. Both defects are the E1 class this round is about; the manifest is now generated from the actual bytes and re-verified.",
     "judgeHashes":  [
                         {
                             "file":  "r49-watchdog-verify.ps1",
-                            "bytes":  98727,
-                            "sha256":  "5580538AE54D3D82C980927EF58BA75574F4828AA8BD0F5CBF5A0A8122D04679"
+                            "blobBytes":  97087,
+                            "blobSha256":  "A1CD78D22318F58A00992BD6DAD16217270B5447402D7323F26CB38DCCD534F9",
+                            "worktreeBytes":  98727,
+                            "worktreeSha256":  "5580538AE54D3D82C980927EF58BA75574F4828AA8BD0F5CBF5A0A8122D04679"
                         },
                         {
                             "file":  "r49-watchdog-recheck.ps1",
-                            "bytes":  62101,
-                            "sha256":  "2DDB83C45748E55AA4735ADB785F70A97CBC8A7FE52159A838D5C07F71A9289C"
+                            "blobBytes":  61045,
+                            "blobSha256":  "C6FCEE5575ABB7F1BFC30C8FCC43E8BF5E418E5341A407B0BE6366FEEDF9C265",
+                            "worktreeBytes":  62101,
+                            "worktreeSha256":  "2DDB83C45748E55AA4735ADB785F70A97CBC8A7FE52159A838D5C07F71A9289C"
                         },
                         {
                             "file":  "r52-negative-tests.ps1",
-                            "bytes":  59779,
-                            "sha256":  "BE0F6819EDE48D25530BBAE0A4DCDD425CBAD7368C7FE5C1213598EF71328373"
+                            "blobBytes":  58801,
+                            "blobSha256":  "FBA77F9C14AB1DF90AF75233FE8EDDD5CB07ED442DC7ACD08D94B7F6E39A25F0",
+                            "worktreeBytes":  59865,
+                            "worktreeSha256":  "B89F9F110E754848C7A2D6D704C22846E88A0EA64DA9E8697CF845E9DA1D488C"
                         },
                         {
                             "file":  "wd-main.ps1",
-                            "bytes":  11729,
-                            "sha256":  "F6F1D3793B2421288FBFC773138E72BC4195E80E2399A99F4772CE0B72D10C34"
+                            "blobBytes":  11467,
+                            "blobSha256":  "B15DFBAAE76B628D52496DD7309A622B9ACFDC9609D341A92A18EF4719B0E1B6",
+                            "worktreeBytes":  11729,
+                            "worktreeSha256":  "F6F1D3793B2421288FBFC773138E72BC4195E80E2399A99F4772CE0B72D10C34"
                         }
                     ],
     "committedFiles":  [
                            {
                                "path":  "runtime-001/07_identity/RUNTIME-51_执行报告.md",
                                "status":  "M",
-                               "bytes":  28921,
-                               "sha256":  "D24A2734D9295C635F78422B5108B70B99005BBF87381EE400999F50CAED9B49"
+                               "blobBytes":  28921,
+                               "blobSha256":  "D24A2734D9295C635F78422B5108B70B99005BBF87381EE400999F50CAED9B49",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/07_identity/RUNTIME-51_最终复核状态说明.md",
                                "status":  "M",
-                               "bytes":  6490,
-                               "sha256":  "F6F21C536E2FDD91A9C12693EF0C9FC7284B188E2C5FCF939FCC3B2ECCA05646"
+                               "blobBytes":  6490,
+                               "blobSha256":  "F6F21C536E2FDD91A9C12693EF0C9FC7284B188E2C5FCF939FCC3B2ECCA05646",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/07_identity/RUNTIME-52_L3_独立证据通道设计.md",
                                "status":  "A",
-                               "bytes":  57360,
-                               "sha256":  "24DD11776AD38F6372E0373527976CFB50E912D336075A8C95CBDFF239B0C89E"
+                               "blobBytes":  57360,
+                               "blobSha256":  "24DD11776AD38F6372E0373527976CFB50E912D336075A8C95CBDFF239B0C89E",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/evidence/a0-r50/20261204T132913Z/FREEZE.json",
                                "status":  "M",
-                               "bytes":  4293,
-                               "sha256":  "2EDEFF4969A4A36ACA1E994A85A9806216DBD3632C527CCF52104E4A78565852"
+                               "blobBytes":  4293,
+                               "blobSha256":  "2EDEFF4969A4A36ACA1E994A85A9806216DBD3632C527CCF52104E4A78565852",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/evidence/a0-r50/20261204T132913Z/MANIFEST.json",
                                "status":  "M",
-                               "bytes":  3572,
-                               "sha256":  "3B3744109D9E969F50A3A503F9C20BC3911A576E6B1EC475EC8BD3093D0270AC"
+                               "blobBytes":  3572,
+                               "blobSha256":  "3B3744109D9E969F50A3A503F9C20BC3911A576E6B1EC475EC8BD3093D0270AC",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/impl/watchdog/r49-watchdog-recheck.ps1",
                                "status":  "M",
-                               "bytes":  62101,
-                               "sha256":  "2DDB83C45748E55AA4735ADB785F70A97CBC8A7FE52159A838D5C07F71A9289C"
+                               "blobBytes":  61045,
+                               "blobSha256":  "C6FCEE5575ABB7F1BFC30C8FCC43E8BF5E418E5341A407B0BE6366FEEDF9C265",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/impl/watchdog/r49-watchdog-verify.ps1",
                                "status":  "M",
-                               "bytes":  98727,
-                               "sha256":  "5580538AE54D3D82C980927EF58BA75574F4828AA8BD0F5CBF5A0A8122D04679"
+                               "blobBytes":  97087,
+                               "blobSha256":  "A1CD78D22318F58A00992BD6DAD16217270B5447402D7323F26CB38DCCD534F9",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/impl/watchdog/r52-negative-tests.ps1",
                                "status":  "A",
-                               "bytes":  59779,
-                               "sha256":  "BE0F6819EDE48D25530BBAE0A4DCDD425CBAD7368C7FE5C1213598EF71328373"
+                               "blobBytes":  58801,
+                               "blobSha256":  "FBA77F9C14AB1DF90AF75233FE8EDDD5CB07ED442DC7ACD08D94B7F6E39A25F0",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/impl/watchdog/wd-main.ps1",
                                "status":  "M",
-                               "bytes":  11729,
-                               "sha256":  "F6F1D3793B2421288FBFC773138E72BC4195E80E2399A99F4772CE0B72D10C34"
+                               "blobBytes":  11467,
+                               "blobSha256":  "B15DFBAAE76B628D52496DD7309A622B9ACFDC9609D341A92A18EF4719B0E1B6",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/00_TASK/taskbook.md",
                                "status":  "A",
-                               "bytes":  11955,
-                               "sha256":  "CBE15B3B52CBBC454E96E30C12E9FF7AC5CA164455365C6B8DBC8DE1E3F9A7B5"
+                               "blobBytes":  11955,
+                               "blobSha256":  "CBE15B3B52CBBC454E96E30C12E9FF7AC5CA164455365C6B8DBC8DE1E3F9A7B5",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/CODE_MANIFEST.json",
                                "status":  "A",
-                               "bytes":  29089,
-                               "sha256":  "BE8C5FF17DC070281D3D589F4410B55C24E857CB12C2A532E7AD2A4EF9C77BCF"
+                               "blobBytes":  28634,
+                               "blobSha256":  "DD86865B58EFA1217BF1332097672B62ED29B009C34203D41E573471EAE76259",
+                               "presentInWorktree":  true
+                           },
+                           {
+                               "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/RUNTIME-52.bundle",
+                               "status":  "A",
+                               "blobBytes":  249676,
+                               "blobSha256":  "D2CD659F365F085EE7F3DD1640D0462CFA7ECF2362B1DE15F13FCA2A5DB19C04",
+                               "presentInWorktree":  true
+                           },
+                           {
+                               "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/bundle-verify.txt",
+                               "status":  "A",
+                               "blobBytes":  632,
+                               "blobSha256":  "06440F933F5576465E31565EC950F5E121F79D9C1C244BF9988F6074CBFBB192",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/commit-list.txt",
                                "status":  "A",
-                               "bytes":  1013,
-                               "sha256":  "1FAEEBDDBA022C2B34DF9852A0B839430FB5E19B54C2542AE1A84CC253AC12BA"
+                               "blobBytes":  1008,
+                               "blobSha256":  "66395983BF5AA37E67423AFFEB3650AF8D75787D9F3A58B64DEC7A1F64F40354",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/git-diff-stat.txt",
                                "status":  "A",
-                               "bytes":  4495,
-                               "sha256":  "EB6189AE51AC79C9E986093D31E57842799199ACA3D54C9FE16003B778B1A401"
+                               "blobBytes":  4424,
+                               "blobSha256":  "91D9FA70A8F00095537D825BE5B046287431393E077F0F56685CAC51FC059E11",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/git-log.txt",
                                "status":  "A",
-                               "bytes":  2441,
-                               "sha256":  "7C2EE62B3A4AA32159129214581101A556BEB6FB2CBABBB2385CF4028C7884E6"
+                               "blobBytes":  2429,
+                               "blobSha256":  "0D1391D57FE60E33F41E4A0E5358227F24A7789D0E864716DC42C3E9134B2074",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/git-status.txt",
                                "status":  "A",
-                               "bytes":  416,
-                               "sha256":  "576C02853E8F3026A71E76EB844C8A3B5D8A25A074AEA9379D38FCD2D51A0DFE"
+                               "blobBytes":  409,
+                               "blobSha256":  "5CBD0339B164702170B9BA4543F86B8D305952B1145791979668F28249F2237C",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/patches/0001-fix-r52-L-2-L-3-L-4-PID-52.patch",
                                "status":  "A",
-                               "bytes":  113311,
-                               "sha256":  "5FB84E7D995C87DD0DC9F7B0E82395768E6DD43AEA21380E076DD52FFD225415"
+                               "blobBytes":  113311,
+                               "blobSha256":  "5FB84E7D995C87DD0DC9F7B0E82395768E6DD43AEA21380E076DD52FFD225415",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/patches/0002-fix-r52-R1-R4-ACL-kill-normalClose-4.patch",
                                "status":  "A",
-                               "bytes":  31553,
-                               "sha256":  "E684E8F4CB2D5F044AC1F8750AB792E9AD056FE91E4B997F89AB2537DADE2716"
+                               "blobBytes":  31553,
+                               "blobSha256":  "E684E8F4CB2D5F044AC1F8750AB792E9AD056FE91E4B997F89AB2537DADE2716",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/patches/0003-fix-r52-X1b-fail-closed-TrustedObserverSid-X7-2.patch",
                                "status":  "A",
-                               "bytes":  18744,
-                               "sha256":  "6F77806678F839A8A9880D51B3E20373448088DFCD624BB3E7DECDE15F83CD5E"
+                               "blobBytes":  18744,
+                               "blobSha256":  "6F77806678F839A8A9880D51B3E20373448088DFCD624BB3E7DECDE15F83CD5E",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/patches/0004-fix-r52-R14-R13-R11-normalClose-kill-proof-ACL-62.patch",
                                "status":  "A",
-                               "bytes":  24482,
-                               "sha256":  "E8EB45843FD5C04270F3DDCBC607AAAA5879381621B7CC1F972B8B7ED6FBA1CD"
+                               "blobBytes":  24482,
+                               "blobSha256":  "E8EB45843FD5C04270F3DDCBC607AAAA5879381621B7CC1F972B8B7ED6FBA1CD",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/01_CODE/patches/cumulative.diff",
                                "status":  "A",
-                               "bytes":  1187956,
-                               "sha256":  "CC59797E2F8EB763DF44F3BA2CBF6A263C52D9C2CB01FAB0FD8BCD91C690FF66"
+                               "blobBytes":  1170030,
+                               "blobSha256":  "C68807D1163A385F205D415C650C0EC27C9109FB0AC5062E64ED1230F078BB2D",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/command-results.jsonl",
                                "status":  "A",
-                               "bytes":  4881,
-                               "sha256":  "7EF18DE688015DBE01DFFB436A97659ACB638D8E95DEC770C277FB5E3A26A2FB"
+                               "blobBytes":  4875,
+                               "blobSha256":  "10FF0D8B497B59E31BA04AECD36B7B439FD66262F2B22A199FE56D11E999DB8B",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/execution-report.md",
                                "status":  "A",
-                               "bytes":  8592,
-                               "sha256":  "22B6EFB90132C569722399AE0D768379EBB7280D94EBC7FD34B1A1DDE4D9B5FE"
+                               "blobBytes":  8592,
+                               "blobSha256":  "22B6EFB90132C569722399AE0D768379EBB7280D94EBC7FD34B1A1DDE4D9B5FE",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/external-lineage-after-reclaim.json",
                                "status":  "A",
-                               "bytes":  2561,
-                               "sha256":  "033779CD72DFF5DBC664364DD0E476728D3146640B7453AE4C76FB5251BD39A3"
+                               "blobBytes":  2494,
+                               "blobSha256":  "93E235E7196CDBF0ADA4D50535975A22F291A198CA5CC523360EF64A1E8D4C76",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/external-lineage-before-kill.json",
                                "status":  "A",
-                               "bytes":  3875,
-                               "sha256":  "2B043554DF665BBA3C34C8A6B465C23BE32C702966FDA2C6BA42ECDBEDB96EB8"
+                               "blobBytes":  3773,
+                               "blobSha256":  "3E9A5F963F52D231D834B67F9594D9B351BC13FBA360C3C0788DC092CD7FB91F",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/main-console.txt",
                                "status":  "A",
-                               "bytes":  135,
-                               "sha256":  "467E2E321DD1F89B323D0414F52C77533A82D3A9E55A973D18D0C1EAA93B6CEB"
+                               "blobBytes":  132,
+                               "blobSha256":  "C35AED23B562D174ADA73C0DA3DE84E8D01E89E09A0CB80135757EE342798EA1",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/main-console.txt.err",
                                "status":  "A",
-                               "bytes":  0,
-                               "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                               "blobBytes":  0,
+                               "blobSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/run.state.json",
                                "status":  "A",
-                               "bytes":  2378,
-                               "sha256":  "DC812922B868C9DB1D9A6BB8C0A65B36D9F1949065BA3A59565BB77FB6B17102"
+                               "blobBytes":  2319,
+                               "blobSha256":  "C11C78C7DDC245F5421F535161EC26CEED330545799567BD1F3B6E1A1546C097",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/run.state.main-verdict.json",
                                "status":  "A",
-                               "bytes":  12035,
-                               "sha256":  "F142C4A05207374FD78C7B9C311BDEBA28ABBC5222A2AC2F30CD1D1E5FC69147"
+                               "blobBytes":  11770,
+                               "blobSha256":  "6559BDD0C0232FC94294CF8523C3D1D11D457B65BE195B38637010779B6399EA",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/run.state.watchdog-console.txt",
                                "status":  "A",
-                               "bytes":  194,
-                               "sha256":  "1A586286F198FA8C8AEEE1F2DA725097C7A485C95E5C3B0E8B9BB57F1252B3EF"
+                               "blobBytes":  189,
+                               "blobSha256":  "4C19B1C3E1E90DF559309011BF5919D2767B119617DE00AA74BA30990A748476",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/run.state.watchdog-console.txt.err",
                                "status":  "A",
-                               "bytes":  0,
-                               "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                               "blobBytes":  0,
+                               "blobSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/run.state.watchdog-verdict.json",
                                "status":  "A",
-                               "bytes":  3228,
-                               "sha256":  "F7D9C36C905ACCFFE7071DC23BC3EA184D79DBB9EB77C3ABA1E96FECC8A8FA65"
+                               "blobBytes":  3144,
+                               "blobSha256":  "C7CAE314F3DD3476BB9CCE912262167D3443779E351DAF384F150616D11DF927",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd01-run/verify-20261205T034218Z-WD-01-normal-exit.json",
                                "status":  "A",
-                               "bytes":  7600,
-                               "sha256":  "FD161656290BB4A0D3F8EA092CD02DE1DDE606C64562A75FCFD8F432075FED37"
+                               "blobBytes":  7493,
+                               "blobSha256":  "6EEC401C39DD9DF2C949E3CC8C91088877FDA5E898286F3A0E8124CF31AA2522",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/external-lineage-after-reclaim.json",
                                "status":  "A",
-                               "bytes":  3823,
-                               "sha256":  "F3B39C7CA586779BB02BD431510938C826962F5524DFE3138582BD5FEEC2BA68"
+                               "blobBytes":  3729,
+                               "blobSha256":  "7CA833F428486C7F08082F1287A36E1ECF2260A822BBB7A2DEFEEBD9EE4FEDC4",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/external-lineage-before-kill.json",
                                "status":  "A",
-                               "bytes":  5253,
-                               "sha256":  "DF6BBF6FF5943E58AC4468EE3961292493B26A904D3B91DF1E5503B8C0974615"
+                               "blobBytes":  5119,
+                               "blobSha256":  "63585970B1D771B34B8CEC7E1A1C12F8F0D90409CF1904D67F872F14D0719C1A",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/kill-proof.json",
                                "status":  "A",
-                               "bytes":  139,
-                               "sha256":  "157E38CEAC516D790B397E689080E616F714C7AD9084F95B4680AFCB08B783CB"
+                               "blobBytes":  134,
+                               "blobSha256":  "0A5B2F2ACE757A1DA879C4E48E20D9E89F5565FD3EB93AB5CD34FCF7A14B02BB",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/main-console.txt",
                                "status":  "A",
-                               "bytes":  0,
-                               "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                               "blobBytes":  0,
+                               "blobSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/main-console.txt.err",
                                "status":  "A",
-                               "bytes":  0,
-                               "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                               "blobBytes":  0,
+                               "blobSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/run.state.json",
                                "status":  "A",
-                               "bytes":  2115,
-                               "sha256":  "536F62C3D22E9F380D4879339F6269EFD98E2AC8BA902BDB86C91682E9DE15C5"
+                               "blobBytes":  2062,
+                               "blobSha256":  "BB0AD7D57BA185E6091C4ED576DAE61A48A9B9384B04E94BCEAFD64F05D596B0",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/run.state.main-verdict.json",
                                "status":  "A",
-                               "bytes":  4585,
-                               "sha256":  "4115DA94529BFBEF5FF9498FD548A4DDFFD55CF2304EDA9355F34CB6ED0E0083"
+                               "blobBytes":  4479,
+                               "blobSha256":  "DA24CDA014EB2C96EAC33534E45C16D3DEFCCB457DF3A1E88F17A33F2FEEBFF2",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/run.state.watchdog-console.txt",
                                "status":  "A",
-                               "bytes":  196,
-                               "sha256":  "F301312CC10E3F0B3665559AE5FB28031D2A26A2699D08E31E2AF228910A5A59"
+                               "blobBytes":  191,
+                               "blobSha256":  "01421E874834B4B8F8CB189D9A5D05D5FF5FEE1F9E96328A59914EF96363959B",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/run.state.watchdog-console.txt.err",
                                "status":  "A",
-                               "bytes":  0,
-                               "sha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                               "blobBytes":  0,
+                               "blobSha256":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/run.state.watchdog-verdict.json",
                                "status":  "A",
-                               "bytes":  14904,
-                               "sha256":  "05F10A413E74457543F996F432DA242AD80827F8D8F185076CBBD0C9E3AD2B8F"
+                               "blobBytes":  14626,
+                               "blobSha256":  "36CFD3001A1379F5D7420E9B193A8CEE57AAFFA3F0F810ACC7B9775907079E3A",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/20261204T172902Z-WD-02-main-killed/verify-20261204T172902Z-WD-02-main-killed.json",
                                "status":  "A",
-                               "bytes":  8214,
-                               "sha256":  "5B00BB5862989652B547CDE55D3793A7BCF9FC39B5118A1118AD8CBB86C4D50F"
+                               "blobBytes":  8120,
+                               "blobSha256":  "37998064354EE66EE7355BF59E85974F2D5C22D582032029D1C626DB17454B33",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/fresh-wd02-run/r49-watchdog-summary-20261204T172902Z.json",
                                "status":  "A",
-                               "bytes":  826,
-                               "sha256":  "3C6DFD02013701F6379595CE190CB7F7ED3E3EBDAF48C4C4FBAC99867342200B"
+                               "blobBytes":  803,
+                               "blobSha256":  "8A344050922F4F4CA2C61CA01EAA9C146C1F1F3992AE4802A42F8D3C3091333E",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/negative-tests-postfix.json",
                                "status":  "A",
-                               "bytes":  57549,
-                               "sha256":  "75854C162B177E0DDDF05E121E187B1045BF89E4A3611D63D2D3B18BAC3B0639"
+                               "blobBytes":  56438,
+                               "blobSha256":  "5F8F6FD6C3EB1C746D5D0072101D3D21DD7F99D8DC658DE62FCC6CDD60641924",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/negative-tests-prefix.json",
                                "status":  "A",
-                               "bytes":  61398,
-                               "sha256":  "8C1AC81259FCCD7C25485BE915FCC9BB768705167CA8E073440EF72F187912B7"
+                               "blobBytes":  60198,
+                               "blobSha256":  "D4AE1EF9EDDF7BDC32130AF7EF3DF59E340C6CCC8EEDBB18603BBB88A2E890E5",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/raw-logs/c01-git-status.txt",
                                "status":  "A",
-                               "bytes":  526,
-                               "sha256":  "4BFE85E04B5F3EB03B1991EF02395F913A3FE0121E9D58AE9C583D853BFD6BA7"
+                               "blobBytes":  520,
+                               "blobSha256":  "1EA8A064C0E9F2E0D8FB7BCDEA95A65CDFA83382D52CB6B0D34613EE81E70B42",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/raw-logs/c02-negative-postfix.txt",
                                "status":  "A",
-                               "bytes":  11547,
-                               "sha256":  "13B3AE83FF3CA690593B456A3FA2A2F60CDFD5FE9A8CECAA120F315B7610B79B"
+                               "blobBytes":  11467,
+                               "blobSha256":  "2B3E69FE7B6146FC3395805C0B35C2D84B38ADFACF8F8D2B29F2580E9AFB5000",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/raw-logs/c03-negative-prefix.txt",
                                "status":  "A",
-                               "bytes":  13402,
-                               "sha256":  "7DC6FB03C6B790C074C0AE01B2019B2CCA2824F3FACC9EA55C1C82564A7B7F4E"
+                               "blobBytes":  13299,
+                               "blobSha256":  "CDE0270064F484D349A93F3B4436DA2C25E7E6527573E59BE483B247B426EFD9",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/raw-logs/c04-verify-period.txt",
                                "status":  "A",
-                               "bytes":  3946,
-                               "sha256":  "9354C1D679F99AA571F800CDF8E209C3C82A5ECCD0E1E7F07250104A73E669E7"
+                               "blobBytes":  3927,
+                               "blobSha256":  "3BD5559CBD08C27F1A26B896E3BA6DA3D74B2D835F3093C452C84290856A8821",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/raw-logs/c05-verify-no-period.txt",
                                "status":  "A",
-                               "bytes":  3738,
-                               "sha256":  "2ED3508A0BE449024F794EA6DF87180A2A73087A137CC2F0B53E104C66B55969"
+                               "blobBytes":  3719,
+                               "blobSha256":  "4EF49C911B74F6149681D5820A0510A4E02AE2E8F60817004AB1735E5F1A67BA",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/raw-logs/c06-recheck-period.txt",
                                "status":  "A",
-                               "bytes":  2686,
-                               "sha256":  "4FA75965EF6E4577953CD4F18ECDA91574AC17CA695723B41D413236B19152CC"
+                               "blobBytes":  2665,
+                               "blobSha256":  "D386033B99F441824B62671419F19241CA9871E4808B6E1EDCA675E3394FFF84",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/02_EXECUTION/raw-logs/verify-20261204T144553Z-WD-02-main-killed.json",
                                "status":  "A",
-                               "bytes":  8271,
-                               "sha256":  "AEBF94DF7BC5E7CA9AF2D6AF91B7D8519E92DD024F61665D902492A498B625C3"
+                               "blobBytes":  8177,
+                               "blobSha256":  "9E61A7F13F609344EDCDCECD710082E2E3EF5EC7DE634C22D28B11C391E344F2",
+                               "presentInWorktree":  true
+                           },
+                           {
+                               "path":  "runtime-001/rounds/RUNTIME-52/03_ORCHESTRATION/lifecycle-report.json",
+                               "status":  "A",
+                               "blobBytes":  4121,
+                               "blobSha256":  "BF93A1C357B5FCAFFFC7C5ED3AEBAF1606A93CABE4183444E32AC362B2C469D7",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/03_ORCHESTRATION/main-orchestrator.jsonl",
                                "status":  "A",
-                               "bytes":  3885,
-                               "sha256":  "6CEEF01A517488A070575AF6AB0A9D250B8BE02FA66CC856222E4A8BEED68545"
+                               "blobBytes":  3885,
+                               "blobSha256":  "6CEEF01A517488A070575AF6AB0A9D250B8BE02FA66CC856222E4A8BEED68545",
+                               "presentInWorktree":  true
+                           },
+                           {
+                               "path":  "runtime-001/rounds/RUNTIME-52/03_ORCHESTRATION/reviewer-results.jsonl",
+                               "status":  "A",
+                               "blobBytes":  3178,
+                               "blobSha256":  "75DF76B4D8B9DC95F2CF010097015BE20CB3A50EE5A838DDEBB6E3098F340D37",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/03_ORCHESTRATION/worker-events.jsonl",
                                "status":  "A",
-                               "bytes":  2386,
-                               "sha256":  "33E20745BD7B771F00A4DADF22AFAB3D5E394AA9141FD92DA7EF46EE2EE5C903"
+                               "blobBytes":  2386,
+                               "blobSha256":  "33E20745BD7B771F00A4DADF22AFAB3D5E394AA9141FD92DA7EF46EE2EE5C903",
+                               "presentInWorktree":  true
+                           },
+                           {
+                               "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/SHA256SUMS.txt",
+                               "status":  "A",
+                               "blobBytes":  7702,
+                               "blobSha256":  "4111A90904D51CA6157341E4CC949F823A8B3CC8793BA9C2F7B3EDA1A6EADD9F",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/independent-review-round1.md",
                                "status":  "A",
-                               "bytes":  59171,
-                               "sha256":  "BB6878E9EBFE01611A728715AD0ABFC3B53898DC9B714C1FCF13F25F58FB05B4"
+                               "blobBytes":  58610,
+                               "blobSha256":  "F295E33641B5B260798726D1E6C5BA6765EA93D3E89430412FC8C7B648BD204E",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/independent-review.md",
                                "status":  "A",
-                               "bytes":  47850,
-                               "sha256":  "4BD36C7D1CD97063A5611B2A4E280E730602D72B7697B176A0A6E4ED6ADBD19D"
+                               "blobBytes":  47850,
+                               "blobSha256":  "4BD36C7D1CD97063A5611B2A4E280E730602D72B7697B176A0A6E4ED6ADBD19D",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/negative-tests.json",
                                "status":  "A",
-                               "bytes":  6954,
-                               "sha256":  "B5CBCB8350A9083C63EEE2440C0BFD9F88E34D56FD6A28453B9D02DFAC286AB3"
+                               "blobBytes":  6825,
+                               "blobSha256":  "C7A5CC84A972A3588A92DC00268BC5E5BC8F25873D8B8D062B90A578D189B13A",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/review-summary.md",
                                "status":  "A",
-                               "bytes":  6148,
-                               "sha256":  "1DE3FA660A5CF457CE59DE5DD8BCD91CCC8DA0299A1F7348F3CE91AFFFD09FDA"
+                               "blobBytes":  6148,
+                               "blobSha256":  "1DE3FA660A5CF457CE59DE5DD8BCD91CCC8DA0299A1F7348F3CE91AFFFD09FDA",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/reviewer-attacks/A1-forged-independence.recheck.txt",
                                "status":  "A",
-                               "bytes":  2255,
-                               "sha256":  "2242D797F5CD6A5CDEF911F1A2FF65690BF51AEA8A1EE96349C93A880506FE27"
+                               "blobBytes":  2234,
+                               "blobSha256":  "B9415E1980DD27A3FB8FDF226640FC0682C1054F8DE2C2FB606238EEDC602AF4",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/reviewer-attacks/A1-forged-independence.verify.txt",
                                "status":  "A",
-                               "bytes":  2979,
-                               "sha256":  "1E6913287027219FF4C67620E303AA24395280E78C0629831C0654E3F8C7CF13"
+                               "blobBytes":  2960,
+                               "blobSha256":  "0E1284AD23CC7B4AA52ACA1A37954B5E92CD79C9738CBE445F923F9C21FB9F31",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/reviewer-attacks/matrix-round2.json",
                                "status":  "A",
-                               "bytes":  43623,
-                               "sha256":  "8A37C65CEADFBA0380C186394D0AAEA5272D140B042B263E8778A3639DB36D8F"
+                               "blobBytes":  43062,
+                               "blobSha256":  "F16EA74745995B35C7B846924949A59F8A5534CE315B093D966FF82E4938C8C8",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/reviewer-attacks/negative-tests-58.json",
                                "status":  "A",
-                               "bytes":  53775,
-                               "sha256":  "54074AF8228400F7C2B475D22C7AEAE1FDCF5B7380010AA895F1A096D11B92A5"
+                               "blobBytes":  52733,
+                               "blobSha256":  "493BDB050299019794A4C2F70C0FD693882D131DA25EF5194324E08A6721E3E6",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/reviewer-attacks/new-findings-round2.json",
                                "status":  "A",
-                               "bytes":  10183,
-                               "sha256":  "B43A60A71FFD5DB7324222C04D4A2F51DEA8CC1A5C227075A8B2547950E1BA30"
+                               "blobBytes":  10044,
+                               "blobSha256":  "956C5344FA90537A634950A37697F9B9BD37B4A52C150B80DC59031C44ABEC0E",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/04_VERIFICATION/test-results.json",
                                "status":  "A",
-                               "bytes":  10139,
-                               "sha256":  "BE8F213088D27CCBAF705F85AB2D4470B5C4C40B17D3F677B35E21507B94F6DB"
+                               "blobBytes":  9983,
+                               "blobSha256":  "3DF6F8AA9CE233F9228E9AADBF7BBE02C726086E6C1D18CA1E36AC21FC71FCF6",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/05_ISSUES/blockers.md",
                                "status":  "A",
-                               "bytes":  1970,
-                               "sha256":  "A82ECC5352370F64568680686D84BE677244451292A0B2A3C8F163FFF12F3F7F"
+                               "blobBytes":  1970,
+                               "blobSha256":  "A82ECC5352370F64568680686D84BE677244451292A0B2A3C8F163FFF12F3F7F",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/05_ISSUES/failures.md",
                                "status":  "A",
-                               "bytes":  3221,
-                               "sha256":  "676ED555817D3A0AC47BB74E283EC40BFEE3253244F319B3691AB2BD6AF417A2"
+                               "blobBytes":  3221,
+                               "blobSha256":  "676ED555817D3A0AC47BB74E283EC40BFEE3253244F319B3691AB2BD6AF417A2",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/05_ISSUES/issue-tracking.md",
                                "status":  "A",
-                               "bytes":  10600,
-                               "sha256":  "FC2527156EF99B28B65DE9EF58DB4B868AEADD275FDF3E69D50A61B222DAC614"
+                               "blobBytes":  10600,
+                               "blobSha256":  "FC2527156EF99B28B65DE9EF58DB4B868AEADD275FDF3E69D50A61B222DAC614",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/05_ISSUES/lessons-learned.md",
                                "status":  "A",
-                               "bytes":  2711,
-                               "sha256":  "BFD7FB8A365BE1CA677B0AEDF5A84C43A4B197D6CFA8876ED864843D468AD50E"
+                               "blobBytes":  2711,
+                               "blobSha256":  "BFD7FB8A365BE1CA677B0AEDF5A84C43A4B197D6CFA8876ED864843D468AD50E",
+                               "presentInWorktree":  true
                            },
                            {
                                "path":  "runtime-001/rounds/RUNTIME-52/05_ISSUES/r51-doc-corrections.md",
                                "status":  "A",
-                               "bytes":  11277,
-                               "sha256":  "FD73D258C784677AF0F6BD35B656BF3DC24087297DB51FEB02C6DEF57AFDC151"
+                               "blobBytes":  11277,
+                               "blobSha256":  "FD73D258C784677AF0F6BD35B656BF3DC24087297DB51FEB02C6DEF57AFDC151",
+                               "presentInWorktree":  true
+                           },
+                           {
+                               "path":  "runtime-001/rounds/RUNTIME-52/06_FINAL/FINAL-REPORT.md",
+                               "status":  "A",
+                               "blobBytes":  9803,
+                               "blobSha256":  "7FD71622D4D2F2150190679F92003F1074B29D5CF682C6630AFBB697E621AE95",
+                               "presentInWorktree":  true
                            }
                        ],
-    "note":  "Head SHA is the final commit of this round (code + delivery documents). Nothing was pushed: the task book forbids git push by default. Deleted rows list files removed by this round."
+    "note":  "A deleted row has blobBytes=null and presentInWorktree=false. Nothing is pushed by this script."
 }
