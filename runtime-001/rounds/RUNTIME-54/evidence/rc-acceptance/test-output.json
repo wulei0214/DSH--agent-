@@ -1,6 +1,6 @@
 ﻿{
     "schema":  1,
-    "ranAtUtc":  "2026-12-06T10:15:43.8197614Z",
+    "ranAtUtc":  "2026-12-06T15:47:21.8622225Z",
     "module":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\tests\\..\\impl\\acceptance\\R54.Acceptance.psm1",
     "failures":  0,
     "results":  [
@@ -8,133 +8,133 @@
                         "id":  "MODULE-LOAD",
                         "pass":  true,
                         "detail":  "module imported",
-                        "atUtc":  "2026-12-06T10:15:43.5192341Z"
+                        "atUtc":  "2026-12-06T15:47:21.5481119Z"
                     },
                     {
                         "id":  "EXPORT-Invoke-R54MainReview",
                         "pass":  true,
                         "detail":  "function exported",
-                        "atUtc":  "2026-12-06T10:15:43.5298022Z"
+                        "atUtc":  "2026-12-06T15:47:21.5593806Z"
                     },
                     {
                         "id":  "EXPORT-New-R54TaskRecord",
                         "pass":  true,
                         "detail":  "function exported",
-                        "atUtc":  "2026-12-06T10:15:43.5298022Z"
+                        "atUtc":  "2026-12-06T15:47:21.5593806Z"
                     },
                     {
                         "id":  "EXPORT-Get-R54WorkerStatus",
                         "pass":  true,
                         "detail":  "function exported",
-                        "atUtc":  "2026-12-06T10:15:43.5307940Z"
+                        "atUtc":  "2026-12-06T15:47:21.5603847Z"
                     },
                     {
                         "id":  "RC-9-verdict-accepted",
                         "pass":  true,
                         "detail":  "mainVerdict=ACCEPTED failed=0",
-                        "atUtc":  "2026-12-06T10:15:43.7082773Z"
+                        "atUtc":  "2026-12-06T15:47:21.7443343Z"
                     },
                     {
                         "id":  "RC-9-all-checks-pass",
                         "pass":  true,
                         "detail":  "checks=7",
-                        "atUtc":  "2026-12-06T10:15:43.7112781Z"
+                        "atUtc":  "2026-12-06T15:47:21.7476813Z"
                     },
                     {
                         "id":  "RC-9-input-sha-computed",
                         "pass":  true,
                         "detail":  "inputSha256=14A8BDDB07FE24C8E54632E4E7608EF61F3ADF0E8E0D51F390BE71ECCB0F6A8E",
-                        "atUtc":  "2026-12-06T10:15:43.7112781Z"
+                        "atUtc":  "2026-12-06T15:47:21.7489005Z"
                     },
                     {
                         "id":  "RC-9-three-fields",
                         "pass":  true,
                         "detail":  "worker=COMPLETE main=ACCEPTED integration=MERGED",
-                        "atUtc":  "2026-12-06T10:15:43.7208528Z"
+                        "atUtc":  "2026-12-06T15:47:21.7583305Z"
                     },
                     {
                         "id":  "RC-8-verdict-rejected",
                         "pass":  true,
                         "detail":  "mainVerdict=REJECTED failed=1",
-                        "atUtc":  "2026-12-06T10:15:43.7409339Z"
+                        "atUtc":  "2026-12-06T15:47:21.7812725Z"
                     },
                     {
                         "id":  "RC-8-reason-names-failure",
                         "pass":  true,
                         "detail":  "reason=content.sourceLinesIsExpected=sourceLines=999 expected=5",
-                        "atUtc":  "2026-12-06T10:15:43.7435094Z"
+                        "atUtc":  "2026-12-06T15:47:21.7834652Z"
                     },
                     {
                         "id":  "RC-8-only-content-failed",
                         "pass":  true,
                         "detail":  "failed checks=content.sourceLinesIsExpected",
-                        "atUtc":  "2026-12-06T10:15:43.7445115Z"
+                        "atUtc":  "2026-12-06T15:47:21.7844661Z"
                     },
                     {
                         "id":  "RC-8-worker-complete-but-rejected",
                         "pass":  true,
                         "detail":  "worker=COMPLETE main=REJECTED integration=NOT_MERGED",
-                        "atUtc":  "2026-12-06T10:15:43.7455177Z"
+                        "atUtc":  "2026-12-06T15:47:21.7857729Z"
                     },
                     {
                         "id":  "SEP-same-function-different-verdict",
                         "pass":  true,
                         "detail":  "A=ACCEPTED B=REJECTED",
-                        "atUtc":  "2026-12-06T10:15:43.7475309Z"
+                        "atUtc":  "2026-12-06T15:47:21.7868858Z"
                     },
                     {
                         "id":  "SEP-no-inject-param",
                         "pass":  true,
                         "detail":  "Invoke-R54MainReview exposes no inject/testMode/forceVerdict parameter",
-                        "atUtc":  "2026-12-06T10:15:43.7557502Z"
+                        "atUtc":  "2026-12-06T15:47:21.7928998Z"
                     },
                     {
                         "id":  "GUARD-rejected-cannot-merge",
                         "pass":  true,
                         "detail":  "REJECTED + MERGED must throw",
-                        "atUtc":  "2026-12-06T10:15:43.7601199Z"
+                        "atUtc":  "2026-12-06T15:47:21.7980641Z"
                     },
                     {
                         "id":  "GUARD-rejected-needs-reason",
                         "pass":  true,
                         "detail":  "REJECTED without reason must throw",
-                        "atUtc":  "2026-12-06T10:15:43.7601199Z"
+                        "atUtc":  "2026-12-06T15:47:21.8000654Z"
                     },
                     {
                         "id":  "GUARD-unknown-worker-status",
                         "pass":  true,
                         "detail":  "unknown workerStatus must throw",
-                        "atUtc":  "2026-12-06T10:15:43.7611567Z"
+                        "atUtc":  "2026-12-06T15:47:21.8010657Z"
                     },
                     {
                         "id":  "NOTE-review-is-deliverable-only",
                         "pass":  true,
                         "detail":  "review alone judges deliverables; workerStatus is a separate field",
-                        "atUtc":  "2026-12-06T10:15:43.7801089Z"
+                        "atUtc":  "2026-12-06T15:47:21.8201099Z"
                     },
                     {
                         "id":  "WORKERSTATUS-parsed",
                         "pass":  true,
                         "detail":  "status=COMPLETE",
-                        "atUtc":  "2026-12-06T10:15:43.7952078Z"
+                        "atUtc":  "2026-12-06T15:47:21.8361558Z"
                     },
                     {
                         "id":  "WORKERSTATUS-missing-is-incomplete",
                         "pass":  true,
                         "detail":  "missing jsonl must be INCOMPLETE, not PASS",
-                        "atUtc":  "2026-12-06T10:15:43.7952078Z"
+                        "atUtc":  "2026-12-06T15:47:21.8371558Z"
                     },
                     {
                         "id":  "WORKERSTATUS-no-final-is-incomplete",
                         "pass":  true,
                         "detail":  "no final frame must be INCOMPLETE",
-                        "atUtc":  "2026-12-06T10:15:43.7986013Z"
+                        "atUtc":  "2026-12-06T15:47:21.8401587Z"
                     },
                     {
                         "id":  "MISSING-deliverable-rejected",
                         "pass":  true,
                         "detail":  "mainVerdict=REJECTED failed=7",
-                        "atUtc":  "2026-12-06T10:15:43.8088330Z"
+                        "atUtc":  "2026-12-06T15:47:21.8506926Z"
                     }
                 ]
 }

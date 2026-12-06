@@ -1,7 +1,7 @@
 ﻿{
     "schema":  "r54.manifest/1",
     "packageRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-evidence\\rig\\package",
-    "generatedUtc":  "2026-12-06T10:15:44.5762045Z",
+    "generatedUtc":  "2026-12-06T15:47:22.6563548Z",
     "pathBase":  "PACKAGE_ROOT_RELATIVE",
     "entryCount":  4,
     "entries":  [
@@ -13,7 +13,7 @@
                     },
                     {
                         "path":  "events.jsonl",
-                        "sha256":  "E7F372879D9E9942A95A61FAE1F8D1872EAFCE07B46F49B1FF8EAE65B0DE54D8",
+                        "sha256":  "007728A0E861B07DD35D783CC4B206AD242A960ADE45386D008B6EF6AC48AFDC",
                         "bytes":  3706,
                         "mode":  "RUNNABLE"
                     },
