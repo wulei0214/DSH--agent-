@@ -2,9 +2,12 @@
 <#
   R54 冻结包构建器。
 
-  硬口径：所有 SHA256 都按 **Git 入库字节（LF）** 计算，不按工作区字节（CRLF）。
-  做法：用 git checkout-index 把入库字节导出到临时目录，对导出副本计算哈希。
+  硬口径：所有 SHA256 都按 **Git 入库字节（blob 原始字节）** 计算，不按工作区字节。
+  做法：用 git cat-file blob 逐文件导出 HEAD blob（不做 smudge/eol 转换），
+  对导出副本计算哈希；包内文件即这些 blob 字节，保证包内自洽。
   R53 的教训：按工作区 CRLF 生成的清单在干净 clone 里 210/323 条失配。
+  另外：.gitattributes 只对 md/txt/json/jsonl 声明 eol=lf，checkout-index
+  会对 psm1/ps1/yml 等输出 CRLF，不能用 checkout-index 生成「入库字节」清单。
 
   产物（全部在包根内，除锚文件）：
     <PackageRoot>/SHA256SUMS          path<TAB>sha256，路径为包根相对
@@ -34,8 +37,21 @@ $stage = Join-Path $env:TEMP ('r54-stage-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Push-Location $repoFull
 try {
-  $tracked = & git ls-tree -r --name-only HEAD -- $relNorm
-  if ($LASTEXITCODE -ne 0) { throw 'git ls-tree failed' }
+  # -z 输出 NUL 分隔的原始路径：默认模式会把中文/特殊字符路径加引号并转义
+  # （如 "\346\226\207..."），导致后续 Test-Path / cat-file 全部失败。
+  $psiLs = New-Object System.Diagnostics.ProcessStartInfo
+  $psiLs.FileName = 'git'
+  $psiLs.Arguments = 'ls-tree -r -z --name-only HEAD -- ' + $relNorm
+  $psiLs.WorkingDirectory = $repoFull
+  $psiLs.RedirectStandardOutput = $true
+  $psiLs.UseShellExecute = $false
+  $psiLs.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
+  $procLs = [System.Diagnostics.Process]::Start($psiLs)
+  $rawOut = $procLs.StandardOutput.ReadToEnd()
+  $procLs.WaitForExit()
+  if ($procLs.ExitCode -ne 0) { throw 'git ls-tree failed' }
+  $tracked = $rawOut -split "`0" | Where-Object { $_ -ne '' }
+  if (-not $tracked -or $tracked.Count -eq 0) { throw 'no tracked files under relative root' }
   $count = 0
   foreach ($path in $tracked) {
     if ([string]::IsNullOrWhiteSpace($path)) { continue }
@@ -108,7 +124,7 @@ $man = [ordered]@{
   builtUtc     = (Get-Date).ToUniversalTime().ToString('o')
   repoRoot     = $repoFull
   relativeRoot = $relNorm
-  hashBasis    = 'GIT_COMMITTED_BYTES_LF'
+  hashBasis    = 'GIT_COMMITTED_BLOB_RAW'
   hashMethod   = 'git cat-file blob HEAD:<path> captured as raw bytes (no smudge/eol conversion), then Get-FileHash'
   pathBase     = 'PACKAGE_ROOT_RELATIVE'
   entryCount   = $entries.Count
