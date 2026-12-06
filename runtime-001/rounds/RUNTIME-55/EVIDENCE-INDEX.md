@@ -63,8 +63,9 @@
 
 | 主张 | 证据 |
 |---|---|
-| 冻结包与哈希清单 | `review-package/PACKAGE-MANIFEST.json`、`review-package/SHA256SUMS`、`RUNTIME-55-PACKAGE-ANCHOR.sha256` |
-| 包自检（构建时逐条比对） | `impl/build-package.ps1` 输出 `PACKAGE entries=.. verifyOk=.. verifyBad=0` |
+| 冻结包与哈希清单 | `review-package/PACKAGE-MANIFEST.json`、`review-package/SHA256SUMS`（构建产物）、交付物根级 `SHA256SUMS`、`RUNTIME-55-PACKAGE-ANCHOR.sha256` |
+| 包自检（构建时逐条比对） | `impl/build-package.ps1` 输出 `PACKAGE entries=54 verifyOk=54 verifyBad=0` |
+| 可复现性（从提交 blob 重建 54/54 一致） | `impl/build-package.ps1` 在 `git archive` 导出树上重建，`SHA256SUMS` 逐行一致 |
 | 最终结论 | `RUNTIME-55_最终执行报告.md` §九 |
 
 ## 8. 冻结包哈希口径

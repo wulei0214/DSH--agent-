@@ -132,6 +132,10 @@ $manifestPath = Join-Path $pkg 'PACKAGE-MANIFEST.json'
 
 $sumPath = Join-Path $pkg 'SHA256SUMS'
 [System.IO.File]::WriteAllText($sumPath, (($sumLines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
+# 额外在轮次根写一份 SHA256SUMS 作为「交付物 #12」（review-package 是 gitignore 的构建产物，
+# 根级副本随交付物入库，内容与包内清单一致）。
+$rootSumPath = Join-Path $round 'SHA256SUMS'
+[System.IO.File]::WriteAllText($rootSumPath, (($sumLines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 
 $manifestSha = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
 $anchorPath = Join-Path $round 'RUNTIME-55-PACKAGE-ANCHOR.sha256'
