@@ -93,11 +93,18 @@ function Get-Entry {
 }
 
 $entries = New-Object System.Collections.ArrayList
+# 排除规则：以下内容不是交付物，纳入清单会让包膨胀且不可复现。
+#   reviewer-run*/pkgcopy*、pkg-copy、pkg-clean：复核者复制整包做只读测试的临时副本；
+#   reviewer-run*/repro*、gitblob：复核者复现用的中间目录。
+# 不排除会导致「本地构建」与「干净克隆重建」条数不同（实测 288 vs 538），清单失去可复现性。
+$skipPattern = '(^|/)(pkgcopy[^/]*|pkg-copy|pkg-clean|repro[0-9]*|gitblob)(/|$)'
 foreach ($f in (Get-ChildItem -LiteralPath $stagedRoot -Recurse -File | Sort-Object FullName)) {
   $rel = $f.FullName.Substring($stagedRoot.Length).TrimStart('\', '/') -replace '\\', '/'
+  if ($rel -match $skipPattern) { continue }
   $mode = if ($f.Extension -eq '.ps1' -or $f.Extension -eq '.psm1' -or $f.Extension -eq '.cjs') { 'RUNNABLE' } else { 'STATIC_REVIEW_ONLY' }
   $null = $entries.Add((Get-Entry -RelPath $rel -PhysicalPath $f.FullName -Mode $mode))
 }
+if ($entries.Count -eq 0) { throw 'all files excluded; check skipPattern' }
 
 # ---------- 3) 同步内容到包根
 # 包内文件必须与清单哈希口径完全一致（都是 blob 字节），否则包无法自证。
