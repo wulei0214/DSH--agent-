@@ -25,16 +25,44 @@ $repoFull = [System.IO.Path]::GetFullPath($RepoRoot)
 $relNorm = $RelativeRoot -replace '\\', '/'
 $pkgFull = [System.IO.Path]::GetFullPath($PackageRoot)
 
-# ---------- 1) 用 git 导出入库字节到临时目录
+# ---------- 1) 用 git cat-file blob 导出入库字节到临时目录
+# 关键修正：git checkout-index 会应用 smudge/eol 转换，对未被 .gitattributes 声明
+# eol=lf 的文件（.ps1/.psm1/.yml/.pid/.log 等）输出的是工作区 CRLF 字节，不是入库 blob 字节。
+# 本仓库 .gitattributes 只对 *.md/*.txt/*.json/*.jsonl 声明 eol=lf，因此必须用
+# git cat-file blob 逐文件取原始 blob 字节，才能让 hashBasis 名实相符。
 $stage = Join-Path $env:TEMP ('r54-stage-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Push-Location $repoFull
 try {
-  # 必须先把 --prefix 值算成单个字符串变量：写成 --prefix=($x + '\') 会被 PowerShell
-  # 当作「--prefix= 加一个显式文件名」，git 报 "don't mix '--all' and explicit filenames"。
-  $prefixArg = '--prefix=' + $stage + '\'
-  $null = & git checkout-index $prefixArg -a -f 2>&1
-  if ($LASTEXITCODE -ne 0) { throw 'git checkout-index failed' }
+  $tracked = & git ls-tree -r --name-only HEAD -- $relNorm
+  if ($LASTEXITCODE -ne 0) { throw 'git ls-tree failed' }
+  $count = 0
+  foreach ($path in $tracked) {
+    if ([string]::IsNullOrWhiteSpace($path)) { continue }
+    $dest = Join-Path $stage ($path -replace '/', '\')
+    $destDir = Split-Path -Parent $dest
+    if ($destDir -and -not (Test-Path -LiteralPath $destDir)) {
+      New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+    }
+    # 用 .NET 直接调用 git 并捕获 stdout 原始字节，避免 PowerShell 文本管道的编码/换行改写。
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = 'git'
+    $psi.Arguments = 'cat-file blob HEAD:' + $path
+    $psi.WorkingDirectory = $repoFull
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $ms = New-Object System.IO.MemoryStream
+    $proc.StandardOutput.BaseStream.CopyTo($ms)
+    $errText = $proc.StandardError.ReadToEnd()
+    $proc.WaitForExit()
+    if ($proc.ExitCode -ne 0) { throw ("git cat-file failed for {0}: {1}" -f $path, $errText) }
+    [System.IO.File]::WriteAllBytes($dest, $ms.ToArray())
+    $ms.Dispose()
+    $count++
+  }
+  if ($count -eq 0) { throw 'no tracked files exported' }
 } finally { Pop-Location }
 
 $stagedRoot = Join-Path $stage ($relNorm -replace '/', '\')
@@ -55,7 +83,9 @@ foreach ($f in (Get-ChildItem -LiteralPath $stagedRoot -Recurse -File | Sort-Obj
   $null = $entries.Add((Get-Entry -RelPath $rel -PhysicalPath $f.FullName -Mode $mode))
 }
 
-# ---------- 3) 同步内容到包根（保留工作区形态仅供人读；哈希仍用入库字节）
+# ---------- 3) 同步内容到包根
+# 包内文件必须与清单哈希口径完全一致（都是 blob 字节），否则包无法自证。
+# stage 目录里已经是 blob 字节（无 eol 转换），原样复制即可。
 if (Test-Path -LiteralPath $pkgFull) { Remove-Item -LiteralPath $pkgFull -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $pkgFull | Out-Null
 foreach ($f in (Get-ChildItem -LiteralPath $stagedRoot -Recurse -File)) {
@@ -79,7 +109,7 @@ $man = [ordered]@{
   repoRoot     = $repoFull
   relativeRoot = $relNorm
   hashBasis    = 'GIT_COMMITTED_BYTES_LF'
-  hashMethod   = 'git checkout-index --prefix=<tmp> -a -f, then Get-FileHash on staged copy'
+  hashMethod   = 'git cat-file blob HEAD:<path> captured as raw bytes (no smudge/eol conversion), then Get-FileHash'
   pathBase     = 'PACKAGE_ROOT_RELATIVE'
   entryCount   = $entries.Count
   entries      = @($entries)
