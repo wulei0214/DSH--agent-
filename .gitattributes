@@ -4,3 +4,9 @@
 *.txt text eol=lf
 *.json text eol=lf
 .gitattributes text eol=lf
+
+# RUNTIME-54 evidence is byte-for-byte runtime evidence. Git must not normalize
+# CRLF/LF or strip BOM here: worker inputs, deliverables, stdout JSONL and
+# hashes recorded in deliverable-hashes.json are all bound to these exact bytes.
+runtime-001/rounds/RUNTIME-54/evidence/** -text
+
