@@ -1,0 +1,57 @@
+PASS MODULE-LOAD :: module imported
+PASS EXPORT-Get-R54ErrorCategory :: function exported
+PASS EXPORT-New-R54ReviewerPolicy :: function exported
+PASS EXPORT-New-R54ReviewerRun :: function exported
+PASS EXPORT-Add-R54Finding :: function exported
+PASS EXPORT-Save-R54Checkpoint :: function exported
+PASS EXPORT-Resume-R54Reviewer :: function exported
+PASS EXPORT-Invoke-R54LlmAttempt :: function exported
+PASS EXPORT-Write-R54ReviewerExit :: function exported
+PASS EXPORT-Watch-R54ReviewerProcess :: function exported
+PASS CAT-429 :: category=RATE_LIMIT
+PASS CAT-timeout :: category=TIMEOUT
+PASS CAT-5xx :: category=SERVER
+PASS CAT-empty :: category=EMPTY_RESPONSE
+PASS CAT-transport :: category=TRANSPORT
+PASS CAT-other :: category=OTHER
+PASS POLICY-zero-retries-rejected :: MaxRetries=0 must be rejected (unbounded/zero retry not allowed)
+PASS POLICY-maxswitches-gt1-rejected :: MaxSwitches=2 must be rejected this round
+PASS POLICY-backup-required :: backup provider/model must be pre-configured
+PASS RC-4-terminal-failed :: terminal=FAILED
+PASS RC-4-bounded-attempts :: attempts=5 reported=5 (max 5)
+PASS RC-4-step-closed :: stepOpen=False
+PASS RC-4-exit-record :: exit.finalStatus=FAILED category=RATE_LIMIT
+PASS RC-4-no-switch :: switchesUsed=0
+PASS RC-4-retry-events :: LLM_ATTEMPT_FAILED events=5
+PASS RC-4-exhausted-event :: exhausted events=1
+PASS RC-7-switch-happened :: switch events=1
+PASS RC-7-switch-target :: to=tengxun/kimi-k3.1-pro
+PASS RC-7-switch-trigger :: trigger=CONSECUTIVE_FAILURES failures=2
+PASS RC-7-switch-prerecorded :: from=amazee/deepseek/deepseek-v4.1-flash:free preConfigured=True
+PASS RC-7-model-sequence :: models=deepseek/deepseek-v4.1-flash:free | deepseek/deepseek-v4.1-flash:free | kimi-k3.1-pro
+PASS RC-7-bounded-terminal :: terminal=FAILED switchesUsed=1
+PASS RC-7b-single-switch-only :: switch events=1 (must not exceed MaxSwitches=1)
+PASS RC-7b-bounded-terminal :: terminal=FAILED
+PASS RC-7b-switches-used :: switchesUsed=1
+PASS RC-7b-step-closed :: stepOpen=False
+PASS RC-6-resumed :: resumed=True
+PASS RC-6-existing-count :: existing=2
+PASS RC-6-resume-point :: resumePoint=F-002
+PASS RC-6-resume-started-event :: RESUME_STARTED events=1
+PASS RC-6-resume-event-fields :: count=2 point=F-002
+PASS RC-6-dedup-skip :: written=False reason=duplicate
+PASS RC-6-no-overwrite :: lines 2->2 F-001 still PASS=True
+PASS RC-6-raw-jsonl-retained :: bytes 44->44
+PASS RC-6-checkpoint-kept :: checkpoint unchanged by duplicate replay
+PASS CHECKPOINT-no-temp-left :: leftover tmp files=0
+PASS CHECKPOINT-valid-json :: lastCompleted=F-002
+PASS CHECKPOINT-failed-write-detected :: write into a file-as-directory must fail
+PASS CHECKPOINT-previous-intact :: previous checkpoint byte-identical after failed write
+PASS CHECKPOINT-no-partial-file :: no partial target created
+PASS RC-5-process-lost :: outcome=PROCESS_LOST reason=target pid not running
+PASS RC-5-exit-record :: exit.finalStatus=FAILED processExitRecorded=False
+PASS RC-5-llm-cause-not-guessed :: llmCauseKnown=False
+PASS RC-5-evidence-insufficient :: evidenceStatus=INSUFFICIENT_EVIDENCE
+PASS FROZEN-detected :: outcome=OUTPUT_FROZEN reason=no jsonl growth for 1s
+PASS FROZEN-event :: OUTPUT_FROZEN events=1
+R54-REVIEWER-SUMMARY failures=0 total=56

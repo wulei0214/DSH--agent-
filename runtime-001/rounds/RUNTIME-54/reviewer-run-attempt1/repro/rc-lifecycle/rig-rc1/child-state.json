@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "child-rc1",
+    "SessionId":  "session-rc1",
+    "Status":  "CANCELLED",
+    "StartedUtc":  "\/Date(1796515200000)\/",
+    "LastProgressUtc":  "\/Date(1796515200000)\/",
+    "LastTokenUtc":  null,
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  null,
+    "RetryCount":  0,
+    "RetryLimit":  3,
+    "TerminalReason":  "no observable progress for 30.0s (threshold 30s)",
+    "EndedUtc":  "\/Date(1796515230000)\/",
+    "ProcessId":  0,
+    "ProcessStartUtc":  null,
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-lifecycle\\rig-rc1\\child-state.json",
+    "ProgressEvents":  0
+}

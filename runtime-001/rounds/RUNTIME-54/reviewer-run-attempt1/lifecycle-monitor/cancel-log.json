@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "r54-independent-reviewer",
+    "sessionId":  "pid-35476",
+    "workerStatus":  "TIMED_OUT",
+    "terminalReason":  "total deadline 900s reached with no terminal state",
+    "parentCancelUtc":  "2026-12-06T12:19:55.8618678Z",
+    "childReceivedUtc":  "2026-12-06T12:19:55.9210878Z",
+    "childCancelAckUtc":  "2026-12-06T12:19:55.9210878Z",
+    "childFinalStatus":  "CANCELLED",
+    "cancelCallbackInvoked":  true,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  35476,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-06T12:19:55.8618678Z"
+}

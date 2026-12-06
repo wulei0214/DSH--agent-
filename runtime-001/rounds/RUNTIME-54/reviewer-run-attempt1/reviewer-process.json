@@ -1,0 +1,12 @@
+﻿{
+    "pid":  35476,
+    "startedUtc":  "2026-12-06T10:59:02.6090351Z",
+    "workdir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run",
+    "stdout":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\reviewer.stdout.jsonl",
+    "stderr":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\reviewer.stderr.txt",
+    "prompt":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\reviewer-prompt.txt",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "role":  "independent-reviewer-new-root",
+    "isSubagent":  false,
+    "readOnlyPackage":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\review-package"
+}

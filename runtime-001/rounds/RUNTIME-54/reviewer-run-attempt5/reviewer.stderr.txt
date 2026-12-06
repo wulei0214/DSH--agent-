@@ -1,0 +1,12 @@
+dsh: warning: 1 entry did not activate
+llm-pi-ai (@deepseek-ai/dsh-llm-pi-ai): Error: llm-pi-ai: provider "amazee" retryPolicy: unknown key "backoffMs"
+    at validateKeys (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-llm/lib/index.js:342:69)
+    at resolveRetryPolicy (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-llm/lib/index.js:374:4)
+    at resolveProfiles (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js:1193:17)
+    at profiles (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js:3077:16)
+    at new apply (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js:3082:2)
+    at Fiber.execute (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:362:24)
+    at file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34
+    at file:///C:/Users/wu'lei/.dsh/profiles/headless/#llm-pi-ai
+    at file:///C:/Users/wu'lei/.dsh/profiles/headless/#include
+dsh: NO_ADAPTER: no adapter registered for provider "amazee"

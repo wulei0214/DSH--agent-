@@ -1,0 +1,70 @@
+你是 RUNTIME-54 的独立 Reviewer。这是**新根会话**，不是子代理，需独立判断。
+
+## 时间纪律（最重要，先读这条）
+
+你**只有约 6 分钟的实际操作预算**。前几轮 Reviewer 因为无限深挖（调用工具 75 次仍未落盘）被超时终止，没有产出任何报告。
+
+因此本轮必须遵守：
+
+1. **第 1 步就先创建报告文件骨架**（写下所有小节的标题与占位），后续边查边改。
+2. 总工具调用**不得超过 25 次**。
+3. 每个核查项最多花 1–2 次工具调用；查不清就立刻写 `INSUFFICIENT_EVIDENCE` 并说明原因。
+4. **宁可结论保守，也必须落盘**。没有报告 = 本轮复核无效。
+
+## 唯一输入
+
+冻结包：`F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\review-package`
+
+只读约束：不得修改/创建/删除包内任何内容。
+报告只能写到：`F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\reviewer-run\RUNTIME-54_独立复核报告.md`
+
+**绝不要在包目录内运行测试**（测试会覆盖包内 evidence）。如需运行，先把包复制到 `reviewer-run\` 下再跑。
+
+## 背景（事实陈述）
+
+- BUG-R53-001：父会话 await 子会话 10,635.5 s 无 deadline；重试 `mode: always` 无上限；只能人工中止。
+- BUG-R53-002：Reviewer 四次运行（73/443/3/13 行）全部无终态记录；第 4 次靠人工改配置切模型。
+- R53 独立复核结论 **FAIL**；本轮**不追认 R53 PASS**，不重跑 R53。
+- Main 声明：同账户子进程执行，**不是** OS 级隔离。
+
+## 高效核查清单（按此顺序，每项 1–2 次调用）
+
+### 1) 包完整性（必做）
+- 读 `PACKAGE-MANIFEST.txt`，用一条命令批量核对所有 `sha256`，输出 bad 数。
+- 核对包外锚 `..\RUNTIME-54-PACKAGE-ANCHOR.sha256` 是否等于清单实际哈希。
+- 有现成脚本 `impl/review-readonly.ps1`，可只读运行（它不写包内），但**不能直接采信其结论**，需自己抽查至少 3 项。
+
+### 2) 测试可复现（必做，但只做抽样）
+- 复制包到 `reviewer-run\pkgcopy`，在副本里运行**两个**测试：`Test-R54Acceptance.ps1` 与 `Test-R54Evidence.ps1`。
+- 其余两个（Lifecycle/Reviewer）可只核对 `evidence/rc-*/green-test-output.txt` 的记载，并注明「未独立复跑」。
+- 记录 `failures=` 与退出码。
+
+### 3) 关键实现点（选读，不要通读全文）
+- `impl/acceptance/R54.Acceptance.psm1`：确认 `Invoke-R54MainReview` 无 inject/testMode/forceVerdict 参数（看 param 块即可）。
+- `impl/lifecycle/R54.Lifecycle.psm1`：确认存在 `TotalDeadlineSeconds`/`NoProgressSeconds` 且构造时校验为正；确认 heartbeat 不刷新 LastProgressUtc。
+- `impl/reviewer/R54.Reviewer.psm1`：确认 `MaxSwitches` 限制 0/1；确认 checkpoint 用临时文件+Move 原子替换。
+
+### 4) 最关键的一项（务必独立确认）
+- 读 `evidence/task03-real/rejected/prompt.txt`，确认里面关于 `sourceLines=999` 的要求是写给 **Worker** 的交付指令，而不是 Main 侧开关。
+- 读 `evidence/task03-real/rejected/main-review.json` 与 `accepted/main-review.json`，确认两者 verdict 分别为 REJECTED / ACCEPTED。
+
+### 5) 证据哈希一致性（本轮已知修复点）
+- 核对 `evidence/task03-real/{accepted,rejected}/deliverable-hashes.json` 记录的 sha256 与包内实际文件是否一致。
+- 已知：`input.txt` 应为 19 字节 / `02C1A229…`（CRLF 原始字节）。若包内不符，属严重问题必须指出。
+
+### 6) 边界诚实性（靠阅读判断，不需跑命令）
+- 是否有表述把同账户子进程说成 OS 级隔离。
+- 是否把 Worker 自报 COMPLETE 当成 Main 通过。
+- 是否有「无法观察到却判 PASS」。
+
+## 报告结构（写完即结束）
+
+1. 复核范围与方法（读了什么、跑了什么、哪些没跑）
+2. 包完整性结论（条数/bad/漏列/自锚定）
+3. 测试复现结论（实际输出与退出码 vs 记载）
+4. 逐项核查表（结论用 `PASS`/`FAIL`/`INSUFFICIENT_EVIDENCE`/`NOT_APPLICABLE`）
+5. 发现的问题（按严重度；没有就明说没有）
+6. 总体判定：`PASS`/`FAIL`/`PARTIAL_PASS` + 支撑项
+7. 未覆盖或无法核实部分
+
+**现在就创建报告文件骨架，然后开始核查。**

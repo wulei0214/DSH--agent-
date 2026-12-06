@@ -1,0 +1,23 @@
+PASS MODULE-LOAD :: module imported
+PASS EXPORT-Invoke-R54MainReview :: function exported
+PASS EXPORT-New-R54TaskRecord :: function exported
+PASS EXPORT-Get-R54WorkerStatus :: function exported
+PASS RC-9-verdict-accepted :: mainVerdict=ACCEPTED failed=0
+PASS RC-9-all-checks-pass :: checks=7
+PASS RC-9-input-sha-computed :: inputSha256=14A8BDDB07FE24C8E54632E4E7608EF61F3ADF0E8E0D51F390BE71ECCB0F6A8E
+PASS RC-9-three-fields :: worker=COMPLETE main=ACCEPTED integration=MERGED
+PASS RC-8-verdict-rejected :: mainVerdict=REJECTED failed=1
+PASS RC-8-reason-names-failure :: reason=content.sourceLinesIsExpected=sourceLines=999 expected=5
+PASS RC-8-only-content-failed :: failed checks=content.sourceLinesIsExpected
+PASS RC-8-worker-complete-but-rejected :: worker=COMPLETE main=REJECTED integration=NOT_MERGED
+PASS SEP-same-function-different-verdict :: A=ACCEPTED B=REJECTED
+PASS SEP-no-inject-param :: Invoke-R54MainReview exposes no inject/testMode/forceVerdict parameter
+PASS GUARD-rejected-cannot-merge :: REJECTED + MERGED must throw
+PASS GUARD-rejected-needs-reason :: REJECTED without reason must throw
+PASS GUARD-unknown-worker-status :: unknown workerStatus must throw
+PASS NOTE-review-is-deliverable-only :: review alone judges deliverables; workerStatus is a separate field
+PASS WORKERSTATUS-parsed :: status=COMPLETE
+PASS WORKERSTATUS-missing-is-incomplete :: missing jsonl must be INCOMPLETE, not PASS
+PASS WORKERSTATUS-no-final-is-incomplete :: no final frame must be INCOMPLETE
+PASS MISSING-deliverable-rejected :: mainVerdict=REJECTED failed=7
+R54-ACCEPTANCE-SUMMARY failures=0 total=22

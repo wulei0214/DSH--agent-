@@ -1,0 +1,91 @@
+﻿{
+    "schema":  "r54.review-readonly/1",
+    "ranAtUtc":  "2026-12-06T15:59:36.3366581Z",
+    "packageRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\review-package",
+    "verdict":  "PASS",
+    "pass":  16,
+    "fail":  0,
+    "insufficient":  0,
+    "checks":  [
+                   {
+                       "check":  "manifest.exists",
+                       "state":  "PASS",
+                       "detail":  "288"
+                   },
+                   {
+                       "check":  "manifest.entriesPresent",
+                       "state":  "PASS",
+                       "detail":  "missing=0/288"
+                   },
+                   {
+                       "check":  "manifest.hashesMatch",
+                       "state":  "PASS",
+                       "detail":  "bad=0/288"
+                   },
+                   {
+                       "check":  "manifest.noUnlisted",
+                       "state":  "PASS",
+                       "detail":  "unlisted="
+                   },
+                   {
+                       "check":  "manifest.selfAnchored",
+                       "state":  "PASS",
+                       "detail":  "anchor=9A76EB8249DC4AA7C926B966C147D52A3BFEECB61A189664C141E167BE722603 actual=9A76EB8249DC4AA7C926B966C147D52A3BFEECB61A189664C141E167BE722603"
+                   },
+                   {
+                       "check":  "task03.accepted.deliverableHashesMatch",
+                       "state":  "PASS",
+                       "detail":  "badFiles=0"
+                   },
+                   {
+                       "check":  "task03.accepted.recordedVerdict",
+                       "state":  "PASS",
+                       "detail":  "ACCEPTED"
+                   },
+                   {
+                       "check":  "task03.accepted.threeFields",
+                       "state":  "PASS",
+                       "detail":  "worker=COMPLETE main=ACCEPTED integ=MERGED"
+                   },
+                   {
+                       "check":  "task03.rejected.deliverableHashesMatch",
+                       "state":  "PASS",
+                       "detail":  "badFiles=0"
+                   },
+                   {
+                       "check":  "task03.rejected.recordedVerdict",
+                       "state":  "PASS",
+                       "detail":  "REJECTED"
+                   },
+                   {
+                       "check":  "task03.rejected.threeFields",
+                       "state":  "PASS",
+                       "detail":  "worker=COMPLETE main=REJECTED integ=NOT_MERGED"
+                   },
+                   {
+                       "check":  "task03.accepted.reviewReproducible",
+                       "state":  "PASS",
+                       "detail":  "rerun=ACCEPTED expected=ACCEPTED reason="
+                   },
+                   {
+                       "check":  "task03.rejected.reviewReproducible",
+                       "state":  "PASS",
+                       "detail":  "rerun=REJECTED expected=REJECTED reason=content.sourceLinesIsExpected=sourceLines=999 expected=5"
+                   },
+                   {
+                       "check":  "events.uniqueIds",
+                       "state":  "PASS",
+                       "detail":  "events=7 dup=0"
+                   },
+                   {
+                       "check":  "events.hashChain",
+                       "state":  "PASS",
+                       "detail":  "linked=6 excluding finalize record"
+                   },
+                   {
+                       "check":  "events.finalRecord",
+                       "state":  "PASS",
+                       "detail":  "final=1"
+                   }
+               ]
+}

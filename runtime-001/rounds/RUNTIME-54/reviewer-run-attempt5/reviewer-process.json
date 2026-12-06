@@ -1,0 +1,7 @@
+﻿{
+    "pid":  36504,
+    "startedUtc":  "2026-12-06T12:42:18.9413499Z",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "attempt":  5,
+    "retryPolicy":  "normal/maxRetries=12"
+}

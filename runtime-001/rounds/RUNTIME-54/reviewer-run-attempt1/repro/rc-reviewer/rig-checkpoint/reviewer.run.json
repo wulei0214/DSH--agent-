@@ -1,0 +1,33 @@
+﻿{
+    "SchemaVersion":  1,
+    "RunId":  "reviewer-8b16420e291f4486a3273a26db1fac2c",
+    "Root":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-checkpoint",
+    "SessionId":  "s-cp",
+    "StartedUtc":  "2026-12-06T11:07:29.9668506Z",
+    "CurrentProvider":  "amazee",
+    "CurrentModel":  "m1",
+    "CurrentStep":  null,
+    "StepOpen":  false,
+    "ProcessId":  0,
+    "ProcessStartUtc":  "\/Date(-62135596800000)\/",
+    "RawJsonlPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-checkpoint\\reviewer.stdout.jsonl",
+    "FindingsPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-checkpoint\\findings.jsonl",
+    "CheckpointPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-checkpoint\\checkpoint.json",
+    "EventPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-checkpoint\\reviewer-events.jsonl",
+    "ExitPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-checkpoint\\reviewer.exit.json",
+    "RunPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-checkpoint\\reviewer.run.json",
+    "Policy":  {
+                   "SchemaVersion":  1,
+                   "MaxRetries":  3,
+                   "ConsecutiveFailuresToFallback":  2,
+                   "PrimaryProvider":  "amazee",
+                   "PrimaryModel":  "m1",
+                   "BackupProvider":  "tengxun",
+                   "BackupModel":  "m2",
+                   "MaxSwitches":  1,
+                   "SwitchesUsed":  0,
+                   "HeartbeatFreezeSeconds":  300,
+                   "RetryBackoffMs":  1000,
+                   "PreConfigured":  true
+               }
+}

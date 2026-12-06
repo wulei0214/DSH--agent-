@@ -1,0 +1,99 @@
+你是 RUNTIME-54 的独立 Reviewer。这是**新根会话**，你不是任何子代理，独立作出判断。
+
+## 你的唯一输入
+
+冻结包：`F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\review-package`
+
+**只读约束**：你可以读取该目录下的任何文件，但**不得修改、创建、删除**该目录内任何内容。
+如需写笔记，只能写到 `F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\reviewer-run\` 下。
+
+不要读取该包之外的工作区内容来「补充」判断——你的结论只能基于冻结包本身。
+（唯一的例外：你可以用只读方式运行包内的 `.ps1` 测试脚本来复现结果。）
+
+## 背景（事实陈述，不是让你采信结论）
+
+本轮修复两个 R53 遗留缺陷：
+
+- BUG-R53-001：父会话 await 子会话 10,635.5 s 无 deadline；子会话 step 49 开放 2,152.4 s；重试 `mode: always` 无上限。唯一解除途径是人工中止。
+- BUG-R53-002：Reviewer 四次运行（stdout 73/443/3/13 行）全部无终态记录；第 4 次靠人工改配置切模型才完成。
+
+R53 的独立复核结论是 **FAIL**（任务状态分离、事件流、证据归档三项不达标）。
+本轮**不追认 R53 PASS**，也不重跑 R53。
+
+## 你必须独立核查的事项
+
+### A. 包完整性（先做，因为它决定后面能否信任）
+
+1. 读 `PACKAGE-MANIFEST.txt`，逐条核对 `sha256` 与实际文件是否一致；统计 `bad` 数量。
+2. 核对清单是否**漏列**包内文件（排除清单自己、`SHA256SUMS`、`EVIDENCE-INDEX.md`）。
+3. 核对清单**自锚定**：包外锚文件 `..\RUNTIME-54-PACKAGE-ANCHOR.sha256` 记录的哈希是否等于清单实际哈希。
+4. 核对 `SHA256SUMS` 与 `PACKAGE-MANIFEST.txt` 的哈希口径是否一致（都应为 Git 入库字节 LF）。
+
+### B. 测试可复现性
+
+5. **亲手运行**包内四个测试脚本（只读运行，不改文件）：
+   - `tests/Test-R54Lifecycle.ps1`
+   - `tests/Test-R54Reviewer.ps1`
+   - `tests/Test-R54Acceptance.ps1`
+   - `tests/Test-R54Evidence.ps1`
+   记录每个的 `failures=` 与退出码。若与包内 `evidence/rc-*/green-test-output.txt` 记载不一致，一律记为问题。
+6. 检查每个套件是否都有真实 RED 基线（`evidence/rc-*/red-test-output.txt`），且 RED 原因是「模块缺失」而非伪造。
+   特别核实：RED 是否只是把路径指向不存在的文件（若是，说明 RED 是刻意构造的，判断这是否构成有效证据）。
+
+### C. 修复是否真的成立（不要只看报告）
+
+7. **RC-1/RC-3 有界性**：读 `impl/lifecycle/R54.Lifecycle.psm1`，确认等待循环是否真被两个上限约束；
+   是否存在任何「上限为 0 / `$null` 即表示无上限」的路径。
+8. **RC-2 有限重试**：确认 `MaxRetries` 是否强制为正整数；`mode: always` 之类无上限配置是否可能被接受。
+9. **终态语义**：核实父侧取消是否会覆盖子侧已达成的 `COMPLETED`/`FAILED`；`STALLED`/`TIMED_OUT` 是否为父侧判定。
+10. **心跳不计进度**：核实 `heartbeat` 是否只更新 `HeartbeatUtc`，不刷新 `LastProgressUtc`。
+11. **RC-7 降级有界**：核实 `MaxSwitches` 是否被强制限制在 0/1；降级是否必须**预配置**备选；
+    切换事件是否含 from/to/trigger/次数。重点判断：这是否真的属于「自动降级」，而不是「运行时随便挑模型」。
+12. **RC-6 断点恢复**：核实 checkpoint 是否原子写（临时文件 + 原子替换）；写入失败时旧文件是否保持不变；
+    `findingId` 重复时是否**跳过而不覆盖**；`RESUME_STARTED` 是否落盘。
+13. **RC-8/RC-9 状态分离**：核实 `Invoke-R54MainReview` 是否**没有** inject/testMode/forceVerdict 之类门控参数；
+    核实 A/B 两条真实流程是否用同一函数、同一参数，差异只来自交付物字节。
+14. **RC-8 的 999 来源**：核实 `evidence/task03-real/rejected/prompt.txt` 里的 `sourceLines=999` 是对 **Worker 交付内容**的要求，
+    而不是 Main 侧的注入开关。这是本轮最关键的一条，请务必独立确认。
+
+### D. 证据是否名副其实
+
+15. 核实 `evidence/RC-TABLE.json` 的 10 行是否真的每行都并列了「修复前失败证据」与「修复后证据」；
+    有没有哪一行是空口声称而无对应文件的。
+16. 核实 §A 报告中引用的哈希（如输入 SHA256 `02C1A229…`、交付物 SHA256 `35DFD893…`）是否与
+    `evidence/task03-real/*/deliverable-hashes.json` 及实际文件一致。
+17. 核实事件流：`eventId` 是否唯一、`prevHash` 哈希链是否连续、是否有 `EVENT_STREAM_FINALIZED`、
+    改文件 mtime 是否不影响事件 `timestampUtc`。
+18. 核实派生流是否保留原 `eventId`/`eventHash`，是否声明了 `DERIVED_COPY_NOT_AUTHORITATIVE`。
+
+### E. 边界与诚实性（重点看是否夸大）
+
+19. 确认是否有任何表述把「同账户子进程执行」说成「操作系统级隔离」。若有，必须指出。
+20. 确认是否有任何地方把 Worker 自报 `COMPLETE` 当成 Main 验收通过。
+21. 确认遗留问题清单是否真实、是否遗漏了明显未验证的项目。
+22. 确认是否有任何结论属于「无法观察到却判 PASS」。
+
+## 输出要求
+
+把报告写到：`F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\reviewer-run\RUNTIME-54_独立复核报告.md`
+
+（注意：写到 `reviewer-run\` 下，不要写进 `review-package\`，那是只读的。）
+
+报告结构：
+
+1. **复核范围与方法**（你实际读了什么、跑了什么）
+2. **包完整性结论**（条数、bad 数、漏列、自锚定、口径一致性）
+3. **测试复现结论**（四个套件的实际输出与退出码，与记载是否一致）
+4. **逐项核查表**：上面 A–E 每一小项一行，结论用 `PASS` / `FAIL` / `INSUFFICIENT_EVIDENCE` / `NOT_APPLICABLE`
+5. **发现的问题**（按严重度排序；没有问题就明说没有）
+6. **总体判定**：`PASS` / `FAIL` / `PARTIAL_PASS`，并说明哪些项支撑该判定
+7. **未覆盖或无法核实的部分**（如实列出）
+
+## 判定纪律
+
+- **无法观察到不等于 PASS**：拿不到证据就写 `INSUFFICIENT_EVIDENCE`。
+- 不要因为报告写得好就给 PASS，要看证据文件是否真的支撑结论。
+- 不要迎合。如果发现实现与报告不一致、或证据无法支撑结论，直接判 FAIL 并指出具体文件与位置。
+- 如果你发现 Main 的报告有夸大、自相矛盾或遗漏，这是必须写进「发现的问题」的内容。
+
+开始复核。

@@ -1,0 +1,6 @@
+{"type":"session","sessionId":"session-3c57db57-f3eb-4f54-be64-189cb75d69b2","cwd":"F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run"}
+{"type":"status","phase":"turn_start","turn":1}
+{"type":"status","phase":"step_start","turn":1,"step":1}
+{"type":"status","phase":"step_end","turn":1,"step":1}
+{"type":"status","phase":"turn_end","turn":1,"reason":{"kind":"error","error":{"message":"no adapter registered for provider \"amazee\"","code":"NO_ADAPTER"}}}
+{"type":"final","sessionId":"session-3c57db57-f3eb-4f54-be64-189cb75d69b2","reason":{"kind":"error","error":{"message":"no adapter registered for provider \"amazee\"","code":"NO_ADAPTER"}},"text":""}

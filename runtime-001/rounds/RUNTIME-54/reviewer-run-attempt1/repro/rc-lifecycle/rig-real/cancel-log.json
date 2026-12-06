@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "child-real",
+    "sessionId":  "session-real",
+    "workerStatus":  "STALLED",
+    "terminalReason":  "no observable progress for 2.1s (threshold 2s)",
+    "parentCancelUtc":  "2026-12-06T11:07:28.9565118Z",
+    "childReceivedUtc":  "2026-12-06T11:07:28.9565118Z",
+    "childCancelAckUtc":  "2026-12-06T11:07:28.9565118Z",
+    "childFinalStatus":  "CANCELLED",
+    "cancelCallbackInvoked":  false,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  22104,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-06T11:07:28.9565118Z"
+}

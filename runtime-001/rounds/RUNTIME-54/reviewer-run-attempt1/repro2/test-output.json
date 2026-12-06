@@ -1,0 +1,278 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T11:09:57.1782172Z",
+    "module":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\pkgcopy2\\tests\\..\\impl\\evidence\\R54.Evidence.psm1",
+    "failures":  1,
+    "results":  [
+                    {
+                        "id":  "MODULE-LOAD",
+                        "pass":  true,
+                        "detail":  "module imported",
+                        "atUtc":  "2026-12-06T11:09:56.5104086Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R54EventStream",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5224256Z"
+                    },
+                    {
+                        "id":  "EXPORT-Add-R54AuthoritativeEvent",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5224256Z"
+                    },
+                    {
+                        "id":  "EXPORT-Add-R54PathMapping",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5234083Z"
+                    },
+                    {
+                        "id":  "EXPORT-Complete-R54EventStream",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5244127Z"
+                    },
+                    {
+                        "id":  "EXPORT-Copy-R54DerivedEvents",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5244127Z"
+                    },
+                    {
+                        "id":  "EXPORT-Resolve-R54EventEvidencePath",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5254166Z"
+                    },
+                    {
+                        "id":  "EXPORT-Write-R54PackageManifest",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5254166Z"
+                    },
+                    {
+                        "id":  "EXPORT-Test-R54PackageConsistency",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T11:09:56.5254166Z"
+                    },
+                    {
+                        "id":  "EVENT-unique-ids",
+                        "pass":  true,
+                        "detail":  "ids=ev-fd8479f499164ff799026e6815171329,ev-7e2cbe686f86425883c0ac9a44d2a694,ev-2ba7a5d2f9ce4943b65553231233107f",
+                        "atUtc":  "2026-12-06T11:09:56.6625578Z"
+                    },
+                    {
+                        "id":  "EVENT-sequence-monotonic",
+                        "pass":  true,
+                        "detail":  "seq=1,2,3",
+                        "atUtc":  "2026-12-06T11:09:56.6656272Z"
+                    },
+                    {
+                        "id":  "EVENT-hash-chain",
+                        "pass":  true,
+                        "detail":  "each prevHash equals previous eventHash",
+                        "atUtc":  "2026-12-06T11:09:56.6687100Z"
+                    },
+                    {
+                        "id":  "EVENT-hash-present",
+                        "pass":  true,
+                        "detail":  "len=64",
+                        "atUtc":  "2026-12-06T11:09:56.6707573Z"
+                    },
+                    {
+                        "id":  "EVENT-timestamp-is-event-time",
+                        "pass":  true,
+                        "detail":  "timestampUtc=2026-12-06T12:00:00.0000000Z",
+                        "atUtc":  "2026-12-06T11:09:56.6717574Z"
+                    },
+                    {
+                        "id":  "EVENT-mtime-not-event-time",
+                        "pass":  true,
+                        "detail":  "event=2026-12-06T12:00:00.0000000Z fileMtime=2020-01-01",
+                        "atUtc":  "2026-12-06T11:09:56.6946503Z"
+                    },
+                    {
+                        "id":  "PATH-direct-resolves",
+                        "pass":  true,
+                        "detail":  "method=DIRECT",
+                        "atUtc":  "2026-12-06T11:09:56.7108213Z"
+                    },
+                    {
+                        "id":  "PATH-mapping-resolves-after-rename",
+                        "pass":  true,
+                        "detail":  "resolved=True method=MAPPING",
+                        "atUtc":  "2026-12-06T11:09:56.7517519Z"
+                    },
+                    {
+                        "id":  "PATH-mapping-event-recorded",
+                        "pass":  true,
+                        "detail":  "mappings=1",
+                        "atUtc":  "2026-12-06T11:09:56.7547420Z"
+                    },
+                    {
+                        "id":  "PATH-all-resolvable",
+                        "pass":  true,
+                        "detail":  "unresolved=0",
+                        "atUtc":  "2026-12-06T11:09:56.7597694Z"
+                    },
+                    {
+                        "id":  "PATH-multi-hop",
+                        "pass":  true,
+                        "detail":  "method=MAPPING path=proof.txt",
+                        "atUtc":  "2026-12-06T11:09:56.7719426Z"
+                    },
+                    {
+                        "id":  "PATH-unknown-unresolved",
+                        "pass":  true,
+                        "detail":  "resolved=False method=UNRESOLVED",
+                        "atUtc":  "2026-12-06T11:09:56.7785765Z"
+                    },
+                    {
+                        "id":  "FINAL-record-written",
+                        "pass":  true,
+                        "detail":  "eventCount=6 lastHash=A987B8DA",
+                        "atUtc":  "2026-12-06T11:09:56.8363420Z"
+                    },
+                    {
+                        "id":  "FINAL-append-rejected",
+                        "pass":  true,
+                        "detail":  "append after finalize must throw",
+                        "atUtc":  "2026-12-06T11:09:56.8404522Z"
+                    },
+                    {
+                        "id":  "FINAL-single-final-record",
+                        "pass":  true,
+                        "detail":  "final records=1",
+                        "atUtc":  "2026-12-06T11:09:56.8425132Z"
+                    },
+                    {
+                        "id":  "STREAM-no-overwrite",
+                        "pass":  true,
+                        "detail":  "re-creating a non-empty authoritative stream must throw",
+                        "atUtc":  "2026-12-06T11:09:56.8465268Z"
+                    },
+                    {
+                        "id":  "DERIVED-manifest-written",
+                        "pass":  true,
+                        "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro2\\rig\\derived\\DERIVED-MANIFEST.json",
+                        "atUtc":  "2026-12-06T11:09:56.8667671Z"
+                    },
+                    {
+                        "id":  "DERIVED-nature-declared",
+                        "pass":  true,
+                        "detail":  "derivedNature=DERIVED_COPY_NOT_AUTHORITATIVE",
+                        "atUtc":  "2026-12-06T11:09:56.8710504Z"
+                    },
+                    {
+                        "id":  "DERIVED-source-hash-recorded",
+                        "pass":  true,
+                        "detail":  "sourceSha256=DCE3DF1924B9257913773FBE3C74771653E100A83095BD66274B3C07038163F9",
+                        "atUtc":  "2026-12-06T11:09:56.8720749Z"
+                    },
+                    {
+                        "id":  "DERIVED-ids-and-hashes-preserved",
+                        "pass":  true,
+                        "detail":  "all derived events keep original eventId and eventHash",
+                        "atUtc":  "2026-12-06T11:09:56.8746109Z"
+                    },
+                    {
+                        "id":  "DERIVED-excludes-final-record",
+                        "pass":  true,
+                        "detail":  "derived slice excludes the finalize record",
+                        "atUtc":  "2026-12-06T11:09:56.8756423Z"
+                    },
+                    {
+                        "id":  "DERIVED-no-new-ids",
+                        "pass":  true,
+                        "detail":  "copied=6",
+                        "atUtc":  "2026-12-06T11:09:56.8781646Z"
+                    },
+                    {
+                        "id":  "MANIFEST-written",
+                        "pass":  true,
+                        "detail":  "entries=4",
+                        "atUtc":  "2026-12-06T11:09:56.9336608Z"
+                    },
+                    {
+                        "id":  "MANIFEST-anchor-outside-package",
+                        "pass":  false,
+                        "detail":  "anchor=F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro2\\rig\\package-anchor.sha256",
+                        "atUtc":  "2026-12-06T11:09:56.9356614Z"
+                    },
+                    {
+                        "id":  "MANIFEST-root-relative-paths",
+                        "pass":  true,
+                        "detail":  "paths=docs/report.md;events.jsonl;impl/notes.txt;impl/run.ps1",
+                        "atUtc":  "2026-12-06T11:09:56.9446632Z"
+                    },
+                    {
+                        "id":  "MANIFEST-excludes-itself",
+                        "pass":  true,
+                        "detail":  "manifest must not list itself",
+                        "atUtc":  "2026-12-06T11:09:56.9456633Z"
+                    },
+                    {
+                        "id":  "MANIFEST-static-review-only-marked",
+                        "pass":  true,
+                        "detail":  "non-runnable script marked STATIC_REVIEW_ONLY",
+                        "atUtc":  "2026-12-06T11:09:56.9476648Z"
+                    },
+                    {
+                        "id":  "MANIFEST-external-recorded",
+                        "pass":  true,
+                        "detail":  "external=1",
+                        "atUtc":  "2026-12-06T11:09:56.9506751Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-clean-package-passes",
+                        "pass":  true,
+                        "detail":  "verdict=PASS pass=13 fail=0 insuff=0",
+                        "atUtc":  "2026-12-06T11:09:57.0092726Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-missing-file-fails",
+                        "pass":  true,
+                        "detail":  "verdict=FAIL",
+                        "atUtc":  "2026-12-06T11:09:57.0272997Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-tampered-hash-fails",
+                        "pass":  true,
+                        "detail":  "verdict=FAIL",
+                        "atUtc":  "2026-12-06T11:09:57.0517189Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-unlisted-file-fails",
+                        "pass":  true,
+                        "detail":  "verdict=FAIL",
+                        "atUtc":  "2026-12-06T11:09:57.0708918Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-missing-anchor-insufficient",
+                        "pass":  true,
+                        "detail":  "state=INSUFFICIENT_EVIDENCE verdict=INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-06T11:09:57.0936763Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-external-hash-fails",
+                        "pass":  true,
+                        "detail":  "state=FAIL detail=bad=F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro2\\rig\\external-dependency.bin (hash mismatch)",
+                        "atUtc":  "2026-12-06T11:09:57.1116799Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-duplicate-event-id-fails",
+                        "pass":  true,
+                        "detail":  "state=FAIL detail=total=8 duplicates=1",
+                        "atUtc":  "2026-12-06T11:09:57.1576801Z"
+                    },
+                    {
+                        "id":  "CONSISTENCY-missing-final-fails",
+                        "pass":  true,
+                        "detail":  "state=FAIL",
+                        "atUtc":  "2026-12-06T11:09:57.1772103Z"
+                    }
+                ]
+}

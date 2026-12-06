@@ -30,7 +30,7 @@
 | TASK-03 | workerStatus / mainVerdict / integrationStatus 分离 + 两条真实流程 | **PASS** | `evidence/task03-real/{accepted,rejected}/` |
 | TASK-04 | 事件流与证据归档（唯一 ID/哈希链/路径映射/自锚定清单） | **PASS** | `evidence/rc-evidence/green-test-output.txt`（45/45） |
 | TASK-05 | RC-1..RC-10 回归 + 一次短时真实模型集成验证 | **PASS** | `evidence/RC-TABLE.json`（10/10）、`evidence/integration-real/`（9/9） |
-| TASK-06 | Main 独立验收 + 冻结包 + 独立 Reviewer 复核 | **PASS**（Reviewer 独立判定，见第五节） | `RUNTIME-54_独立复核报告.md`（SHA256 `753249B8…78D4`） |
+| TASK-06 | Main 独立验收 + 冻结包 + 独立 Reviewer 复核 | **PASS（限定）**：207 条版本复核通过；288 条版本中 81 条为复核后追加、未经独立复核（见 §7.2.0） | `RUNTIME-54_独立复核报告.md`（SHA256 `753249B8…78D4`） |
 
 ## 四、代码与测试交付
 
@@ -146,6 +146,28 @@ accepted/rejected 的 12 个交付物哈希与 `deliverable-hashes.json` 全部�
 
 ## 七之二、独立复核意见的处置
 
+### 7.2.0 必须先读：复核范围与当前包版本不一致（如实披露）
+
+| 项 | 数值 |
+|---|---|
+| 独立 Reviewer 实际复核的清单 | `entryCount=207`，清单 SHA256 `86210FDF856AC9AB2A2354C0B13861981B4B48F6E99AC616C1B3FE8C00EB91F3` |
+| 当前冻结包清单 | `entryCount=288`，清单 SHA256 `26B32A2149E23B81A3AFE2B15006C81B69FADD56A851BF08FB770BC773FCA190` |
+
+**差异原因**：复核发生在 `1cfeaeb` 时刻；其后为回应复核意见，追加了
+`RUNTIME-54_变异测试记录.md`、`evidence/rc-{lifecycle,reviewer}/mutation/`（变异体与结果）
+以及 `reviewer-run*/`（复核原始会话证据），包条目由 207 增至 288。
+
+**这意味着什么（不作淡化）**：
+
+- 复核报告的 PASS **只覆盖 207 条版本**，不覆盖其后新增的 81 条内容；
+- 新增内容中，`RUNTIME-54_变异测试记录.md` 是对复核意见的回应，属**被复核对象之后的新增论证**，
+  其结论（4 个变异体、1 处缺口已补）由 Main 自证，**未经独立复核**；
+- 但因上游 429 限流严重（前 6 轮才产出 1 份报告），本轮未再追加一轮复核；
+- 因此：**「独立复核 PASS」的准确表述是「对 207 条版本复核通过，288 条版本中 207 条经复核、
+  81 条为复核后追加且未经独立复核」。** 下游若要求全包复核，需另起一轮。
+
+### 7.2.1 复核意见逐条处置
+
 独立 Reviewer 总体判 **PASS**，同时提出 5 条非阻断问题。逐条处置：
 
 | # | 复核意见 | 处置 |
@@ -192,7 +214,7 @@ accepted/rejected 的 12 个交付物哈希与 `deliverable-hashes.json` 全部�
 | 真实模型集成验证（1 次调用） | **PASS**：9/9 |
 | 两条真实流程状态分离 | **PASS**：A `COMPLETE/ACCEPTED/MERGED`，B `COMPLETE/REJECTED/NOT_MERGED` |
 | 冻结包完整性 | **PASS**：207/207 哈希匹配，包外锚一致，包内字节 = 运行时证据字节 |
-| 独立复核 | **PASS**（Reviewer 独立判定，新根会话、非子代理、只读） |
+| 独立复核 | **PASS（限定范围）**：对 207 条清单版本复核通过（新根会话、非子代理、只读）；当前 288 条版本中 81 条为复核后追加，**未经独立复核**，见 §7.2.0 |
 | R53 结论 | **维持 FAIL**，本轮不追认、不重跑、不改判 |
 | 远程推送 | **未执行** |
 

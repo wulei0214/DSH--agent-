@@ -1,0 +1,9 @@
+dsh: warning: 1 entry did not activate
+llm-retry (@deepseek-ai/dsh-llm-retry): Error: llm-retry: unknown key "providers"
+    at validateConfig (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-llm-retry/lib/index.js:29:8)
+    at Object.apply [as callback] (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-llm-retry/lib/index.js:96:2)
+    at Fiber.execute (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:365:28)
+    at file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:436:34
+    at file:///C:/Users/wu'lei/.dsh/profiles/headless/#llm-retry
+    at file:///C:/Users/wu'lei/.dsh/profiles/headless/#include
+dsh: SERVER: 503: {"code":503,"message":"no provider is available","metadata":{"error_type":"provider_unavailable"}}

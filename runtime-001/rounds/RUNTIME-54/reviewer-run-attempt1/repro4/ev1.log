@@ -1,0 +1,46 @@
+﻿PASS MODULE-LOAD :: module imported
+PASS EXPORT-New-R54EventStream :: function exported
+PASS EXPORT-Add-R54AuthoritativeEvent :: function exported
+PASS EXPORT-Add-R54PathMapping :: function exported
+PASS EXPORT-Complete-R54EventStream :: function exported
+PASS EXPORT-Copy-R54DerivedEvents :: function exported
+PASS EXPORT-Resolve-R54EventEvidencePath :: function exported
+PASS EXPORT-Write-R54PackageManifest :: function exported
+PASS EXPORT-Test-R54PackageConsistency :: function exported
+PASS EVENT-unique-ids :: ids=ev-0866a192100c4f529abfb9ab5196daf6,ev-f39923dfc6d749ccb06d5959c0434f4e,ev-83899f91c06a4e38a30d8b76c2a25e32
+PASS EVENT-sequence-monotonic :: seq=1,2,3
+PASS EVENT-hash-chain :: each prevHash equals previous eventHash
+PASS EVENT-hash-present :: len=64
+PASS EVENT-timestamp-is-event-time :: timestampUtc=2026-12-06T12:00:00.0000000Z
+PASS EVENT-mtime-not-event-time :: event=2026-12-06T12:00:00.0000000Z fileMtime=2020-01-01
+PASS PATH-direct-resolves :: method=DIRECT
+PASS PATH-mapping-resolves-after-rename :: resolved=True method=MAPPING
+PASS PATH-mapping-event-recorded :: mappings=1
+PASS PATH-all-resolvable :: unresolved=0
+PASS PATH-multi-hop :: method=MAPPING path=proof.txt
+PASS PATH-unknown-unresolved :: resolved=False method=UNRESOLVED
+PASS FINAL-record-written :: eventCount=6 lastHash=78858FFF
+PASS FINAL-append-rejected :: append after finalize must throw
+PASS FINAL-single-final-record :: final records=1
+PASS STREAM-no-overwrite :: re-creating a non-empty authoritative stream must throw
+PASS DERIVED-manifest-written :: F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\reviewer-run\repro4\rig\derived\DERIVED-MANIFEST.json
+PASS DERIVED-nature-declared :: derivedNature=DERIVED_COPY_NOT_AUTHORITATIVE
+PASS DERIVED-source-hash-recorded :: sourceSha256=D18D4266E98798E54B096112253A3C99D9881F4DB053DF97490231982B5A750D
+PASS DERIVED-ids-and-hashes-preserved :: all derived events keep original eventId and eventHash
+PASS DERIVED-excludes-final-record :: derived slice excludes the finalize record
+PASS DERIVED-no-new-ids :: copied=6
+PASS MANIFEST-written :: entries=4
+DBG pkg=[F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\reviewer-run\repro4\rig\package] anchor=[F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\reviewer-run\repro4\rig\package-anchor.sha256] startswith=True] lenpkg=92 lenanchor=106
+PASS MANIFEST-root-relative-paths :: paths=docs/report.md;events.jsonl;impl/notes.txt;impl/run.ps1
+PASS MANIFEST-excludes-itself :: manifest must not list itself
+PASS MANIFEST-static-review-only-marked :: non-runnable script marked STATIC_REVIEW_ONLY
+PASS MANIFEST-external-recorded :: external=1
+PASS CONSISTENCY-clean-package-passes :: verdict=PASS pass=13 fail=0 insuff=0
+PASS CONSISTENCY-missing-file-fails :: verdict=FAIL
+PASS CONSISTENCY-tampered-hash-fails :: verdict=FAIL
+PASS CONSISTENCY-unlisted-file-fails :: verdict=FAIL
+PASS CONSISTENCY-missing-anchor-insufficient :: state=INSUFFICIENT_EVIDENCE verdict=INSUFFICIENT_EVIDENCE
+PASS CONSISTENCY-external-hash-fails :: state=FAIL detail=bad=F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\reviewer-run\repro4\rig\external-dependency.bin (hash mismatch)
+PASS CONSISTENCY-duplicate-event-id-fails :: state=FAIL detail=total=8 duplicates=1
+PASS CONSISTENCY-missing-final-fails :: state=FAIL
+R54-EVIDENCE-SUMMARY failures=0 total=44

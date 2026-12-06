@@ -1,0 +1,33 @@
+﻿{
+    "SchemaVersion":  1,
+    "RunId":  "reviewer-9c4d6d42c4744d8d825b2998aab3a04a",
+    "Root":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc5",
+    "SessionId":  "s-rc5",
+    "StartedUtc":  "2026-12-06T11:07:30.0086919Z",
+    "CurrentProvider":  "amazee",
+    "CurrentModel":  "m1",
+    "CurrentStep":  null,
+    "StepOpen":  false,
+    "ProcessId":  0,
+    "ProcessStartUtc":  "\/Date(-62135596800000)\/",
+    "RawJsonlPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc5\\reviewer.stdout.jsonl",
+    "FindingsPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc5\\findings.jsonl",
+    "CheckpointPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc5\\checkpoint.json",
+    "EventPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc5\\reviewer-events.jsonl",
+    "ExitPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc5\\reviewer.exit.json",
+    "RunPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc5\\reviewer.run.json",
+    "Policy":  {
+                   "SchemaVersion":  1,
+                   "MaxRetries":  3,
+                   "ConsecutiveFailuresToFallback":  2,
+                   "PrimaryProvider":  "amazee",
+                   "PrimaryModel":  "m1",
+                   "BackupProvider":  "tengxun",
+                   "BackupModel":  "m2",
+                   "MaxSwitches":  1,
+                   "SwitchesUsed":  0,
+                   "HeartbeatFreezeSeconds":  300,
+                   "RetryBackoffMs":  1000,
+                   "PreConfigured":  true
+               }
+}

@@ -5,3 +5,15 @@
 *.session.v4.jsonl.zstd
 
 runtime-001/rounds/RUNTIME-53/evidence/20261205T132147Z-parent-child-hang/raw/*.projcache.json
+
+# RUNTIME-54: 冻结包是构建产物，由 impl/build-package.ps1 从入库字节重新生成
+runtime-001/rounds/RUNTIME-54/review-package/
+
+# RUNTIME-54: Reviewer 复核时的整包副本属临时工作目录，不作为证据入库
+# （可由 review-package 重新复制；其测试输出日志保留）
+runtime-001/rounds/RUNTIME-54/reviewer-run*/pkgcopy*/
+runtime-001/rounds/RUNTIME-54/reviewer-run*/pkgcopy2*/
+runtime-001/rounds/RUNTIME-54/reviewer-run*/pkg-copy/
+runtime-001/rounds/RUNTIME-54/reviewer-run*/pkg-clean/
+runtime-001/rounds/RUNTIME-54/reviewer-run*/pkgcopy/
+runtime-001/rounds/RUNTIME-54/reviewer-run*/pkgcopy2/

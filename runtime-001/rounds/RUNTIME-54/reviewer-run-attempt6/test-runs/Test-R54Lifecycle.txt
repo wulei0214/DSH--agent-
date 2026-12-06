@@ -1,0 +1,28 @@
+PASS MODULE-LOAD :: module imported
+PASS EXPORT-New-R54LifecycleConfig :: function exported
+PASS EXPORT-New-R54ChildTracker :: function exported
+PASS EXPORT-Update-R54ChildProgress :: function exported
+PASS EXPORT-Get-R54WaitState :: function exported
+PASS EXPORT-Wait-R54Child :: function exported
+PASS EXPORT-Stop-R54Child :: function exported
+PASS RC-1-status-stalled :: status=STALLED reason=no observable progress for 30.0s (threshold 30s)
+PASS RC-1-bounded :: elapsed=30s (threshold 30s, total 600s)
+PASS RC-1-cancel-log-fields :: parentCancel=2026-12-06T08:00:30.0000000+08:00 childAck=2026-12-06T08:00:30.0000000+08:00 childFinal=CANCELLED
+PASS RC-1-cancel-invoked :: onCancel calls=1
+PASS RC-2-status-failed :: status=FAILED reason=RETRY_LIMIT_EXHAUSTED
+PASS RC-2-reason :: reason=RETRY_LIMIT_EXHAUSTED
+PASS RC-2-step-closed :: stepOpen=False
+PASS RC-2-state-persisted :: persisted Status=FAILED
+PASS RC-3-timed-out :: status=TIMED_OUT reason=total deadline 20s reached with no terminal state
+PASS RC-3-bounded :: elapsed=20s (total deadline 20s)
+PASS RC-3-child-cancelled :: childFinalStatus=CANCELLED
+PASS RC-3-cancel-times :: parent=2026-12-06T08:00:20.0000000+08:00 ack=2026-12-06T08:00:20.0000000+08:00
+PASS NORMAL-completed :: status=COMPLETED
+PASS NORMAL-not-false-stall :: noProgress=0s, elapsed=480s
+PASS HEARTBEAT-heartbeat-not-progress :: status=STALLED noProgress=30s
+PASS HEARTBEAT-heartbeat-observed :: heartbeatUtc=12/06/2026 08:00:28
+PASS REAL-1-status-stalled :: status=STALLED elapsed=2.07s
+PASS REAL-2-child-terminated :: alive=False
+PASS REAL-3-cancel-times :: parent=2026-12-06T14:03:55.5704347Z ack=2026-12-06T14:03:55.5704347Z
+PASS REAL-4-no-residual :: residual=
+R54-LIFECYCLE-SUMMARY failures=0 total=27

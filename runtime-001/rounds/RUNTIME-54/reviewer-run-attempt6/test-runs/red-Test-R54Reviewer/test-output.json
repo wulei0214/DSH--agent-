@@ -1,0 +1,14 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T14:04:57.1410111Z",
+    "module":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\pkg-copy\\impl\\NOPE\\nope.psm1",
+    "failures":  1,
+    "results":  [
+                    {
+                        "id":  "MODULE-LOAD",
+                        "pass":  false,
+                        "detail":  "module missing: F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\pkg-copy\\impl\\NOPE\\nope.psm1",
+                        "atUtc":  "2026-12-06T14:04:57.1296836Z"
+                    }
+                ]
+}

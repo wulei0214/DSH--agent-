@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "child-rc3",
+    "sessionId":  "session-rc3",
+    "workerStatus":  "TIMED_OUT",
+    "parentObservedStatus":  "TIMED_OUT",
+    "failureReason":  "total deadline 20s reached with no terminal state",
+    "elapsedSeconds":  20,
+    "noProgressSeconds":  20,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  3,
+    "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-lifecycle\\rig-rc3\\cancel-log.json",
+    "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-lifecycle\\rig-rc3\\child-state.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-06T08:00:20.0000000+08:00"
+}

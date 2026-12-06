@@ -1,0 +1,16 @@
+﻿{
+    "schema":  1,
+    "reviewerRunId":  "reviewer-fa3564702f8242f788b6883f1ce967be",
+    "sessionId":  "s-rc6a",
+    "lastCompletedFindingId":  "F-002",
+    "completedFindingIds":  [
+                                "F-001",
+                                "F-002"
+                            ],
+    "currentProvider":  "amazee",
+    "currentModel":  "deepseek/deepseek-v4.1-flash:free",
+    "currentStep":  "",
+    "openStep":  false,
+    "lastEventUtc":  "2026-12-06T08:02:30.0000000+08:00",
+    "savedUtc":  "2026-12-06T11:07:29.9058451Z"
+}

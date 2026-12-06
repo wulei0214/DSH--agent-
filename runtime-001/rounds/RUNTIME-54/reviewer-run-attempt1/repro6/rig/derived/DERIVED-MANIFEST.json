@@ -1,0 +1,11 @@
+﻿{
+    "schema":  "r54.manifest/1",
+    "derivedNature":  "DERIVED_COPY_NOT_AUTHORITATIVE",
+    "reason":  "excerpt for report",
+    "sourceStream":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro6\\rig\\events.jsonl",
+    "sourceSha256":  "CF50F6D158CACE6452A753F447E230AAC2B2B2D25D071460451CDB6F138216D6",
+    "derivedPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro6\\rig\\derived\\events-slice.jsonl",
+    "derivedSha256":  "37604B7B0D681939732A0589851C31B1E7E8D4E6ED131CD975129A4E06AC1BCA",
+    "copiedEventCount":  6,
+    "note":  "eventId/eventHash preserved verbatim; this file is a derived slice, not an independent event source"
+}

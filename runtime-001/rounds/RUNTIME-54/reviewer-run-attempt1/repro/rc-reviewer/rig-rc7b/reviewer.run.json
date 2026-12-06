@@ -1,0 +1,33 @@
+﻿{
+    "SchemaVersion":  1,
+    "RunId":  "reviewer-8f92c6360b534243b2d046e9ea3c94fe",
+    "Root":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc7b",
+    "SessionId":  "s-rc7b",
+    "StartedUtc":  "2026-12-06T11:07:29.7938443Z",
+    "CurrentProvider":  "amazee",
+    "CurrentModel":  "deepseek/deepseek-v4.1-flash:free",
+    "CurrentStep":  null,
+    "StepOpen":  false,
+    "ProcessId":  0,
+    "ProcessStartUtc":  "\/Date(-62135596800000)\/",
+    "RawJsonlPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc7b\\reviewer.stdout.jsonl",
+    "FindingsPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc7b\\findings.jsonl",
+    "CheckpointPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc7b\\checkpoint.json",
+    "EventPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc7b\\reviewer-events.jsonl",
+    "ExitPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc7b\\reviewer.exit.json",
+    "RunPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\repro\\rc-reviewer\\rig-rc7b\\reviewer.run.json",
+    "Policy":  {
+                   "SchemaVersion":  1,
+                   "MaxRetries":  4,
+                   "ConsecutiveFailuresToFallback":  2,
+                   "PrimaryProvider":  "amazee",
+                   "PrimaryModel":  "deepseek/deepseek-v4.1-flash:free",
+                   "BackupProvider":  "tengxun",
+                   "BackupModel":  "kimi-k3.1-pro",
+                   "MaxSwitches":  1,
+                   "SwitchesUsed":  0,
+                   "HeartbeatFreezeSeconds":  300,
+                   "RetryBackoffMs":  1,
+                   "PreConfigured":  true
+               }
+}

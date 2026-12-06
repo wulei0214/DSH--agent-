@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "r54-independent-reviewer",
+    "sessionId":  "pid-35476",
+    "workerStatus":  "TIMED_OUT",
+    "parentObservedStatus":  "TIMED_OUT",
+    "failureReason":  "total deadline 900s reached with no terminal state",
+    "elapsedSeconds":  4853.237,
+    "noProgressSeconds":  4853.237,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  3,
+    "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\lifecycle-monitor\\cancel-log.json",
+    "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\reviewer-run\\lifecycle-monitor\\child-state.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-06T12:19:55.8618678Z"
+}
