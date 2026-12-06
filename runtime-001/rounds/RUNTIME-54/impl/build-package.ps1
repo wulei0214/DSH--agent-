@@ -30,7 +30,10 @@ $stage = Join-Path $env:TEMP ('r54-stage-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Push-Location $repoFull
 try {
-  & git checkout-index --prefix=($stage + '\') -a -f 2>&1 | Out-Null
+  # 必须先把 --prefix 值算成单个字符串变量：写成 --prefix=($x + '\') 会被 PowerShell
+  # 当作「--prefix= 加一个显式文件名」，git 报 "don't mix '--all' and explicit filenames"。
+  $prefixArg = '--prefix=' + $stage + '\'
+  $null = & git checkout-index $prefixArg -a -f 2>&1
   if ($LASTEXITCODE -ne 0) { throw 'git checkout-index failed' }
 } finally { Pop-Location }
 
