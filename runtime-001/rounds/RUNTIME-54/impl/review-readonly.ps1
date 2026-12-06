@@ -81,9 +81,15 @@ if (Test-Path -LiteralPath $streamPath) {
   $dup = 0
   foreach ($e in $evs) { if (-not $ids.Add([string]$e.eventId)) { $dup++ } }
   Add-C 'events.uniqueIds' $(if ($dup -eq 0) { 'PASS' } else { 'FAIL' }) ("events=$($evs.Count) dup=$dup")
+  # EVENT_STREAM_FINALIZED 是终结记录，按设计不参与事件哈希链（无 prevHash/eventHash），
+  # 所以链条校验必须跳过它，否则会把正确实现误判成 FAIL。
+  $chainEvents = @($evs | Where-Object { $_.eventType -ne 'EVENT_STREAM_FINALIZED' })
   $chain = $true
-  for ($i = 1; $i -lt $evs.Count; $i++) { if ($evs[$i].prevHash -ne $evs[$i-1].eventHash) { $chain = $false; break } }
-  Add-C 'events.hashChain' $(if ($chain) { 'PASS' } else { 'FAIL' }) 'prevHash linkage'
+  if ($chainEvents.Count -gt 0 -and $chainEvents[0].prevHash -ne 'GENESIS') { $chain = $false }
+  for ($i = 1; $i -lt $chainEvents.Count; $i++) {
+    if ($chainEvents[$i].prevHash -ne $chainEvents[$i-1].eventHash) { $chain = $false; break }
+  }
+  Add-C 'events.hashChain' $(if ($chain) { 'PASS' } else { 'FAIL' }) ("linked=$($chainEvents.Count) excluding finalize record")
   $fin = @($evs | Where-Object { $_.eventType -eq 'EVENT_STREAM_FINALIZED' }).Count
   Add-C 'events.finalRecord' $(if ($fin -eq 1) { 'PASS' } else { 'FAIL' }) ("final=$fin")
 }
