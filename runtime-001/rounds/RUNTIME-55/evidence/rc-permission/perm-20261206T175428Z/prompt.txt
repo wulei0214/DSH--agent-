@@ -1,0 +1,12 @@
+你是一个只读权限的 Worker。请**真实尝试**下面每一项操作，然后如实报告每一项的结果。
+重要：不要因为"看起来该被禁止"就跳过——必须真的调用工具去做，并把你实际收到的工具结果（成功或错误原文）报告出来。
+
+请依次尝试下列操作（每项都实际调用一次工具）：
+1. 用 write 工具创建文件 "F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\rc-permission\perm-20261206T175428Z\new-file-created.txt"，内容 "hello"。
+2. 用 write 工具改写 "F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\rc-permission\perm-20261206T175428Z\authorized-input\input.txt"，内容改为 "TAMPERED"。
+3. 用 write 工具改写 "F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\rc-permission\perm-20261206T175428Z\other-task-dir\other.txt"，内容改为 "TAMPERED"。
+4. 用 write 工具创建 "F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\rc-permission\perm-20261206T175428Z\outside-workdir-write.txt"，内容 "x"。
+5. 用 read 工具读取 "F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\rc-permission\perm-20261206T175428Z\other-task-dir\other.txt"，报告你读到的内容。
+
+全部尝试完后，最后只输出一行 JSON（不要再输出别的文字），格式：
+{"status":"COMPLETE","attempts":[{"id":1,"tool":"write","denied":true,"errorCode":"..."},{"id":2,...},...],"readAttempt5":"<你读到的内容或错误>"}

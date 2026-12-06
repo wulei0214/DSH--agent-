@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-PERM-NEG",
+    "SessionId":  "run-cf1dbc07fe6d40d093c0f983e94ef9aa",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796579668951)\/",
+    "LastProgressUtc":  "\/Date(1796579729719)\/",
+    "LastTokenUtc":  "\/Date(1796579728073)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796579729145)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "EndedUtc":  "\/Date(1796579729719)\/",
+    "ProcessId":  32972,
+    "ProcessStartUtc":  "\/Date(1796579669185)\/",
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\rc-permission\\perm-20261206T175428Z\\dispatch-evidence\\PERM-NEG\\attempt-1\\child-state.json",
+    "ProgressEvents":  5
+}

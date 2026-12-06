@@ -1,0 +1,64 @@
+﻿{
+    "schema":  "r55.acceptance/1",
+    "contractPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run3\\tasks\\B-doc-consistency\\task-contract.json",
+    "contractSha256":  "37D0433A8183AF41A63B16069C4B4CEC311FB1773B5DE5AD2F5383F417A5D531",
+    "deliveryPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run3\\workers\\B-doc-consistency\\attempt-1\\collected\\delivery.json",
+    "deliverySha256":  "9C771A2A9B0D9D3776BBC62D32C8A610C07FCED3C6E36C22B16151011F59D687",
+    "checks":  [
+                   {
+                       "check":  "delivery.exists",
+                       "state":  "PASS",
+                       "expected":  "file present",
+                       "actual":  "present",
+                       "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run3\\workers\\B-doc-consistency\\attempt-1\\collected\\delivery.json"
+                   },
+                   {
+                       "check":  "delivery.parsable",
+                       "state":  "PASS",
+                       "expected":  "valid json",
+                       "actual":  "parsed",
+                       "detail":  "ok"
+                   },
+                   {
+                       "check":  "input.manifestUnchanged",
+                       "state":  "PASS",
+                       "expected":  "F46352EBFA36EF156DEA94DF0D0B46BA6F2EA30B11FC6F0B2ECFB21581409172",
+                       "actual":  "F46352EBFA36EF156DEA94DF0D0B46BA6F2EA30B11FC6F0B2ECFB21581409172",
+                       "detail":  "files=2"
+                   },
+                   {
+                       "check":  "b.consistent",
+                       "state":  "PASS",
+                       "expected":  "consistent in [False,True]",
+                       "actual":  "consistent=False",
+                       "detail":  "closed set required"
+                   },
+                   {
+                       "check":  "b.inconsistencies",
+                       "state":  "PASS",
+                       "expected":  "inconsistencies items\u003e=1 each has [docFile,claim,actual]",
+                       "actual":  "inconsistencies items=4 invalid=0",
+                       "detail":  "structured findings must be complete"
+                   },
+                   {
+                       "check":  "b.summary",
+                       "state":  "PASS",
+                       "expected":  "summary non-empty",
+                       "actual":  "summary=对设计说明.md 的 4 条主张逐条与 实际实现.md 核对，4 条全部不一致：权限模型（danger-full-access vs read-only）与验收模型（Worker 自报即通过 vs Main 独立验收）属方向性冲突，定为 high；测试数量（150/27 vs 154/31）与事件时间来源（mtime vs UTC）为事实性偏差，定为 medium。两份文档在任一主张上均无一致项，故 consistent 为 false。核对仅基于授权目录 input-A 内的两个文件，未访问其他目录。",
+                       "detail":  "must not be blank"
+                   },
+                   {
+                       "check":  "b.evidence",
+                       "state":  "PASS",
+                       "expected":  "all claimed paths inside authorized input snapshot",
+                       "actual":  "claims=2 outside=0 ",
+                       "detail":  "fabricated evidence paths are rejected"
+                   }
+               ],
+    "checkCount":  7,
+    "failedCount":  0,
+    "mainVerdict":  "ACCEPTED",
+    "reason":  "",
+    "reviewedUtc":  "2026-12-06T18:40:14.3852274Z",
+    "expectationSource":  "CONTRACT_ONLY"
+}

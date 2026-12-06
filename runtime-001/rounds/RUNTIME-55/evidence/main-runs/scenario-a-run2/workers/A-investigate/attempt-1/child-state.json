@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-A-investigate",
+    "SessionId":  "run-b9d310aa68494060ae850748db583738",
+    "Status":  "FAILED",
+    "StartedUtc":  "\/Date(1796580054943)\/",
+    "LastProgressUtc":  "\/Date(1796580096492)\/",
+    "LastTokenUtc":  "\/Date(1796580096492)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796580097038)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "NONZERO_EXIT_1",
+    "EndedUtc":  "\/Date(1796580097613)\/",
+    "ProcessId":  26684,
+    "ProcessStartUtc":  "\/Date(1796580055173)\/",
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run2\\workers\\A-investigate\\attempt-1\\child-state.json",
+    "ProgressEvents":  9
+}

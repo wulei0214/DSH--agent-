@@ -10,3 +10,8 @@
 # hashes recorded in deliverable-hashes.json are all bound to these exact bytes.
 runtime-001/rounds/RUNTIME-54/evidence/** -text
 
+
+# RUNTIME-55: 整轮目录保留原始字节（-text），确保冻结包哈希在工作区与干净 clone 中可复现。
+# 包括文档(.md)、脚本(.ps1/.psm1)、证据(.json/.jsonl/.txt)。构建器按工作区字节算哈希，
+# 入库时不做行尾/BOM 转换，干净检出字节与构建时一致。
+runtime-001/rounds/RUNTIME-55/** -text

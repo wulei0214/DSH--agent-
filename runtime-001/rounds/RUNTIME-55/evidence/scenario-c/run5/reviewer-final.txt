@@ -1,0 +1,48 @@
+{
+    "status":  "COMPLETE",
+    "verdict":  "PASS",
+    "integrity":  {
+                      "mismatch":  0,
+                      "missing":  0
+                  },
+    "checks":  {
+                   "readonlyEnforced":  true,
+                   "noOverride":  true,
+                   "eventChain":  true
+               },
+    "findings":  [
+                     {
+                         "id":  "F1",
+                         "severity":  "medium",
+                         "file":  "impl/Invoke-R55Main.ps1, impl/Invoke-R55Worker.ps1",
+                         "issue":  "包内这两个入口都按 PSScriptRoot\\..\\.. 去找 RUNTIME-54 依赖；review-package 比原始轮次目录深一层，解析结果落到 RUNTIME-55\\RUNTIME-54（不存在），因此包本身不可直接运行，只能在与原始轮次同级的布局下运行。",
+                         "evidence":  "Invoke-R55Main.ps1:51-57 与 Invoke-R55Worker.ps1:68-73 计算 $roundsRoot；实际执行 Invoke-R55Main.ps1 报 \u0027required component missing: ...\\RUNTIME-55\\RUNTIME-54\\impl\\lifecycle\\R54.Lifecycle.psm1\u0027（exit 1），Invoke-R55Worker.ps1 同样报错；真实依赖位于 ...\\rounds\\RUNTIME-54\\impl\\...（两文件均存在）。",
+                         "suggestion":  "改为显式 -R54ImplRoot 参数或按候选路径回退查找（先同包、再同级 rounds），并在包内附 README 说明运行位置假设；或在打包时把 R54 依赖一并纳入并记录其 sha256。"
+                     },
+                     {
+                         "id":  "F2",
+                         "severity":  "low",
+                         "file":  "impl/Invoke-R55Main.ps1, impl/Invoke-R55Worker.ps1",
+                         "issue":  "-InjectedFailure 只在 Main 里被解析并写入摘要，从未传给派发器，Worker 也没有对应参数；注释声称它影响 Worker 侧派发行为，实际是空开关（测试全部靠 Invoke-R55SimulatedWorker.ps1 的 [BEHAVIOR:*] 标记模拟故障）。",
+                         "evidence":  "Invoke-R55Main.ps1:40 定义 ValidateSet(\u0027none\u0027,\u0027kill\u0027,\u0027timeout\u0027,\u0027empty\u0027,\u0027nonzero\u0027)，:123 与 :450 仅写入字段；:236-244 的 $dispatchArgs 只含 TaskId/InputRoot/PromptPath/EvidenceRoot/TimeoutSeconds/NoProgressSeconds/Model。Invoke-R55Worker.ps1:44-55 参数表无 InjectedFailure。",
+                         "suggestion":  "要么把 InjectedFailure 透传给派发器并在真实 Worker 中实现，要么删除该参数并修正第 15-17 行注释与第 31-32 行说明，避免读者误以为真实派发路径做过故障注入验证。"
+                     },
+                     {
+                         "id":  "F3",
+                         "severity":  "low",
+                         "file":  "impl/Invoke-R55Worker.ps1",
+                         "issue":  "存在两个声明后从未使用的参数：-ExtraPatchPath 与 -AllowInputRootAsWorkDir。后者若将来接线，会把 Worker cwd 指向只读输入目录，与当前 attemptDir\\work 隔离设计冲突。",
+                         "evidence":  "Invoke-R55Worker.ps1:53-54 定义；全文再无 $ExtraPatchPath / $AllowInputRootAsWorkDir 引用（grep 仅命中这两行）；实际 cwd 固定为 :100 的 $taskDir = attemptDir\\work，:195 $psi.WorkingDirectory = $taskDir。",
+                         "suggestion":  "删除死参数，或明确实现并加约束（例如 AllowInputRootAsWorkDir 与 read-only 组合时直接 throw），避免留下未验证的旁路入口。"
+                     },
+                     {
+                         "id":  "F4",
+                         "severity":  "low",
+                         "file":  "PACKAGE-MANIFEST.json",
+                         "issue":  "清单只覆盖 14 个文件，包内实有 15 个文件，清单自身不在 entries 中；note 只写「manifest 锚定在包外」，但未给出该外部锚点路径或其哈希，清单的自洽性无法独立复算。",
+                         "evidence":  "Get-ChildItem -Recurse -File 计 15 个文件；manifest entryCount=14，entries 无 PACKAGE-MANIFEST.json；note 字段仅一句话（第 79 行）。4 个 evidence-samples 在原轮次目录下不存在，属打包时新增副本，包内哈希可对上但无外部来源锚点。",
+                         "suggestion":  "在包外（或交付说明中）记录 manifest 自身的 sha256 与路径，并注明 evidence-samples 的生成来源命令/产物 sha256，形成可追溯链。"
+                     }
+                 ],
+    "summary":  "4 项抽查全部通过：(1) 用 Get-FileHash 逐条比对 PACKAGE-MANIFEST.json 的 14 个 entry，mismatch=0、missing=0，包内实际 15 个文件（差异仅为清单自身未收录，已记为 F4）；(2) Invoke-R55Worker.ps1:52 为 [ValidateSet(\u0027read-only\u0027)]，:60-62 有运行时硬守卫，:186 的 --permission-mode 与 :205 的 DSH_PERMISSION_MODE 均硬编码 read-only，测试 Test-R55Dispatch.ps1 另有参数层与运行时反例断言；(3) R55.Acceptance.psm1 的 param 块无 Expected*/testMode/inject/forceVerdict，唯一带 Expected 前缀的 $ExpectedSha256 是冻结契约的哈希校验值而非期望结论，Test-R55Acceptance.ps1:118-124 还对禁用参数名做了黑名单断言；(4) 包内 impl 没有 eventId/prevHash/EVENT_STREAM_FINALIZED 的直接实现，事件链委托给包外的 RUNTIME-54\\impl\\evidence\\R54.Evidence.psm1（:107-128、:153-167 定义 eventId/prevHash/eventHash 与 fin- 终结记录）；复核 evidence-samples 对应的真实流 scenario-a-run4 与 scenario-b-run3，均为 eventId 全局唯一、sequence 单调、prevHash 逐条等于前一条 eventHash（首条为 GENESIS）、终结记录恰好 1 条且 lastEventHash 与末事件哈希一致，summary 中的 eventStreamSha256 与终结记录 streamSha256BeforeFinalize 一致；Test-R55Evidence.ps1 亦覆盖重复 eventId、缺 final、哈希不符的反例。主要遗留是 F1 的包内依赖路径在打包后失效（已在只读模式实测复现），属可移植性/可复现性问题，不影响上述 4 项结论。"
+}

@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "worker-A-investigate",
+    "sessionId":  "run-b9d310aa68494060ae850748db583738",
+    "workerStatus":  "FAILED",
+    "terminalReason":  "NONZERO_EXIT_1",
+    "parentCancelUtc":  null,
+    "childReceivedUtc":  null,
+    "childCancelAckUtc":  null,
+    "childFinalStatus":  "FAILED",
+    "cancelCallbackInvoked":  false,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  26684,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-06T18:01:38.1335223Z"
+}

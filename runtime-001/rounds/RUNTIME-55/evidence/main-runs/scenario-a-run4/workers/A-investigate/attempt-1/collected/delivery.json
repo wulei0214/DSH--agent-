@@ -1,0 +1,63 @@
+﻿{
+    "status":  "COMPLETE",
+    "entryPoints":  [
+                        "Invoke-R55ContractAcceptance（主验收入口，Main 侧独立判定 mainVerdict）",
+                        "New-R55TaskContract（派发前生成并落盘任务契约）",
+                        "New-R55InputManifest（输入快照逐文件 path/sha256/bytes 清单）",
+                        "Assert-R55ContractHash（验收前强制校验契约哈希）",
+                        "Get-R55WorkerStatus（只读 Worker final 帧的 workerStatus）",
+                        "New-R55TaskRecord（workerStatus/mainVerdict/integrationStatus 三态落盘）",
+                        "New-R55AcceptanceResult（内部函数，未导出，实际生成 mainVerdict）",
+                        "Get-R55FileSha256、Get-R55FieldValue、Get-R55Now（导出的工具函数）"
+                    ],
+    "callChain":  "New-R55TaskContract → New-R55InputManifest（Get-ChildItem -Recurse -File 排序后逐文件 Get-FileHash，再用 StringBuilder 拼接 path:sha256; 计算 manifestSha256）→ 组装 ordered 契约 → ConvertTo-Json 后统一 LF、UTF8 无 BOM 写入 ContractPath → Get-R55FileSha256 得到 contractSha256 并返回。派发（本模块外）→ Worker 交付。验收：Invoke-R55ContractAcceptance → Assert-R55ContractHash（缺失/空哈希/哈希不符直接 throw）→ 读契约 ConvertFrom-Json → 记 delivery.exists（Get-R55FileSha256）→ delivery.parsable → New-R55InputManifest 重算并与 contract.inputManifestSha256 比对得 input.manifestUnchanged → foreach contract.acceptance.checks，按 kind 进入 switch（jsonFieldEquals / jsonFieldIn / jsonFieldNonEmpty / jsonArrayMinLength / jsonFieldMatchesRegex / jsonPathsSubsetOfInputs / jsonArrayOfObjectsRequireFields，default 记 FAIL）逐项写 expected/actual/state → New-R55AcceptanceResult 汇总出 mainVerdict/reason。与验收平行的另一条链：Get-R55WorkerStatus 逐行读 stdout JSONL 取最后一条 type=final 的 text，再解析其 status；两条结果最终各自进入 New-R55TaskRecord，互不覆盖。",
+    "coreLogic":  "mainVerdict 只在 New-R55AcceptanceResult（第347-371行）中产生：先从 checks 里筛出 state 为 FAIL 的项（$failed），初始 verdict 为 ACCEPTED，只要 $failed.Count \u003e 0 就置为 REJECTED，并把每个失败项的 \u0027check: expected[...] actual[...]\u0027 拼成 reason；没有任何失败项时保持 ACCEPTED。也就是说判定规则是“契约声明的每一项机械检查都 PASS”，不存在阈值、权重或人工裁决。期望值来源严格限定为契约：所有 expected 都取自冻结契约里的 acceptance.checks（c.value / c.values / c.min / c.pattern / c.fields），函数签名只有 ContractPath / ContractSha256 / DeliveryPath / NowUtc 四个参数，没有 Expected* 覆写通道，也没有 testMode / inject / forceVerdict 开关（第189-208行），结果对象里 expectationSource 硬编码为 \u0027CONTRACT_ONLY\u0027。三项前置门禁各自独立：契约哈希不符在 Assert-R55ContractHash 抛错（证据完整性失败，不产生 verdict）；交付物缺失或不可解析时提前 return，只带 delivery.exists / delivery.parsable 两项即判 REJECTED；输入快照被改动只记为 input.manifestUnchanged=FAIL，同样不改变“任一 FAIL 即 REJECTED”的规则。注意 $script:R55MainVerdicts 声明了 ACCEPTED/REJECTED/INSUFFICIENT_EVIDENCE 三值，但代码路径只会产出前两种。",
+    "risks":  [
+                  {
+                      "severity":  "high",
+                      "file":  "module/R55.Acceptance.psm1",
+                      "description":  "契约哈希是自证的，未形成外部锚点。Invoke-R55ContractAcceptance（第203-211行）的 -ContractSha256 由调用方自己传入，只与该次调用同时传入的 ContractPath 自洽；模块不校验这个哈希是否等于派发前 Main 记录在别处（任务记录、日志）的冻结值，也不校验 contract.taskId/runId 与当前任务一致。因此调用方可以自造一份 acceptance.checks 里 value=999 的契约、算出它自己的 SHA256 再传入，Assert-R55ContractHash 照样通过，R54 的“-ExpectedSourceLines 999 翻转结论”缺陷在 R55 中并未真正消除，只是把伪造点从函数参数挪到了契约文件。同一路径还能造出 checks 为空数组的契约：第247行 foreach 不执行，第349-356行 $failed.Count=0，直接得到 ACCEPTED（New-R55TaskContract 第111行的非空校验只在生成侧，验收侧没有纵深防御）。"
+                  },
+                  {
+                      "severity":  "high",
+                      "file":  "module/R55.Acceptance.psm1",
+                      "description":  "INSUFFICIENT_EVIDENCE 是不可达状态，与文档承诺矛盾。$script:R55MainVerdicts（第27行）和 New-R55TaskRecord 注释（第408行“REJECTED / INSUFFICIENT_EVIDENCE 不得标记 MERGED”）都把“证据不足”当成独立结论，但 New-R55AcceptanceResult（第350-356行）只有 ACCEPTED/REJECTED 两个分支；交付物缺失、JSON 不可解析、字段缺失、证据路径为空等“无法观察”的情形全部塌缩成 REJECTED。第353行注释明确写着“不能含糊成 REJECTED”，代码实际做的正是这件事，导致下游无法区分“证据矛盾”与“证据缺失”，三态设计的语义在实现层丢失。"
+                  },
+                  {
+                      "severity":  "medium",
+                      "file":  "module/R55.Acceptance.psm1",
+                      "description":  "输入快照不可读时抛异常而不是产出结构化 verdict。第242行 New-R55InputManifest -InputRoot $contract.inputRoot 在目录被删除/改名/无权限时会 throw（第60-61行），整个 Invoke-R55ContractAcceptance 中断，既不写 input.manifestUnchanged=FAIL，也不返回 mainVerdict；测试只覆盖了文件内容被改（Test-R55Acceptance.ps1 第172-179行），没有覆盖输入根目录消失的场景。对把验收结果直接落盘的调用方，异常路径可能让任务卡在既非 ACCEPTED 也非 REJECTED 的状态。"
+                  },
+                  {
+                      "severity":  "medium",
+                      "file":  "module/R55.Acceptance.psm1",
+                      "description":  "requiredOutputFields 是死契约字段。New-R55TaskContract 第105/131行把它写进契约，Invoke-R55ContractAcceptance 全程没有读取它，验收只按 acceptance.checks 逐项判定；测试（Test-R55Acceptance.ps1 第100-101行）也只断言它被记录，从未断言它被强制执行。契约声明“必须出现的输出字段”与真正被检查的内容可能不一致，形成看似有约束、实则无约束的假保证。"
+                  },
+                  {
+                      "severity":  "medium",
+                      "file":  "module/R55.Acceptance.psm1",
+                      "description":  "数组类检查存在类型混淆。jsonArrayMinLength（第273-280行）和 jsonPathsSubsetOfInputs（第288-320行）都用 @($f.value) 包裹取值，当交付物把数组字段写成单个标量字符串（例如 evidencePaths 直接给 \"a.md\" 而不是 [\"a.md\"]）时，@() 会把标量包成长度为 1 的数组，count\u003e=1 与“路径在授权输入内”都会 PASS；jsonArrayOfObjectsRequireFields（第321-337行）同理，单个对象而非对象数组也能通过 min=1。契约无法表达“必须是 JSON 数组”这一约束，Worker 可用类型降级绕过结构要求。"
+                  },
+                  {
+                      "severity":  "medium",
+                      "file":  "module/R55.Acceptance.psm1",
+                      "description":  "Get-R55WorkerStatus 的正则兜底会把不可解析的 final 帧猜成状态。第394行 ConvertFrom-Json 失败后，第399行用 \u0027\"status\"\\s*:\\s*\"([A-Za-z_]+)\"\u0027 在原始文本里搜索，只要 final text 中任意位置出现 \"status\":\"COMPLETE\"（例如被截断的 JSON、错误信息里引用的示例、嵌套在别的字段下），就会返回 COMPLETE，与本函数“读不到就是 INCOMPLETE、绝不猜”的注释（第376-379行）冲突。另外 -ExitCode 参数（第383行）被完整忽略，注释强调的“退出码 0 但缺 final 属于协议失败”实际只由 final 帧决定，退出码信息在状态推导中丢失。"
+                  },
+                  {
+                      "severity":  "medium",
+                      "file":  "module/R55.Acceptance.psm1",
+                      "description":  "空输入目录会让 input.manifestUnchanged 在“什么都没观察”的情况下判 PASS。New-R55InputManifest 第71-79行在 $items.Count -eq 0 时把 manifestSha256 留为 $null；第243行两侧都用 [string] 转换后比较，null 与 null 相等即 PASS，detail 只写 files=0。这与模块开头“无法观察不等于通过”的原则（第18行）相反，空快照应有的语义至少是 FAIL 或不可判定。相关地，第64行的 Sort-Object FullName 使用区域性排序，契约生成侧与验收侧若运行在不同 culture/机器上，文件排序可能不同，进而 manifestSha256 不一致，造成假 REJECTED。"
+                  },
+                  {
+                      "severity":  "low",
+                      "file":  "tests/Test-R55Acceptance.ps1",
+                      "description":  "测试默认参数指向本快照中不存在的路径。第16行默认 ModulePath 为 \u0027..\\impl\\acceptance\\R55.Acceptance.psm1\u0027，而本快照的模块位于 module/R55.Acceptance.psm1；不带 -ModulePath 直接运行会走第43-47行的 MODULE-LOAD 失败分支并 exit 2，整批用例一条都不会执行。此外套件缺少针对上述高风险项的用例：没有“调用方自造契约并传入匹配哈希”的反例，没有断言零 checks 契约在验收侧被拒，没有 INSUFFICIENT_EVIDENCE 的可达性测试，也没有数组字段被标量替代、输入根目录被删除、requiredOutputFields 强制生效的用例。"
+                  }
+              ],
+    "relatedTests":  "tests/Test-R55Acceptance.ps1（276行，PASS/FAIL 逐条打印并写 test-output.json，失败 exit 1）覆盖：A 契约生成与哈希（文件创建、SHA 长度 64 且可复算、inputFileCount=3、manifestSha 非空、checks 只有一份定义、taskId/runId 绑定）；B 无覆写通道（反射 Invoke-R55ContractAcceptance 与 New-R55TaskContract 的参数名，断言不含 ExpectedSum/ExpectedSourceLines/Expected/inject/testMode/forceVerdict/Injected）；C 通过路径（sum=41、sourceLines=5 全 PASS，expectationSource=CONTRACT_ONLY，expected/actual 逐项留痕）；D 值不符拒绝（sourceLines=999 → REJECTED，reason 含 c.lines，failedCount=1，并断言 Worker 自报 COMPLETE 也不能翻转为 ACCEPTED）；E 契约篡改（改用被改过的契约文件配原哈希必须 throw，消息含 contract hash mismatch；空哈希不得绕过绑定）；F 输入被改动（改 b.txt 内容后 input.manifestUnchanged=FAIL → REJECTED）；G 交付物缺失/非法 JSON 均不 ACCEPTED；H workerStatus（缺 final、文件不存在均为 INCOMPLETE，final 帧 FAILED 可读出）；I 三态记录约束（三态共存、REJECTED+MERGED 抛错、REJECTED 无 reason 抛错、非法 workerStatus 抛错）；J 证据路径防伪造（输入内相对路径通过、绝对路径 C:\\Windows\\System32\\config\\SAM 被拒且 reason 含 outside=1、findings 缺 file 字段被拒、findings 空数组触发 min 被拒）；K 未知 check kind 不得静默通过、零 checks 契约在生成侧被拒。关键缺口：所有反例都建立在“传入原始哈希”之上，没有覆盖调用方自造契约并自带匹配哈希这一根因，也未覆盖 INSUFFICIENT_EVIDENCE、requiredOutputFields 强制、标量冒充数组、输入根目录消失等场景。",
+    "evidencePaths":  [
+                          "module/R55.Acceptance.psm1",
+                          "tests/Test-R55Acceptance.ps1",
+                          "NOTES.md"
+                      ]
+}

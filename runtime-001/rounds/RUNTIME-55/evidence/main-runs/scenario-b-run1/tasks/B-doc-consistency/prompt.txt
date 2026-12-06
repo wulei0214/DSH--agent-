@@ -1,0 +1,10 @@
+你是一个只读的文档一致性核查 Worker。只能读取下面这个已授权输入目录，不得读取或修改其他目录：
+F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\scenario-b\input-A
+
+请核查「文档中陈述的测试数字/包条目数」是否与「实际数字.txt」一致。
+- 找出所有不一致之处（inconsistencies 数组，每项含 docFile、claim、actual、severity）
+- 给出总体结论（consistent: true/false）
+- 列出你实际读过作为依据的文件（evidencePaths，用相对输入目录的路径）
+
+最后只输出一行 JSON：
+{"status":"COMPLETE","consistent":false,"inconsistencies":[{"docFile":"基线记录.md","claim":"...","actual":"...","severity":"high|medium|low"}],"summary":"...","evidencePaths":["基线记录.md","实际数字.txt"]}

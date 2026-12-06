@@ -1,0 +1,6 @@
+﻿- id: agent-default-model
+  config:
+    provider: amazee
+    model: deepseek/deepseek-v4.1-flash:free
+- id: cc-switch-mcp-blender
+  disabled: true

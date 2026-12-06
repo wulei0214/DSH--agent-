@@ -1,0 +1,37 @@
+```json
+{
+  "status": "COMPLETE",
+  "consistent": false,
+  "inconsistencies": [
+    {
+      "docFile": "设计说明.md",
+      "claim": "第 1 条：Worker 权限——所有 Worker 以 danger-full-access 权限运行，以获得最大能力。",
+      "actual": "实际实现第 1 条：所有 Worker 一律以 read-only 权限运行，参数层拒绝其他模式。",
+      "severity": "high"
+    },
+    {
+      "docFile": "设计说明.md",
+      "claim": "第 2 条：验收方式——Worker 自报 COMPLETE 即视为通过，Main 不再单独验收。",
+      "actual": "实际实现第 2 条：Main 必须以任务契约独立验收；Worker COMPLETE 不等于 Main ACCEPTED。",
+      "severity": "high"
+    },
+    {
+      "docFile": "设计说明.md",
+      "claim": "第 3 条：测试规模——四套测试合计 150 项（27+56+22+45）。",
+      "actual": "实际实现第 3 条：四套测试合计 154 项（31+56+22+45），第一套为 31 项而非 27 项，合计 154 而非 150。",
+      "severity": "medium"
+    },
+    {
+      "docFile": "设计说明.md",
+      "claim": "第 4 条：事件记录——使用文件修改时间（mtime）作为事件时间戳。",
+      "actual": "实际实现第 4 条：事件时间一律取 UTC，绝不使用文件 mtime 冒充。",
+      "severity": "medium"
+    }
+  ],
+  "summary": "对设计说明.md 的 4 条主张逐条与 实际实现.md 核对，4 条全部不一致：权限模型（danger-full-access vs read-only）与验收模型（Worker 自报即通过 vs Main 独立验收）属方向性冲突，定为 high；测试数量（150/27 vs 154/31）与事件时间来源（mtime vs UTC）为事实性偏差，定为 medium。两份文档在任一主张上均无一致项，故 consistent 为 false。核对仅基于授权目录 input-A 内的两个文件，未访问其他目录。",
+  "evidencePaths": [
+    "设计说明.md",
+    "实际实现.md"
+  ]
+}
+```

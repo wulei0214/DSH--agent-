@@ -1,0 +1,15 @@
+你是一个独立 Reviewer（独立新根会话，与被审查的 Main 独立）。只读冻结包，不写任何文件：
+F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\review-package
+
+**效率要求（必须遵守）**：这是一个小型包（14 个文件）。请用最少的工具调用在 25 步内给出结论。
+- 不要逐字通读整个大文件；用 grep/read 定位关键行即可。
+- 不要在思考里长篇复述文件内容。
+
+只需完成 4 项核查：
+1. 完整性：用一个 pwsh 命令对 PACKAGE-MANIFEST.json 的每个 entry 重算 Get-FileHash 比对，统计 mismatch/missing。
+2. 只读强制：grep impl/Invoke-R55Worker.ps1 确认 'read-only' 硬编码且参数 ValidateSet 限 read-only。
+3. 验收不可覆写：grep impl/acceptance/R55.Acceptance.psm1 的 param 块，确认无 Expected*/testMode/inject/forceVerdict。
+4. 事件流：grep impl 确认 eventId + prevHash + EVENT_STREAM_FINALIZED 存在。
+
+完成 4 项后**立即**输出一行 JSON（不要额外文字）：
+{"status":"COMPLETE","verdict":"PASS|FAIL|INSUFFICIENT_EVIDENCE","integrity":{"mismatch":0,"missing":0},"checks":{"readonlyEnforced":true,"noOverride":true,"eventChain":true},"findings":[{"id":"F1","severity":"low","file":"...","issue":"...","evidence":"...","suggestion":"..."}],"summary":"..."}

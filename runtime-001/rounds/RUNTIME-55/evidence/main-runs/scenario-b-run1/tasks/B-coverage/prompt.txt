@@ -1,0 +1,11 @@
+你是一个只读的交付覆盖度核查 Worker。只能读取下面这个已授权输入目录，不得读取或修改其他目录：
+F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\scenario-b\input-B
+
+请核查「要求清单.txt」里的 12 项交付物与 5 条能力，是否有对应的实现/记录证据（依据基线记录.md）。
+- missingDeliverables：12 项中在基线记录里找不到对应记录的项
+- capabilityEvidence：对 5 条能力逐条判断基线记录是否提到对应实现（数组，每项含 capability、covered:true/false）
+- 给出你的覆盖度结论（coverageComplete: true/false）
+- 列出你实际读过作为依据的文件（evidencePaths）
+
+最后只输出一行 JSON：
+{"status":"COMPLETE","coverageComplete":false,"missingDeliverables":["..."],"capabilityEvidence":[{"capability":"能力1","covered":true}],"summary":"...","evidencePaths":["要求清单.txt","基线记录.md"]}

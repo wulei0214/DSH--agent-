@@ -1,0 +1,41 @@
+﻿{
+    "schema":  "r55.main-run/1",
+    "mainRunId":  "scenario-a-run4",
+    "taskId":  "SCENARIO-A",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "只读调查 R55 验收模块的入口/调用关系/核心逻辑/风险/测试覆盖",
+    "maxParallel":  1,
+    "injectedFailure":  "none",
+    "dispatchedCount":  1,
+    "acceptedCount":  1,
+    "rejectedCount":  0,
+    "insufficientCount":  0,
+    "mainRunDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4",
+    "mainEventsPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\main-events.jsonl",
+    "eventStreamSha256":  "4539D42F4163B51E09A3FEE88F61F75FBFFD4F5BD3E92D36993C2AF5CCFA9C4E",
+    "eventCount":  7,
+    "completedUtc":  "2026-12-06T18:22:36.4946609Z",
+    "results":  [
+                    {
+                        "id":  "A-investigate",
+                        "status":  "COMPLETED",
+                        "workerStatus":  "COMPLETE",
+                        "mainVerdict":  "ACCEPTED",
+                        "integrationStatus":  "MERGED",
+                        "rejectReason":  "",
+                        "evidenceDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\workers\\A-investigate\\attempt-1",
+                        "stdoutPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\workers\\A-investigate\\attempt-1\\worker.stdout.jsonl",
+                        "deliveryPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\workers\\A-investigate\\attempt-1\\collected\\delivery.json",
+                        "contractPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\tasks\\A-investigate\\task-contract.json",
+                        "contractSha256":  "54F4D27C98BB8F78B98092766960D035792ADB56775B842DC3D2436686C8527A",
+                        "acceptancePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\tasks\\A-investigate\\main-acceptance.json",
+                        "deniedCount":  0,
+                        "frames":  29,
+                        "processId":  32528,
+                        "elapsedSeconds":  414.016,
+                        "timedOut":  false,
+                        "stalled":  false,
+                        "objective":  "调查 R55.Acceptance 模块"
+                    }
+                ]
+}

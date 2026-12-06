@@ -1,0 +1,80 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T19:36:56.2228029Z",
+    "failures":  0,
+    "total":  12,
+    "results":  [
+                    {
+                        "id":  "ENTRY-EXISTS",
+                        "pass":  true,
+                        "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\impl\\Invoke-R55Worker.ps1",
+                        "atUtc":  "2026-12-06T19:36:55.8538137Z"
+                    },
+                    {
+                        "id":  "PARAM-mode-only-readonly",
+                        "pass":  true,
+                        "detail":  "validateSet=[read-only]",
+                        "atUtc":  "2026-12-06T19:36:55.8936639Z"
+                    },
+                    {
+                        "id":  "GUARD-rejects-other-modes-at-runtime",
+                        "pass":  true,
+                        "detail":  "script throws if PermissionMode != read-only",
+                        "atUtc":  "2026-12-06T19:36:55.8946686Z"
+                    },
+                    {
+                        "id":  "ARGS-permission-mode-is-readonly",
+                        "pass":  true,
+                        "detail":  "argValues=[read-only]",
+                        "atUtc":  "2026-12-06T19:36:55.9038403Z"
+                    },
+                    {
+                        "id":  "ARGS-no-privileged-mode",
+                        "pass":  true,
+                        "detail":  "bad=",
+                        "atUtc":  "2026-12-06T19:36:55.9038403Z"
+                    },
+                    {
+                        "id":  "ENV-permission-mode-readonly",
+                        "pass":  true,
+                        "detail":  "DSH_PERMISSION_MODE pinned to read-only",
+                        "atUtc":  "2026-12-06T19:36:55.9048398Z"
+                    },
+                    {
+                        "id":  "IMPL-uses-R54-lifecycle",
+                        "pass":  true,
+                        "detail":  "dispatcher drives R54.Lifecycle",
+                        "atUtc":  "2026-12-06T19:36:55.9048398Z"
+                    },
+                    {
+                        "id":  "IMPL-attempt-dir-increment",
+                        "pass":  true,
+                        "detail":  "attempt-N increments, never overwrites",
+                        "atUtc":  "2026-12-06T19:36:55.9048398Z"
+                    },
+                    {
+                        "id":  "IMPL-dispatch-failure-recorded",
+                        "pass":  true,
+                        "detail":  "launch failure writes record and exits non-zero",
+                        "atUtc":  "2026-12-06T19:36:55.9058539Z"
+                    },
+                    {
+                        "id":  "IMPL-no-verdict-writing",
+                        "pass":  true,
+                        "detail":  "dispatcher never assigns mainVerdict / never builds a task record",
+                        "atUtc":  "2026-12-06T19:36:55.9139301Z"
+                    },
+                    {
+                        "id":  "RUNTIME-rejects-workspace-write",
+                        "pass":  true,
+                        "detail":  "workspace-write must be refused by parameter validation",
+                        "atUtc":  "2026-12-06T19:36:56.1984162Z"
+                    },
+                    {
+                        "id":  "RUNTIME-rejects-zero-deadline",
+                        "pass":  true,
+                        "detail":  "deadline 0 is an unbounded wait and must throw",
+                        "atUtc":  "2026-12-06T19:36:56.2207961Z"
+                    }
+                ]
+}

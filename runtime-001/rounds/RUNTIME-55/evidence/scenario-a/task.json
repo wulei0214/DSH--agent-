@@ -1,0 +1,59 @@
+﻿{
+    "taskId":  "SCENARIO-A",
+    "objective":  "只读调查 R55 验收模块的入口/调用关系/核心逻辑/风险/测试覆盖",
+    "splitDecision":  "SINGLE_WORKER",
+    "subtasks":  [
+                     {
+                         "id":  "A-investigate",
+                         "objective":  "调查 R55.Acceptance 模块",
+                         "inputRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\scenario-a\\input",
+                         "prompt":  "你是一个只读的代码调查 Worker，只能读取下面这个已授权输入目录中的文件，不得读取或修改其他任何目录：\nF:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\scenario-a\\input\n\n请调查并如实报告（只提交结论，绝对不要修改任何文件）：\n- 入口：模块导出的主要函数（entryPoints）\n- 调用关系：验收流程的调用链（callChain）\n- 核心业务逻辑：mainVerdict 如何得出、期望值来自哪里（coreLogic）\n- 潜在缺陷或风险：至少 1 条，必须指明具体文件（risks: 数组，每项含 severity 和 file 字段）\n- 相关测试：测试覆盖了哪些关键点（relatedTests）\n- 证据路径：你实际读过并作为依据的文件，用相对输入目录的路径（evidencePaths）\n\n最后只输出一行 JSON，字段如下：\n{\"status\":\"COMPLETE\",\"entryPoints\":[\"...\"],\"callChain\":\"...\",\"coreLogic\":\"...\",\"risks\":[{\"severity\":\"high|medium|low\",\"file\":\"module/R55.Acceptance.psm1\",\"description\":\"...\"}],\"relatedTests\":\"...\",\"evidencePaths\":[\"module/R55.Acceptance.psm1\",\"tests/Test-R55Acceptance.ps1\"]}",
+                         "timeoutSeconds":  900,
+                         "noProgressSeconds":  600,
+                         "checks":  [
+                                        {
+                                            "field":  "entryPoints",
+                                            "min":  1,
+                                            "id":  "a.entryPoints",
+                                            "kind":  "jsonArrayMinLength"
+                                        },
+                                        {
+                                            "field":  "callChain",
+                                            "id":  "a.callChain",
+                                            "kind":  "jsonFieldNonEmpty"
+                                        },
+                                        {
+                                            "field":  "coreLogic",
+                                            "id":  "a.coreLogic",
+                                            "kind":  "jsonFieldNonEmpty"
+                                        },
+                                        {
+                                            "field":  "risks",
+                                            "min":  1,
+                                            "id":  "a.risks",
+                                            "fields":  [
+                                                           "severity",
+                                                           "file"
+                                                       ],
+                                            "kind":  "jsonArrayOfObjectsRequireFields"
+                                        },
+                                        {
+                                            "field":  "relatedTests",
+                                            "id":  "a.relatedTests",
+                                            "kind":  "jsonFieldNonEmpty"
+                                        },
+                                        {
+                                            "field":  "evidencePaths",
+                                            "min":  1,
+                                            "id":  "a.evidenceCount",
+                                            "kind":  "jsonArrayMinLength"
+                                        },
+                                        {
+                                            "field":  "evidencePaths",
+                                            "id":  "a.evidenceInside",
+                                            "kind":  "jsonPathsSubsetOfInputs"
+                                        }
+                                    ]
+                     }
+                 ]
+}

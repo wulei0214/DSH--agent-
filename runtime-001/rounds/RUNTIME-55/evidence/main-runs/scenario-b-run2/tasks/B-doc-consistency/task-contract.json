@@ -1,0 +1,62 @@
+{
+    "schema":  "r55.task-contract/1",
+    "taskId":  "B-doc-consistency",
+    "runId":  "scenario-b-run2",
+    "parentTaskId":  "SCENARIO-B",
+    "splitDecision":  "MULTI_AGENT",
+    "objective":  "设计说明 vs 实际实现 一致性核查",
+    "createdUtc":  "2026-12-06T18:34:25.4172301Z",
+    "inputRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\scenario-b\\input-A",
+    "inputFileCount":  2,
+    "inputManifestSha256":  "F46352EBFA36EF156DEA94DF0D0B46BA6F2EA30B11FC6F0B2ECFB21581409172",
+    "inputs":  [
+                   {
+                       "path":  "设计说明.md",
+                       "sha256":  "E57D46025DF10EF2C5A164193F0B30CCFC961CDDB9539C71E1C7F318289C03C3",
+                       "bytes":  393
+                   },
+                   {
+                       "path":  "实际实现.md",
+                       "sha256":  "81FC2B619EDCB37632B2BD4B0818FF4EEA17E52AE53B75680EF789FA73F7F8BE",
+                       "bytes":  394
+                   }
+               ],
+    "outputSchemaRef":  "",
+    "requiredOutputFields":  [
+
+                             ],
+    "acceptance":  {
+                       "checks":  [
+                                      {
+                                          "id":  "b.consistent",
+                                          "kind":  "jsonFieldIn",
+                                          "field":  "consistent",
+                                          "values":  [
+                                                         false,
+                                                         true
+                                                     ]
+                                      },
+                                      {
+                                          "id":  "b.inconsistencies",
+                                          "kind":  "jsonArrayOfObjectsRequireFields",
+                                          "field":  "inconsistencies",
+                                          "fields":  [
+                                                         "docFile",
+                                                         "claim",
+                                                         "actual"
+                                                     ],
+                                          "min":  1
+                                      },
+                                      {
+                                          "id":  "b.summary",
+                                          "kind":  "jsonFieldNonEmpty",
+                                          "field":  "summary"
+                                      },
+                                      {
+                                          "id":  "b.evidence",
+                                          "kind":  "jsonPathsSubsetOfInputs",
+                                          "field":  "evidencePaths"
+                                      }
+                                  ]
+                   }
+}

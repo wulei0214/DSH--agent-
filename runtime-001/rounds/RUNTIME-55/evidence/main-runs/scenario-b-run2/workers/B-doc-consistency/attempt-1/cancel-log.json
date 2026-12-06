@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "worker-B-doc-consistency",
+    "sessionId":  "run-f4c4ee71607944e490df0fcaacd6525e",
+    "workerStatus":  "COMPLETED",
+    "terminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "parentCancelUtc":  null,
+    "childReceivedUtc":  null,
+    "childCancelAckUtc":  null,
+    "childFinalStatus":  "COMPLETED",
+    "cancelCallbackInvoked":  false,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  18060,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-06T18:35:49.4812594Z"
+}

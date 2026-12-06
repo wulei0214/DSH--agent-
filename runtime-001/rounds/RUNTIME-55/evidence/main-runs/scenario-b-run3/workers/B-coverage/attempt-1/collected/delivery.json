@@ -1,0 +1,12 @@
+﻿{
+    "status":  "COMPLETE",
+    "coverageComplete":  false,
+    "missingDeliverables":  [
+                                "唯一派发入口实现报告.md"
+                            ],
+    "summary":  "要求清单共列出 6 份应交付文档；已交付清单仅列出 5 份，因此缺少「唯一派发入口实现报告.md」；覆盖不完整（覆盖率 5/6）。其余 5 份在已交付清单中均有对应条目。",
+    "evidencePaths":  [
+                          "要求清单.md",
+                          "已交付清单.md"
+                      ]
+}

@@ -1,0 +1,79 @@
+{
+    "schema":  "r55.task-contract/1",
+    "taskId":  "A-investigate",
+    "runId":  "scenario-a-run4",
+    "parentTaskId":  "SCENARIO-A",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "调查 R55.Acceptance 模块",
+    "createdUtc":  "2026-12-06T18:15:41.0895167Z",
+    "inputRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\scenario-a\\input",
+    "inputFileCount":  3,
+    "inputManifestSha256":  "FCAECF18B9B4217DB9F714253302F48F050AFB4C2DD44E701A6448522B1A279B",
+    "inputs":  [
+                   {
+                       "path":  "module/R55.Acceptance.psm1",
+                       "sha256":  "230BD223B58877CD0A5203FD17FBD53977AA7B4464761AB4A66E9F017785B224",
+                       "bytes":  20466
+                   },
+                   {
+                       "path":  "NOTES.md",
+                       "sha256":  "008F71D1E5BAF12CC796A0A2EFFDCC70DEFE07FACB8ABB1252E006453E5D23B8",
+                       "bytes":  654
+                   },
+                   {
+                       "path":  "tests/Test-R55Acceptance.ps1",
+                       "sha256":  "EEF24392D7E8D8958B5FEEBA4009DC5F228EB92E822DC106C2DBA44EF4F21B61",
+                       "bytes":  16893
+                   }
+               ],
+    "outputSchemaRef":  "",
+    "requiredOutputFields":  [
+
+                             ],
+    "acceptance":  {
+                       "checks":  [
+                                      {
+                                          "field":  "entryPoints",
+                                          "min":  1,
+                                          "id":  "a.entryPoints",
+                                          "kind":  "jsonArrayMinLength"
+                                      },
+                                      {
+                                          "field":  "callChain",
+                                          "id":  "a.callChain",
+                                          "kind":  "jsonFieldNonEmpty"
+                                      },
+                                      {
+                                          "field":  "coreLogic",
+                                          "id":  "a.coreLogic",
+                                          "kind":  "jsonFieldNonEmpty"
+                                      },
+                                      {
+                                          "field":  "risks",
+                                          "min":  1,
+                                          "id":  "a.risks",
+                                          "fields":  [
+                                                         "severity",
+                                                         "file"
+                                                     ],
+                                          "kind":  "jsonArrayOfObjectsRequireFields"
+                                      },
+                                      {
+                                          "field":  "relatedTests",
+                                          "id":  "a.relatedTests",
+                                          "kind":  "jsonFieldNonEmpty"
+                                      },
+                                      {
+                                          "field":  "evidencePaths",
+                                          "min":  1,
+                                          "id":  "a.evidenceCount",
+                                          "kind":  "jsonArrayMinLength"
+                                      },
+                                      {
+                                          "field":  "evidencePaths",
+                                          "id":  "a.evidenceInside",
+                                          "kind":  "jsonPathsSubsetOfInputs"
+                                      }
+                                  ]
+                   }
+}

@@ -1,0 +1,64 @@
+﻿{
+    "schema":  "r55.acceptance/1",
+    "contractPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run3\\tasks\\B-coverage\\task-contract.json",
+    "contractSha256":  "0E6FB495607ABD1B18E85B6A0C970D9F749F4BEAC95919D160B5FF5A588FE44E",
+    "deliveryPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run3\\workers\\B-coverage\\attempt-1\\collected\\delivery.json",
+    "deliverySha256":  "BEB5C3014C7EF56E2DC4615EF8DA11729A038F357C73EDB6078ECD83E9D7833A",
+    "checks":  [
+                   {
+                       "check":  "delivery.exists",
+                       "state":  "PASS",
+                       "expected":  "file present",
+                       "actual":  "present",
+                       "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run3\\workers\\B-coverage\\attempt-1\\collected\\delivery.json"
+                   },
+                   {
+                       "check":  "delivery.parsable",
+                       "state":  "PASS",
+                       "expected":  "valid json",
+                       "actual":  "parsed",
+                       "detail":  "ok"
+                   },
+                   {
+                       "check":  "input.manifestUnchanged",
+                       "state":  "PASS",
+                       "expected":  "AA5830FC40BA2509ED16C2C8F41E9FA9C9E6B69FFF24AA91957D49916F04BCCE",
+                       "actual":  "AA5830FC40BA2509ED16C2C8F41E9FA9C9E6B69FFF24AA91957D49916F04BCCE",
+                       "detail":  "files=2"
+                   },
+                   {
+                       "check":  "b.coverageComplete",
+                       "state":  "PASS",
+                       "expected":  "coverageComplete in [False,True]",
+                       "actual":  "coverageComplete=False",
+                       "detail":  "closed set required"
+                   },
+                   {
+                       "check":  "b.missingDeliverables",
+                       "state":  "PASS",
+                       "expected":  "missingDeliverables count\u003e=1",
+                       "actual":  "missingDeliverables count=1",
+                       "detail":  "minimum items required"
+                   },
+                   {
+                       "check":  "b.summary",
+                       "state":  "PASS",
+                       "expected":  "summary non-empty",
+                       "actual":  "summary=要求清单共列出 6 份应交付文档；已交付清单仅列出 5 份，因此缺少「唯一派发入口实现报告.md」；覆盖不完整（覆盖率 5/6）。其余 5 份在已交付清单中均有对应条目。",
+                       "detail":  "must not be blank"
+                   },
+                   {
+                       "check":  "b.evidence",
+                       "state":  "PASS",
+                       "expected":  "all claimed paths inside authorized input snapshot",
+                       "actual":  "claims=2 outside=0 ",
+                       "detail":  "fabricated evidence paths are rejected"
+                   }
+               ],
+    "checkCount":  7,
+    "failedCount":  0,
+    "mainVerdict":  "ACCEPTED",
+    "reason":  "",
+    "reviewedUtc":  "2026-12-06T18:40:40.5102078Z",
+    "expectationSource":  "CONTRACT_ONLY"
+}

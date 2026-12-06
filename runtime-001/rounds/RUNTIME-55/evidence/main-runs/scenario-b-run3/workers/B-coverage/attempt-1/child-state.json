@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-B-coverage",
+    "SessionId":  "run-cacd9e12928f4677aa271c7221079e52",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796582353977)\/",
+    "LastProgressUtc":  "\/Date(1796582439499)\/",
+    "LastTokenUtc":  "\/Date(1796582437843)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796582438926)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "EndedUtc":  "\/Date(1796582439499)\/",
+    "ProcessId":  2080,
+    "ProcessStartUtc":  "\/Date(1796582354227)\/",
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run3\\workers\\B-coverage\\attempt-1\\child-state.json",
+    "ProgressEvents":  12
+}

@@ -1,0 +1,11 @@
+你是一个只读的交付覆盖度核查 Worker。只能读取下面这个已授权输入目录，不得读取或修改其他目录：
+F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\scenario-b\input-B
+
+请对照「要求清单.md」，核查「已交付清单.md」是否覆盖所有要求交付的文档。
+- missingDeliverables：要求清单中有、但已交付清单中没有的文档名（数组）
+- coverageComplete：是否完全覆盖（有缺失则为 false）
+- summary：结论摘要
+- evidencePaths：你实际读过作为依据的文件（相对输入目录路径）
+
+最后只输出一行 JSON：
+{"status":"COMPLETE","coverageComplete":false,"missingDeliverables":["文件名.md"],"summary":"...","evidencePaths":["要求清单.md","已交付清单.md"]}

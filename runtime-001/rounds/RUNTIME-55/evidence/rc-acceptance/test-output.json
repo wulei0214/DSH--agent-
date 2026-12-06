@@ -1,0 +1,297 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T19:36:35.0526827Z",
+    "module":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\tests\\..\\impl\\acceptance\\R55.Acceptance.psm1",
+    "failures":  0,
+    "total":  48,
+    "results":  [
+                    {
+                        "id":  "MODULE-LOAD",
+                        "pass":  true,
+                        "detail":  "module imported",
+                        "atUtc":  "2026-12-06T19:36:34.4708086Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R55InputManifest",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T19:36:34.4818274Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R55TaskContract",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T19:36:34.4828131Z"
+                    },
+                    {
+                        "id":  "EXPORT-Assert-R55ContractHash",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T19:36:34.4828131Z"
+                    },
+                    {
+                        "id":  "EXPORT-Invoke-R55ContractAcceptance",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T19:36:34.4838260Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R55TaskRecord",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T19:36:34.4838260Z"
+                    },
+                    {
+                        "id":  "EXPORT-Get-R55WorkerStatus",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T19:36:34.4838260Z"
+                    },
+                    {
+                        "id":  "CONTRACT-file-created",
+                        "pass":  true,
+                        "detail":  "F:\\Claude\\temp\\r55-acc-contract-e9a2d26f\\contract.json",
+                        "atUtc":  "2026-12-06T19:36:34.6755514Z"
+                    },
+                    {
+                        "id":  "CONTRACT-sha-returned",
+                        "pass":  true,
+                        "detail":  "sha=82D49C5AC690E1AE14A77BE3EA648A6F753159BD72C2D5E2327D52A8733CE625",
+                        "atUtc":  "2026-12-06T19:36:34.6785499Z"
+                    },
+                    {
+                        "id":  "CONTRACT-sha-recomputable",
+                        "pass":  true,
+                        "detail":  "recomputed=82D49C5AC690E1AE14A77BE3EA648A6F753159BD72C2D5E2327D52A8733CE625",
+                        "atUtc":  "2026-12-06T19:36:34.6805533Z"
+                    },
+                    {
+                        "id":  "CONTRACT-input-manifest-recorded",
+                        "pass":  true,
+                        "detail":  "fileCount=3",
+                        "atUtc":  "2026-12-06T19:36:34.6837956Z"
+                    },
+                    {
+                        "id":  "CONTRACT-input-manifest-sha",
+                        "pass":  true,
+                        "detail":  "6BF043C6B31790CAD73CC2CC5CCC64BCA2B1165F6BE85731C7774901142ADE42",
+                        "atUtc":  "2026-12-06T19:36:34.6868182Z"
+                    },
+                    {
+                        "id":  "CONTRACT-single-check-table",
+                        "pass":  true,
+                        "detail":  "checks=2",
+                        "atUtc":  "2026-12-06T19:36:34.6928185Z"
+                    },
+                    {
+                        "id":  "CONTRACT-bound-to-taskRun",
+                        "pass":  true,
+                        "detail":  "task=T-A run=R-A",
+                        "atUtc":  "2026-12-06T19:36:34.6948194Z"
+                    },
+                    {
+                        "id":  "ACCEPT-no-expected-override-params",
+                        "pass":  true,
+                        "detail":  "params=ContractPath,ContractSha256,DeliveryPath,NowUtc,Verbose,Debug,ErrorAction,WarningAction,InformationAction,ErrorVariable,WarningVariable,InformationVariable,OutVariable,OutBuffer,PipelineVariable leaked=",
+                        "atUtc":  "2026-12-06T19:36:34.7049379Z"
+                    },
+                    {
+                        "id":  "CONTRACT-no-expected-override-params",
+                        "pass":  true,
+                        "detail":  "leaked=",
+                        "atUtc":  "2026-12-06T19:36:34.7059787Z"
+                    },
+                    {
+                        "id":  "ACCEPT-good-verdict",
+                        "pass":  true,
+                        "detail":  "verdict=ACCEPTED failed=0",
+                        "atUtc":  "2026-12-06T19:36:34.7665321Z"
+                    },
+                    {
+                        "id":  "ACCEPT-good-all-checks-pass",
+                        "pass":  true,
+                        "detail":  "checks=5",
+                        "atUtc":  "2026-12-06T19:36:34.7685323Z"
+                    },
+                    {
+                        "id":  "ACCEPT-records-expected-and-actual",
+                        "pass":  true,
+                        "detail":  "expected/actual recorded per check",
+                        "atUtc":  "2026-12-06T19:36:34.7737952Z"
+                    },
+                    {
+                        "id":  "ACCEPT-expectation-source-contract",
+                        "pass":  true,
+                        "detail":  "source=CONTRACT_ONLY",
+                        "atUtc":  "2026-12-06T19:36:34.7760870Z"
+                    },
+                    {
+                        "id":  "ACCEPT-bad-verdict",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.7890988Z"
+                    },
+                    {
+                        "id":  "ACCEPT-bad-reason-names-failed-check",
+                        "pass":  true,
+                        "detail":  "reason=c.lines: expected[sourceLines=5] actual[sourceLines=999]",
+                        "atUtc":  "2026-12-06T19:36:34.7900999Z"
+                    },
+                    {
+                        "id":  "ACCEPT-bad-failedCount",
+                        "pass":  true,
+                        "detail":  "failed=1",
+                        "atUtc":  "2026-12-06T19:36:34.7900999Z"
+                    },
+                    {
+                        "id":  "SEPARATION-worker-says-COMPLETE",
+                        "pass":  true,
+                        "detail":  "workerStatus=COMPLETE",
+                        "atUtc":  "2026-12-06T19:36:34.8035542Z"
+                    },
+                    {
+                        "id":  "SEPARATION-complete-not-accepted",
+                        "pass":  true,
+                        "detail":  "worker=COMPLETE main=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.8041185Z"
+                    },
+                    {
+                        "id":  "TAMPER-contract-hash-mismatch-throws",
+                        "pass":  true,
+                        "detail":  "msg=contract hash mismatch: expected 82D49C5AC690E1AE14A77BE3EA648A6F753159BD72C2D5E2327D52A8733CE625 actual 6E7CD4EF4FA3708BE6D59B551FF4BA651523B672938863AFCF3889E3120D9E47 path F:\\Claude\\temp\\r55-acc-contract-e9a2d26f\\contract-tampered.json (contract was modified after dispatch)",
+                        "atUtc":  "2026-12-06T19:36:34.8165151Z"
+                    },
+                    {
+                        "id":  "TAMPER-message-states-mismatch",
+                        "pass":  true,
+                        "detail":  "msg=contract hash mismatch: expected 82D49C5AC690E1AE14A77BE3EA648A6F753159BD72C2D5E2327D52A8733CE625 actual 6E7CD4EF4FA3708BE6D59B551FF4BA651523B672938863AFCF3889E3120D9E47 path F:\\Claude\\temp\\r55-acc-contract-e9a2d26f\\contract-tampered.json (contract was modified after dispatch)",
+                        "atUtc":  "2026-12-06T19:36:34.8165151Z"
+                    },
+                    {
+                        "id":  "TAMPER-empty-expected-hash-rejected",
+                        "pass":  true,
+                        "detail":  "empty sha must not bypass binding",
+                        "atUtc":  "2026-12-06T19:36:34.8185174Z"
+                    },
+                    {
+                        "id":  "INPUT-mutation-detected",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.8306978Z"
+                    },
+                    {
+                        "id":  "INPUT-mutation-names-check",
+                        "pass":  true,
+                        "detail":  "state=FAIL",
+                        "atUtc":  "2026-12-06T19:36:34.8326967Z"
+                    },
+                    {
+                        "id":  "DELIVERY-missing-not-accepted",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.8376980Z"
+                    },
+                    {
+                        "id":  "DELIVERY-unparsable-not-accepted",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.8465971Z"
+                    },
+                    {
+                        "id":  "WORKERSTATUS-no-final-is-INCOMPLETE",
+                        "pass":  true,
+                        "detail":  "exit 0 without final is not COMPLETE",
+                        "atUtc":  "2026-12-06T19:36:34.8505999Z"
+                    },
+                    {
+                        "id":  "WORKERSTATUS-missing-file-is-INCOMPLETE",
+                        "pass":  true,
+                        "detail":  "absent stdout is INCOMPLETE",
+                        "atUtc":  "2026-12-06T19:36:34.8515976Z"
+                    },
+                    {
+                        "id":  "WORKERSTATUS-reads-failed",
+                        "pass":  true,
+                        "detail":  "final frame FAILED respected",
+                        "atUtc":  "2026-12-06T19:36:34.8545967Z"
+                    },
+                    {
+                        "id":  "RECORD-three-states-present",
+                        "pass":  true,
+                        "detail":  "rec=COMPLETE/REJECTED/NOT_MERGED",
+                        "atUtc":  "2026-12-06T19:36:34.8623247Z"
+                    },
+                    {
+                        "id":  "RECORD-rejected-cannot-be-merged",
+                        "pass":  true,
+                        "detail":  "REJECTED + MERGED must throw",
+                        "atUtc":  "2026-12-06T19:36:34.8633323Z"
+                    },
+                    {
+                        "id":  "RECORD-rejected-needs-reason",
+                        "pass":  true,
+                        "detail":  "REJECTED without reason must throw",
+                        "atUtc":  "2026-12-06T19:36:34.8643325Z"
+                    },
+                    {
+                        "id":  "RECORD-invalid-workerStatus-rejected",
+                        "pass":  true,
+                        "detail":  "unknown workerStatus must throw",
+                        "atUtc":  "2026-12-06T19:36:34.8653330Z"
+                    },
+                    {
+                        "id":  "PATHS-inside-input-accepted",
+                        "pass":  true,
+                        "detail":  "verdict=ACCEPTED reason=",
+                        "atUtc":  "2026-12-06T19:36:34.9192436Z"
+                    },
+                    {
+                        "id":  "PATHS-outside-input-rejected",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.9394588Z"
+                    },
+                    {
+                        "id":  "PATHS-reason-names-outside-count",
+                        "pass":  true,
+                        "detail":  "reason=p.paths: expected[all claimed paths inside authorized input snapshot] actual[claims=2 outside=1 C:\\Windows\\System32\\config\\SAM]",
+                        "atUtc":  "2026-12-06T19:36:34.9394588Z"
+                    },
+                    {
+                        "id":  "FINDINGS-missing-required-field-rejected",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.9535007Z"
+                    },
+                    {
+                        "id":  "FINDINGS-min-length-enforced",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.9666057Z"
+                    },
+                    {
+                        "id":  "UNKNOWN-kind-not-accepted",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:34.9932190Z"
+                    },
+                    {
+                        "id":  "CONTRACT-empty-checks-rejected",
+                        "pass":  true,
+                        "detail":  "a contract without checks would accept anything",
+                        "atUtc":  "2026-12-06T19:36:34.9946785Z"
+                    },
+                    {
+                        "id":  "ARRAY-single-element-no-throw",
+                        "pass":  true,
+                        "detail":  "verdict=ACCEPTED (single-element array must not crash .Count)",
+                        "atUtc":  "2026-12-06T19:36:35.0414658Z"
+                    },
+                    {
+                        "id":  "ARRAY-empty-fails-minlength",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:35.0514895Z"
+                    }
+                ]
+}

@@ -1,0 +1,16 @@
+file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:4733
+		throw new Error(`${binName}: failed to read overlay ${file}: ${String(error)}`);
+		      ^
+
+Error: dsh: failed to read overlay F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\scenario-c\run1\cwd\evidence\scenario-c\run1\model-patch.yml: Error: ENOENT: no such file or directory, open 'F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\scenario-c\run1\cwd\evidence\scenario-c\run1\model-patch.yml'
+    at loadOverlayPatches (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js:4733:9)
+    at file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-QhDEDXsF.js:246:42
+    at Array.flatMap (<anonymous>)
+    at composeProfile (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-QhDEDXsF.js:246:24)
+    at async runProfile (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/profile-boot-QhDEDXsF.js:283:20)
+    at async Module.runCli (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin-CwxESKe-.js:214:5)
+    at async runCli (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js:21:2)
+    at async runDesktopCli (file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js:58:2)
+    at async file:///F:/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js:77:2
+
+Node.js v24.21.0

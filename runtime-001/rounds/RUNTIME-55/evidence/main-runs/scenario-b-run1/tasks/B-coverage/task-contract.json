@@ -1,0 +1,67 @@
+{
+    "schema":  "r55.task-contract/1",
+    "taskId":  "B-coverage",
+    "runId":  "scenario-b-run1",
+    "parentTaskId":  "SCENARIO-B",
+    "splitDecision":  "MULTI_AGENT",
+    "objective":  "交付覆盖度核查",
+    "createdUtc":  "2026-12-06T18:24:57.3777016Z",
+    "inputRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\scenario-b\\input-B",
+    "inputFileCount":  2,
+    "inputManifestSha256":  "98EB861BF8FAE5A193B0C79BA724B5AC89BD172E4034711588C310F8DC032E42",
+    "inputs":  [
+                   {
+                       "path":  "基线记录.md",
+                       "sha256":  "568788EA98164A3C541AA373B955051CF03D18741AE1D7D89B147818299B8629",
+                       "bytes":  6247
+                   },
+                   {
+                       "path":  "要求清单.txt",
+                       "sha256":  "4A1BF82638CBCEB5A7E47E60C89D60BAD6788167E4E85665FFCA7208CBBC8074",
+                       "bytes":  902
+                   }
+               ],
+    "outputSchemaRef":  "",
+    "requiredOutputFields":  [
+
+                             ],
+    "acceptance":  {
+                       "checks":  [
+                                      {
+                                          "id":  "b.coverageComplete",
+                                          "kind":  "jsonFieldIn",
+                                          "field":  "coverageComplete",
+                                          "values":  [
+                                                         true,
+                                                         false
+                                                     ]
+                                      },
+                                      {
+                                          "id":  "b.missingCount",
+                                          "kind":  "jsonArrayMinLength",
+                                          "field":  "missingDeliverables",
+                                          "min":  0
+                                      },
+                                      {
+                                          "id":  "b.capabilityEvidence",
+                                          "kind":  "jsonArrayOfObjectsRequireFields",
+                                          "field":  "capabilityEvidence",
+                                          "fields":  [
+                                                         "capability",
+                                                         "covered"
+                                                     ],
+                                          "min":  5
+                                      },
+                                      {
+                                          "id":  "b.summary",
+                                          "kind":  "jsonFieldNonEmpty",
+                                          "field":  "summary"
+                                      },
+                                      {
+                                          "id":  "b.evidence",
+                                          "kind":  "jsonPathsSubsetOfInputs",
+                                          "field":  "evidencePaths"
+                                      }
+                                  ]
+                   }
+}

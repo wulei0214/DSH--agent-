@@ -1,0 +1,64 @@
+﻿{
+    "schema":  "r55.acceptance/1",
+    "contractPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run1\\tasks\\B-doc-consistency\\task-contract.json",
+    "contractSha256":  "7964B87700ED71CD6D58630AE587143934CF8A39ADA2D56D309E9BC8CC242BC6",
+    "deliveryPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run1\\workers\\B-doc-consistency\\attempt-1\\collected\\delivery.json",
+    "deliverySha256":  "487FFE9FF7A47D891954C95F6EC96FF58B4F40BD70CB08FEA0773E5177C39743",
+    "checks":  [
+                   {
+                       "check":  "delivery.exists",
+                       "state":  "PASS",
+                       "expected":  "file present",
+                       "actual":  "present",
+                       "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run1\\workers\\B-doc-consistency\\attempt-1\\collected\\delivery.json"
+                   },
+                   {
+                       "check":  "delivery.parsable",
+                       "state":  "PASS",
+                       "expected":  "valid json",
+                       "actual":  "parsed",
+                       "detail":  "ok"
+                   },
+                   {
+                       "check":  "input.manifestUnchanged",
+                       "state":  "PASS",
+                       "expected":  "3717D3C03D7AFCCA71A21A261191025335EBB8B8AA6F6EF0B4567E2D4436FF1A",
+                       "actual":  "3717D3C03D7AFCCA71A21A261191025335EBB8B8AA6F6EF0B4567E2D4436FF1A",
+                       "detail":  "files=3"
+                   },
+                   {
+                       "check":  "b.consistent",
+                       "state":  "PASS",
+                       "expected":  "consistent in [True,False]",
+                       "actual":  "consistent=True",
+                       "detail":  "closed set required"
+                   },
+                   {
+                       "check":  "b.inconsistencies",
+                       "state":  "FAIL",
+                       "expected":  "inconsistencies items\u003e=1 each has [docFile,claim,actual]",
+                       "actual":  "inconsistencies items=0 invalid=0",
+                       "detail":  "structured findings must be complete"
+                   },
+                   {
+                       "check":  "b.summary",
+                       "state":  "PASS",
+                       "expected":  "summary non-empty",
+                       "actual":  "summary=逐项核对了授权目录内两份文档（基线记录.md、R54勘误.md）与基准文件 实际数字.txt，未发现文档主张与实际数字不一致之处：R54勘误.md 引用的四套测试结果 31/31、56/56、22/22、45/45 与合计 154（31+56+22+45=154）逐项吻合；冻结包条目数 349 与 实际数字.txt 一致（文中 349 条清单、SHA256SUMS 349 条、ok=349/bad=0/missing=0 三处口径自洽）；§四（4.2 表）的 27/56/22/45 合计 150 被明确标注为历史报告的过时错误数字并声明作废，与 实际数字.txt 的\"27 / 150（错误）\"口径一致，未把错误数字当作现行结论（现行结论为 §十 的 154）；207（复核时刻）/288（某次构建）/349（当前包）三组数字的关系说明与 §4 的\"288→349 追加内容未经独立复核\"表述自洽。两份文档之间亦无冲突：前置版本 feature/runtime-54 @ 8c1958c74142e114fcead8ac43187103d4688b44、origin/main 07e154615192f38dfd1a90c5c0ae47261e10f7b0、R54 领先 main 3 个提交（8c1958c/4a497c3/93bbf15）、R54 未合并到 main、read-only 只拒写不做读隔离等关键事实在两份文档中完全一致。说明：基线记录.md 中的 246,341,104 B、v24.21.0、\"4 次结构化拒绝\" 等环境/运行数字不在 实际数字.txt 覆盖范围内，无法用该基准交叉核对，故未计为不一致；本次核查严格限于授权输入目录，未读取目录外文件（如 R54 冻结包）。",
+                       "detail":  "must not be blank"
+                   },
+                   {
+                       "check":  "b.evidence",
+                       "state":  "PASS",
+                       "expected":  "all claimed paths inside authorized input snapshot",
+                       "actual":  "claims=3 outside=0 ",
+                       "detail":  "fabricated evidence paths are rejected"
+                   }
+               ],
+    "checkCount":  7,
+    "failedCount":  1,
+    "mainVerdict":  "REJECTED",
+    "reason":  "b.inconsistencies: expected[inconsistencies items\u003e=1 each has [docFile,claim,actual]] actual[inconsistencies items=0 invalid=0]",
+    "reviewedUtc":  "2026-12-06T18:33:21.8699579Z",
+    "expectationSource":  "CONTRACT_ONLY"
+}

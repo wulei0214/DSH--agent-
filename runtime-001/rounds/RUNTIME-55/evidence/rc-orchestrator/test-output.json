@@ -1,0 +1,290 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T19:36:55.5849648Z",
+    "failures":  0,
+    "total":  47,
+    "results":  [
+                    {
+                        "id":  "MAIN-SCRIPT-EXISTS",
+                        "pass":  true,
+                        "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\impl\\Invoke-R55Main.ps1",
+                        "atUtc":  "2026-12-06T19:36:44.6983908Z"
+                    },
+                    {
+                        "id":  "SIM-SCRIPT-EXISTS",
+                        "pass":  true,
+                        "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\tests\\fixtures\\Invoke-R55SimulatedWorker.ps1",
+                        "atUtc":  "2026-12-06T19:36:44.7064116Z"
+                    },
+                    {
+                        "id":  "NO_SPLIT-exit-zero",
+                        "pass":  true,
+                        "detail":  "exit=0",
+                        "atUtc":  "2026-12-06T19:36:45.3162073Z"
+                    },
+                    {
+                        "id":  "NO_SPLIT-dispatched-zero",
+                        "pass":  true,
+                        "detail":  "dispatched=0",
+                        "atUtc":  "2026-12-06T19:36:45.3192066Z"
+                    },
+                    {
+                        "id":  "NO_SPLIT-decision-recorded",
+                        "pass":  true,
+                        "detail":  "decision=NO_SPLIT",
+                        "atUtc":  "2026-12-06T19:36:45.3212061Z"
+                    },
+                    {
+                        "id":  "SINGLE-exit-zero",
+                        "pass":  true,
+                        "detail":  "exit=0",
+                        "atUtc":  "2026-12-06T19:36:46.8787623Z"
+                    },
+                    {
+                        "id":  "SINGLE-accepted",
+                        "pass":  true,
+                        "detail":  "verdict=ACCEPTED reason=",
+                        "atUtc":  "2026-12-06T19:36:46.8845333Z"
+                    },
+                    {
+                        "id":  "SINGLE-integration-merged",
+                        "pass":  true,
+                        "detail":  "integration=MERGED",
+                        "atUtc":  "2026-12-06T19:36:46.8855338Z"
+                    },
+                    {
+                        "id":  "SINGLE-worker-complete",
+                        "pass":  true,
+                        "detail":  "worker=COMPLETE",
+                        "atUtc":  "2026-12-06T19:36:46.8865406Z"
+                    },
+                    {
+                        "id":  "SINGLE-contract-sha-frozen",
+                        "pass":  true,
+                        "detail":  "sha=5B125EC8C39752499792E2769CDF697AD1F4186F7B4539ABF659BF004A49A82E",
+                        "atUtc":  "2026-12-06T19:36:46.8895411Z"
+                    },
+                    {
+                        "id":  "WRONG-worker-says-complete",
+                        "pass":  true,
+                        "detail":  "worker=COMPLETE",
+                        "atUtc":  "2026-12-06T19:36:48.4348303Z"
+                    },
+                    {
+                        "id":  "WRONG-main-rejects",
+                        "pass":  true,
+                        "detail":  "verdict=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:48.4358526Z"
+                    },
+                    {
+                        "id":  "WRONG-not-merged",
+                        "pass":  true,
+                        "detail":  "integration=NOT_MERGED",
+                        "atUtc":  "2026-12-06T19:36:48.4358526Z"
+                    },
+                    {
+                        "id":  "WRONG-exit-nonzero",
+                        "pass":  true,
+                        "detail":  "exit=3",
+                        "atUtc":  "2026-12-06T19:36:48.4369734Z"
+                    },
+                    {
+                        "id":  "WRONG-reason-names-lines",
+                        "pass":  true,
+                        "detail":  "reason=c.lines: expected[sourceLines=5] actual[sourceLines=999]",
+                        "atUtc":  "2026-12-06T19:36:48.4380365Z"
+                    },
+                    {
+                        "id":  "FAIL-empty-not-accepted",
+                        "pass":  true,
+                        "detail":  "verdict=INSUFFICIENT_EVIDENCE status=PROTOCOL_ERROR",
+                        "atUtc":  "2026-12-06T19:36:50.0980488Z"
+                    },
+                    {
+                        "id":  "FAIL-nonzero-not-accepted",
+                        "pass":  true,
+                        "detail":  "verdict=INSUFFICIENT_EVIDENCE status=FAILED",
+                        "atUtc":  "2026-12-06T19:36:50.0990477Z"
+                    },
+                    {
+                        "id":  "FAIL-no-infinite-wait",
+                        "pass":  true,
+                        "detail":  "exit=3",
+                        "atUtc":  "2026-12-06T19:36:50.0990477Z"
+                    },
+                    {
+                        "id":  "FAIL-both-terminal-states",
+                        "pass":  true,
+                        "detail":  "empty=PROTOCOL_ERROR nonzero=FAILED",
+                        "atUtc":  "2026-12-06T19:36:50.1000450Z"
+                    },
+                    {
+                        "id":  "BARRIER-both-accepted",
+                        "pass":  true,
+                        "detail":  "E1=ACCEPTED E2=ACCEPTED",
+                        "atUtc":  "2026-12-06T19:36:52.2784562Z"
+                    },
+                    {
+                        "id":  "BARRIER-dispatched-two",
+                        "pass":  true,
+                        "detail":  "dispatched=2",
+                        "atUtc":  "2026-12-06T19:36:52.2784562Z"
+                    },
+                    {
+                        "id":  "BARRIER-exit-zero",
+                        "pass":  true,
+                        "detail":  "exit=0",
+                        "atUtc":  "2026-12-06T19:36:52.2794508Z"
+                    },
+                    {
+                        "id":  "DEPFAIL-upstream-not-accepted",
+                        "pass":  true,
+                        "detail":  "F1=INSUFFICIENT_EVIDENCE status=FAILED",
+                        "atUtc":  "2026-12-06T19:36:53.7736055Z"
+                    },
+                    {
+                        "id":  "DEPFAIL-downstream-skipped",
+                        "pass":  true,
+                        "detail":  "F2 status=SKIPPED_DEPENDENCY_FAILED",
+                        "atUtc":  "2026-12-06T19:36:53.7746180Z"
+                    },
+                    {
+                        "id":  "DEPFAIL-downstream-not-accepted",
+                        "pass":  true,
+                        "detail":  "F2 verdict=",
+                        "atUtc":  "2026-12-06T19:36:53.7757930Z"
+                    },
+                    {
+                        "id":  "DEPFAIL-no-hang",
+                        "pass":  true,
+                        "detail":  "exit=3",
+                        "atUtc":  "2026-12-06T19:36:53.7757930Z"
+                    },
+                    {
+                        "id":  "CONFLICT-one-accepted-one-rejected",
+                        "pass":  true,
+                        "detail":  "good=ACCEPTED bad=REJECTED",
+                        "atUtc":  "2026-12-06T19:36:55.4406854Z"
+                    },
+                    {
+                        "id":  "CONFLICT-summary-counts",
+                        "pass":  true,
+                        "detail":  "accepted=1 rejected=1",
+                        "atUtc":  "2026-12-06T19:36:55.4426855Z"
+                    },
+                    {
+                        "id":  "CONFLICT-partial-integration",
+                        "pass":  true,
+                        "detail":  "exit=3",
+                        "atUtc":  "2026-12-06T19:36:55.4436858Z"
+                    },
+                    {
+                        "id":  "CONTRACT-frozen-sha-matches-disk",
+                        "pass":  true,
+                        "detail":  "expected=5B125EC8C39752499792E2769CDF697AD1F4186F7B4539ABF659BF004A49A82E",
+                        "atUtc":  "2026-12-06T19:36:55.4920592Z"
+                    },
+                    {
+                        "id":  "CONTRACT-acceptance-bound-to-sha",
+                        "pass":  true,
+                        "detail":  "accSha=5B125EC8C39752499792E2769CDF697AD1F4186F7B4539ABF659BF004A49A82E",
+                        "atUtc":  "2026-12-06T19:36:55.4960449Z"
+                    },
+                    {
+                        "id":  "CONTRACT-acceptance-expectation-contract-only",
+                        "pass":  true,
+                        "detail":  "expectation source is contract, not caller",
+                        "atUtc":  "2026-12-06T19:36:55.4970451Z"
+                    },
+                    {
+                        "id":  "MULTI-independent-contracts",
+                        "pass":  true,
+                        "detail":  "paths=F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\rc-orchestrator\\work-14277729\\round\\evidence\\main-runs\\run-multi-barrier\\tasks\\E1\\task-contract.json | F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\rc-orchestrator\\work-14277729\\round\\evidence\\main-runs\\run-multi-barrier\\tasks\\E2\\task-contract.json",
+                        "atUtc":  "2026-12-06T19:36:55.5031964Z"
+                    },
+                    {
+                        "id":  "MULTI-independent-shas",
+                        "pass":  true,
+                        "detail":  "shas=F83A34EBEF40EBC49B32B6895A4713534FF63D4ACBC9F472F12F100372DEAFE2 | A89775F124A847F4BB59F6882B9661E89A7B794D61F40D38295B16866A9E85CF",
+                        "atUtc":  "2026-12-06T19:36:55.5031964Z"
+                    },
+                    {
+                        "id":  "RETRY-429-is-rate-limit",
+                        "pass":  true,
+                        "detail":  "cat=RATE_LIMIT retryable=True",
+                        "atUtc":  "2026-12-06T19:36:55.5583545Z"
+                    },
+                    {
+                        "id":  "RETRY-503-is-server",
+                        "pass":  true,
+                        "detail":  "cat=SERVER",
+                        "atUtc":  "2026-12-06T19:36:55.5621468Z"
+                    },
+                    {
+                        "id":  "RETRY-business-not-retryable",
+                        "pass":  true,
+                        "detail":  "cat=OTHER retryable=False",
+                        "atUtc":  "2026-12-06T19:36:55.5661296Z"
+                    },
+                    {
+                        "id":  "RETRY-429-not-business-failure",
+                        "pass":  true,
+                        "detail":  "a real 429 is never classified as a business failure",
+                        "atUtc":  "2026-12-06T19:36:55.5671368Z"
+                    },
+                    {
+                        "id":  "EVENTS-has-task-received",
+                        "pass":  true,
+                        "detail":  "TASK_RECEIVED present",
+                        "atUtc":  "2026-12-06T19:36:55.5773590Z"
+                    },
+                    {
+                        "id":  "EVENTS-has-split-decided",
+                        "pass":  true,
+                        "detail":  "SPLIT_DECIDED present",
+                        "atUtc":  "2026-12-06T19:36:55.5773590Z"
+                    },
+                    {
+                        "id":  "EVENTS-has-contract-frozen",
+                        "pass":  true,
+                        "detail":  "CONTRACT_FROZEN present",
+                        "atUtc":  "2026-12-06T19:36:55.5783592Z"
+                    },
+                    {
+                        "id":  "EVENTS-has-dispatch",
+                        "pass":  true,
+                        "detail":  "WORKER_DISPATCH_REQUESTED present",
+                        "atUtc":  "2026-12-06T19:36:55.5783592Z"
+                    },
+                    {
+                        "id":  "EVENTS-has-terminal-observed",
+                        "pass":  true,
+                        "detail":  "WORKER_TERMINAL_OBSERVED present",
+                        "atUtc":  "2026-12-06T19:36:55.5783592Z"
+                    },
+                    {
+                        "id":  "EVENTS-has-main-verdict",
+                        "pass":  true,
+                        "detail":  "MAIN_VERDICT present",
+                        "atUtc":  "2026-12-06T19:36:55.5783592Z"
+                    },
+                    {
+                        "id":  "EVENTS-has-integration",
+                        "pass":  true,
+                        "detail":  "MAIN_INTEGRATION present",
+                        "atUtc":  "2026-12-06T19:36:55.5793380Z"
+                    },
+                    {
+                        "id":  "EVENTS-finalized-once",
+                        "pass":  true,
+                        "detail":  "finals=1",
+                        "atUtc":  "2026-12-06T19:36:55.5793380Z"
+                    },
+                    {
+                        "id":  "EVENTS-unique-ids",
+                        "pass":  true,
+                        "detail":  "events=12 unique=12",
+                        "atUtc":  "2026-12-06T19:36:55.5839367Z"
+                    }
+                ]
+}

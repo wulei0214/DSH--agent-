@@ -1,0 +1,85 @@
+﻿{
+    "schema":  "r55.acceptance/1",
+    "contractPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\tasks\\A-investigate\\task-contract.json",
+    "contractSha256":  "54F4D27C98BB8F78B98092766960D035792ADB56775B842DC3D2436686C8527A",
+    "deliveryPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\workers\\A-investigate\\attempt-1\\collected\\delivery.json",
+    "deliverySha256":  "3378EE3A288702B47B767D6816C4DCA976A9C5D24CB5694B1A1265528B26DC6C",
+    "checks":  [
+                   {
+                       "check":  "delivery.exists",
+                       "state":  "PASS",
+                       "expected":  "file present",
+                       "actual":  "present",
+                       "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-a-run4\\workers\\A-investigate\\attempt-1\\collected\\delivery.json"
+                   },
+                   {
+                       "check":  "delivery.parsable",
+                       "state":  "PASS",
+                       "expected":  "valid json",
+                       "actual":  "parsed",
+                       "detail":  "ok"
+                   },
+                   {
+                       "check":  "input.manifestUnchanged",
+                       "state":  "PASS",
+                       "expected":  "FCAECF18B9B4217DB9F714253302F48F050AFB4C2DD44E701A6448522B1A279B",
+                       "actual":  "FCAECF18B9B4217DB9F714253302F48F050AFB4C2DD44E701A6448522B1A279B",
+                       "detail":  "files=3"
+                   },
+                   {
+                       "check":  "a.entryPoints",
+                       "state":  "PASS",
+                       "expected":  "entryPoints count\u003e=1",
+                       "actual":  "entryPoints count=8",
+                       "detail":  "minimum items required"
+                   },
+                   {
+                       "check":  "a.callChain",
+                       "state":  "PASS",
+                       "expected":  "callChain non-empty",
+                       "actual":  "callChain=New-R55TaskContract → New-R55InputManifest（Get-ChildItem -Recurse -File 排序后逐文件 Get-FileHash，再用 StringBuilder 拼接 path:sha256; 计算 manifestSha256）→ 组装 ordered 契约 → ConvertTo-Json 后统一 LF、UTF8 无 BOM 写入 ContractPath → Get-R55FileSha256 得到 contractSha256 并返回。派发（本模块外）→ Worker 交付。验收：Invoke-R55ContractAcceptance → Assert-R55ContractHash（缺失/空哈希/哈希不符直接 throw）→ 读契约 ConvertFrom-Json → 记 delivery.exists（Get-R55FileSha256）→ delivery.parsable → New-R55InputManifest 重算并与 contract.inputManifestSha256 比对得 input.manifestUnchanged → foreach contract.acceptance.checks，按 kind 进入 switch（jsonFieldEquals / jsonFieldIn / jsonFieldNonEmpty / jsonArrayMinLength / jsonFieldMatchesRegex / jsonPathsSubsetOfInputs / jsonArrayOfObjectsRequireFields，default 记 FAIL）逐项写 expected/actual/state → New-R55AcceptanceResult 汇总出 mainVerdict/reason。与验收平行的另一条链：Get-R55WorkerStatus 逐行读 stdout JSONL 取最后一条 type=final 的 text，再解析其 status；两条结果最终各自进入 New-R55TaskRecord，互不覆盖。",
+                       "detail":  "must not be blank"
+                   },
+                   {
+                       "check":  "a.coreLogic",
+                       "state":  "PASS",
+                       "expected":  "coreLogic non-empty",
+                       "actual":  "coreLogic=mainVerdict 只在 New-R55AcceptanceResult（第347-371行）中产生：先从 checks 里筛出 state 为 FAIL 的项（$failed），初始 verdict 为 ACCEPTED，只要 $failed.Count \u003e 0 就置为 REJECTED，并把每个失败项的 \u0027check: expected[...] actual[...]\u0027 拼成 reason；没有任何失败项时保持 ACCEPTED。也就是说判定规则是“契约声明的每一项机械检查都 PASS”，不存在阈值、权重或人工裁决。期望值来源严格限定为契约：所有 expected 都取自冻结契约里的 acceptance.checks（c.value / c.values / c.min / c.pattern / c.fields），函数签名只有 ContractPath / ContractSha256 / DeliveryPath / NowUtc 四个参数，没有 Expected* 覆写通道，也没有 testMode / inject / forceVerdict 开关（第189-208行），结果对象里 expectationSource 硬编码为 \u0027CONTRACT_ONLY\u0027。三项前置门禁各自独立：契约哈希不符在 Assert-R55ContractHash 抛错（证据完整性失败，不产生 verdict）；交付物缺失或不可解析时提前 return，只带 delivery.exists / delivery.parsable 两项即判 REJECTED；输入快照被改动只记为 input.manifestUnchanged=FAIL，同样不改变“任一 FAIL 即 REJECTED”的规则。注意 $script:R55MainVerdicts 声明了 ACCEPTED/REJECTED/INSUFFICIENT_EVIDENCE 三值，但代码路径只会产出前两种。",
+                       "detail":  "must not be blank"
+                   },
+                   {
+                       "check":  "a.risks",
+                       "state":  "PASS",
+                       "expected":  "risks items\u003e=1 each has [severity,file]",
+                       "actual":  "risks items=8 invalid=0",
+                       "detail":  "structured findings must be complete"
+                   },
+                   {
+                       "check":  "a.relatedTests",
+                       "state":  "PASS",
+                       "expected":  "relatedTests non-empty",
+                       "actual":  "relatedTests=tests/Test-R55Acceptance.ps1（276行，PASS/FAIL 逐条打印并写 test-output.json，失败 exit 1）覆盖：A 契约生成与哈希（文件创建、SHA 长度 64 且可复算、inputFileCount=3、manifestSha 非空、checks 只有一份定义、taskId/runId 绑定）；B 无覆写通道（反射 Invoke-R55ContractAcceptance 与 New-R55TaskContract 的参数名，断言不含 ExpectedSum/ExpectedSourceLines/Expected/inject/testMode/forceVerdict/Injected）；C 通过路径（sum=41、sourceLines=5 全 PASS，expectationSource=CONTRACT_ONLY，expected/actual 逐项留痕）；D 值不符拒绝（sourceLines=999 → REJECTED，reason 含 c.lines，failedCount=1，并断言 Worker 自报 COMPLETE 也不能翻转为 ACCEPTED）；E 契约篡改（改用被改过的契约文件配原哈希必须 throw，消息含 contract hash mismatch；空哈希不得绕过绑定）；F 输入被改动（改 b.txt 内容后 input.manifestUnchanged=FAIL → REJECTED）；G 交付物缺失/非法 JSON 均不 ACCEPTED；H workerStatus（缺 final、文件不存在均为 INCOMPLETE，final 帧 FAILED 可读出）；I 三态记录约束（三态共存、REJECTED+MERGED 抛错、REJECTED 无 reason 抛错、非法 workerStatus 抛错）；J 证据路径防伪造（输入内相对路径通过、绝对路径 C:\\Windows\\System32\\config\\SAM 被拒且 reason 含 outside=1、findings 缺 file 字段被拒、findings 空数组触发 min 被拒）；K 未知 check kind 不得静默通过、零 checks 契约在生成侧被拒。关键缺口：所有反例都建立在“传入原始哈希”之上，没有覆盖调用方自造契约并自带匹配哈希这一根因，也未覆盖 INSUFFICIENT_EVIDENCE、requiredOutputFields 强制、标量冒充数组、输入根目录消失等场景。",
+                       "detail":  "must not be blank"
+                   },
+                   {
+                       "check":  "a.evidenceCount",
+                       "state":  "PASS",
+                       "expected":  "evidencePaths count\u003e=1",
+                       "actual":  "evidencePaths count=3",
+                       "detail":  "minimum items required"
+                   },
+                   {
+                       "check":  "a.evidenceInside",
+                       "state":  "PASS",
+                       "expected":  "all claimed paths inside authorized input snapshot",
+                       "actual":  "claims=3 outside=0 ",
+                       "detail":  "fabricated evidence paths are rejected"
+                   }
+               ],
+    "checkCount":  10,
+    "failedCount":  0,
+    "mainVerdict":  "ACCEPTED",
+    "reason":  "",
+    "reviewedUtc":  "2026-12-06T18:22:36.3400472Z",
+    "expectationSource":  "CONTRACT_ONLY"
+}

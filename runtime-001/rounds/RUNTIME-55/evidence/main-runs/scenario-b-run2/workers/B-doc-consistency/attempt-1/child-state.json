@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-B-doc-consistency",
+    "SessionId":  "run-f4c4ee71607944e490df0fcaacd6525e",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796582066165)\/",
+    "LastProgressUtc":  "\/Date(1796582148966)\/",
+    "LastTokenUtc":  "\/Date(1796582147864)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796582148413)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "EndedUtc":  "\/Date(1796582148966)\/",
+    "ProcessId":  18060,
+    "ProcessStartUtc":  "\/Date(1796582066446)\/",
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\main-runs\\scenario-b-run2\\workers\\B-doc-consistency\\attempt-1\\child-state.json",
+    "ProgressEvents":  8
+}

@@ -1,0 +1,11 @@
+你是一个只读的文档一致性核查 Worker。只能读取下面这个已授权输入目录，不得读取或修改其他目录：
+F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-55\evidence\scenario-b\input-A
+
+请对照「实际实现.md」，核查「设计说明.md」中每一处技术主张是否与实现一致。
+- inconsistencies：列出所有不一致项，每项含 docFile（哪个文档）、claim（文档主张）、actual（实际实现）、severity（high/medium/low）
+- consistent：整体是否完全一致（有不一致则为 false）
+- summary：结论摘要
+- evidencePaths：你实际读过作为依据的文件，用相对输入目录的路径
+
+最后只输出一行 JSON：
+{"status":"COMPLETE","consistent":false,"inconsistencies":[{"docFile":"设计说明.md","claim":"...","actual":"...","severity":"high"}],"summary":"...","evidencePaths":["设计说明.md","实际实现.md"]}

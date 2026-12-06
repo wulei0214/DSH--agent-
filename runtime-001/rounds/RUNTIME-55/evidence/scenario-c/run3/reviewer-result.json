@@ -1,0 +1,19 @@
+﻿{
+    "schema":  "r55.reviewer-result/1",
+    "reviewerProcessId":  21432,
+    "processStartUtc":  "2026-12-06T19:04:01.7985330Z",
+    "startedUtc":  "2026-12-06T19:04:01.7891132Z",
+    "endedUtc":  "2026-12-06T19:04:54.8851372Z",
+    "permissionMode":  "read-only",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "exitCode":  1,
+    "timedOut":  false,
+    "status":  "FAILED",
+    "finalFramePresent":  true,
+    "parsedVerdict":  null,
+    "reviewerOutput":  null,
+    "stdoutPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\scenario-c\\run3\\reviewer.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\evidence\\scenario-c\\run3\\reviewer.stderr.txt",
+    "separateRootSession":  true,
+    "isMainSubagent":  false
+}

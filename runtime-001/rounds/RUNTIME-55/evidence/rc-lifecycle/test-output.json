@@ -1,0 +1,248 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T19:36:43.4161698Z",
+    "failures":  0,
+    "total":  40,
+    "results":  [
+                    {
+                        "id":  "MODULE-LOAD-R54-LIFECYCLE",
+                        "pass":  true,
+                        "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\impl\\lifecycle\\R54.Lifecycle.psm1",
+                        "atUtc":  "2026-12-06T19:36:35.4114707Z"
+                    },
+                    {
+                        "id":  "MODULE-LOAD-R55-PROCESSWATCH",
+                        "pass":  true,
+                        "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-55\\impl\\processwatch\\R55.ProcessWatch.psm1",
+                        "atUtc":  "2026-12-06T19:36:35.4194947Z"
+                    },
+                    {
+                        "id":  "REUSE-R54-New-R54LifecycleConfig",
+                        "pass":  true,
+                        "detail":  "R55 dispatcher consumes this R54 export",
+                        "atUtc":  "2026-12-06T19:36:35.4204727Z"
+                    },
+                    {
+                        "id":  "REUSE-R54-New-R54ChildTracker",
+                        "pass":  true,
+                        "detail":  "R55 dispatcher consumes this R54 export",
+                        "atUtc":  "2026-12-06T19:36:35.4214664Z"
+                    },
+                    {
+                        "id":  "REUSE-R54-Update-R54ChildProgress",
+                        "pass":  true,
+                        "detail":  "R55 dispatcher consumes this R54 export",
+                        "atUtc":  "2026-12-06T19:36:35.4214664Z"
+                    },
+                    {
+                        "id":  "REUSE-R54-Get-R54WaitState",
+                        "pass":  true,
+                        "detail":  "R55 dispatcher consumes this R54 export",
+                        "atUtc":  "2026-12-06T19:36:35.4214664Z"
+                    },
+                    {
+                        "id":  "REUSE-R54-Wait-R54Child",
+                        "pass":  true,
+                        "detail":  "R55 dispatcher consumes this R54 export",
+                        "atUtc":  "2026-12-06T19:36:35.4225771Z"
+                    },
+                    {
+                        "id":  "REUSE-R54-Stop-R54Child",
+                        "pass":  true,
+                        "detail":  "R55 dispatcher consumes this R54 export",
+                        "atUtc":  "2026-12-06T19:36:35.4225771Z"
+                    },
+                    {
+                        "id":  "L-COMPLETE-terminal",
+                        "pass":  true,
+                        "detail":  "status=COMPLETED",
+                        "atUtc":  "2026-12-06T19:36:35.6169482Z"
+                    },
+                    {
+                        "id":  "L-COMPLETE-no-cancel-log-side-effect",
+                        "pass":  true,
+                        "detail":  "reason=COMPLETED",
+                        "atUtc":  "2026-12-06T19:36:35.6180158Z"
+                    },
+                    {
+                        "id":  "L-DEADLINE-times-out",
+                        "pass":  true,
+                        "detail":  "status=TIMED_OUT elapsed=30",
+                        "atUtc":  "2026-12-06T19:36:35.6894288Z"
+                    },
+                    {
+                        "id":  "L-DEADLINE-bounded",
+                        "pass":  true,
+                        "detail":  "elapsed=30",
+                        "atUtc":  "2026-12-06T19:36:35.6924362Z"
+                    },
+                    {
+                        "id":  "L-STALL-heartbeat-is-not-progress",
+                        "pass":  true,
+                        "detail":  "status=STALLED reason=no observable progress for 15.0s (threshold 15s)",
+                        "atUtc":  "2026-12-06T19:36:35.7457345Z"
+                    },
+                    {
+                        "id":  "L-STALL-fired-before-deadline",
+                        "pass":  true,
+                        "detail":  "elapsed=15",
+                        "atUtc":  "2026-12-06T19:36:35.7472409Z"
+                    },
+                    {
+                        "id":  "L-HEARTBEAT-does-not-advance-progress",
+                        "pass":  true,
+                        "detail":  "before=2026-12-06T19:36:35.7472409Z after=2026-12-06T19:36:35.7472409Z",
+                        "atUtc":  "2026-12-06T19:36:35.7515337Z"
+                    },
+                    {
+                        "id":  "L-HEARTBEAT-records-liveness",
+                        "pass":  true,
+                        "detail":  "heartbeat=12/06/2026 19:37:05",
+                        "atUtc":  "2026-12-06T19:36:35.7535424Z"
+                    },
+                    {
+                        "id":  "L-REJECT-zero-deadline",
+                        "pass":  true,
+                        "detail":  "deadline 0 must throw (no unbounded wait)",
+                        "atUtc":  "2026-12-06T19:36:35.7586981Z"
+                    },
+                    {
+                        "id":  "L-REJECT-zero-noprogress",
+                        "pass":  true,
+                        "detail":  "no-progress 0 must throw",
+                        "atUtc":  "2026-12-06T19:36:35.7597008Z"
+                    },
+                    {
+                        "id":  "L-REAL-fast-process-terminal",
+                        "pass":  true,
+                        "detail":  "status=FAILED reason=EXIT_ZERO_WITHOUT_FINAL_FRAME",
+                        "atUtc":  "2026-12-06T19:36:37.5803194Z"
+                    },
+                    {
+                        "id":  "L-REAL-fast-exit-code-zero",
+                        "pass":  true,
+                        "detail":  "exit=0",
+                        "atUtc":  "2026-12-06T19:36:37.5823066Z"
+                    },
+                    {
+                        "id":  "L-REAL-no-final-frame-not-complete",
+                        "pass":  true,
+                        "detail":  "status=FAILED",
+                        "atUtc":  "2026-12-06T19:36:37.5833069Z"
+                    },
+                    {
+                        "id":  "L-REAL-timeout-or-stall",
+                        "pass":  true,
+                        "detail":  "status=STALLED reason=no observable progress for 2.1s (threshold 2s)",
+                        "atUtc":  "2026-12-06T19:36:41.1240831Z"
+                    },
+                    {
+                        "id":  "L-REAL-timeout-not-complete",
+                        "pass":  true,
+                        "detail":  "a killed worker is never COMPLETE",
+                        "atUtc":  "2026-12-06T19:36:41.1251552Z"
+                    },
+                    {
+                        "id":  "L-REAL-killed-process-reclaimed",
+                        "pass":  true,
+                        "detail":  "alive=False",
+                        "atUtc":  "2026-12-06T19:36:41.1379941Z"
+                    },
+                    {
+                        "id":  "L-REAL-cancel-log-written",
+                        "pass":  true,
+                        "detail":  "cancel handshake recorded",
+                        "atUtc":  "2026-12-06T19:36:41.1389987Z"
+                    },
+                    {
+                        "id":  "L-REAL-killed-externally-not-complete",
+                        "pass":  true,
+                        "detail":  "status=FAILED reason=NONZERO_EXIT_-1",
+                        "atUtc":  "2026-12-06T19:36:43.2924523Z"
+                    },
+                    {
+                        "id":  "L-REAL-killed-reports-failed",
+                        "pass":  true,
+                        "detail":  "status=FAILED",
+                        "atUtc":  "2026-12-06T19:36:43.2924523Z"
+                    },
+                    {
+                        "id":  "PW-identity-same-process",
+                        "pass":  true,
+                        "detail":  "delta=0",
+                        "atUtc":  "2026-12-06T19:36:43.3294865Z"
+                    },
+                    {
+                        "id":  "PW-identity-detects-reuse",
+                        "pass":  true,
+                        "detail":  "delta=600",
+                        "atUtc":  "2026-12-06T19:36:43.3487825Z"
+                    },
+                    {
+                        "id":  "PW-identity-dead-pid",
+                        "pass":  true,
+                        "detail":  "dead pid is not alive",
+                        "atUtc":  "2026-12-06T19:36:43.3624555Z"
+                    },
+                    {
+                        "id":  "PW-signal-frame-count",
+                        "pass":  true,
+                        "detail":  "frames=6",
+                        "atUtc":  "2026-12-06T19:36:43.3897424Z"
+                    },
+                    {
+                        "id":  "PW-signal-session-id",
+                        "pass":  true,
+                        "detail":  "session=session-xyz",
+                        "atUtc":  "2026-12-06T19:36:43.3907491Z"
+                    },
+                    {
+                        "id":  "PW-signal-tool-calls",
+                        "pass":  true,
+                        "detail":  "tools=2",
+                        "atUtc":  "2026-12-06T19:36:43.3917493Z"
+                    },
+                    {
+                        "id":  "PW-signal-structured-denial",
+                        "pass":  true,
+                        "detail":  "denied=1",
+                        "atUtc":  "2026-12-06T19:36:43.3927292Z"
+                    },
+                    {
+                        "id":  "PW-signal-final-detected",
+                        "pass":  true,
+                        "detail":  "final=True",
+                        "atUtc":  "2026-12-06T19:36:43.3927292Z"
+                    },
+                    {
+                        "id":  "PW-signal-business-error-not-denial",
+                        "pass":  true,
+                        "detail":  "denied=0",
+                        "atUtc":  "2026-12-06T19:36:43.3968651Z"
+                    },
+                    {
+                        "id":  "PW-signal-prompt-ban-not-evidence",
+                        "pass":  true,
+                        "detail":  "denied=0",
+                        "atUtc":  "2026-12-06T19:36:43.3988723Z"
+                    },
+                    {
+                        "id":  "PW-shared-read-while-writer-open",
+                        "pass":  true,
+                        "detail":  "len=11",
+                        "atUtc":  "2026-12-06T19:36:43.4131763Z"
+                    },
+                    {
+                        "id":  "PW-missing-file-returns-minus-one",
+                        "pass":  true,
+                        "detail":  "len=-1",
+                        "atUtc":  "2026-12-06T19:36:43.4141627Z"
+                    },
+                    {
+                        "id":  "L-TERMINAL-distinct-timeout-vs-stall",
+                        "pass":  true,
+                        "detail":  "timeout=TIMED_OUT stall=STALLED",
+                        "atUtc":  "2026-12-06T19:36:43.4151628Z"
+                    }
+                ]
+}

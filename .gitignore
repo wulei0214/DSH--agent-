@@ -17,3 +17,6 @@ runtime-001/rounds/RUNTIME-54/reviewer-run*/pkg-copy/
 runtime-001/rounds/RUNTIME-54/reviewer-run*/pkg-clean/
 runtime-001/rounds/RUNTIME-54/reviewer-run*/pkgcopy/
 runtime-001/rounds/RUNTIME-54/reviewer-run*/pkgcopy2/
+
+# RUNTIME-55: review-package 是构建产物，由 impl/build-package.ps1 从入库文件重建，不入库
+runtime-001/rounds/RUNTIME-55/review-package/
