@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "child-rc1",
+    "sessionId":  "session-rc1",
+    "workerStatus":  "STALLED",
+    "parentObservedStatus":  "STALLED",
+    "failureReason":  "no observable progress for 30.0s (threshold 30s)",
+    "elapsedSeconds":  30,
+    "noProgressSeconds":  30,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  3,
+    "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\rig-rc1\\cancel-log.json",
+    "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\rig-rc1\\child-state.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-06T08:00:30.0000000+08:00"
+}

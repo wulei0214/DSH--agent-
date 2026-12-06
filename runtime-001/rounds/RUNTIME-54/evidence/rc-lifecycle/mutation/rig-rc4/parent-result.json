@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "child-rc4",
+    "sessionId":  "session-rc4",
+    "workerStatus":  "COMPLETED",
+    "parentObservedStatus":  "COMPLETED",
+    "failureReason":  "COMPLETED",
+    "elapsedSeconds":  480,
+    "noProgressSeconds":  0,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  3,
+    "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\rig-rc4\\cancel-log.json",
+    "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\rig-rc4\\child-state.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-06T08:08:00.0000000+08:00"
+}

@@ -1,0 +1,194 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T15:44:21.6591460Z",
+    "module":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\mut2-unbounded-deadline-allowed.psm1",
+    "failures":  2,
+    "results":  [
+                    {
+                        "id":  "MODULE-LOAD",
+                        "pass":  true,
+                        "detail":  "module imported",
+                        "atUtc":  "2026-12-06T15:44:15.6589408Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R54LifecycleConfig",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:44:15.6790349Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R54ChildTracker",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:44:15.6790349Z"
+                    },
+                    {
+                        "id":  "EXPORT-Update-R54ChildProgress",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:44:15.6790349Z"
+                    },
+                    {
+                        "id":  "EXPORT-Get-R54WaitState",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:44:15.6790349Z"
+                    },
+                    {
+                        "id":  "EXPORT-Wait-R54Child",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:44:15.6790349Z"
+                    },
+                    {
+                        "id":  "EXPORT-Stop-R54Child",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:44:15.6790349Z"
+                    },
+                    {
+                        "id":  "RC-1-status-stalled",
+                        "pass":  true,
+                        "detail":  "status=STALLED reason=no observable progress for 30.0s (threshold 30s)",
+                        "atUtc":  "2026-12-06T15:44:15.9091041Z"
+                    },
+                    {
+                        "id":  "RC-1-bounded",
+                        "pass":  true,
+                        "detail":  "elapsed=30s (threshold 30s, total 600s)",
+                        "atUtc":  "2026-12-06T15:44:15.9189860Z"
+                    },
+                    {
+                        "id":  "RC-1-cancel-log-fields",
+                        "pass":  true,
+                        "detail":  "parentCancel=2026-12-06T08:00:30.0000000+08:00 childAck=2026-12-06T08:00:30.0000000+08:00 childFinal=CANCELLED",
+                        "atUtc":  "2026-12-06T15:44:15.9490185Z"
+                    },
+                    {
+                        "id":  "RC-1-cancel-invoked",
+                        "pass":  true,
+                        "detail":  "onCancel calls=1",
+                        "atUtc":  "2026-12-06T15:44:15.9490185Z"
+                    },
+                    {
+                        "id":  "RC-2-status-failed",
+                        "pass":  true,
+                        "detail":  "status=FAILED reason=RETRY_LIMIT_EXHAUSTED",
+                        "atUtc":  "2026-12-06T15:44:16.0090967Z"
+                    },
+                    {
+                        "id":  "RC-2-reason",
+                        "pass":  true,
+                        "detail":  "reason=RETRY_LIMIT_EXHAUSTED",
+                        "atUtc":  "2026-12-06T15:44:16.0090967Z"
+                    },
+                    {
+                        "id":  "RC-2-step-closed",
+                        "pass":  true,
+                        "detail":  "stepOpen=False",
+                        "atUtc":  "2026-12-06T15:44:16.0090967Z"
+                    },
+                    {
+                        "id":  "RC-2-state-persisted",
+                        "pass":  true,
+                        "detail":  "persisted Status=FAILED",
+                        "atUtc":  "2026-12-06T15:44:16.0188229Z"
+                    },
+                    {
+                        "id":  "RC-3-timed-out",
+                        "pass":  true,
+                        "detail":  "status=TIMED_OUT reason=total deadline 20s reached with no terminal state",
+                        "atUtc":  "2026-12-06T15:44:16.0489255Z"
+                    },
+                    {
+                        "id":  "RC-3-bounded",
+                        "pass":  true,
+                        "detail":  "elapsed=20s (total deadline 20s)",
+                        "atUtc":  "2026-12-06T15:44:16.0489255Z"
+                    },
+                    {
+                        "id":  "RC-3-child-cancelled",
+                        "pass":  true,
+                        "detail":  "childFinalStatus=CANCELLED",
+                        "atUtc":  "2026-12-06T15:44:16.0489255Z"
+                    },
+                    {
+                        "id":  "RC-3-cancel-times",
+                        "pass":  true,
+                        "detail":  "parent=2026-12-06T08:00:20.0000000+08:00 ack=2026-12-06T08:00:20.0000000+08:00",
+                        "atUtc":  "2026-12-06T15:44:16.0489255Z"
+                    },
+                    {
+                        "id":  "RC-3-rejects-zero-deadline",
+                        "pass":  false,
+                        "detail":  "TotalDeadlineSeconds=0 must be rejected (0 would mean unbounded)",
+                        "atUtc":  "2026-12-06T15:44:16.0489255Z"
+                    },
+                    {
+                        "id":  "RC-3-rejects-negative-deadline",
+                        "pass":  false,
+                        "detail":  "negative deadline must be rejected",
+                        "atUtc":  "2026-12-06T15:44:16.0561081Z"
+                    },
+                    {
+                        "id":  "RC-3-rejects-zero-noprogress",
+                        "pass":  true,
+                        "detail":  "NoProgressSeconds=0 must be rejected",
+                        "atUtc":  "2026-12-06T15:44:16.0591849Z"
+                    },
+                    {
+                        "id":  "RC-3-rejects-negative-maxretries",
+                        "pass":  true,
+                        "detail":  "MaxRetries\u003c0 must be rejected",
+                        "atUtc":  "2026-12-06T15:44:16.0591849Z"
+                    },
+                    {
+                        "id":  "NORMAL-completed",
+                        "pass":  true,
+                        "detail":  "status=COMPLETED",
+                        "atUtc":  "2026-12-06T15:44:19.1988730Z"
+                    },
+                    {
+                        "id":  "NORMAL-not-false-stall",
+                        "pass":  true,
+                        "detail":  "noProgress=0s, elapsed=480s",
+                        "atUtc":  "2026-12-06T15:44:19.2078286Z"
+                    },
+                    {
+                        "id":  "HEARTBEAT-heartbeat-not-progress",
+                        "pass":  true,
+                        "detail":  "status=STALLED noProgress=30s",
+                        "atUtc":  "2026-12-06T15:44:19.3288548Z"
+                    },
+                    {
+                        "id":  "HEARTBEAT-heartbeat-observed",
+                        "pass":  true,
+                        "detail":  "heartbeatUtc=12/06/2026 08:00:28",
+                        "atUtc":  "2026-12-06T15:44:19.3288548Z"
+                    },
+                    {
+                        "id":  "REAL-1-status-stalled",
+                        "pass":  true,
+                        "detail":  "status=STALLED elapsed=2.1s",
+                        "atUtc":  "2026-12-06T15:44:21.6410980Z"
+                    },
+                    {
+                        "id":  "REAL-2-child-terminated",
+                        "pass":  true,
+                        "detail":  "alive=False",
+                        "atUtc":  "2026-12-06T15:44:21.6561493Z"
+                    },
+                    {
+                        "id":  "REAL-3-cancel-times",
+                        "pass":  true,
+                        "detail":  "parent=2026-12-06T15:44:21.5091675Z ack=2026-12-06T15:44:21.5091675Z",
+                        "atUtc":  "2026-12-06T15:44:21.6577516Z"
+                    },
+                    {
+                        "id":  "REAL-4-no-residual",
+                        "pass":  true,
+                        "detail":  "residual=",
+                        "atUtc":  "2026-12-06T15:44:21.6591460Z"
+                    }
+                ]
+}

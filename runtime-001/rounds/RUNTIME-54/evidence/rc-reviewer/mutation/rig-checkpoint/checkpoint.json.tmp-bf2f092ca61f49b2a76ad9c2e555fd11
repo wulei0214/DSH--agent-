@@ -1,0 +1,16 @@
+﻿{
+    "schema":  1,
+    "reviewerRunId":  "reviewer-5c70a7fdafda4277a17c4c2fd911bfe2",
+    "sessionId":  "s-cp",
+    "lastCompletedFindingId":  "F-002",
+    "completedFindingIds":  [
+                                "F-001",
+                                "F-002"
+                            ],
+    "currentProvider":  "amazee",
+    "currentModel":  "m1",
+    "currentStep":  "",
+    "openStep":  false,
+    "lastEventUtc":  "2026-12-06T08:11:00.0000000+08:00",
+    "savedUtc":  "2026-12-06T15:46:43.2566257Z"
+}

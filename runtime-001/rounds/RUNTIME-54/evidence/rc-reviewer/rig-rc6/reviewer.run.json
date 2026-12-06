@@ -1,9 +1,9 @@
 ﻿{
     "SchemaVersion":  1,
-    "RunId":  "reviewer-de5591e4b06240b98a7b13860e5f1099",
+    "RunId":  "reviewer-60435583ce2d4bd3a40eb02dfead49a1",
     "Root":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\rig-rc6",
     "SessionId":  "s-rc6a",
-    "StartedUtc":  "2026-12-06T10:15:41.5128910Z",
+    "StartedUtc":  "2026-12-06T15:47:19.4885377Z",
     "CurrentProvider":  "amazee",
     "CurrentModel":  "deepseek/deepseek-v4.1-flash:free",
     "CurrentStep":  null,

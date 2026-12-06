@@ -1,6 +1,6 @@
 ﻿{
     "schema":  1,
-    "reviewerRunId":  "reviewer-e5c4e51a490a4a39ba5c730b90ae18cb",
+    "reviewerRunId":  "reviewer-74b089f65f3a44d0b6f68f6c91f74165",
     "sessionId":  "s-fz",
     "finalStatus":  "FAILED",
     "exitCode":  0,
@@ -19,7 +19,7 @@
     "findingsPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\rig-frozen\\findings.jsonl",
     "checkpointPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\rig-frozen\\checkpoint.json",
     "eventPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\rig-frozen\\reviewer-events.jsonl",
-    "writtenUtc":  "2026-12-06T10:15:43.1947496Z",
+    "writtenUtc":  "2026-12-06T15:47:21.1802853Z",
     "processExitUtc":  null,
     "evidenceStatus":  "OBSERVED"
 }

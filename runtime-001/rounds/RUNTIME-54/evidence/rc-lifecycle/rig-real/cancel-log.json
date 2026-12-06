@@ -4,16 +4,16 @@
     "sessionId":  "session-real",
     "workerStatus":  "STALLED",
     "terminalReason":  "no observable progress for 2.1s (threshold 2s)",
-    "parentCancelUtc":  "2026-12-06T10:15:40.6302591Z",
-    "childReceivedUtc":  "2026-12-06T10:15:40.6302591Z",
-    "childCancelAckUtc":  "2026-12-06T10:15:40.6302591Z",
+    "parentCancelUtc":  "2026-12-06T15:47:18.5536232Z",
+    "childReceivedUtc":  "2026-12-06T15:47:18.5536232Z",
+    "childCancelAckUtc":  "2026-12-06T15:47:18.5536232Z",
     "childFinalStatus":  "CANCELLED",
     "cancelCallbackInvoked":  false,
     "cancelError":  null,
     "residualProcessIds":  [
 
                            ],
-    "trackedProcessId":  21760,
+    "trackedProcessId":  24176,
     "evidenceStatus":  "OBSERVED",
-    "observedAtUtc":  "2026-12-06T10:15:40.6302591Z"
+    "observedAtUtc":  "2026-12-06T15:47:18.5536232Z"
 }

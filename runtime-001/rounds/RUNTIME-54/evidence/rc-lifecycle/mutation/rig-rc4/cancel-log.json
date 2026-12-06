@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "child-rc4",
+    "sessionId":  "session-rc4",
+    "workerStatus":  "COMPLETED",
+    "terminalReason":  "COMPLETED",
+    "parentCancelUtc":  null,
+    "childReceivedUtc":  null,
+    "childCancelAckUtc":  null,
+    "childFinalStatus":  "COMPLETED",
+    "cancelCallbackInvoked":  false,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  null,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-06T08:08:00.0000000+08:00"
+}

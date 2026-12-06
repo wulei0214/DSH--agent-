@@ -5,13 +5,13 @@
     "workerStatus":  "STALLED",
     "parentObservedStatus":  "STALLED",
     "failureReason":  "no observable progress for 2.1s (threshold 2s)",
-    "elapsedSeconds":  2.116,
-    "noProgressSeconds":  2.116,
+    "elapsedSeconds":  2.079,
+    "noProgressSeconds":  2.079,
     "stepOpen":  false,
     "retryCount":  0,
     "retryLimit":  3,
     "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\tests\\..\\evidence\\rc-lifecycle\\rig-real\\cancel-log.json",
     "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\tests\\..\\evidence\\rc-lifecycle\\rig-real\\child-state.json",
     "evidenceStatus":  "OBSERVED",
-    "endedUtc":  "2026-12-06T10:15:40.6302591Z"
+    "endedUtc":  "2026-12-06T15:47:18.5536232Z"
 }

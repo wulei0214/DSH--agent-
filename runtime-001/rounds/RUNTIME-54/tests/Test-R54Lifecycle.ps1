@@ -114,6 +114,22 @@ $log3 = Get-Content -LiteralPath $rig3.Config.CancelLogPath -Raw | ConvertFrom-J
 Add-Result 'RC-3-child-cancelled' ([string]$log3.childFinalStatus -eq 'CANCELLED') ('childFinalStatus=' + $log3.childFinalStatus)
 Add-Result 'RC-3-cancel-times' (($null -ne $log3.parentCancelUtc) -and ($null -ne $log3.childCancelAckUtc)) ('parent=' + $log3.parentCancelUtc + ' ack=' + $log3.childCancelAckUtc)
 
+# 配置层必须拒绝「无界」取值。仅靠调用期观察 TIMED_OUT 无法发现校验被移除：
+# 变异实验证明，若删掉 TotalDeadlineSeconds/NoProgressSeconds 的 -le 0 抛错，
+# 其余 27 项断言仍全绿。因此这里直接对构造器的拒绝行为做断言。
+$rejectZeroTotal = $false
+try { $null = New-R54LifecycleConfig -TotalDeadlineSeconds 0 -NoProgressSeconds 60 } catch { $rejectZeroTotal = $true }
+Add-Result 'RC-3-rejects-zero-deadline' $rejectZeroTotal 'TotalDeadlineSeconds=0 must be rejected (0 would mean unbounded)'
+$rejectNegTotal = $false
+try { $null = New-R54LifecycleConfig -TotalDeadlineSeconds -5 -NoProgressSeconds 60 } catch { $rejectNegTotal = $true }
+Add-Result 'RC-3-rejects-negative-deadline' $rejectNegTotal 'negative deadline must be rejected'
+$rejectZeroNoProgress = $false
+try { $null = New-R54LifecycleConfig -TotalDeadlineSeconds 300 -NoProgressSeconds 0 } catch { $rejectZeroNoProgress = $true }
+Add-Result 'RC-3-rejects-zero-noprogress' $rejectZeroNoProgress 'NoProgressSeconds=0 must be rejected'
+$rejectNegMaxRetries = $false
+try { $null = New-R54LifecycleConfig -TotalDeadlineSeconds 300 -NoProgressSeconds 60 -MaxRetries -1 } catch { $rejectNegMaxRetries = $true }
+Add-Result 'RC-3-rejects-negative-maxretries' $rejectNegMaxRetries 'MaxRetries<0 must be rejected'
+
 # ---------------------------------------------------------------- no false positive: long normal generation completes
 $rig4 = New-TestRig -Name 'rc4' -Total 600 -NoProgress 30
 $now4 = { $rig4.Clock.Now }.GetNewClosure()

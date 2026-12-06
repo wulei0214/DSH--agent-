@@ -1,7 +1,7 @@
 # RUNTIME-54 证据索引（EVIDENCE-INDEX）
 
 本索引说明**每个结论对应哪个证据文件**，以及如何自行复现。
-所有哈希按 **Git 入库字节（LF）** 计算，见 `PACKAGE-MANIFEST.txt` 的 `hashBasis` 字段。
+所有哈希按 **Git 入库 blob 原始字节** 计算（`hashBasis=GIT_COMMITTED_BLOB_RAW`），见 `PACKAGE-MANIFEST.txt`。`runtime-001/rounds/RUNTIME-54/evidence/**` 已被 `.gitattributes` 设为 `-text`，Git 不对其做行尾规范化，证据字节与运行时字节一致。
 
 ## 一、如何复现
 
@@ -157,3 +157,15 @@ foreach ($e in $m.entries) {
 | 无长时浸泡数据 | 未做小时级稳定性测试 |
 | 真实模型覆盖面窄 | 只覆盖「正常完成」与「进程被杀」，未在真实 429/超时下跑完整降级链路 |
 | 无独立复核结论 | 见 `RUNTIME-54_独立复核报告.md`（由独立新根 Reviewer 出具，本包不代它下结论） |
+
+## 七、独立复核与变异测试
+
+| 结论 | 证据 |
+|---|---|
+| 独立 Reviewer 复核结论（PASS，新根会话、非子代理、只读） | `RUNTIME-54_独立复核报告.md`（SHA256 `753249B81679EC86695EBA3C8E8A81B755DBC6D9D5DFBBAC580D964A6C5E78D4`） |
+| Reviewer 原始会话输出（380+ 帧，含其逐项核查过程） | `reviewer-run/reviewer.stdout.jsonl` |
+| Reviewer 运行元数据 | `reviewer-run/reviewer-process.json`、`reviewer.pid` |
+| 行为级变异测试（回应「红基线偏弱」） | `RUNTIME-54_变异测试记录.md` |
+| 变异体源码与结果 | `evidence/rc-lifecycle/mutation/`、`evidence/rc-reviewer/mutation/` |
+| 前几轮被限流/超时中止的 Reviewer 记录 | `reviewer-run-attempt1..6/`（如实保留，不删除） |
+| 包内只读复核脚本与结果 | `impl/review-readonly.ps1`、`reviewer-run/readonly-review.json` |

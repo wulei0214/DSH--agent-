@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "child-real",
+    "sessionId":  "session-real",
+    "workerStatus":  "STALLED",
+    "parentObservedStatus":  "STALLED",
+    "failureReason":  "no observable progress for 2.1s (threshold 2s)",
+    "elapsedSeconds":  2.1,
+    "noProgressSeconds":  2.1,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  3,
+    "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\rig-real\\cancel-log.json",
+    "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\rig-real\\child-state.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-06T15:44:21.5091675Z"
+}

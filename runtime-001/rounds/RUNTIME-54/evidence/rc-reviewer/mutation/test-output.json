@@ -1,0 +1,344 @@
+﻿{
+    "schema":  1,
+    "ranAtUtc":  "2026-12-06T15:46:44.8152011Z",
+    "module":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\mut2-nonatomic-write.psm1",
+    "failures":  1,
+    "results":  [
+                    {
+                        "id":  "MODULE-LOAD",
+                        "pass":  true,
+                        "detail":  "module imported",
+                        "atUtc":  "2026-12-06T15:46:42.7053179Z"
+                    },
+                    {
+                        "id":  "EXPORT-Get-R54ErrorCategory",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7185608Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R54ReviewerPolicy",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7185608Z"
+                    },
+                    {
+                        "id":  "EXPORT-New-R54ReviewerRun",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7185608Z"
+                    },
+                    {
+                        "id":  "EXPORT-Add-R54Finding",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7210730Z"
+                    },
+                    {
+                        "id":  "EXPORT-Save-R54Checkpoint",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7210730Z"
+                    },
+                    {
+                        "id":  "EXPORT-Resume-R54Reviewer",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7210730Z"
+                    },
+                    {
+                        "id":  "EXPORT-Invoke-R54LlmAttempt",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7232129Z"
+                    },
+                    {
+                        "id":  "EXPORT-Write-R54ReviewerExit",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7234055Z"
+                    },
+                    {
+                        "id":  "EXPORT-Watch-R54ReviewerProcess",
+                        "pass":  true,
+                        "detail":  "function exported",
+                        "atUtc":  "2026-12-06T15:46:42.7234055Z"
+                    },
+                    {
+                        "id":  "CAT-429",
+                        "pass":  true,
+                        "detail":  "category=RATE_LIMIT",
+                        "atUtc":  "2026-12-06T15:46:42.7450948Z"
+                    },
+                    {
+                        "id":  "CAT-timeout",
+                        "pass":  true,
+                        "detail":  "category=TIMEOUT",
+                        "atUtc":  "2026-12-06T15:46:42.7450948Z"
+                    },
+                    {
+                        "id":  "CAT-5xx",
+                        "pass":  true,
+                        "detail":  "category=SERVER",
+                        "atUtc":  "2026-12-06T15:46:42.7450948Z"
+                    },
+                    {
+                        "id":  "CAT-empty",
+                        "pass":  true,
+                        "detail":  "category=EMPTY_RESPONSE",
+                        "atUtc":  "2026-12-06T15:46:42.7450948Z"
+                    },
+                    {
+                        "id":  "CAT-transport",
+                        "pass":  true,
+                        "detail":  "category=TRANSPORT",
+                        "atUtc":  "2026-12-06T15:46:42.7450948Z"
+                    },
+                    {
+                        "id":  "CAT-other",
+                        "pass":  true,
+                        "detail":  "category=OTHER",
+                        "atUtc":  "2026-12-06T15:46:42.7450948Z"
+                    },
+                    {
+                        "id":  "POLICY-zero-retries-rejected",
+                        "pass":  true,
+                        "detail":  "MaxRetries=0 must be rejected (unbounded/zero retry not allowed)",
+                        "atUtc":  "2026-12-06T15:46:42.7557652Z"
+                    },
+                    {
+                        "id":  "POLICY-maxswitches-gt1-rejected",
+                        "pass":  true,
+                        "detail":  "MaxSwitches=2 must be rejected this round",
+                        "atUtc":  "2026-12-06T15:46:42.7557652Z"
+                    },
+                    {
+                        "id":  "POLICY-backup-required",
+                        "pass":  true,
+                        "detail":  "backup provider/model must be pre-configured",
+                        "atUtc":  "2026-12-06T15:46:42.7652821Z"
+                    },
+                    {
+                        "id":  "RC-4-terminal-failed",
+                        "pass":  true,
+                        "detail":  "terminal=FAILED",
+                        "atUtc":  "2026-12-06T15:46:42.9758812Z"
+                    },
+                    {
+                        "id":  "RC-4-bounded-attempts",
+                        "pass":  true,
+                        "detail":  "attempts=5 reported=5 (max 5)",
+                        "atUtc":  "2026-12-06T15:46:42.9790955Z"
+                    },
+                    {
+                        "id":  "RC-4-step-closed",
+                        "pass":  true,
+                        "detail":  "stepOpen=False",
+                        "atUtc":  "2026-12-06T15:46:42.9812849Z"
+                    },
+                    {
+                        "id":  "RC-4-exit-record",
+                        "pass":  true,
+                        "detail":  "exit.finalStatus=FAILED category=RATE_LIMIT",
+                        "atUtc":  "2026-12-06T15:46:42.9834513Z"
+                    },
+                    {
+                        "id":  "RC-4-no-switch",
+                        "pass":  true,
+                        "detail":  "switchesUsed=0",
+                        "atUtc":  "2026-12-06T15:46:42.9845015Z"
+                    },
+                    {
+                        "id":  "RC-4-retry-events",
+                        "pass":  true,
+                        "detail":  "LLM_ATTEMPT_FAILED events=5",
+                        "atUtc":  "2026-12-06T15:46:42.9994990Z"
+                    },
+                    {
+                        "id":  "RC-4-exhausted-event",
+                        "pass":  true,
+                        "detail":  "exhausted events=1",
+                        "atUtc":  "2026-12-06T15:46:42.9994990Z"
+                    },
+                    {
+                        "id":  "RC-7-switch-happened",
+                        "pass":  true,
+                        "detail":  "switch events=1",
+                        "atUtc":  "2026-12-06T15:46:43.0454484Z"
+                    },
+                    {
+                        "id":  "RC-7-switch-target",
+                        "pass":  true,
+                        "detail":  "to=tengxun/kimi-k3.1-pro",
+                        "atUtc":  "2026-12-06T15:46:43.0454484Z"
+                    },
+                    {
+                        "id":  "RC-7-switch-trigger",
+                        "pass":  true,
+                        "detail":  "trigger=CONSECUTIVE_FAILURES failures=2",
+                        "atUtc":  "2026-12-06T15:46:43.0454484Z"
+                    },
+                    {
+                        "id":  "RC-7-switch-prerecorded",
+                        "pass":  true,
+                        "detail":  "from=amazee/deepseek/deepseek-v4.1-flash:free preConfigured=True",
+                        "atUtc":  "2026-12-06T15:46:43.0566721Z"
+                    },
+                    {
+                        "id":  "RC-7-model-sequence",
+                        "pass":  true,
+                        "detail":  "models=deepseek/deepseek-v4.1-flash:free | deepseek/deepseek-v4.1-flash:free | kimi-k3.1-pro",
+                        "atUtc":  "2026-12-06T15:46:43.0566721Z"
+                    },
+                    {
+                        "id":  "RC-7-bounded-terminal",
+                        "pass":  true,
+                        "detail":  "terminal=FAILED switchesUsed=1",
+                        "atUtc":  "2026-12-06T15:46:43.0566721Z"
+                    },
+                    {
+                        "id":  "RC-7b-single-switch-only",
+                        "pass":  true,
+                        "detail":  "switch events=1 (must not exceed MaxSwitches=1)",
+                        "atUtc":  "2026-12-06T15:46:43.0995204Z"
+                    },
+                    {
+                        "id":  "RC-7b-bounded-terminal",
+                        "pass":  true,
+                        "detail":  "terminal=FAILED",
+                        "atUtc":  "2026-12-06T15:46:43.0995204Z"
+                    },
+                    {
+                        "id":  "RC-7b-switches-used",
+                        "pass":  true,
+                        "detail":  "switchesUsed=1",
+                        "atUtc":  "2026-12-06T15:46:43.0995204Z"
+                    },
+                    {
+                        "id":  "RC-7b-step-closed",
+                        "pass":  true,
+                        "detail":  "stepOpen=False",
+                        "atUtc":  "2026-12-06T15:46:43.1050505Z"
+                    },
+                    {
+                        "id":  "RC-6-resumed",
+                        "pass":  true,
+                        "detail":  "resumed=True",
+                        "atUtc":  "2026-12-06T15:46:43.2151599Z"
+                    },
+                    {
+                        "id":  "RC-6-existing-count",
+                        "pass":  true,
+                        "detail":  "existing=2",
+                        "atUtc":  "2026-12-06T15:46:43.2151599Z"
+                    },
+                    {
+                        "id":  "RC-6-resume-point",
+                        "pass":  true,
+                        "detail":  "resumePoint=F-002",
+                        "atUtc":  "2026-12-06T15:46:43.2151599Z"
+                    },
+                    {
+                        "id":  "RC-6-resume-started-event",
+                        "pass":  true,
+                        "detail":  "RESUME_STARTED events=1",
+                        "atUtc":  "2026-12-06T15:46:43.2192015Z"
+                    },
+                    {
+                        "id":  "RC-6-resume-event-fields",
+                        "pass":  true,
+                        "detail":  "count=2 point=F-002",
+                        "atUtc":  "2026-12-06T15:46:43.2192015Z"
+                    },
+                    {
+                        "id":  "RC-6-dedup-skip",
+                        "pass":  true,
+                        "detail":  "written=False reason=duplicate",
+                        "atUtc":  "2026-12-06T15:46:43.2301334Z"
+                    },
+                    {
+                        "id":  "RC-6-no-overwrite",
+                        "pass":  true,
+                        "detail":  "lines 2-\u003e2 F-001 still PASS=True",
+                        "atUtc":  "2026-12-06T15:46:43.2301334Z"
+                    },
+                    {
+                        "id":  "RC-6-raw-jsonl-retained",
+                        "pass":  true,
+                        "detail":  "bytes 44-\u003e44",
+                        "atUtc":  "2026-12-06T15:46:43.2331573Z"
+                    },
+                    {
+                        "id":  "RC-6-checkpoint-kept",
+                        "pass":  true,
+                        "detail":  "checkpoint unchanged by duplicate replay",
+                        "atUtc":  "2026-12-06T15:46:43.2352512Z"
+                    },
+                    {
+                        "id":  "CHECKPOINT-no-temp-left",
+                        "pass":  false,
+                        "detail":  "leftover tmp files=3",
+                        "atUtc":  "2026-12-06T15:46:43.2568950Z"
+                    },
+                    {
+                        "id":  "CHECKPOINT-valid-json",
+                        "pass":  true,
+                        "detail":  "lastCompleted=F-002",
+                        "atUtc":  "2026-12-06T15:46:43.2568950Z"
+                    },
+                    {
+                        "id":  "CHECKPOINT-failed-write-detected",
+                        "pass":  true,
+                        "detail":  "write into a file-as-directory must fail",
+                        "atUtc":  "2026-12-06T15:46:43.2717636Z"
+                    },
+                    {
+                        "id":  "CHECKPOINT-previous-intact",
+                        "pass":  true,
+                        "detail":  "previous checkpoint byte-identical after failed write",
+                        "atUtc":  "2026-12-06T15:46:43.2722481Z"
+                    },
+                    {
+                        "id":  "CHECKPOINT-no-partial-file",
+                        "pass":  true,
+                        "detail":  "no partial target created",
+                        "atUtc":  "2026-12-06T15:46:43.2722481Z"
+                    },
+                    {
+                        "id":  "RC-5-process-lost",
+                        "pass":  true,
+                        "detail":  "outcome=PROCESS_LOST reason=target pid not running",
+                        "atUtc":  "2026-12-06T15:46:43.7005021Z"
+                    },
+                    {
+                        "id":  "RC-5-exit-record",
+                        "pass":  true,
+                        "detail":  "exit.finalStatus=FAILED processExitRecorded=False",
+                        "atUtc":  "2026-12-06T15:46:43.7045252Z"
+                    },
+                    {
+                        "id":  "RC-5-llm-cause-not-guessed",
+                        "pass":  true,
+                        "detail":  "llmCauseKnown=False",
+                        "atUtc":  "2026-12-06T15:46:43.7050318Z"
+                    },
+                    {
+                        "id":  "RC-5-evidence-insufficient",
+                        "pass":  true,
+                        "detail":  "evidenceStatus=INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-06T15:46:43.7066207Z"
+                    },
+                    {
+                        "id":  "FROZEN-detected",
+                        "pass":  true,
+                        "detail":  "outcome=OUTPUT_FROZEN reason=no jsonl growth for 1s",
+                        "atUtc":  "2026-12-06T15:46:44.8152011Z"
+                    },
+                    {
+                        "id":  "FROZEN-event",
+                        "pass":  true,
+                        "detail":  "OUTPUT_FROZEN events=1",
+                        "atUtc":  "2026-12-06T15:46:44.8152011Z"
+                    }
+                ]
+}

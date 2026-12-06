@@ -3,8 +3,8 @@
     "ChildId":  "child-real",
     "SessionId":  "session-real",
     "Status":  "CANCELLED",
-    "StartedUtc":  "\/Date(1796552138514)\/",
-    "LastProgressUtc":  "\/Date(1796552138514)\/",
+    "StartedUtc":  "\/Date(1796572036474)\/",
+    "LastProgressUtc":  "\/Date(1796572036474)\/",
     "LastTokenUtc":  null,
     "LastToolCallUtc":  null,
     "LastStepChangeUtc":  null,
@@ -14,9 +14,9 @@
     "RetryCount":  0,
     "RetryLimit":  3,
     "TerminalReason":  "no observable progress for 2.1s (threshold 2s)",
-    "EndedUtc":  "\/Date(1796552140630)\/",
-    "ProcessId":  21760,
-    "ProcessStartUtc":  "\/Date(1796552138490)\/",
+    "EndedUtc":  "\/Date(1796572038553)\/",
+    "ProcessId":  24176,
+    "ProcessStartUtc":  "\/Date(1796572036456)\/",
     "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\tests\\..\\evidence\\rc-lifecycle\\rig-real\\child-state.json",
     "ProgressEvents":  0
 }

@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "child-rc3",
+    "SessionId":  "session-rc3",
+    "Status":  "CANCELLED",
+    "StartedUtc":  "\/Date(1796515200000)\/",
+    "LastProgressUtc":  "\/Date(1796515200000)\/",
+    "LastTokenUtc":  null,
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  null,
+    "RetryCount":  0,
+    "RetryLimit":  3,
+    "TerminalReason":  "total deadline 20s reached with no terminal state",
+    "EndedUtc":  "\/Date(1796515220000)\/",
+    "ProcessId":  0,
+    "ProcessStartUtc":  null,
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-lifecycle\\mutation\\rig-rc3\\child-state.json",
+    "ProgressEvents":  0
+}

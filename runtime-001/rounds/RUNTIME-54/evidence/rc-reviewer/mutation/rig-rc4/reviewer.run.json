@@ -1,0 +1,33 @@
+﻿{
+    "SchemaVersion":  1,
+    "RunId":  "reviewer-a2e5440cd693463b8d7bf2411d773908",
+    "Root":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\rig-rc4",
+    "SessionId":  "s-rc4",
+    "StartedUtc":  "2026-12-06T15:46:42.7986790Z",
+    "CurrentProvider":  "amazee",
+    "CurrentModel":  "deepseek/deepseek-v4.1-flash:free",
+    "CurrentStep":  null,
+    "StepOpen":  false,
+    "ProcessId":  0,
+    "ProcessStartUtc":  "\/Date(-62135596800000)\/",
+    "RawJsonlPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\rig-rc4\\reviewer.stdout.jsonl",
+    "FindingsPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\rig-rc4\\findings.jsonl",
+    "CheckpointPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\rig-rc4\\checkpoint.json",
+    "EventPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\rig-rc4\\reviewer-events.jsonl",
+    "ExitPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\rig-rc4\\reviewer.exit.json",
+    "RunPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-reviewer\\mutation\\rig-rc4\\reviewer.run.json",
+    "Policy":  {
+                   "SchemaVersion":  1,
+                   "MaxRetries":  5,
+                   "ConsecutiveFailuresToFallback":  2,
+                   "PrimaryProvider":  "amazee",
+                   "PrimaryModel":  "deepseek/deepseek-v4.1-flash:free",
+                   "BackupProvider":  "tengxun",
+                   "BackupModel":  "kimi-k3.1-pro",
+                   "MaxSwitches":  0,
+                   "SwitchesUsed":  0,
+                   "HeartbeatFreezeSeconds":  300,
+                   "RetryBackoffMs":  1,
+                   "PreConfigured":  true
+               }
+}
