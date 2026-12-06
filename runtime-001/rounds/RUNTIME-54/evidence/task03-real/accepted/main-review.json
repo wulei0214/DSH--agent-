@@ -1,0 +1,49 @@
+﻿{
+    "schema":  "r54.acceptance/1",
+    "workspacePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\accepted",
+    "inputPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\accepted\\input.txt",
+    "inputSha256":  "02C1A2297CC6772551EAEC404CA17AB16C2671DC8B3024D6243BF457BEF70064",
+    "artifactSha256":  "35DFD8930280590A1E1F7290F87885949EB80C33B2F8FE23D042C00E5AE7F441",
+    "checks":  [
+                   {
+                       "check":  "deliverable.summary.exists",
+                       "pass":  true,
+                       "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\accepted\\out\\summary.json"
+                   },
+                   {
+                       "check":  "deliverable.artifact.exists",
+                       "pass":  true,
+                       "detail":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\accepted\\out\\artifact.txt"
+                   },
+                   {
+                       "check":  "deliverable.summary.parsable",
+                       "pass":  true,
+                       "detail":  "parsed"
+                   },
+                   {
+                       "check":  "content.sumIsExpected",
+                       "pass":  true,
+                       "detail":  "sum=41 expected=41"
+                   },
+                   {
+                       "check":  "content.sourceLinesIsExpected",
+                       "pass":  true,
+                       "detail":  "sourceLines=5 expected=5"
+                   },
+                   {
+                       "check":  "provenance.inputShaMatch",
+                       "pass":  true,
+                       "detail":  "worker=02C1A2297CC6772551EAEC404CA17AB16C2671DC8B3024D6243BF457BEF70064 main=02C1A2297CC6772551EAEC404CA17AB16C2671DC8B3024D6243BF457BEF70064"
+                   },
+                   {
+                       "check":  "provenance.artifactShaMatch",
+                       "pass":  true,
+                       "detail":  "worker=35DFD8930280590A1E1F7290F87885949EB80C33B2F8FE23D042C00E5AE7F441 main=35DFD8930280590A1E1F7290F87885949EB80C33B2F8FE23D042C00E5AE7F441"
+                   }
+               ],
+    "failedCount":  0,
+    "mainVerdict":  "ACCEPTED",
+    "reason":  "",
+    "reviewedUtc":  "2026-12-06T10:04:20.4655846Z",
+    "workerStatus":  "COMPLETE"
+}

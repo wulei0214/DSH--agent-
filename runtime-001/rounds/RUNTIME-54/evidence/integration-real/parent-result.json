@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "integration-worker",
+    "sessionId":  "pid-28556",
+    "workerStatus":  "COMPLETED",
+    "parentObservedStatus":  "COMPLETED",
+    "failureReason":  "workerFinalStatus=COMPLETE",
+    "elapsedSeconds":  8.94,
+    "noProgressSeconds":  0.511,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  3,
+    "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\integration-real\\cancel-log.json",
+    "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\integration-real\\child-state.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-06T10:15:17.0980548Z"
+}

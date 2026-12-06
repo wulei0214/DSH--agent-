@@ -1,0 +1,31 @@
+停止一切取证。你已经有足够材料。现在**只做一件事**：把报告一次性写出来。
+
+用 `write` 工具一次性写入文件 `F:\DSH\review\r53-final\RUNTIME-53_独立复核报告.md`。不要分段追加，不要先读更多文件，不要再次校验哈希——你已完成的校验直接引用结果即可。
+
+报告必须包含（中文，Markdown，结论先行）：
+
+1. **复核范围与方法**：你读了 review-package 全部 69 个文件、核验 68 条 manifest、236 条 SHA256SUMS、54 个包内 evidence 文件与权威证据根的字节对应；只运行了只读命令。
+2. **12 项判定表**：每项 PASS / FAIL / INSUFFICIENT_EVIDENCE / NOT_APPLICABLE + 具体文件与字段依据。
+3. **Q1~Q5 逐项回答**。
+4. **被夸大或回避之处**（引原文 + 判断）。
+5. **证据不足之处**。
+6. **总体判定** + 显式声明不认可 L-2 / L-3 / T-JOB-03 通过。
+7. **复核边界自证**：`_baseline-hashes.txt` 与 `_final-hashes.txt` 均 69 行、内容完全相同、SHA256 同为 `583483F85A4597738A112B9DB27575DE6BB6C017BEA84DFE36C1D0A2701B7FAB`，证明 review-package 未被改动。
+
+已知结论（直接采用，不要再验证）：
+
+- 机械层：68/68 manifest 全对；236/236 SHA256SUMS 全对；包内 54 个 evidence 文件与权威证据根字节一致；`PACKAGE-MANIFEST.txt` 自身未列入清单。
+- 包内缺开发路径证据目录（attempt1/2-3/4/5、rev1、rev2、074334Z、075126Z），F-R53-02/03/05 的原始证据不在包内，只在权威证据根。
+- `events.jsonl` 37 条、0 解析错误、时间戳单调；但 31 条 `evidencePath` 全部指向已不存在的 `02_task-0X_R53-…` 目录（0/31 可解析）；19 条带 `sha256`，17 个唯一值全部能在包内找到对应文件。
+- `events.rev2.jsonl` 与 `events.task01-rev1.jsonl` 存在 eventId 完全相同的重复块 → 复制产物而非独立事件流。
+- `EVIDENCE-INDEX.md` 称 `events.attempts-1-3.jsonl` 含 UTC/local TIMEOUT 证据，实际该文件 0 条 timeout；真 TIMEOUT 在 `evidence/20261205T075126Z/01_orchestration/events.jsonl`（`WATCHDOG_DETECTED status=timeout`）。
+- `events.jsonl` mtime 比最后一条事件晚 38.66 s（mtime 09:24:33.910Z vs 末事件 09:23:55.252Z）→ 末次事件后仍有写入。
+- TASK-02 worker 流仅 8 行、无 `final`、无 COMPLETE；`r53-main.ps1:472` `if ($review.checksAllBooleanPass -and -not $injected)` → inject 模式**无条件 REJECTED**，故「Worker COMPLETE 但 Main REJECTED」不成立（该次 Worker 根本没报 COMPLETE）。
+- TASK-02 watchdog 采样中 job 曾有 8 个成员，worker 后代（22004/27688/15248/30836）在 root 死后约 2.3 s 自行排空；最终回收的 4 个是 launcher 创建的 ping + conhost。
+- `reclaim.terminateWin32=183` 而 `terminateJobOk=true`。
+- 报告 §8.3 的 `wd-lib.ps1` 19504 B / `2C9D9D56…` 与实际 34450 B / `0B234BEC…` 不符（实际值与 R52 manifest 一致）。
+- `r53-launcher.ps1:24` / `r53-watchdog.ps1:28` dot-source `..\..\..\impl\watchdog\wd-lib.ps1`，在 review-package 内解析到不存在路径 → 包内脚本不可独立执行。
+- probe1 cwd `r53-wsw-defect`、probe2 cwd `r53-wsw-control`，「同一输入字节」未用哈希证明。
+- TASK-01 worker prompt 步骤编号 1-5,7（缺 6）且要求 `helperPid` 但无 helper，worker 返回 `helperPid:null`；主报告未把该 prompt 缺陷登记为 Bug。
+
+写完后在报告末尾加一行 `REVIEW_DONE`，然后结束。

@@ -1,0 +1,3 @@
+﻿{"type":"session","sessionId":"s1"}
+{"type":"status","subtype":"turn_start"}
+{"type":"final","text":"{\"status\":\"COMPLETE\",\"note\":\"done\"}"}

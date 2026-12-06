@@ -1,0 +1,11 @@
+RC table: PASS=10 FAIL=0 INSUFFICIENT=0 NA=0
+  PASS                 RC-1 子会话永不响应时父侧必须有界收敛
+  PASS                 RC-2 重试必须有限且耗尽后有明确终态
+  PASS                 RC-3 父侧总 deadline 必须硬收敛
+  PASS                 RC-4 Reviewer LLM 连续失败必须落终态记录
+  PASS                 RC-5 Reviewer 进程死亡必须被记录且不臆测 LLM 原因
+  PASS                 RC-6 Reviewer 可在有既有 findings 的情况下恢复且不重复/不覆盖
+  PASS                 RC-7 自动降级必须预配置、有界、留全量事件
+  PASS                 RC-8 Worker 自报 COMPLETE 但交付物不合格时 Main 必须 REJECTED
+  PASS                 RC-9 Worker 自报 COMPLETE 且交付物合格时 Main 必须 ACCEPTED
+  PASS                 RC-10 事件流与证据归档必须可独立核验

@@ -1,0 +1,22 @@
+停止继续取证。你已经收集了足够材料（65+ 次工具调用、机械校验层完成、关键发现已定位）。
+
+**现在唯一任务：立刻把复核报告写出来。**
+
+一次性写入 `F:\DSH\review\r53-final\RUNTIME-53_独立复核报告.md`，不要再做新的取证调用，不要增量追加，不要反复改写。就用你已掌握的证据写一版完整报告，包含任务书 §5 要求的 7 个部分。写道不明的细节就标 INSUFFICIENT_EVIDENCE，不要为了补细节再去读文件。
+
+你已确认的要点（直接用）：
+- 机械层：69 文件在盘、manifest 68 条、manifest 自身未自列；68/68 哈希全对；236 条 SHA256SUMS 全对（但 SHA256SUMS 覆盖轮次根不是包内）；包内 54 个 evidence 文件与权威证据根字节一致。
+- 包内缺开发路径证据目录（attempt1/2-3/4/5、rev1、rev2），只在权威证据根里（如 074334Z 的 dbg3.out 才是 CreateFileW 失败的真实原始证据，但不在包内）。
+- events.jsonl 37 条、0 解析错误、时间戳单调；但 evidencePath 指向的 `02_task-01_R53-…` 目录已不存在（0/31 可解析）；19/37 条带 sha256，17 个唯一值全部能在包内找到对应文件。
+- TASK-02 的 worker 流只有 8 行、无 final 记录、无 COMPLETE 文本；`main.ps1` 第 472 行 `if ($review.checksAllBooleanPass -and -not $injected)` 说明 inject 模式**无条件 REJECTED**，不能作为「Main 独立否决」的证明。
+- TASK-02 watchdog 采样显示 worker 后代（22004/27688/15248/30836）曾在 job 内，2.3s 内自行排空；最终回收的 4 个成员是 launcher 创建的 ping+conhost。
+- `reclaim.terminateWin32=183` 而 `terminateJobOk=true`。
+- 报告 §8.3 声称 `wd-lib.ps1` 19504 B / `2C9D9D56…`，实际 34450 B / `0B234BEC…`，且与 R52 manifest 的 `0B234BEC…` 一致——该行哈希是错的。
+- `EVIDENCE-INDEX.md` 称 `events.attempts-1-3.jsonl` 含 UTC/local TIMEOUT 证据，实际该文件 0 条 timeout；真 TIMEOUT 在 `evidence/20261205T075126Z/01_orchestration/events.jsonl`。
+- `events.rev2.jsonl` 与 `events.task01-rev1.jsonl` 存在 eventId 完全相同的重复块（复制而非独立产出）。
+- probe1/probe2 的 cwd 不同（r53-wsw-defect vs r53-wsw-control），"同一输入字节"未用哈希证明。
+- TASK-01 worker prompt 步骤编号 1-5,7（缺 6），且要求输出 helperPid 但 TASK-01 没有 helper，worker 返回 `helperPid:null`；主报告未把这个 prompt 缺陷记为 Bug。
+- 批处理脚本 `r53-launcher.ps1`/`r53-watchdog.ps1` 第 24/28 行 dot-source `..\..\..\impl\watchdog\wd-lib.ps1`，在 review-package 内解析到不存在的路径——包内脚本不可独立执行。
+- 你的前后哈希自证：`_baseline-hashes.txt` 与 `_final-hashes.txt` 69 行完全相同，SHA256 均为 `583483F8…7FAB`。
+
+写完在末尾加 `REVIEW_DONE`。

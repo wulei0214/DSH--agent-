@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "integration-worker",
+    "sessionId":  "pid-28556",
+    "workerStatus":  "COMPLETED",
+    "terminalReason":  "workerFinalStatus=COMPLETE",
+    "parentCancelUtc":  null,
+    "childReceivedUtc":  null,
+    "childCancelAckUtc":  null,
+    "childFinalStatus":  "COMPLETED",
+    "cancelCallbackInvoked":  false,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  28556,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-06T10:15:17.0980548Z"
+}

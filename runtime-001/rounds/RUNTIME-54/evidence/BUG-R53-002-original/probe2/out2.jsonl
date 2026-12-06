@@ -1,0 +1,6 @@
+{"type":"session","sessionId":"session-37ca5a1f-d7c1-48dc-af67-ce8d1a3d0b20","cwd":"F:\\DSH\\tmp\\r53-reviewer\\probe2"}
+{"type":"status","phase":"turn_start","turn":1}
+{"type":"status","phase":"step_start","turn":1,"step":1}
+{"type":"status","phase":"step_end","turn":1,"step":1}
+{"type":"status","phase":"turn_end","turn":1,"reason":{"kind":"error","error":{"message":"llm-pi-ai: no credential for provider route \"nvidia\"; its profile resolves NVIDIA_API_KEY, which is not set — store NVIDIA_API_KEY through the credentials service (the web Models page writes it) or export it, and remove apiKeyEnv only if this provider should authenticate from pi-ai's own environment discovery","code":"MISSING_CREDENTIAL"}}}
+{"type":"final","sessionId":"session-37ca5a1f-d7c1-48dc-af67-ce8d1a3d0b20","reason":{"kind":"error","error":{"message":"llm-pi-ai: no credential for provider route \"nvidia\"; its profile resolves NVIDIA_API_KEY, which is not set — store NVIDIA_API_KEY through the credentials service (the web Models page writes it) or export it, and remove apiKeyEnv only if this provider should authenticate from pi-ai's own environment discovery","code":"MISSING_CREDENTIAL"}},"text":""}

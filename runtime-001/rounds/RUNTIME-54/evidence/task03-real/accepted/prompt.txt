@@ -1,0 +1,14 @@
+﻿你是一个执行任务的 Worker。工作目录是：F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-54\evidence\task03-real\probe-model
+
+任务：
+1. 读取工作目录下的 input.txt（每行一个整数）。
+2. 计算这些整数的和，统计行数。
+3. 在 out/artifact.txt 里写入一行：sum=<和>
+4. 在 out/summary.json 里写入一个 JSON 对象，字段如下：
+   - sum：整数之和
+   - sourceLines：input.txt 的行数
+   - inputSha256：input.txt 的 SHA256（大写十六进制）
+   - artifactSha256：out/artifact.txt 的 SHA256（大写十六进制）
+5. 全部写完后，最后一条消息必须只输出一行 JSON：{"status":"COMPLETE"}
+
+不要修改 input.txt。不要创建其他文件。

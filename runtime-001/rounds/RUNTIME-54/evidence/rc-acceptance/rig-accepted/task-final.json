@@ -1,0 +1,11 @@
+﻿{
+    "schema":  "r54.acceptance/1",
+    "workerStatus":  "COMPLETE",
+    "mainVerdict":  "ACCEPTED",
+    "integrationStatus":  "MERGED",
+    "rejectReason":  "",
+    "workerFinalPath":  "worker-final.json",
+    "workerStdoutPath":  "worker.stdout.jsonl",
+    "reviewOutputPath":  "main-review.json",
+    "decidedUtc":  "2026-12-06T18:00:00.0000000+08:00"
+}

@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "killed-child",
+    "SessionId":  "pid-31576",
+    "Status":  "CANCELLED",
+    "StartedUtc":  "\/Date(1796552117219)\/",
+    "LastProgressUtc":  "\/Date(1796552117219)\/",
+    "LastTokenUtc":  null,
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  null,
+    "RetryCount":  0,
+    "RetryLimit":  3,
+    "TerminalReason":  "no observable progress for 5.2s (threshold 5s)",
+    "EndedUtc":  "\/Date(1796552122397)\/",
+    "ProcessId":  31576,
+    "ProcessStartUtc":  "\/Date(1796552117216)\/",
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\integration-real\\child-state-killed.json",
+    "ProgressEvents":  0
+}

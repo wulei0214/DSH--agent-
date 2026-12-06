@@ -1,0 +1,46 @@
+﻿{
+    "schema":  "r54.manifest/1",
+    "packageRoot":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\rc-evidence\\rig\\package",
+    "generatedUtc":  "2026-12-06T10:15:44.5762045Z",
+    "pathBase":  "PACKAGE_ROOT_RELATIVE",
+    "entryCount":  4,
+    "entries":  [
+                    {
+                        "path":  "docs/report.md",
+                        "sha256":  "CA20222D66CE277909CF59E08ADAA83A4C93EE3E2D4D4DEBAB3D82C2BEF60ED7",
+                        "bytes":  13,
+                        "mode":  "RUNNABLE"
+                    },
+                    {
+                        "path":  "events.jsonl",
+                        "sha256":  "E7F372879D9E9942A95A61FAE1F8D1872EAFCE07B46F49B1FF8EAE65B0DE54D8",
+                        "bytes":  3706,
+                        "mode":  "RUNNABLE"
+                    },
+                    {
+                        "path":  "impl/notes.txt",
+                        "sha256":  "BB0FDBE343D89B88053B849FF4A33CFC1C000B7718281D01BDA2356D86A5A602",
+                        "bytes":  16,
+                        "mode":  "STATIC_REVIEW_ONLY"
+                    },
+                    {
+                        "path":  "impl/run.ps1",
+                        "sha256":  "FFBB30AB69F5DA153814387C9757B35AA635D3A2C8A6AD1AC05DD930E78772A2",
+                        "bytes":  20,
+                        "mode":  "RUNNABLE"
+                    }
+                ],
+    "externalDeps":  [
+                         {
+                             "path":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\tests\\..\\evidence\\rc-evidence\\rig\\external-dependency.bin",
+                             "sha256":  "8FDEA73807B93498C0D4797A775A860DEAC46EB9B5D63CEB0E2A9129D50A368C",
+                             "bytes":  21,
+                             "acquisition":  "copied from build host",
+                             "available":  true
+                         }
+                     ],
+    "excluded":  [
+
+                 ],
+    "note":  "PACKAGE-MANIFEST lists paths relative to package root; this manifest itself is anchored outside the package."
+}

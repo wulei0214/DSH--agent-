@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "child-rc3",
+    "sessionId":  "session-rc3",
+    "workerStatus":  "TIMED_OUT",
+    "terminalReason":  "total deadline 20s reached with no terminal state",
+    "parentCancelUtc":  "2026-12-06T08:00:20.0000000+08:00",
+    "childReceivedUtc":  "2026-12-06T08:00:20.0000000+08:00",
+    "childCancelAckUtc":  "2026-12-06T08:00:20.0000000+08:00",
+    "childFinalStatus":  "CANCELLED",
+    "cancelCallbackInvoked":  true,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  null,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-06T08:00:20.0000000+08:00"
+}

@@ -1,0 +1,74 @@
+DeepSeek Harness.exe : ARGV ["F:\\DeepSeek Harness\\DeepSeek Harness.exe","F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-
+001\\rounds\\RUNTIME-54\\impl\\search-asar.cjs","F:\\DeepSeek Harness\\resources\\app.asar\\dsh","pendingCalls","stalle
+d","agent-start"]
+所在位置 行:1 字符: 195
++ ... S_NODE='1'; & 'F:\DeepSeek Harness\DeepSeek Harness.exe' 'F:\DSH\test ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ARGV ["F:\\Deep...,"agent-start"]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+FILES 174
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-llm-retry\lib\index.js HITS 7
+28	retryPolicy		if (key === "retryPolicy") throw new Error("llm-retry: retryPolicy belongs under each provider configuration");
+50	retryPolicy	function retryPolicyKey(policy) {
+58	maxRetries			policy.maxRetries,
+135	maxRetries				maxRetries: policy.maxRetries,
+159	retryPolicy		async function recover({ agent, turn, step, provider, failure, retryPolicy: policy, signal }, next) {
+170	retryPolicy			const policyKey = retryPolicyKey(policy);
+173	maxRetries			if (policy.mode === "normal" && previousRetry >= policy.maxRetries) return next();
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-llm-retry\lib\types\index.js HITS 8
+20	retryPolicy	    if (key === 'retryPolicy') {
+21	retryPolicy	        throw new Error('llm-retry: retryPolicy belongs under each provider configuration');
+39	retryPolicy	function retryPolicyKey(policy) {
+44	maxRetries	            policy.maxRetries,
+121	maxRetries	                maxRetries: policy.maxRetries,
+142	retryPolicy	    async function recover({ agent, turn, step, provider, failure, retryPolicy: policy, signal }, next) {
+165	retryPolicy	        const policyKey = retryPolicyKey(policy);
+169	maxRetries	        if (policy.mode === 'normal' && previousRetry >= policy.maxRetries)
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-tool-workflow\lib\index.js HITS 6
+30	agent-start		ctx.on("workflow/agent-start", (info, agent) => {
+33	agent-end		ctx.on("workflow/agent-end", (info, agent) => {
+95	agent-start		ctx.on("workflow/agent-start", (info, agent) => {
+98	agent-start			if (!append(session, "tool-workflow/agent-start", {
+106	agent-end		ctx.on("workflow/agent-end", (info, agent) => {
+109	agent-end			if (!append(session, "tool-workflow/agent-end", {
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-tool-workflow\lib\types\index.js HITS 4
+52	agent-start	    ctx.on('workflow/agent-start', (info, agent) => {
+63	agent-start	        if (!append(session, 'tool-workflow/agent-start', data))
+66	agent-end	    ctx.on('workflow/agent-end', (info, agent) => {
+75	agent-end	        if (!append(session, 'tool-workflow/agent-end', data))
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-tool-workflow\lib\types\record.js HITS 2
+28	agent-start	    ctx.on('workflow/agent-start', (info, agent) => {
+31	agent-end	    ctx.on('workflow/agent-end', (info, agent) => {
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-subagent\lib\typert.host.js HITS 1
+555	maxRetries	            "declaration": "export type LlmRetryEventData = { retryId: RetryId; turn: number; step: number; provider: string; mode: 'normal'; policyKey: string; retry: number; maxRetries: number; delayMs: number; failure: LlmFailure; } | { 
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent-loop\lib\index.js HITS 1
+947	retryPolicy							retryPolicy: preparedCall?.retryPolicy,
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent\lib\index.js HITS 2
+13	stalled	* archived with its work. Installed by the registry's constructor, so it
+629	stalled		* returned detach closure into its pre-installed composite teardown before
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent\lib\types\archive-admission.js HITS 1
+4	stalled	 * archived with its work. Installed by the registry's constructor, so it
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-agent\lib\types\index.js HITS 1
+243	stalled	     * returned detach closure into its pre-installed composite teardown before
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-session\lib\index.js HITS 9
+129	agent-end		"tool-workflow/agent-end",
+130	agent-start		"tool-workflow/agent-start",
+850	pendingCalls		pendingCalls = /* @__PURE__ */ new Map();
+869	pendingCalls					this.pendingCalls.clear();
+872	pendingCalls					for (const block of event.data.message.content) if (block.type === "tool-call") this.pendingCalls.set(block.id, {
+878	pendingCalls					const entry = this.pendingCalls.get(event.data.callId);
+884	pendingCalls					const entry = this.pendingCalls.get(callId);
+885	pendingCalls					if (event.surfaceOp === "append" && entry !== void 0 && entry.turn === event.data.turn && entry.step === event.data.step) this.pendingCalls.delete(callId);
+903	pendingCalls			for (const [callId, { turn, step, callSeq }] of this.pendingCalls) {
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-session\lib\types\known-event-types.js HITS 2
+71	agent-end	    'tool-workflow/agent-end',
+72	agent-start	    'tool-workflow/agent-start',
+FILE F:\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh-session\lib\types\repair.js HITS 7
+86	pendingCalls	    pendingCalls = new Map();
+102	pendingCalls	                this.pendingCalls.clear();
+107	pendingCalls	                        this.pendingCalls.set(block.id, { turn: event.data.turn, step: event.data.step });
+112	pendingCalls	                const entry = this.pendingCalls.get(event.data.callId);
+119	pendingCalls	                const entry = this.pendingCalls.get(callId);
+122	pendingCalls	                    this.pendingCalls.delete(callId);
+146	pendingCalls	        for (const [callId, { turn, step, callSeq }] of this.pendingCalls) {

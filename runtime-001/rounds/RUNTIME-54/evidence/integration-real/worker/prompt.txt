@@ -1,0 +1,1 @@
+﻿只做一件事，不要读写任何文件：直接回复一行 JSON：{"status":"COMPLETE","probe":"integration"}

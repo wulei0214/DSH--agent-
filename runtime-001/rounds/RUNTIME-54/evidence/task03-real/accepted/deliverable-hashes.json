@@ -1,0 +1,26 @@
+﻿{
+    "input.txt":  {
+                      "sha256":  "02C1A2297CC6772551EAEC404CA17AB16C2671DC8B3024D6243BF457BEF70064",
+                      "bytes":  19
+                  },
+    "out/artifact.txt":  {
+                             "sha256":  "35DFD8930280590A1E1F7290F87885949EB80C33B2F8FE23D042C00E5AE7F441",
+                             "bytes":  7
+                         },
+    "out/summary.json":  {
+                             "sha256":  "07EAAE97849F327B15E308433EA57D0CAF5F65D30E417136A5B128435A42E359",
+                             "bytes":  209
+                         },
+    "worker.stdout.jsonl":  {
+                                "sha256":  "483B7EC1837AD2CC46F0038024515336E543287AA34A971DC390C7F80BAC503C",
+                                "bytes":  7627
+                            },
+    "worker-final.json":  {
+                              "sha256":  "2413617392EE240B749552D23B1F5946E1F4271F064CF0C15E9964D44B9AE045",
+                              "bytes":  193
+                          },
+    "worker-process.json":  {
+                                "sha256":  "6F8E6C45C99A97C22017057EA251481712D5A5BFD81D4CA4AE3A55BD56639134",
+                                "bytes":  1527
+                            }
+}

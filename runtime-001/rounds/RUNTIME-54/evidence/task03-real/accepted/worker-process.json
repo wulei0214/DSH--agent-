@@ -1,0 +1,19 @@
+﻿{
+    "schema":  "r54.worker-process/1",
+    "mode":  "accepted",
+    "pid":  336,
+    "processStartUtc":  "2026-12-06T09:59:13.7985198Z",
+    "nodeExe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "cliJs":  "F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\cli.js",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\probe-model",
+    "stdoutPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\probe-model\\worker.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\probe-model\\worker.stderr.txt",
+    "promptPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\probe-model\\prompt.txt",
+    "commandLine":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe --expose-internals \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\cli.js\" --profile headless --patch \"F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\probe-model\\model-patch.yml\" --json --permission-mode danger-full-access --approval-policy never -",
+    "exitCode":  null,
+    "exitedUtc":  "2026-12-06T10:00:12.8952435Z",
+    "timedOut":  false,
+    "elapsedSeconds":  59.1,
+    "stdoutBytes":  7627
+}

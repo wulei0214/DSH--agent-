@@ -1,0 +1,11 @@
+﻿{
+    "schema":  "r54.acceptance/1",
+    "workerStatus":  "COMPLETE",
+    "mainVerdict":  "ACCEPTED",
+    "integrationStatus":  "MERGED",
+    "rejectReason":  "",
+    "workerFinalPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\accepted\\worker-final.json",
+    "workerStdoutPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\accepted\\worker.stdout.jsonl",
+    "reviewOutputPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\task03-real\\accepted\\main-review.json",
+    "decidedUtc":  "2026-12-06T10:04:20.4755055Z"
+}

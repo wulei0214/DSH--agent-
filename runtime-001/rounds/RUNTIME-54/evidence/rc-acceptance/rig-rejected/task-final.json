@@ -1,0 +1,11 @@
+﻿{
+    "schema":  "r54.acceptance/1",
+    "workerStatus":  "COMPLETE",
+    "mainVerdict":  "REJECTED",
+    "integrationStatus":  "NOT_MERGED",
+    "rejectReason":  "content.sourceLinesIsExpected=sourceLines=999 expected=5",
+    "workerFinalPath":  "",
+    "workerStdoutPath":  "",
+    "reviewOutputPath":  "",
+    "decidedUtc":  "2026-12-06T18:00:00.0000000+08:00"
+}

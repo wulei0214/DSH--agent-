@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "killed-child",
+    "sessionId":  "pid-31576",
+    "workerStatus":  "STALLED",
+    "parentObservedStatus":  "STALLED",
+    "failureReason":  "no observable progress for 5.2s (threshold 5s)",
+    "elapsedSeconds":  5.178,
+    "noProgressSeconds":  5.178,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  3,
+    "cancelLogPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\integration-real\\cancel-log-killed.json",
+    "childStatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\integration-real\\child-state-killed.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-06T10:15:22.3974869Z"
+}

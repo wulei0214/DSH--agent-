@@ -1,0 +1,7 @@
+{"type":"session","sessionId":"session-719137db-c7ae-4f5d-9493-973cf19e5e0c","cwd":"F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\headless-probe2"}
+{"type":"status","phase":"turn_start","turn":1}
+{"type":"status","phase":"step_start","turn":1,"step":1}
+{"type":"text","text":"{\"status\":\"COMPLETE\",\"probe\":\"r54\"}"}
+{"type":"status","phase":"step_end","turn":1,"step":1,"usage":{"inputTokens":5223,"outputTokens":15,"totalTokens":18934}}
+{"type":"status","phase":"turn_end","turn":1,"reason":{"kind":"completed"}}
+{"type":"final","sessionId":"session-719137db-c7ae-4f5d-9493-973cf19e5e0c","reason":{"kind":"completed"},"text":"{\"status\":\"COMPLETE\",\"probe\":\"r54\"}"}

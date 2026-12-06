@@ -1,0 +1,37 @@
+{
+    "checkedAtUtc":  "2026-12-06T07:56:04.6988379Z",
+    "repo":  "F:\\DSH\\test_demo\\draft\\gh-sync",
+    "branch":  "feature/runtime-54",
+    "head":  "07e154615192f38dfd1a90c5c0ae47261e10f7b0",
+    "originMain":  "07e154615192f38dfd1a90c5c0ae47261e10f7b0",
+    "headEqualsOrigin":  true,
+    "reference":  "07e154615192f38dfd1a90c5c0ae47261e10f7b0",
+    "matchesTaskbookReference":  true,
+    "uncommitted":  [
+                        "?? runtime-001/rounds/RUNTIME-54/"
+                    ],
+    "r53Evidence":  [
+                        {
+                            "path":  "BUG-R53-001_登记.md",
+                            "exists":  true,
+                            "sha256":  "63524FCCB772C631A9F8223A62C31F6EDEB246BFDA81D826D899FEE9D3CEBF07"
+                        },
+                        {
+                            "path":  "RUNTIME-53_独立复核报告.md",
+                            "exists":  true,
+                            "sha256":  "A7969AFB4CFAEE5F270FA36730568EDED371FBBC55D2BD8EAAE76B22EB533803"
+                        },
+                        {
+                            "path":  "RUNTIME-53_报告勘误记录.md",
+                            "exists":  true,
+                            "sha256":  "32C84971E021D60F41D948A1373A3D35356F5E3B900AB989DB8D7FE78FD3CDE6"
+                        },
+                        {
+                            "path":  "PUBLISH-EXCLUSIONS.md",
+                            "exists":  true,
+                            "sha256":  "E99E80046FB62DFB8359C3A8C42C3AADE5350F18C944ADF96E2F2BAC11D1811D"
+                        }
+                    ],
+    "r54ExistedBefore":  true,
+    "remotePush":  "NOT PERFORMED (not authorized this round)"
+}

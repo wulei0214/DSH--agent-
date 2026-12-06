@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "integration-worker",
+    "SessionId":  "pid-28556",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796552108158)\/",
+    "LastProgressUtc":  "\/Date(1796552116586)\/",
+    "LastTokenUtc":  "\/Date(1796552115537)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  null,
+    "RetryCount":  0,
+    "RetryLimit":  3,
+    "TerminalReason":  "workerFinalStatus=COMPLETE",
+    "EndedUtc":  "\/Date(1796552116586)\/",
+    "ProcessId":  28556,
+    "ProcessStartUtc":  "\/Date(1796552108172)\/",
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\evidence\\integration-real\\child-state.json",
+    "ProgressEvents":  3
+}

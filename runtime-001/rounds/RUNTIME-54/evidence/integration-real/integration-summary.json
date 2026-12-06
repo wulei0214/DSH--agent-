@@ -1,0 +1,61 @@
+﻿{
+    "schema":  "r54.integration-real/1",
+    "ranAtUtc":  "2026-12-06T10:15:22.4367159Z",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "realPid":  28556,
+    "realFrames":  8,
+    "realFinal":  "{\"status\":\"COMPLETE\",\"probe\":\"integration\"}",
+    "realStatus":  "COMPLETED",
+    "killedPid":  31576,
+    "killedStatus":  "STALLED",
+    "deadlineSeconds":  240,
+    "noProgressSeconds":  90,
+    "failures":  0,
+    "results":  [
+                    {
+                        "id":  "REAL-worker-started",
+                        "pass":  true,
+                        "detail":  "pid=28556 startUtc=2026-12-06T10:15:08.1583349Z"
+                    },
+                    {
+                        "id":  "REAL-terminal-state",
+                        "pass":  true,
+                        "detail":  "workerStatus=COMPLETED elapsed=9s"
+                    },
+                    {
+                        "id":  "REAL-not-unbounded",
+                        "pass":  true,
+                        "detail":  "elapsed=9s vs deadline=240s"
+                    },
+                    {
+                        "id":  "REAL-child-state-persisted",
+                        "pass":  true,
+                        "detail":  "child-state.json written"
+                    },
+                    {
+                        "id":  "REAL-state-readable-by-main",
+                        "pass":  true,
+                        "detail":  "status=COMPLETED terminalReason=workerFinalStatus=COMPLETE"
+                    },
+                    {
+                        "id":  "REAL-worker-produced-final",
+                        "pass":  true,
+                        "detail":  "frames=8 final={\"status\":\"COMPLETE\",\"probe\":\"integration\"}"
+                    },
+                    {
+                        "id":  "REAL-killed-converges",
+                        "pass":  true,
+                        "detail":  "workerStatus=STALLED reason=no observable progress for 5.2s (threshold 5s)"
+                    },
+                    {
+                        "id":  "REAL-cancel-log-has-fields",
+                        "pass":  true,
+                        "detail":  "parentCancelUtc=2026-12-06T10:15:22.3974869Z"
+                    },
+                    {
+                        "id":  "REAL-residual-not-claimed-clean",
+                        "pass":  true,
+                        "detail":  "evidenceStatus=OBSERVED"
+                    }
+                ]
+}

@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "child-rc2",
+    "SessionId":  "session-rc2",
+    "Status":  "FAILED",
+    "StartedUtc":  "\/Date(1796515200000)\/",
+    "LastProgressUtc":  "\/Date(1796515210000)\/",
+    "LastTokenUtc":  null,
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  null,
+    "RetryCount":  4,
+    "RetryLimit":  3,
+    "TerminalReason":  "RETRY_LIMIT_EXHAUSTED",
+    "EndedUtc":  "\/Date(1796515211000)\/",
+    "ProcessId":  0,
+    "ProcessStartUtc":  null,
+    "StatePath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-54\\tests\\..\\evidence\\rc-lifecycle\\rig-rc2\\child-state.json",
+    "ProgressEvents":  0
+}

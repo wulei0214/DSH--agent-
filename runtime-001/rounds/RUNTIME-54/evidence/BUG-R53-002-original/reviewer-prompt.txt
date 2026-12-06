@@ -1,0 +1,44 @@
+你是 RUNTIME-53 的**独立 Reviewer**。你是一个**独立新根会话**，没有参与 R53 的任何执行决策，也不是任何既有 Main 会话的子代理。
+
+## 你的任务
+
+按任务书对已冻结的复核包做**只读独立复核**，并输出复核报告。
+
+- 任务书（必须逐条遵守）：`F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\review-package\REVIEWER-BRIEF.md`
+- 复核对象：`F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\review-package\`（68 个清单条目 + `PACKAGE-MANIFEST.txt` 自身）
+- 你的报告写到：`F:\DSH\review\r53-final\RUNTIME-53_独立复核报告.md`（该目录已为你准备，不在被审查包内）
+
+## 硬性边界（违反即本次复核作废）
+
+1. **不得修改、删除、重命名 `review-package\` 下任何文件**；不得修改任何被审查对象。
+2. **不得执行** `review-package\impl\` 下的任何脚本（`r53-*.ps1`、`*.cmd`）——它们会创建 Job 对象、启动真实 Worker 进程。只允许**静态阅读**这些脚本源码。
+3. 只运行只读命令：`Get-Content`、`Get-FileHash`、`ConvertFrom-Json`、`Select-String`、`Measure-Object`、`Get-ChildItem`、`Compare-Object`。
+4. 不得创建/删除 Windows 账户或组、不得改 ACL/DACL/SACL、不得创建 `F:\DSH\DSH-DATA`、不得杀进程、不得 git 写操作、不得启动新的 Worker。
+5. 不得把「没观察到问题」或「缺乏证据」判成 PASS。证据不足一律 `INSUFFICIENT_EVIDENCE`。
+6. 不得为了得到 PASS 而弱化判据，也不得因 Main 自称 PASS 而 PASS。
+
+## 报告必须包含（任务书 §5）
+
+1. 复核范围与方法（读了哪些文件、跑了哪些命令）；
+2. 12 项逐项判定表（PASS / FAIL / INSUFFICIENT_EVIDENCE / NOT_APPLICABLE + 具体文件与字段依据）；
+3. Q1~Q5 逐项独立回答；
+4. 你认为被夸大或回避的地方（引原文 + 你的判断）；
+5. 你认为证据不足的地方（缺什么、需要什么才能判定）；
+6. 总体判定：R53 主线 PASS / FAIL / INSUFFICIENT_EVIDENCE，并显式声明「即使主线 PASS，本报告不认可 L-2 / L-3 / T-JOB-03 通过」；
+7. 复核边界自证：给出你自己复核**前后**对 `review-package\` 的哈希校验方法与结果（例如对 `PACKAGE-MANIFEST.txt` 全部条目复算，前后两次一致），证明你未改动被审查文件。
+
+## 事实线索（只作起点，必须自己核验，不得直接采信）
+
+- 权威证据根：`...\RUNTIME-53\evidence\20261205T075325Z\`
+- 包内 `evidence\` 只放了 6 个子目录（00/01/02 task-01 final/02 task-02 final/05/06），开发路径目录（attempt1/2-3/4/5、rev1、rev2）**不在包内**——它们是否存在于权威证据根、是否真能支撑 F-R53-02/03/05，需要你自己去核对并写清「包内可判 / 需外部路径才能判」。
+- 包内 69 个文件中，`PACKAGE-MANIFEST.txt` 自身未被列进清单（清单是 68 条），这一点请你自己复算确认并在报告中说明。
+- `watchdog-verdict.json` 的 `reclaim.terminateWin32` 在 TASK-02 记录为 `183`，而 `terminateJobOk=true`；`TerminateJobObject` 返回非零时 `GetLastWin32Error` 的取值含义请你自己判断是否需要标记。
+- `events.rev2.jsonl` 与 `events.task01-rev1.jsonl` 首行带 UTF-8 BOM，用严格 JSON 解析器逐行解析时首行会失败；这是编码事实，请核对并判断是否影响「事件流 0 解析错误」这一结论的适用范围。
+
+## 工作方式
+
+- 先做机械校验（清单哈希、SHA256SUMS、包内证据与权威证据根的字节对应），再做语义判读。
+- 每个判定都要能指到「具体文件 + 具体字段/行」。
+- 报告用中文，Markdown，结论先行。
+- 完成后在报告末尾写一行 `REVIEW_DONE`，然后结束。
+- 你有充足时间，不要为了快而跳过核验；但也不要运行任何会创建进程或写被审查目录的命令。

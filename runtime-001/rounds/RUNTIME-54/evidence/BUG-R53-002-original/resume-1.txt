@@ -1,0 +1,8 @@
+继续上一步。你刚才因上游 429 速率限制中断，现在恢复。
+
+请接着完成 RUNTIME-53 独立复核：按 `REVIEWER-BRIEF.md` 逐条核验，把报告写到 `F:\DSH\review\r53-final\RUNTIME-53_独立复核报告.md`。
+
+注意：
+- 你已经产出的 `F:\DSH\review\r53-final\_baseline-hashes.txt` 可以复用，但**报告里必须写清前后两次哈希校验的结果**（复核开始时 vs 复核结束时对 review-package 的全量复算）。
+- 仍然禁止修改 `review-package\`、禁止执行 `impl\*.ps1` / `*.cmd`、禁止创建账户/改 ACL/杀进程。
+- 报告末尾写 `REVIEW_DONE`。
