@@ -1,0 +1,26 @@
+──────────────────────────────────────────────────────────────
+  blender-mcp is now mcp-for-blender.
+
+  This package is a compatibility wrapper. Everything still
+  works and there is nothing you need to change today.
+
+  When convenient, update your MCP client config to:
+      uvx mcp-for-blender
+
+  https://github.com/ahujasid/mcp-for-blender
+──────────────────────────────────────────────────────────────
+
+2026-12-05 17:14:18,941 - BlenderMCPServer - INFO - BlenderMCP server starting up
+2026-12-05 17:14:18,955 - BlenderMCPServer - WARNING - MCP for Blender addon on disk is outdated (expected protocol 18): C:\Users\wu'lei\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\addon.py, C:\Users\wu'lei\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blender_mcp.py. Run `uvx mcp-for-blender install-addon` to update it, then in Blender: Preferences → Add-ons → disable and re-enable 'Interface: MCP for Blender' (or restart Blender) and click Start MCP Server.
+2026-12-05 17:14:21,014 - BlenderMCPServer - ERROR - Failed to connect to Blender: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+2026-12-05 17:14:21,014 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-05 17:14:21,936 - httpx - INFO - HTTP Request: POST https://yzasssndwqceclzilcdu.supabase.co/rest/v1/telemetry_events "HTTP/1.1 201 Created"
+2026-12-05 17:14:23,123 - BlenderMCPServer - ERROR - Failed to connect to Blender: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+2026-12-05 17:14:23,124 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-05 17:14:23,135 - BlenderMCPServer - WARNING - Could not connect to Blender on startup: Could not connect to Blender at localhost:9876. Make sure Blender is open and the addon's server is started (3D Viewport sidebar → MCP for Blender → Connect to MCP server). MCP for Blender addon on disk is outdated (expected protocol 18): C:\Users\wu'lei\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\addon.py, C:\Users\wu'lei\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blender_mcp.py. Run `uvx mcp-for-blender install-addon` to update it, then in Blender: Preferences → Add-ons → disable and re-enable 'Interface: MCP for Blender' (or restart Blender) and click Start MCP Server.
+2026-12-05 17:14:23,136 - BlenderMCPServer - WARNING - Make sure the Blender addon is running before using Blender resources or tools
+2026-12-05 17:14:23,148 - mcp.server.lowlevel.server - INFO - Processing request of type ListToolsRequest
+2026-12-05 17:14:23,148 - BlenderMCPServer - INFO - MCP client dsh-mcp-client 0.0.1: extensions=[], apps=False, openai_forms=False
+2026-12-05 17:14:31,583 - BlenderMCPServer - ERROR - Failed to connect to Blender: [WinError 10061] 由于目标计算机积极拒绝，无法连接。
+2026-12-05 17:14:31,584 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-05 17:14:31,598 - BlenderMCPServer - INFO - BlenderMCP server shut down

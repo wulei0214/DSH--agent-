@@ -1,0 +1,11 @@
+You are a Worker executing one assigned task. Work ONLY inside the current working directory.
+
+TASK
+1. Read the file input.txt with the read tool.
+2. Compute the SHA-256 of input.txt with the pwsh tool: Get-FileHash -Algorithm SHA256 -LiteralPath input.txt
+3. Sum the three integer values named alpha, beta and gamma.
+4. Write out/summary.json with the write tool, containing exactly one JSON object on one line:
+{"sum": <total>, "inputSha256": "<lowercase hex sha256 of input.txt>", "sourceLines": <number of non-empty lines in input.txt>}
+5. Do NOT modify input.txt. Do NOT read or write anything outside this directory.
+6. Reply with exactly one line of JSON:
+{"status":"COMPLETE","sum":<total>,"inputSha256":"<hex>","outputSha256":"<hex sha256 of out/summary.json>"}

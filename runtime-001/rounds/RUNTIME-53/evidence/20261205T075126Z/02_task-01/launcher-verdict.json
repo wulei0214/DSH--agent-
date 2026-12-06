@@ -1,0 +1,42 @@
+{
+    "schema":  1,
+    "role":  "launcher",
+    "configPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075126Z\\02_task-01\\launcher-config.json",
+    "jobName":  "Local\\DSH-R53-5b3b8113-15cb-45f0-8dc4-9f60aba5104f",
+    "fingerprint":  42510,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "argumentLine":  "--expose-internals \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\cli.js\" headless --json --permission-mode danger-full-access --approval-policy never -",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075126Z\\02_task-01\\task-workspace",
+    "launcherPid":  30992,
+    "startedUtc":  "2026-12-05T07:51:28.0918014Z",
+    "jobCreated":  true,
+    "jobCreateWin32":  null,
+    "fingerprintSetOk":  true,
+    "fingerprintReadBack":  {
+                                "ok":  true,
+                                "limitFlags":  8,
+                                "activeProcessLimit":  42510
+                            },
+    "launched":  true,
+    "launchWin32":  0,
+    "rootPid":  9208,
+    "rootStartUtc":  "2026-12-05T07:51:28.2262912Z",
+    "assigned":  true,
+    "assignWin32":  0,
+    "resumePrevSuspendCount":  1,
+    "membershipAfterLaunch":  {
+                                  "observedUtc":  "2026-12-05T07:51:30.2602339Z",
+                                  "ok":  true,
+                                  "count":  1,
+                                  "pids":  [
+                                               9208
+                                           ],
+                                  "members":  [
+                                                  {
+                                                      "pid":  9208,
+                                                      "image":  "DeepSeek Harness",
+                                                      "startUtc":  "2026-12-05T07:51:28.2262912Z"
+                                                  }
+                                              ]
+                              }
+}

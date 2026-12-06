@@ -1,0 +1,5 @@
+DSH RUNTIME-53 read-only input fixture.
+alpha=7
+beta=13
+gamma=21
+note=this file must not be modified by the worker

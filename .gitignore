@@ -1,0 +1,7 @@
+# DSH 原始会话日志与会话状态缓存不纳入公开仓库
+# 依据：env-accept-001/evidence/README.md 已确立的发布纪律
+# 说明与哈希登记见 runtime-001/rounds/RUNTIME-53/PUBLISH-EXCLUSIONS.md
+
+*.session.v4.jsonl.zstd
+
+runtime-001/rounds/RUNTIME-53/evidence/20261205T132147Z-parent-child-hang/raw/*.projcache.json

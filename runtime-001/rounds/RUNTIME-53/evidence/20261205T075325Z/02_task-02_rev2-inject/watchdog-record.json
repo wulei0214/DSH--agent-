@@ -1,0 +1,93 @@
+{
+    "schema":  1,
+    "runId":  "R53-20261205T091402Z",
+    "taskId":  "TASK-02",
+    "verdictPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02_R53-20261205T091402Z\\watchdog-verdict.json",
+    "verdictSha":  "17B9ED32E0051FBB7FC55C206C9B75F5380ADFB7E5BDB2D4573580C25994231A",
+    "outcome":  "RECLAIMED",
+    "openedJob":  true,
+    "fingerprint":  {
+                        "proven":  true,
+                        "observable":  true,
+                        "observed":  40885,
+                        "expected":  40885,
+                        "limitFlags":  8,
+                        "error":  null
+                    },
+    "detection":  {
+                      "t":  "2026-12-05T09:14:40.1409892Z",
+                      "kind":  "ABNORMAL",
+                      "workerAlive":  false,
+                      "workerReason":  "no process at pid",
+                      "workerLastStartUtc":  null,
+                      "graceSeconds":  10,
+                      "jobListOk":  true,
+                      "jobPids":  [
+                                      33460,
+                                      28744,
+                                      29676,
+                                      24256
+                                  ],
+                      "jobPidCount":  4
+                  },
+    "reclaim":  {
+                    "startedUtc":  "2026-12-05T09:14:40.2900170Z",
+                    "listBeforeOk":  true,
+                    "membersBefore":  [
+                                          {
+                                              "pid":  33460,
+                                              "alive":  true,
+                                              "image":  "PING",
+                                              "startUtc":  "2026-12-05T09:14:05.3475052Z",
+                                              "path":  "C:\\WINDOWS\\System32\\ping.exe"
+                                          },
+                                          {
+                                              "pid":  28744,
+                                              "alive":  true,
+                                              "image":  "conhost",
+                                              "startUtc":  "2026-12-05T09:14:05.4744227Z",
+                                              "path":  "C:\\WINDOWS\\system32\\conhost.exe"
+                                          },
+                                          {
+                                              "pid":  29676,
+                                              "alive":  true,
+                                              "image":  "PING",
+                                              "startUtc":  "2026-12-05T09:14:05.9646812Z",
+                                              "path":  "C:\\WINDOWS\\System32\\ping.exe"
+                                          },
+                                          {
+                                              "pid":  24256,
+                                              "alive":  true,
+                                              "image":  "conhost",
+                                              "startUtc":  "2026-12-05T09:14:06.0761777Z",
+                                              "path":  "C:\\WINDOWS\\system32\\conhost.exe"
+                                          }
+                                      ],
+                    "memberCountBefore":  4,
+                    "terminateAttempted":  true,
+                    "terminateJobOk":  true,
+                    "terminateWin32":  183,
+                    "emptyAfterUtc":  "2026-12-05T09:14:40.3286328Z",
+                    "samplesAfter":  [
+                                         {
+                                             "t":  "2026-12-05T09:14:40.3189364Z",
+                                             "ok":  true,
+                                             "count":  0,
+                                             "pids":  [
+
+                                                      ]
+                                         }
+                                     ],
+                    "pidsAfter":  [
+
+                                  ],
+                    "survivors":  [
+
+                                  ],
+                    "outcome":  "RECLAIMED"
+                },
+    "watchdogPid":  21672,
+    "sampleCount":  70,
+    "rawConsole":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02_R53-20261205T091402Z\\watchdog.console.txt",
+    "rawConsoleSha":  "2D9BFC4F2E728DD82E30CA9D2030E60FB603CDBB8C61D3ED4F5CF5C9C00C4CF8"
+}

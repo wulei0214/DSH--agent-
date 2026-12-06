@@ -1,0 +1,26 @@
+﻿=== REPO ===
+F:\DSH\test_demo\draft\gh-sync
+=== git status --porcelain=v1 -b ===
+## main...origin/main
+?? runtime-001/rounds/RUNTIME-52-FINAL/
+?? runtime-001/rounds/RUNTIME-53/
+=== git log -3 ===
+88e84fa (HEAD -> main, origin/main, origin/HEAD) fix(r52): 重建 CODE_MANIFEST 与 SHA256SUMS（哈希按 git blob 口径、路径不再转义），自检 76/76 与 65/65 全对
+1c47c0a (round/runtime-52) docs(r52): 最终报告与哈希清单
+dc9abea chore(r52): 交付包封板（CODE_MANIFEST 定稿、Git Bundle、SHA256SUMS、编排与复核索引）
+=== git rev-parse HEAD ===
+88e84fa3dce2406a4d03e3e9cd43d2c94240faee
+=== git branch -vv ===
+* main             88e84fa [origin/main] fix(r52): 重建 CODE_MANIFEST 与 SHA256SUMS（哈希按 git blob 口径、路径不再转义），自检 76/76 与 65/65 全对
+  round/runtime-52 1c47c0a docs(r52): 最终报告与哈希清单
+=== git remote -v ===
+origin	https://github.com/wulei0214/DSH--agent- (fetch)
+origin	https://github.com/wulei0214/DSH--agent- (push)
+=== origin/main ===
+88e84fa3dce2406a4d03e3e9cd43d2c94240faee
+=== HEAD vs origin/main ===
+0	0
+=== stash list ===
+=== capturedUtc ===
+2026-12-05T06:46:01.1169433Z
+=== persisted without fetch (no network op performed) ===

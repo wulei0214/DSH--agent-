@@ -1,0 +1,66 @@
+=== RUNTIME-53 A1 read-only inventory ===
+capturedUtc=2026-12-05T09:24:54.0036038Z
+
+--- identity ---
+whoami=desktop-v42jqb9\wu'lei
+isAdmin=False
+userSid=S-1-5-21-3048515642-2009128839-3012265325-1001
+
+--- ITEM 1: dsh* accounts ---
+dsh_account_count=0
+
+--- ITEM 2: DSH* groups ---
+dsh_group_count=0
+
+--- ITEM 3: DATA_ROOT ---
+F:\DSH\DSH-DATA exists=False
+
+--- ITEM 4/5: F:\ root and F:\DSH ACL ---
+## F:\
+  AreAccessRulesProtected=False
+  Owner=NT AUTHORITY\SYSTEM
+  denyCount=0
+  NT AUTHORITY\Authenticated Users | Allow | -536805376 | inherited=False | ContainerInherit, ObjectInherit
+  NT AUTHORITY\Authenticated Users | Allow | Modify, Synchronize | inherited=False | None
+  NT AUTHORITY\SYSTEM | Allow | FullControl | inherited=False | None
+  NT AUTHORITY\SYSTEM | Allow | 268435456 | inherited=False | ContainerInherit, ObjectInherit
+  BUILTIN\Administrators | Allow | 268435456 | inherited=False | ContainerInherit, ObjectInherit
+  BUILTIN\Administrators | Allow | FullControl | inherited=False | None
+  BUILTIN\Users | Allow | ReadAndExecute, Synchronize | inherited=False | None
+  BUILTIN\Users | Allow | -1610612736 | inherited=False | ContainerInherit, ObjectInherit
+## F:\DSH
+  AreAccessRulesProtected=False
+  Owner=DESKTOP-V42JQB9\wu'lei
+  denyCount=0
+  BUILTIN\Administrators | Allow | FullControl | inherited=True | None
+  BUILTIN\Administrators | Allow | 268435456 | inherited=True | ContainerInherit, ObjectInherit
+  NT AUTHORITY\SYSTEM | Allow | FullControl | inherited=True | None
+  NT AUTHORITY\SYSTEM | Allow | 268435456 | inherited=True | ContainerInherit, ObjectInherit
+  NT AUTHORITY\Authenticated Users | Allow | Modify, Synchronize | inherited=True | None
+  NT AUTHORITY\Authenticated Users | Allow | -536805376 | inherited=True | ContainerInherit, ObjectInherit
+  BUILTIN\Users | Allow | ReadAndExecute, Synchronize | inherited=True | None
+  BUILTIN\Users | Allow | -1610612736 | inherited=True | ContainerInherit, ObjectInherit
+
+--- ITEM 6: ACL backup root ---
+F:\DSH\DSH-DATA\governance\acl-backup exists=False
+
+
+--- credential store presence (no content read) ---
+%USERPROFILE%\.dsh\.credentials.yaml exists=True
+
+--- ITEM 8: admin rights (needed for account/group creation) ---
+  IsInRole(Administrator)=False
+
+--- ITEM 9: credential store presence (no content read) ---
+  %USERPROFILE%\.dsh\.credentials.yaml exists=True
+--- ITEM 7: DACL readability / WRITE_DAC capability on F:\DSH ---
+  Get-Acl(F:\DSH) OK; ruleCount=8; protected=False
+  IsSystem=False; IsAuthenticated=True
+  note=NOTHING was written: no Set-Acl, icacls, takeown or account creation ran in this probe.
+
+--- ITEM 8: administrator rights (required for account and group creation) ---
+  IsInRole(Administrator)=False
+  consequence=A1 cannot create dsh-* accounts or DSH-* groups from this session; it needs elevation, which the task book forbids without a separate approval.
+
+--- ITEM 9: credential store presence (content never read) ---
+  %USERPROFILE%\.dsh\.credentials.yaml exists=True

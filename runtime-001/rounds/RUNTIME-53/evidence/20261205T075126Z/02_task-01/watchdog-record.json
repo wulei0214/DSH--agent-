@@ -1,0 +1,91 @@
+{
+    "schema":  1,
+    "runId":  "R53-20261205T075127Z",
+    "taskId":  "TASK-01",
+    "verdictPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075126Z\\02_task-01\\watchdog-verdict.json",
+    "verdictSha":  "143FD6B6857B5BA8463D6303902755392E2DC6BDD5877ACAD86081014D4A64ED",
+    "outcome":  "RECLAIMED_AFTER_TIMEOUT",
+    "openedJob":  true,
+    "fingerprint":  {
+                        "proven":  true,
+                        "observable":  true,
+                        "observed":  42510,
+                        "expected":  42510,
+                        "limitFlags":  8,
+                        "error":  null
+                    },
+    "detection":  {
+                      "t":  "2026-12-05T07:51:31.6246570Z",
+                      "kind":  "TIMEOUT",
+                      "workerAlive":  true,
+                      "jobListOk":  true,
+                      "jobPids":  [
+                                      19940,
+                                      9208,
+                                      33020,
+                                      34112
+                                  ],
+                      "jobPidCount":  4,
+                      "maxSeconds":  420
+                  },
+    "reclaim":  {
+                    "startedUtc":  "2026-12-05T07:51:31.7263584Z",
+                    "listBeforeOk":  true,
+                    "membersBefore":  [
+                                          {
+                                              "pid":  19940,
+                                              "alive":  true,
+                                              "image":  "conhost",
+                                              "startUtc":  "2026-12-05T07:51:30.8076849Z",
+                                              "path":  "C:\\WINDOWS\\system32\\conhost.exe"
+                                          },
+                                          {
+                                              "pid":  9208,
+                                              "alive":  true,
+                                              "image":  "DeepSeek Harness",
+                                              "startUtc":  "2026-12-05T07:51:28.2262912Z",
+                                              "path":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe"
+                                          },
+                                          {
+                                              "pid":  33020,
+                                              "alive":  true,
+                                              "image":  "uvx",
+                                              "startUtc":  "2026-12-05T07:51:30.8002918Z",
+                                              "path":  "F:\\Claude\\work\\tools\\uv\\uvx.exe"
+                                          },
+                                          {
+                                              "pid":  34112,
+                                              "alive":  true,
+                                              "image":  "uv",
+                                              "startUtc":  "2026-12-05T07:51:30.8327810Z",
+                                              "path":  "F:\\Claude\\work\\tools\\uv\\uv.exe"
+                                          }
+                                      ],
+                    "memberCountBefore":  4,
+                    "terminateAttempted":  true,
+                    "terminateJobOk":  true,
+                    "terminateWin32":  183,
+                    "emptyAfterUtc":  "2026-12-05T07:51:31.7608758Z",
+                    "samplesAfter":  [
+                                         {
+                                             "t":  "2026-12-05T07:51:31.7543552Z",
+                                             "ok":  true,
+                                             "count":  0,
+                                             "pids":  [
+
+                                                      ]
+                                         }
+                                     ],
+                    "pidsAfter":  [
+
+                                  ],
+                    "survivors":  [
+
+                                  ],
+                    "outcome":  "RECLAIMED"
+                },
+    "watchdogPid":  28488,
+    "sampleCount":  1,
+    "rawConsole":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075126Z\\02_task-01\\watchdog.console.txt",
+    "rawConsoleSha":  "80F79BAF87DB17A16D4A54A088CDA623EC58DC5341EB83F61B17815D29EE8504"
+}

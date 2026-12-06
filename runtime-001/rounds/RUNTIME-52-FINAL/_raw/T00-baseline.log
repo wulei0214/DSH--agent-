@@ -1,0 +1,31 @@
+﻿=== RUNTIME-52 FINAL acceptance baseline ===
+executedAt(local)=2026-12-05T12:24:40+08:00
+host=DESKTOP-V42JQB9 user=wu'lei pwd=F:\DSH\test_demo\draft\gh-sync
+psVersion=5.1.22621.6133
+
+--- git status --short ---
+
+exit=0
+--- git status --short (line count) ---
+0
+--- git log -3 --oneline ---
+88e84fa fix(r52): 重建 CODE_MANIFEST 与 SHA256SUMS（哈希按 git blob 口径、路径不再转义），自检 76/76 与 65/65 全对
+1c47c0a docs(r52): 最终报告与哈希清单
+dc9abea chore(r52): 交付包封板（CODE_MANIFEST 定稿、Git Bundle、SHA256SUMS、编排与复核索引）
+--- git rev-parse HEAD ---
+88e84fa3dce2406a4d03e3e9cd43d2c94240faee
+--- git branch --show-current ---
+main
+--- git diff --stat ---
+[]
+--- refs ---
+88e84fa3dce2406a4d03e3e9cd43d2c94240faee refs/heads/main
+1c47c0acd7916b29611d16c92c9d24e3c8ef5f09 refs/heads/round/runtime-52
+88e84fa3dce2406a4d03e3e9cd43d2c94240faee refs/remotes/origin/HEAD
+88e84fa3dce2406a4d03e3e9cd43d2c94240faee refs/remotes/origin/main
+--- rev-parse round/runtime-52 ---
+1c47c0acd7916b29611d16c92c9d24e3c8ef5f09
+--- rev-parse origin/main ---
+88e84fa3dce2406a4d03e3e9cd43d2c94240faee
+--- git cat-file -t 1c47c0a / 88e84fa ---
+commit / commit

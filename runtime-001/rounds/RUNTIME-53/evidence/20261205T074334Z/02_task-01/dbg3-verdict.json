@@ -1,0 +1,28 @@
+{
+    "schema":  1,
+    "role":  "launcher",
+    "jobName":  "Local\\DSH-R53-DBG3",
+    "fingerprint":  4343,
+    "exe":  "F:\\DeepSeek",
+    "argumentLine":  "--version",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T074334Z\\02_task-01",
+    "launcherPid":  5216,
+    "startedUtc":  "2026-12-05T07:46:50.0105866Z",
+    "jobCreated":  true,
+    "jobCreateWin32":  null,
+    "fingerprintSetOk":  true,
+    "fingerprintReadBack":  {
+                                "ok":  true,
+                                "limitFlags":  8,
+                                "activeProcessLimit":  4343
+                            },
+    "launched":  false,
+    "launchWin32":  null,
+    "rootPid":  null,
+    "rootStartUtc":  null,
+    "assigned":  false,
+    "assignWin32":  null,
+    "resumePrevSuspendCount":  null,
+    "membershipAfterLaunch":  null,
+    "error":  "CreateFileW failed for Harness\\DeepSeek, win32=3"
+}

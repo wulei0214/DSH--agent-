@@ -1,0 +1,13 @@
+{
+    "jobName":  "Local\\DSH-R53-abbe6674-1b52-484b-85a7-47b796abdacf",
+    "fingerprint":  35746,
+    "workerPid":  31180,
+    "workerStartUtc":  "2026-12-05T09:23:21.7350611Z",
+    "evidenceDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02_R53-20261205T092319Z",
+    "eventFile":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\01_orchestration\\events.jsonl",
+    "runId":  "R53-20261205T092319Z",
+    "taskId":  "TASK-02",
+    "maxSeconds":  420,
+    "graceSeconds":  10,
+    "readyFile":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02_R53-20261205T092319Z\\watchdog.ready"
+}

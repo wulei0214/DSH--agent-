@@ -1,0 +1,45 @@
+{
+    "schema":  1,
+    "role":  "launcher",
+    "configPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-01_R53-20261205T091558Z\\launcher-config.json",
+    "jobName":  "Local\\DSH-R53-441c603d-00bf-4dd4-ae63-381f3793de21",
+    "fingerprint":  846,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "argumentLine":  "--expose-internals \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\cli.js\" headless --json --permission-mode danger-full-access --approval-policy never -",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-01_R53-20261205T091558Z\\task-workspace",
+    "launcherPid":  26436,
+    "startedUtc":  "2026-12-05T09:16:00.4159754Z",
+    "jobCreated":  true,
+    "jobCreateWin32":  null,
+    "fingerprintSetOk":  true,
+    "fingerprintReadBack":  {
+                                "ok":  true,
+                                "limitFlags":  8,
+                                "activeProcessLimit":  846
+                            },
+    "launched":  true,
+    "launchWin32":  0,
+    "rootPid":  24124,
+    "rootStartUtc":  "2026-12-05T09:16:00.6796583Z",
+    "assigned":  true,
+    "assignWin32":  0,
+    "resumePrevSuspendCount":  1,
+    "membershipAfterLaunch":  {
+                                  "observedUtc":  "2026-12-05T09:16:03.2179286Z",
+                                  "ok":  true,
+                                  "count":  1,
+                                  "pids":  [
+                                               24124
+                                           ],
+                                  "members":  [
+                                                  {
+                                                      "pid":  24124,
+                                                      "image":  "DeepSeek Harness",
+                                                      "startUtc":  "2026-12-05T09:16:00.6796583Z"
+                                                  }
+                                              ]
+                              },
+    "extraMembers":  [
+
+                     ]
+}

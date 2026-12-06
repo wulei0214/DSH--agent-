@@ -1,0 +1,13 @@
+{
+    "jobName":  "Local\\DSH-R53-5e100de0-9b02-454d-b43e-e81b450044f8",
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "argumentLine":  "--expose-internals \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\cli.js\" headless --json --permission-mode danger-full-access --approval-policy never -",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\task-workspace",
+    "verdictPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\launcher-verdict.json",
+    "stdInPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\worker-prompt.txt",
+    "stdOutPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\worker.stdout.jsonl",
+    "stdErrPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\worker.stderr.txt",
+    "fingerprint":  5252,
+    "holdUntilFile":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\job.release",
+    "maxHoldSeconds":  1800
+}

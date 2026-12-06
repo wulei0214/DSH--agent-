@@ -1,0 +1,13 @@
+{
+    "capturedUtc":  "2026-12-05T08:04:52.0031028Z",
+    "pid":  31140,
+    "startUtc":  null,
+    "image":  null,
+    "path":  null,
+    "launcherRecordedStartUtc":  "2026-12-05T07:59:22.4324554Z",
+    "startMatches":  false,
+    "jobPidListAfterLaunch":  [
+                                  31140
+                              ],
+    "attributionRule":  "identity = pid + startUtc + kernel job PID list; PPID numbers alone are never treated as proof"
+}

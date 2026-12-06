@@ -1,0 +1,24 @@
+{
+    "schema":  1,
+    "runId":  "R53-20261205T075127Z",
+    "taskId":  "TASK-01",
+    "mode":  "normal",
+    "reviewedUtc":  "2026-12-05T07:51:32.3041639Z",
+    "reviewer":  "main (independent of the worker)",
+    "inputPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075126Z\\02_task-01\\task-workspace\\input.txt",
+    "inputSha256AtHash":  "5885A457A3716ED1362A44C0A848FCFCB6C9DCDC48D28924D1527DFF54FCE116",
+    "inputSha256Now":  "5885A457A3716ED1362A44C0A848FCFCB6C9DCDC48D28924D1527DFF54FCE116",
+    "outputPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075126Z\\02_task-01\\task-workspace\\out\\summary.json",
+    "outputExists":  false,
+    "outputSha256":  null,
+    "checks":  {
+                   "inputUnchanged":  true,
+                   "parsesAsJson":  false,
+                   "sumIs41":  false,
+                   "sourceLinesIs5":  false,
+                   "outputHashMatchesInput":  false
+               },
+    "checksAllBooleanPass":  false,
+    "verdict":  "REJECTED",
+    "reason":  "one or more independent checks failed"
+}

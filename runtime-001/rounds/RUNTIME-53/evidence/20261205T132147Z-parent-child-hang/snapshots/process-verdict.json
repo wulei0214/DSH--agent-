@@ -1,0 +1,9 @@
+﻿{
+    "sampledUtc":  "2026-12-05T13:22:08.2789558Z",
+    "totalMatched":  16,
+    "headlessWorkersAlive":  0,
+    "headlessPids":  [
+
+                     ],
+    "note":  "No live R53 headless Worker process remains. The hang has no running process to preserve; what must be preserved is the on-disk session record (raw zstd + state cache), which is copied byte-for-byte above."
+}

@@ -1,0 +1,149 @@
+{
+    "schema":  1,
+    "runId":  "R53-20261205T080451Z",
+    "taskId":  "TASK-02",
+    "verdictPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\watchdog-verdict.json",
+    "verdictSha":  "8A96C81BBB26E94EE72377AC0B29F30A93E3F6C6D17E54ADF8A1640DA7515005",
+    "outcome":  "RECLAIMED",
+    "openedJob":  true,
+    "fingerprint":  {
+                        "proven":  true,
+                        "observable":  true,
+                        "observed":  5252,
+                        "expected":  5252,
+                        "limitFlags":  8,
+                        "error":  null
+                    },
+    "detection":  {
+                      "t":  "2026-12-05T08:05:03.2537269Z",
+                      "kind":  "ABNORMAL",
+                      "workerAlive":  false,
+                      "workerReason":  "no process at pid",
+                      "workerLastStartUtc":  null,
+                      "graceSeconds":  10,
+                      "jobListOk":  true,
+                      "jobPids":  [
+                                      32796,
+                                      27936,
+                                      4256,
+                                      21184,
+                                      33636,
+                                      33828,
+                                      12500,
+                                      18496,
+                                      34664,
+                                      21248,
+                                      20724
+                                  ],
+                      "jobPidCount":  11
+                  },
+    "reclaim":  {
+                    "startedUtc":  "2026-12-05T08:05:03.4872502Z",
+                    "listBeforeOk":  true,
+                    "membersBefore":  [
+                                          {
+                                              "pid":  32796,
+                                              "alive":  true,
+                                              "image":  "conhost",
+                                              "startUtc":  "2026-12-05T08:04:55.5138614Z",
+                                              "path":  "C:\\WINDOWS\\system32\\conhost.exe"
+                                          },
+                                          {
+                                              "pid":  27936,
+                                              "alive":  true,
+                                              "image":  "blender-mcp",
+                                              "startUtc":  "2026-12-05T08:04:57.6195524Z",
+                                              "path":  "F:\\Claude\\cache\\uv\\archive-v0\\IgZyz6-hXlwSQVlL\\Scripts\\blender-mcp.exe"
+                                          },
+                                          {
+                                              "pid":  4256,
+                                              "alive":  true,
+                                              "image":  "conhost",
+                                              "startUtc":  "2026-12-05T08:05:02.7339371Z",
+                                              "path":  "C:\\WINDOWS\\system32\\conhost.exe"
+                                          },
+                                          {
+                                              "pid":  21184,
+                                              "alive":  true,
+                                              "image":  "blender-mcp",
+                                              "startUtc":  "2026-12-05T08:05:02.8468287Z",
+                                              "path":  "F:\\Claude\\cache\\uv\\archive-v0\\IgZyz6-hXlwSQVlL\\Scripts\\blender-mcp.exe"
+                                          },
+                                          {
+                                              "pid":  33636,
+                                              "alive":  true,
+                                              "image":  "DeepSeek Harness",
+                                              "startUtc":  "2026-12-05T08:04:53.0013274Z",
+                                              "path":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe"
+                                          },
+                                          {
+                                              "pid":  33828,
+                                              "alive":  true,
+                                              "image":  "uvx",
+                                              "startUtc":  "2026-12-05T08:05:02.7281856Z",
+                                              "path":  "F:\\Claude\\work\\tools\\uv\\uvx.exe"
+                                          },
+                                          {
+                                              "pid":  12500,
+                                              "alive":  true,
+                                              "image":  "python",
+                                              "startUtc":  "2026-12-05T08:04:57.6334282Z",
+                                              "path":  "F:\\Claude\\cache\\uv\\archive-v0\\IgZyz6-hXlwSQVlL\\Scripts\\python.exe"
+                                          },
+                                          {
+                                              "pid":  18496,
+                                              "alive":  true,
+                                              "image":  "python",
+                                              "startUtc":  "2026-12-05T08:04:57.6426728Z",
+                                              "path":  "F:\\Claude\\cache\\uv-python\\cpython-3.15-windows-x86_64-none\\python.exe"
+                                          },
+                                          {
+                                              "pid":  34664,
+                                              "alive":  true,
+                                              "image":  "uv",
+                                              "startUtc":  "2026-12-05T08:05:02.7832454Z",
+                                              "path":  "F:\\Claude\\work\\tools\\uv\\uv.exe"
+                                          },
+                                          {
+                                              "pid":  21248,
+                                              "alive":  true,
+                                              "image":  "python",
+                                              "startUtc":  "2026-12-05T08:05:02.8587063Z",
+                                              "path":  "F:\\Claude\\cache\\uv\\archive-v0\\IgZyz6-hXlwSQVlL\\Scripts\\python.exe"
+                                          },
+                                          {
+                                              "pid":  20724,
+                                              "alive":  true,
+                                              "image":  "python",
+                                              "startUtc":  "2026-12-05T08:05:02.8679202Z",
+                                              "path":  "F:\\Claude\\cache\\uv-python\\cpython-3.15-windows-x86_64-none\\python.exe"
+                                          }
+                                      ],
+                    "memberCountBefore":  11,
+                    "terminateAttempted":  true,
+                    "terminateJobOk":  true,
+                    "terminateWin32":  183,
+                    "emptyAfterUtc":  "2026-12-05T08:05:03.5204575Z",
+                    "samplesAfter":  [
+                                         {
+                                             "t":  "2026-12-05T08:05:03.5204575Z",
+                                             "ok":  true,
+                                             "count":  0,
+                                             "pids":  [
+
+                                                      ]
+                                         }
+                                     ],
+                    "pidsAfter":  [
+
+                                  ],
+                    "survivors":  [
+
+                                  ],
+                    "outcome":  "RECLAIMED"
+                },
+    "watchdogPid":  7400,
+    "sampleCount":  25,
+    "rawConsole":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\watchdog.console.txt",
+    "rawConsoleSha":  "D77505C3327790E3B94246E504CCF6220D9602EB4F92944FA3C8CFB86D88778B"
+}

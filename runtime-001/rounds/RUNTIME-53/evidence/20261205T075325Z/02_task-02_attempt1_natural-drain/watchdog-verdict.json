@@ -1,0 +1,719 @@
+{
+    "schema":  1,
+    "role":  "watchdog",
+    "runId":  "R53-20261205T075427Z",
+    "taskId":  "TASK-02",
+    "watchdogPid":  34780,
+    "watchdogStartUtc":  "2026-12-05T07:54:31.7321181Z",
+    "jobName":  "Local\\DSH-R53-2bd5842b-00a0-4740-aae8-fa6e2985b560",
+    "fingerprint":  37099,
+    "openedJob":  true,
+    "openWin32":  null,
+    "fingerprintProof":  {
+                             "proven":  true,
+                             "observable":  true,
+                             "observed":  37099,
+                             "expected":  37099,
+                             "limitFlags":  8,
+                             "error":  null
+                         },
+    "worker":  {
+                   "pid":  16876,
+                   "startUtc":  "2026-12-05T07:54:28.5854148Z"
+               },
+    "samples":  [
+                    {
+                        "t":  "2026-12-05T07:54:31.9825118Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:32.4070018Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:32.8286917Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:33.2629613Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:33.6826373Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:34.1006067Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:34.5326203Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:34.9659781Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:35.3992878Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:35.8159027Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:36.2492302Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        16876,
+                                        1768,
+                                        26844,
+                                        28968,
+                                        24272
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:36.6826366Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  11,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        28968,
+                                        24272,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:37.1159385Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  11,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        28968,
+                                        24272,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:37.5325680Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  11,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        28968,
+                                        24272,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:37.9659502Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  11,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        28968,
+                                        24272,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:38.4023073Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  11,
+                        "jobPids":  [
+                                        31380,
+                                        34008,
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        28968,
+                                        24272,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:38.8304149Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:39.2483467Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:39.6827189Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:40.1035068Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:40.5314580Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:40.9648155Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:41.3822993Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:41.8152659Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:42.2491832Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:42.6819810Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:43.0980192Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:43.5147857Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:43.9489601Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:44.3656434Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:44.7815777Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:45.2147609Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:45.6479731Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:46.0656405Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:46.4990295Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:46.9323205Z",
+                        "workerAlive":  true,
+                        "workerStartMatches":  true,
+                        "jobPidCount":  7,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        16876,
+                                        30396,
+                                        9184,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:47.3652661Z",
+                        "workerAlive":  false,
+                        "workerStartMatches":  null,
+                        "jobPidCount":  4,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:47.7993586Z",
+                        "workerAlive":  false,
+                        "workerStartMatches":  null,
+                        "jobPidCount":  4,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:48.2152531Z",
+                        "workerAlive":  false,
+                        "workerStartMatches":  null,
+                        "jobPidCount":  4,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:48.6162069Z",
+                        "workerAlive":  false,
+                        "workerStartMatches":  null,
+                        "jobPidCount":  4,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:49.0381222Z",
+                        "workerAlive":  false,
+                        "workerStartMatches":  null,
+                        "jobPidCount":  4,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        33372,
+                                        30428
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:49.4563793Z",
+                        "workerAlive":  false,
+                        "workerStartMatches":  null,
+                        "jobPidCount":  3,
+                        "jobPids":  [
+                                        31336,
+                                        30056,
+                                        33372
+                                    ],
+                        "jobListOk":  true
+                    },
+                    {
+                        "t":  "2026-12-05T07:54:49.8652727Z",
+                        "workerAlive":  false,
+                        "workerStartMatches":  null,
+                        "jobPidCount":  0,
+                        "jobPids":  {
+
+                                    },
+                        "jobListOk":  true
+                    }
+                ],
+    "detection":  {
+                      "t":  "2026-12-05T07:54:49.8652727Z",
+                      "kind":  "NORMAL_CLOSE",
+                      "workerAlive":  false,
+                      "workerReason":  "no process at pid",
+                      "jobPidCount":  0
+                  },
+    "reclaim":  null,
+    "outcome":  "NORMAL_CLOSE",
+    "failure":  null
+}

@@ -1,0 +1,55 @@
+
+Name                           Value                                                                                   
+----                           -----                                                                                   
+eventId                        c4795d91-ad35-498e-b72f-2b195b6033a7                                                    
+timestampUtc                   2026-12-05T07:51:31.4810980Z                                                            
+runId                          R53-20261205T075127Z                                                                    
+taskId                         TASK-01                                                                                 
+agentId                        watchdog                                                                                
+eventType                      WATCHDOG_STARTED                                                                        
+status                         ok                                                                                      
+evidencePath                   F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\evidence\20261205T075126...
+sha256                                                                                                                 
+fingerprintObserved            42510                                                                                   
+fingerprintProven              True                                                                                    
+jobName                        Local\DSH-R53-5b3b8113-15cb-45f0-8dc4-9f60aba5104f                                      
+watchScope                     worker-root pid + startUtc; job membership via kernel PID list                          
+workerPid                      9208                                                                                    
+eventId                        5b5f9bbb-6453-4fee-af00-70802881605f                                                    
+timestampUtc                   2026-12-05T07:51:31.6276620Z                                                            
+runId                          R53-20261205T075127Z                                                                    
+taskId                         TASK-01                                                                                 
+agentId                        watchdog                                                                                
+eventType                      WATCHDOG_DETECTED                                                                       
+status                         timeout                                                                                 
+evidencePath                   F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\evidence\20261205T075126...
+sha256                                                                                                                 
+jobPidCount                    4                                                                                       
+maxSeconds                     420                                                                                     
+eventId                        d9c959a4-aae5-4272-a738-086f896ad7ac                                                    
+timestampUtc                   2026-12-05T07:51:31.7283722Z                                                            
+runId                          R53-20261205T075127Z                                                                    
+taskId                         TASK-01                                                                                 
+agentId                        watchdog                                                                                
+eventType                      RECLAIM_STARTED                                                                         
+status                         in_progress                                                                             
+evidencePath                   F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\evidence\20261205T075126...
+sha256                                                                                                                 
+jobName                        Local\DSH-R53-5b3b8113-15cb-45f0-8dc4-9f60aba5104f                                      
+memberCountBefore              4                                                                                       
+members                        {System.Collections.Specialized.OrderedDictionary, System.Collections.Specialized.Ord...
+eventId                        27da1ee8-9b5a-4e22-9e85-716ebea680a7                                                    
+timestampUtc                   2026-12-05T07:51:31.8317255Z                                                            
+runId                          R53-20261205T075127Z                                                                    
+taskId                         TASK-01                                                                                 
+agentId                        watchdog                                                                                
+eventType                      RECLAIM_COMPLETED                                                                       
+status                         RECLAIMED                                                                               
+evidencePath                   F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\evidence\20261205T075126...
+sha256                                                                                                                 
+jobEmptyAfter                  True                                                                                    
+memberCountBefore              4                                                                                       
+pidsAfter                      {}                                                                                      
+survivorCount                  0                                                                                       
+survivors                      {}                                                                                      
+terminateJobOk                 True                                                                                    

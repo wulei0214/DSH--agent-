@@ -1,0 +1,29 @@
+
+Name                           Value                                                                                   
+----                           -----                                                                                   
+eventId                        c206ba86-3c4b-4eff-8f28-b516af169976                                                    
+timestampUtc                   2026-12-05T07:53:29.9750640Z                                                            
+runId                          R53-20261205T075325Z                                                                    
+taskId                         TASK-01                                                                                 
+agentId                        watchdog                                                                                
+eventType                      WATCHDOG_STARTED                                                                        
+status                         ok                                                                                      
+evidencePath                   F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\evidence\20261205T075325...
+sha256                                                                                                                 
+fingerprintObserved            22412                                                                                   
+fingerprintProven              True                                                                                    
+jobName                        Local\DSH-R53-5d01db4b-37dc-4379-a0f5-40760c000398                                      
+watchScope                     worker-root pid + startUtc; job membership via kernel PID list                          
+workerPid                      7264                                                                                    
+eventId                        665a4fc0-3e76-4d17-9be6-d9af6bc1889f                                                    
+timestampUtc                   2026-12-05T07:54:13.8480430Z                                                            
+runId                          R53-20261205T075325Z                                                                    
+taskId                         TASK-01                                                                                 
+agentId                        watchdog                                                                                
+eventType                      WATCHDOG_NORMAL_CLOSE                                                                   
+status                         ok                                                                                      
+evidencePath                   F:\DSH\test_demo\draft\gh-sync\runtime-001\rounds\RUNTIME-53\evidence\20261205T075325...
+sha256                                                                                                                 
+jobPidCount                    0                                                                                       
+workerPid                      7264                                                                                    
+workerReason                   no process at pid                                                                       

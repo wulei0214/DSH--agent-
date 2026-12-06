@@ -1,0 +1,34 @@
+{
+    "schema":  1,
+    "runId":  "R53-20261205T091558Z",
+    "taskId":  "TASK-01",
+    "mode":  "normal",
+    "reviewedUtc":  "2026-12-05T09:18:42.3036153Z",
+    "reviewer":  "main (independent of the worker)",
+    "inputPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-01_R53-20261205T091558Z\\task-workspace\\input.txt",
+    "inputSha256AtHash":  "5885A457A3716ED1362A44C0A848FCFCB6C9DCDC48D28924D1527DFF54FCE116",
+    "inputSha256Now":  "5885A457A3716ED1362A44C0A848FCFCB6C9DCDC48D28924D1527DFF54FCE116",
+    "outputPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-01_R53-20261205T091558Z\\task-workspace\\out\\summary.json",
+    "outputExists":  true,
+    "outputSha256":  "2C58A9F6FD4334CFE8C67C90B8D80E8724B73ED86EA83925CF22CE18DB134B07",
+    "checks":  {
+                   "inputUnchanged":  true,
+                   "parsesAsJson":  true,
+                   "sumIs41":  true,
+                   "sourceLinesIs5":  true,
+                   "outputHashMatchesInput":  true,
+                   "reportedKeys":  [
+                                        "sum",
+                                        "inputSha256",
+                                        "sourceLines"
+                                    ]
+               },
+    "parsed":  {
+                   "sum":  41,
+                   "inputSha256":  "5885a457a3716ed1362a44c0a848fcfcb6c9dcdc48d28924d1527dff54fce116",
+                   "sourceLines":  5
+               },
+    "checksAllBooleanPass":  true,
+    "verdict":  "ACCEPTED",
+    "reason":  "all independent checks passed"
+}

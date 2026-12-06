@@ -1,0 +1,114 @@
+﻿[
+    {
+        "ProcessId":  6728,
+        "ParentProcessId":  6672,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796441022610)\/",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  8020,
+        "ParentProcessId":  7948,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796441023422)\/",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  16736,
+        "ParentProcessId":  16800,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796441044855)\/",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  19856,
+        "ParentProcessId":  18028,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796441051588)\/",
+        "CommandLine":  "\\??\\C:\\WINDOWS\\system32\\conhost.exe 0x4"
+    },
+    {
+        "ProcessId":  23400,
+        "ParentProcessId":  23544,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796441622104)\/",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  14380,
+        "ParentProcessId":  9220,
+        "Name":  "DeepSeek Harness.exe",
+        "CreationDate":  "\/Date(1796441639238)\/",
+        "CommandLine":  "\"F:\\DeepSeek Harness\\DeepSeek Harness.exe\" "
+    },
+    {
+        "ProcessId":  26192,
+        "ParentProcessId":  14380,
+        "Name":  "DeepSeek Harness.exe",
+        "CreationDate":  "\/Date(1796441640594)\/",
+        "CommandLine":  "\"F:\\DeepSeek Harness\\DeepSeek Harness.exe\" --type=gpu-process --user-data-dir=\"C:\\Users\\wu\u0027lei\\AppData\\Roaming\\@deepseek-ai/dsh-desktop\" --gpu-preferences=WAAAAAAAAADgAAAEAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAAEAAAAAIAAAABAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --field-trial-handle=1940,i,14122191808639252605,17085620903107307541,262144 --enable-features=AllowWindowCaptureExclusionInRemoteSessions,PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1944,i,15448001015053158589,17401244735649048307,4 --trace-process-track-uuid=3190708988185955192 --mojo-platform-channel-handle=1928 /prefetch:2"
+    },
+    {
+        "ProcessId":  26216,
+        "ParentProcessId":  14380,
+        "Name":  "DeepSeek Harness.exe",
+        "CreationDate":  "\/Date(1796441640599)\/",
+        "CommandLine":  "\"F:\\DeepSeek Harness\\DeepSeek Harness.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=zh-CN --service-sandbox-type=none --user-data-dir=\"C:\\Users\\wu\u0027lei\\AppData\\Roaming\\@deepseek-ai/dsh-desktop\" --standard-schemes=dsh-app --secure-schemes=dsh-app --cors-schemes=dsh-app --fetch-schemes=dsh-app --streaming-schemes=dsh-app --code-cache-schemes=dsh-app --field-trial-handle=1940,i,14122191808639252605,17085620903107307541,262144 --enable-features=AllowWindowCaptureExclusionInRemoteSessions,PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1944,i,15448001015053158589,17401244735649048307,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=2144 /prefetch:11"
+    },
+    {
+        "ProcessId":  26312,
+        "ParentProcessId":  14380,
+        "Name":  "DeepSeek Harness.exe",
+        "CreationDate":  "\/Date(1796441640664)\/",
+        "CommandLine":  "\"F:\\DeepSeek Harness\\DeepSeek Harness.exe\" --type=renderer --user-data-dir=\"C:\\Users\\wu\u0027lei\\AppData\\Roaming\\@deepseek-ai/dsh-desktop\" --standard-schemes=dsh-app --secure-schemes=dsh-app --cors-schemes=dsh-app --fetch-schemes=dsh-app --streaming-schemes=dsh-app --code-cache-schemes=dsh-app --app-path=\"F:\\DeepSeek Harness\\resources\\app.asar\" --enable-sandbox --video-capture-use-gpu-memory-buffer --lang=zh-CN --device-scale-factor=1.75 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=4 --launch-time-ticks=631649936 --field-trial-handle=1940,i,14122191808639252605,17085620903107307541,262144 --enable-features=AllowWindowCaptureExclusionInRemoteSessions,PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,NetworkServiceSandbox,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=1944,i,15448001015053158589,17401244735649048307,4 --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=3076 /prefetch:1"
+    },
+    {
+        "ProcessId":  26076,
+        "ParentProcessId":  14380,
+        "Name":  "DeepSeek Harness.exe",
+        "CreationDate":  "\/Date(1796441641082)\/",
+        "CommandLine":  "\"F:\\DeepSeek Harness\\DeepSeek Harness.exe\" --expose-internals \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\index.js\" \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\" C:\\Users\\wu\u0027lei\\.dsh\\profiles\\desktop \"F:\\DeepSeek Harness\\resources\\runtime\\primary-runtime\" \"F:\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\pnpm\\bin\\pnpm.mjs\" \"F:\\DeepSeek Harness\\resources\\runtime\\bin\""
+    },
+    {
+        "ProcessId":  26792,
+        "ParentProcessId":  26076,
+        "Name":  "python.exe",
+        "CreationDate":  "\/Date(1796441645230)\/",
+        "CommandLine":  "python -u F:\\WorkBuddy\\AgentFiles\\flight-2.5d\\tools\\blender_mcp_bridge.py"
+    },
+    {
+        "ProcessId":  26800,
+        "ParentProcessId":  26792,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796441645236)\/",
+        "CommandLine":  "\\??\\C:\\WINDOWS\\system32\\conhost.exe 0x4"
+    },
+    {
+        "ProcessId":  30648,
+        "ParentProcessId":  34552,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796468735479)\/",
+        "CommandLine":  null
+    },
+    {
+        "ProcessId":  10904,
+        "ParentProcessId":  26076,
+        "Name":  "DeepSeek Harness.exe",
+        "CreationDate":  "\/Date(1796476906779)\/",
+        "CommandLine":  "\"F:\\DeepSeek Harness\\DeepSeek Harness.exe\" \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-subprocess-local\\lib\\runner.js\" -- C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); $OutputEncoding = [System.Text.UTF8Encoding]::new($false); \u0026 \u0027F:\\DSH\\tmp\\r53-hang-raw\\freeze-site.ps1\u0027 2\u003e\u00261 | Out-String -Width 220\""
+    },
+    {
+        "ProcessId":  31924,
+        "ParentProcessId":  10904,
+        "Name":  "powershell.exe",
+        "CreationDate":  "\/Date(1796476907017)\/",
+        "CommandLine":  "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); $OutputEncoding = [System.Text.UTF8Encoding]::new($false); \u0026 \u0027F:\\DSH\\tmp\\r53-hang-raw\\freeze-site.ps1\u0027 2\u003e\u00261 | Out-String -Width 220\""
+    },
+    {
+        "ProcessId":  9376,
+        "ParentProcessId":  31924,
+        "Name":  "conhost.exe",
+        "CreationDate":  "\/Date(1796476907029)\/",
+        "CommandLine":  "\\??\\C:\\WINDOWS\\system32\\conhost.exe 0x4"
+    }
+]

@@ -1,0 +1,90 @@
+{
+    "schema":  1,
+    "role":  "launcher",
+    "configPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02_R53-20261205T091402Z\\launcher-config.json",
+    "jobName":  "Local\\DSH-R53-33df9a96-2098-471c-b3ff-7330308d9152",
+    "fingerprint":  40885,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "argumentLine":  "--expose-internals \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\cli.js\" headless --json --permission-mode danger-full-access --approval-policy never -",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02_R53-20261205T091402Z\\task-workspace",
+    "launcherPid":  10072,
+    "startedUtc":  "2026-12-05T09:14:04.4510157Z",
+    "jobCreated":  true,
+    "jobCreateWin32":  null,
+    "fingerprintSetOk":  true,
+    "fingerprintReadBack":  {
+                                "ok":  true,
+                                "limitFlags":  8,
+                                "activeProcessLimit":  40885
+                            },
+    "launched":  true,
+    "launchWin32":  0,
+    "rootPid":  34404,
+    "rootStartUtc":  "2026-12-05T09:14:04.6402395Z",
+    "assigned":  true,
+    "assignWin32":  0,
+    "resumePrevSuspendCount":  1,
+    "membershipAfterLaunch":  {
+                                  "observedUtc":  "2026-12-05T09:14:08.3848698Z",
+                                  "ok":  true,
+                                  "count":  5,
+                                  "pids":  [
+                                               34404,
+                                               33460,
+                                               28744,
+                                               29676,
+                                               24256
+                                           ],
+                                  "members":  [
+                                                  {
+                                                      "pid":  34404,
+                                                      "image":  "DeepSeek Harness",
+                                                      "startUtc":  "2026-12-05T09:14:04.6402395Z"
+                                                  },
+                                                  {
+                                                      "pid":  33460,
+                                                      "image":  "PING",
+                                                      "startUtc":  "2026-12-05T09:14:05.3475052Z"
+                                                  },
+                                                  {
+                                                      "pid":  28744,
+                                                      "image":  "conhost",
+                                                      "startUtc":  "2026-12-05T09:14:05.4744227Z"
+                                                  },
+                                                  {
+                                                      "pid":  29676,
+                                                      "image":  "PING",
+                                                      "startUtc":  "2026-12-05T09:14:05.9646812Z"
+                                                  },
+                                                  {
+                                                      "pid":  24256,
+                                                      "image":  "conhost",
+                                                      "startUtc":  "2026-12-05T09:14:06.0761777Z"
+                                                  }
+                                              ]
+                              },
+    "extraMembers":  [
+                         {
+                             "index":  0,
+                             "launched":  true,
+                             "pid":  33460,
+                             "tid":  27796,
+                             "startUtc":  "2026-12-05T09:14:05.3475052Z",
+                             "image":  "ping",
+                             "assigned":  true,
+                             "resumePrevSuspendCount":  1,
+                             "attribution":  "created by the launcher (Main side) into the same named job; NOT a worker descendant"
+                         },
+                         {
+                             "index":  1,
+                             "launched":  true,
+                             "pid":  29676,
+                             "tid":  21228,
+                             "startUtc":  "2026-12-05T09:14:05.9646812Z",
+                             "image":  "ping",
+                             "assigned":  true,
+                             "resumePrevSuspendCount":  1,
+                             "attribution":  "created by the launcher (Main side) into the same named job; NOT a worker descendant"
+                         }
+                     ]
+}

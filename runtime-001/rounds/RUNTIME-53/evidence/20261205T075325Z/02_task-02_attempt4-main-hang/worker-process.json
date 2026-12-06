@@ -1,0 +1,13 @@
+{
+    "capturedUtc":  "2026-12-05T08:30:55.3207507Z",
+    "pid":  10124,
+    "startUtc":  "2026-12-05T08:30:51.6016700Z",
+    "image":  "DeepSeek Harness",
+    "path":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "launcherRecordedStartUtc":  "2026-12-05T08:30:51.6016700Z",
+    "startMatches":  true,
+    "jobPidListAfterLaunch":  [
+                                  10124
+                              ],
+    "attributionRule":  "identity = pid + startUtc + kernel job PID list; PPID numbers alone are never treated as proof"
+}

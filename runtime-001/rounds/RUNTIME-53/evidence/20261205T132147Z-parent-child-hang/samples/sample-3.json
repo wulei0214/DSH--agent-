@@ -1,0 +1,68 @@
+﻿{
+    "sampleIndex":  3,
+    "sampledUtc":  "2026-12-05T13:22:07.8697130Z",
+    "sessions":  [
+                     {
+                         "role":  "parent",
+                         "sessionId":  "session-c6325b90-37db-4c9d-b4b7-16072705624f",
+                         "cacheMtimeUtc":  "2026-12-05T12:47:47.3687676Z",
+                         "cacheBytes":  130135,
+                         "cacheSha256":  "D0EA40B0EEB8E2CA8B44327D474566CD3A6E673226F73DD2DBE2619B53BB21DE",
+                         "logMtimeUtc":  "2026-12-05T12:47:47.3632595Z",
+                         "logBytes":  1385957,
+                         "logSha256":  "544F69868D426E063287BA7CEE10F31F290FA9032A143AEB68A1F152CBA819F3",
+                         "turnSeq":  null,
+                         "lastTurn":  2,
+                         "lastStepBoundary":  {
+                                                  "kind":  "end",
+                                                  "seq":  1726
+                                              },
+                         "approvalPolicy":  "never",
+                         "turnOpen":  false,
+                         "statsOpenStep":  null,
+                         "statsPendingCalls":  {
+
+                                               },
+                         "pendingCallsRow":  null,
+                         "llmRetryRow":  {
+
+                                         },
+                         "subagentRow":  {
+
+                                         }
+                     },
+                     {
+                         "role":  "child",
+                         "sessionId":  "7f88b88b-4616-4105-9705-345b6634124f",
+                         "cacheMtimeUtc":  "2026-12-05T12:45:07.7972119Z",
+                         "cacheBytes":  45939,
+                         "cacheSha256":  "242D899C1F88A1424F3ACB4DECF961DE68E6B0F00827BAD92EEDEF8EEB27556F",
+                         "logMtimeUtc":  "2026-12-05T12:45:06.9755893Z",
+                         "logBytes":  1288754,
+                         "logSha256":  "803C586617EF2BEF530B904BC503C4DF9175832927E434F57BB27F64D4483DCD",
+                         "turnSeq":  null,
+                         "lastTurn":  1,
+                         "lastStepBoundary":  {
+                                                  "kind":  "end",
+                                                  "seq":  453
+                                              },
+                         "approvalPolicy":  "never",
+                         "turnOpen":  false,
+                         "statsOpenStep":  null,
+                         "statsPendingCalls":  {
+
+                                               },
+                         "pendingCallsRow":  null,
+                         "llmRetryRow":  {
+
+                                         },
+                         "subagentRow":  {
+                                             "identity":  {
+                                                              "mode":  "continuable",
+                                                              "label":  "r53-independent-review child 1",
+                                                              "seq":  0
+                                                          }
+                                         }
+                     }
+                 ]
+}

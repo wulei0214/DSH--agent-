@@ -1,0 +1,21 @@
+{
+    "schema":  1,
+    "runId":  "R53-20261205T075127Z",
+    "taskId":  "TASK-01",
+    "mode":  "normal",
+    "finalizedUtc":  "2026-12-05T07:51:32.3880987Z",
+    "workerStatus":  "FAILED_OR_INTERRUPTED",
+    "mainVerdict":  "REJECTED",
+    "integrationDone":  false,
+    "injected":  false,
+    "watchdogOutcome":  "RECLAIMED_AFTER_TIMEOUT",
+    "membersAttributed":  1,
+    "residualMembersOfThisTask":  [
+
+                                  ],
+    "residualCount":  0,
+    "eventFile":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075126Z\\01_orchestration\\events.jsonl",
+    "inputSha256":  "5885A457A3716ED1362A44C0A848FCFCB6C9DCDC48D28924D1527DFF54FCE116",
+    "outputSha256":  null,
+    "escapeClaim":  "NOT PROVEN. Only the members listed in the kernel job PID list were checked; a descendant that left the job before the listing is not covered by this run."
+}

@@ -1,0 +1,42 @@
+{
+    "schema":  1,
+    "role":  "launcher",
+    "configPath":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\launcher-config.json",
+    "jobName":  "Local\\DSH-R53-5e100de0-9b02-454d-b43e-e81b450044f8",
+    "fingerprint":  5252,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "argumentLine":  "--expose-internals \"F:\\DeepSeek Harness\\resources\\app.asar\\dsh\\node_modules\\@deepseek-ai\\dsh-desktop-host\\lib\\cli.js\" headless --json --permission-mode danger-full-access --approval-policy never -",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-02\\task-workspace",
+    "launcherPid":  28840,
+    "startedUtc":  "2026-12-05T08:04:52.8675192Z",
+    "jobCreated":  true,
+    "jobCreateWin32":  null,
+    "fingerprintSetOk":  true,
+    "fingerprintReadBack":  {
+                                "ok":  true,
+                                "limitFlags":  8,
+                                "activeProcessLimit":  5252
+                            },
+    "launched":  true,
+    "launchWin32":  0,
+    "rootPid":  33636,
+    "rootStartUtc":  "2026-12-05T08:04:53.0013274Z",
+    "assigned":  true,
+    "assignWin32":  0,
+    "resumePrevSuspendCount":  1,
+    "membershipAfterLaunch":  {
+                                  "observedUtc":  "2026-12-05T08:04:55.0022973Z",
+                                  "ok":  true,
+                                  "count":  1,
+                                  "pids":  [
+                                               33636
+                                           ],
+                                  "members":  [
+                                                  {
+                                                      "pid":  33636,
+                                                      "image":  "DeepSeek Harness",
+                                                      "startUtc":  "2026-12-05T08:04:53.0013274Z"
+                                                  }
+                                              ]
+                              }
+}

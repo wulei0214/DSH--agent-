@@ -1,0 +1,7 @@
+﻿git.exe : fatal: not a git repository (or any of the parent directories): .git
+所在位置 行:7 字符: 1
++ & git -C 'F:\DSH\test_demo' rev-parse --show-toplevel 2>&1 | Out-File ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fatal: not a gi...ectories): .git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

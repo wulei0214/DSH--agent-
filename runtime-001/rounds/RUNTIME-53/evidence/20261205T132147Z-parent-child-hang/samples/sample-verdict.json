@@ -1,0 +1,9 @@
+﻿{
+    "sampleCount":  3,
+    "intervalSeconds":  10,
+    "differingFields":  [
+
+                        ],
+    "stateIsStatic":  true,
+    "meaningWhenStatic":  "Raw session bytes and state counters are identical across three samples: neither the parent nor the child session advanced during ~20s. The hang site is frozen, not merely slow."
+}

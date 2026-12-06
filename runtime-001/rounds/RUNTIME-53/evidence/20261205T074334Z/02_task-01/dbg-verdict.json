@@ -1,0 +1,37 @@
+{
+    "schema":  1,
+    "role":  "launcher",
+    "jobName":  "Local\\DSH-R53-DEBUG",
+    "fingerprint":  11646,
+    "exe":  "F:\\DeepSeek Harness\\DeepSeek Harness.exe",
+    "argumentLine":  "--version",
+    "workDir":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T074334Z\\02_task-01",
+    "launcherPid":  28440,
+    "startedUtc":  "2026-12-05T07:45:30.8470158Z",
+    "jobCreated":  true,
+    "jobCreateWin32":  null,
+    "fingerprintSetOk":  true,
+    "fingerprintReadBack":  {
+                                "ok":  true,
+                                "limitFlags":  8,
+                                "activeProcessLimit":  11646
+                            },
+    "launched":  true,
+    "launchWin32":  0,
+    "rootPid":  15728,
+    "rootStartUtc":  "2026-12-05T07:45:30.9582763Z",
+    "assigned":  true,
+    "assignWin32":  0,
+    "resumePrevSuspendCount":  1,
+    "membershipAfterLaunch":  {
+                                  "observedUtc":  "2026-12-05T07:45:32.5026159Z",
+                                  "ok":  true,
+                                  "count":  0,
+                                  "pids":  [
+
+                                           ],
+                                  "members":  [
+
+                                              ]
+                              }
+}

@@ -1,0 +1,14 @@
+{
+    "schema":  1,
+    "runId":  "R53-20261205T092013Z",
+    "taskId":  "TASK-01",
+    "performedUtc":  "2026-12-05T09:23:08.3872378Z",
+    "accepted":  true,
+    "integrated":  true,
+    "source":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-01_R53-20261205T092013Z\\task-workspace\\out\\summary.json",
+    "destination":  "F:\\DSH\\test_demo\\draft\\gh-sync\\runtime-001\\rounds\\RUNTIME-53\\evidence\\20261205T075325Z\\02_task-01_R53-20261205T092013Z\\integration\\summary.integrated.json",
+    "sourceSha256":  "5BBD7FFEE07A5F1718D634FD400D7329F4F0AFD59D01A9D117390F9C1CD44357",
+    "destinationSha256":  "5BBD7FFEE07A5F1718D634FD400D7329F4F0AFD59D01A9D117390F9C1CD44357",
+    "byteIdentical":  true,
+    "note":  "a rejected deliverable is never integrated"
+}
