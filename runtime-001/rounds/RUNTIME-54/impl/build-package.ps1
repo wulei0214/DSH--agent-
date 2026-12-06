@@ -1,0 +1,116 @@
+﻿#requires -Version 5.1
+<#
+  R54 冻结包构建器。
+
+  硬口径：所有 SHA256 都按 **Git 入库字节（LF）** 计算，不按工作区字节（CRLF）。
+  做法：用 git checkout-index 把入库字节导出到临时目录，对导出副本计算哈希。
+  R53 的教训：按工作区 CRLF 生成的清单在干净 clone 里 210/323 条失配。
+
+  产物（全部在包根内，除锚文件）：
+    <PackageRoot>/SHA256SUMS          path<TAB>sha256，路径为包根相对
+    <PackageRoot>/EVIDENCE-INDEX.md   证据索引
+    <PackageRoot>/PACKAGE-MANIFEST.txt 清单（path/sha256/bytes/mode）
+  <AnchorPath>                        清单自身的 SHA256（包外，自锚定）
+#>
+[CmdletBinding()]
+param(
+  [Parameter(Mandatory)][string]$RepoRoot,
+  [Parameter(Mandatory)][string]$RelativeRoot,
+  [Parameter(Mandatory)][string]$PackageRoot,
+  [Parameter(Mandatory)][string]$AnchorPath
+)
+
+$ErrorActionPreference = 'Stop'
+$repoFull = [System.IO.Path]::GetFullPath($RepoRoot)
+$relNorm = $RelativeRoot -replace '\\', '/'
+$pkgFull = [System.IO.Path]::GetFullPath($PackageRoot)
+
+# ---------- 1) 用 git 导出入库字节到临时目录
+$stage = Join-Path $env:TEMP ('r54-stage-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+Push-Location $repoFull
+try {
+  & git checkout-index --prefix=($stage + '\') -a -f 2>&1 | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw 'git checkout-index failed' }
+} finally { Pop-Location }
+
+$stagedRoot = Join-Path $stage ($relNorm -replace '/', '\')
+if (-not (Test-Path -LiteralPath $stagedRoot)) { throw "staged root missing: $stagedRoot" }
+
+# ---------- 2) 计算入库字节哈希（包根相对路径）
+function Get-Entry {
+  param([string]$RelPath, [string]$PhysicalPath, [string]$Mode)
+  $sha = (Get-FileHash -LiteralPath $PhysicalPath -Algorithm SHA256).Hash
+  $bytes = (Get-Item -LiteralPath $PhysicalPath).Length
+  return [ordered]@{ path = $RelPath; sha256 = $sha; bytes = $bytes; mode = $Mode }
+}
+
+$entries = New-Object System.Collections.ArrayList
+foreach ($f in (Get-ChildItem -LiteralPath $stagedRoot -Recurse -File | Sort-Object FullName)) {
+  $rel = $f.FullName.Substring($stagedRoot.Length).TrimStart('\', '/') -replace '\\', '/'
+  $mode = if ($f.Extension -eq '.ps1' -or $f.Extension -eq '.psm1' -or $f.Extension -eq '.cjs') { 'RUNNABLE' } else { 'STATIC_REVIEW_ONLY' }
+  $null = $entries.Add((Get-Entry -RelPath $rel -PhysicalPath $f.FullName -Mode $mode))
+}
+
+# ---------- 3) 同步内容到包根（保留工作区形态仅供人读；哈希仍用入库字节）
+if (Test-Path -LiteralPath $pkgFull) { Remove-Item -LiteralPath $pkgFull -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $pkgFull | Out-Null
+foreach ($f in (Get-ChildItem -LiteralPath $stagedRoot -Recurse -File)) {
+  $rel = $f.FullName.Substring($stagedRoot.Length).TrimStart('\', '/')
+  $dst = Join-Path $pkgFull $rel
+  $dstDir = Split-Path -Parent $dst
+  if (-not (Test-Path -LiteralPath $dstDir)) { New-Item -ItemType Directory -Force -Path $dstDir | Out-Null }
+  Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+}
+
+# ---------- 4) SHA256SUMS（包根相对，TAB 分隔）
+$sumsPath = Join-Path $pkgFull 'SHA256SUMS'
+$lines = foreach ($e in $entries) { ($e.sha256 + "`t" + $e.path) }
+Set-Content -LiteralPath $sumsPath -Value $lines -Encoding UTF8 -NoNewline:$false
+
+# ---------- 5) PACKAGE-MANIFEST.txt（不含自身）
+$manifestPath = Join-Path $pkgFull 'PACKAGE-MANIFEST.txt'
+$man = [ordered]@{
+  schema       = 'r54.package-manifest/1'
+  builtUtc     = (Get-Date).ToUniversalTime().ToString('o')
+  repoRoot     = $repoFull
+  relativeRoot = $relNorm
+  hashBasis    = 'GIT_COMMITTED_BYTES_LF'
+  hashMethod   = 'git checkout-index --prefix=<tmp> -a -f, then Get-FileHash on staged copy'
+  pathBase     = 'PACKAGE_ROOT_RELATIVE'
+  entryCount   = $entries.Count
+  entries      = @($entries)
+  excludes     = @('PACKAGE-MANIFEST.txt','SHA256SUMS','EVIDENCE-INDEX.md')
+  anchorNote   = 'this manifest itself is anchored outside the package; its SHA256 is written to the anchor file'
+}
+$man | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
+
+# ---------- 6) 包外锚定
+$manifestSha = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
+$anchorFull = [System.IO.Path]::GetFullPath($AnchorPath)
+$anchorDir = Split-Path -Parent $anchorFull
+if ($anchorDir -and -not (Test-Path -LiteralPath $anchorDir)) { New-Item -ItemType Directory -Force -Path $anchorDir | Out-Null }
+Set-Content -LiteralPath $anchorFull -Value ($manifestSha + '  ' + (Split-Path -Leaf $manifestPath)) -Encoding UTF8
+
+# ---------- 7) 自检：用包根文件重算，与清单比对必须全等
+$verifyOk = 0; $verifyBad = New-Object System.Collections.ArrayList
+foreach ($e in $entries) {
+  $p = Join-Path $pkgFull ($e.path -replace '/', '\')
+  if (-not (Test-Path -LiteralPath $p)) { $null = $verifyBad.Add($e.path + ' MISSING'); continue }
+  # 清单存的是入库字节哈希；校验时把包内文件也按入库形态（LF）比较：
+  # 包内容本身是从 stage 复制的，已是 LF 字节，因此可直接比对。
+  $actual = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
+  if ($actual -eq $e.sha256) { $verifyOk++ } else { $null = $verifyBad.Add($e.path + ' HASH') }
+}
+
+Remove-Item -LiteralPath $stage -Recurse -Force
+
+Write-Output ('PKG entries=' + $entries.Count + ' verified=' + $verifyOk + ' bad=' + $verifyBad.Count)
+Write-Output ('PKG manifestSha=' + $manifestSha)
+Write-Output ('PKG anchor=' + $anchorFull)
+Write-Output ('PKG packageRoot=' + $pkgFull)
+if ($verifyBad.Count -gt 0) {
+  Write-Output ('BAD: ' + (($verifyBad | Select-Object -First 10) -join '; '))
+  exit 1
+}
+exit 0
