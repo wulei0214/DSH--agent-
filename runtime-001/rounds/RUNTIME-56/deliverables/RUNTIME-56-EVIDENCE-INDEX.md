@@ -1,10 +1,12 @@
 # RUNTIME-56 证据索引（EVIDENCE-INDEX）
 
 > 本清单由 `impl/Build-R56EvidenceIndex.ps1` 生成，逐文件给出 SHA256 与字节数。
-> 复核方式：对任一 `path` 重算 `Get-FileHash -Algorithm SHA256` 应与 `sha256` 一致。
+> 只列 **git 已跟踪** 的文件；清单排除自身。
+> 复核方式：对任一被列文件重算 `Get-FileHash -Algorithm SHA256`，应与 `sha256` 一致；
+> 干净 clone 中同样应一致（.gitattributes 已对 `runtime-001/rounds/RUNTIME-56/**` 设 `-text` 保原始字节）。
 
-生成时间（UTC）：`2026-12-07T07:49:03.4616592Z`
-条目总数：**498**
+生成时间（UTC）：`2026-12-07T07:54:35.8967650Z`
+条目总数：**436**
 
 ## document
 
@@ -67,9 +69,6 @@
 | `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/main-run-summary.json` | 2602 | `897046AD07EFE58D8088C6855558909CC029D896B28E96A2C32B2669ED856335` |
 | `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/tasks/a/prompt.txt` | 4 | `34943DF1EF743958DD1B505F25C87596C9C41466D1090F0D045E815BF901F03B` |
 | `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/tasks/a/task-contract.json` | 1268 | `05F768F97759BC553E60B6F00D01BE19023E61EBA1E58C7B277EEF0DBAAC99F0` |
-| `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/workers/_wrap/a/a9b61345e.args.json` | 693 | `77B12929503CCA4D7AD825F3BC7C6C6331BBB8F3F9328D46C5F784670DCDEE81` |
-| `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/workers/_wrap/a/a9b61345e.dispatch.ps1` | 876 | `62D40804E8D501FF2F5E8250002388FFEB2B2760DA2F2DCF75246BC9A976CE3F` |
-| `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/workers/_wrap/a/a9b61345e.result.json` | 76 | `EF3AD6FF9B77DF95890CAFAA744A0BFB00E744850E08F4395579B6A2BB58CA38` |
 | `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/workers/a/attempt-1/dispatch-result.json` | 2153 | `D02B05C901125F0A514DCB802B22BAA2B4B99777FE067930385283D484976792` |
 | `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/workers/a/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
 | `evidence/_external/final-integration/round-i01/evidence/main-runs/i01/workers/a/attempt-1/worker.stdout.jsonl` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -78,9 +77,6 @@
 | `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/main-run-summary.json` | 2610 | `45249B3163DC06876210A2E3AFC37CBBB0E4091CD3F9EFD2BE86C7FD67EE3862` |
 | `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/tasks/b/prompt.txt` | 4 | `07056909F6373F2841E8900976E5024AEB62388C7BE36E16F66799C861B205DB` |
 | `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/tasks/b/task-contract.json` | 1268 | `8B6D23CE61CB6C02DDF54C20A2D154AADF36EA8C199EDD14F6B64254C4248FE7` |
-| `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/workers/_wrap/b/ace6b8fdd.args.json` | 693 | `F93FBFEB465EDC54DD49F5FEDDD13C731ED6C00E599B997970D14AC0103DCE53` |
-| `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/workers/_wrap/b/ace6b8fdd.dispatch.ps1` | 876 | `7E41A1C678463B1EC3C661145D292FA398D4A44DE1346F6D9DEBD7D4351FDF2A` |
-| `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/workers/_wrap/b/ace6b8fdd.result.json` | 76 | `5F0C36CA407D635E48CE8773835CFBEEF38E5ACD7FCF779D5D572E1BE377E9EE` |
 | `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/workers/b/attempt-1/dispatch-result.json` | 2153 | `642A09F8509FFD8B0A1A9066D266D3732E35085E59CAD5FF3B6FC71E12174CD8` |
 | `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/workers/b/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
 | `evidence/_external/final-integration/round-i02/evidence/main-runs/i02/workers/b/attempt-1/worker.stdout.jsonl` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -91,9 +87,6 @@
 | `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/tasks/p/task-contract.json` | 1266 | `7E58D9A441BC10576B510B2B4C39A4E1F22A61620F2AF04C771A41DB4968977C` |
 | `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/tasks/q/prompt.txt` | 4 | `573758271A0AF2A5833F91EBB085C1FEF04D3AB06B27C08C93986657180B026E` |
 | `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/tasks/q/task-contract.json` | 1266 | `1CF5367D883768A5B0F34778D167B20A6961CADED35020424690763C743B8909` |
-| `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/workers/_wrap/p/a89288752.args.json` | 693 | `22B2FE3B9B9B4E97D4EDF72F8DFC51E341755E21F0B84DB0E752F82A107B04A1` |
-| `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/workers/_wrap/p/a89288752.dispatch.ps1` | 876 | `C3C79FE66BB60457AD9DC05E853ED942BC3E76D23C94A13FB38F93DC5331A1DE` |
-| `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/workers/_wrap/p/a89288752.result.json` | 76 | `0CDE6EF366F6645CA31C5794F984FFF6255362A12B23C4EF7EF696924102DC68` |
 | `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/workers/p/attempt-1/dispatch-result.json` | 2153 | `E395E4FDE2BEDB5B961D82FEAECB24E3797F89963A2103A1B0757F9C36EBB3FA` |
 | `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/workers/p/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
 | `evidence/_external/final-integration/round-i03/evidence/main-runs/i03/workers/p/attempt-1/worker.stdout.jsonl` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -102,9 +95,6 @@
 | `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/main-run-summary.json` | 2610 | `96361854BAB2BAC8F379AB9EAC33E571E67EDE7323033B67A3CC7F4697A7D6B0` |
 | `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/tasks/t/prompt.txt` | 4 | `FBFFEE470697028BCF19FF092137B1E2ED0EA1DE74DF88D191EE2C4D7270DD99` |
 | `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/tasks/t/task-contract.json` | 1268 | `F82C20A66256C7F2038AFDED9CAC8B5DEF7524FB6639BE208E7553573FC1205C` |
-| `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/ae6b73b35.args.json` | 693 | `771B33A60DFA8A8B0F19D0B27C1DADCD9B2CFA85DF41DF3025C7B00DA4A40173` |
-| `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/ae6b73b35.dispatch.ps1` | 876 | `727BB39A64BACB723D32639FC4DA9D48AF7D43FBD19B2B2F04B4B401AFE88C78` |
-| `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/ae6b73b35.result.json` | 76 | `B47BFDF1C187E28D341D3839E0DFFC92CED26DC251696B6CCB0393EDD70FA17E` |
 | `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/workers/t/attempt-1/dispatch-result.json` | 2153 | `070C5E938853BF012C38FADFF5449E4ECE0B8939636B846DD4BF4578D58709A5` |
 | `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/workers/t/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
 | `evidence/_external/final-integration/round-i04/evidence/main-runs/i04/workers/t/attempt-1/worker.stdout.jsonl` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -117,9 +107,6 @@
 | `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/tasks/o/main-acceptance.json` | 2123 | `ED1933E1CE513DE82C4F42668237BECB2F511AC44633189EC0BFE39BCB016781` |
 | `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/tasks/o/prompt.txt` | 4 | `5D0B9564EDA52CF73734CE33270BE50C2621BD468BF2B7BB790151C702BF76FD` |
 | `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/tasks/o/task-contract.json` | 1268 | `B5BBE933C51538B44ECD7E23D5A6AD9EAB70A71E52D5C1CB47A366AAA13A0730` |
-| `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/workers/_wrap/o/a997109b9.args.json` | 693 | `C32C7FD4F1DDEA5E33EA48600EA42B2DF77FA924A3AB9AE43310F6936389C6BB` |
-| `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/workers/_wrap/o/a997109b9.dispatch.ps1` | 876 | `BEE24979D527330B810A8FC7521275FA24CDD5145AEBA4C718F4F5909B04A703` |
-| `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/workers/_wrap/o/a997109b9.result.json` | 76 | `C0ABED6B93D4C86D07E95586B19D23E9DA871CED2E05E8C17947DA3C4BA42133` |
 | `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/workers/o/attempt-1/delivery.json` | 36 | `C2B23BA96861A02765F66D717383BBB127CFF93B71D57FBE213931AA09E8702E` |
 | `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/workers/o/attempt-1/dispatch-result.json` | 2152 | `F60235C52994ED4A29B1749AB6825ED68173AAA9402BD2E6B82206668C8D1C8C` |
 | `evidence/_external/final-integration/round-i06/evidence/main-runs/i06/workers/o/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -132,7 +119,6 @@
 | `evidence/_external/final-integration/task-i05.json` | 1390 | `695E27038E79F9F07738B3B28CF53B0ACDA1F73C2140799A40FAAF05D165CCC8` |
 | `evidence/_external/final-integration/task-i06.json` | 1255 | `F445C1586884BAF8670F54AA1E9F090B328BA173F3A07276DB35D78DD57D88ED` |
 | `evidence/_external/final-integration/test-output.json` | 4120 | `9096612395CF2F7AFB9CAD3EB2D9EE3D1EFCB260475589F00C8D018447F3ED00` |
-| `evidence/_external/final-integration/work/seed.txt` | 5 | `4A6689419B00B11700C9B6246BCFA8936C8F5E1E824DB3A7E57030E2D1C1A684` |
 | `evidence/_external/final-retry/test-output.json` | 11740 | `75F995161AC0796CC77D65BB8486D25C10764B520BC7BB50544C067FABDFB641` |
 | `evidence/_external/final-workspace/test-output.json` | 4428 | `F81101867181B6370D05F1515422B6C938B68D32B3149B9A4A994653E10B7A2D` |
 | `evidence/_external/final-ws/test-output.json` | 4428 | `679EF321610A4954A5A5D6AE99A923FC8B7E31A3C7438F46B42F457A6AC58058` |
@@ -140,9 +126,6 @@
 | `evidence/_external/main-runs/r56-diag/main-events.jsonl` | 2739 | `26A1FEB20D88A59E766B39E6E468AEEA5945B0FBDE23116FC765629ED8B2081E` |
 | `evidence/_external/main-runs/r56-diag/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-diag/tasks/e2e-selfcheck/task-contract.json` | 687867 | `CFF75D81F81BD6982EBDC6FE1DAEB409C5C0446710727EDADD7EDF7C31444BC2` |
-| `evidence/_external/main-runs/r56-diag/workers/_wrap/e2e-selfcheck/aab67fb41.args.json` | 634 | `8B5CBD480E733CE07602D59CD74E2943142B6EFE9251BE739E4D1B1FF4689E59` |
-| `evidence/_external/main-runs/r56-diag/workers/_wrap/e2e-selfcheck/aab67fb41.dispatch.ps1` | 847 | `84C7C8C82D8B1760E886273350C41D67A414E61BB4CE51F602CA1AF049F2F452` |
-| `evidence/_external/main-runs/r56-diag/workers/_wrap/e2e-selfcheck/aab67fb41.result.json` | 76 | `8DAC075552AEA62CFB1F5BDFD32CE6C0CDBB297FD81DAF6F2F75CF16F2536F0C` |
 | `evidence/_external/main-runs/r56-diag/workers/e2e-selfcheck/attempt-1/baseline-before-dispatch.json` | 20936 | `032598B0E0A0D464FC9D834D1A04F3511999CF3C8E335898CE19410C59144DE6` |
 | `evidence/_external/main-runs/r56-diag/workers/e2e-selfcheck/attempt-1/cancel-log.json` | 610 | `1F0B2796F1683BA570F562803EA3AD450F415ED74B962E7E6EC93C3F2D1B7BCA` |
 | `evidence/_external/main-runs/r56-diag/workers/e2e-selfcheck/attempt-1/child-state.json` | 848 | `6CEEE043B382F024B38E8AAD6952358A81481B750A46B9490F4C931228DA1E09` |
@@ -172,9 +155,6 @@
 | `evidence/_external/main-runs/r56-e2e-run2/main-run-summary.json` | 1321 | `6A47ACB275B752B36B18B32C511E187C17EEA23045040FD33B770341C5F733CA` |
 | `evidence/_external/main-runs/r56-e2e-run2/tasks/e2e-selftest/prompt.txt` | 1627 | `A9463623DD140D779FFDD8E5F46911B08687B96DC1BF18938080A61C13D46AEA` |
 | `evidence/_external/main-runs/r56-e2e-run2/tasks/e2e-selftest/task-contract.json` | 676881 | `1BE704708D6C983C7AFA3A8710409ED037014E0D59C1DDCB609A842BBF35B3DB` |
-| `evidence/_external/main-runs/r56-e2e-run2/workers/_wrap/e2e-selftest/a8b364a5a.args.json` | 644 | `24A0AC7CA5CC7DA6437A9E760937D989AFC73876CCF6BBF9CE2D3DA41879040E` |
-| `evidence/_external/main-runs/r56-e2e-run2/workers/_wrap/e2e-selftest/a8b364a5a.dispatch.ps1` | 853 | `85880EA71F41841DAD91B66C60B5455743180C6DB993C11ECBB6A13153204FFF` |
-| `evidence/_external/main-runs/r56-e2e-run2/workers/_wrap/e2e-selftest/a8b364a5a.result.json` | 76 | `22DB6938DF6223B0B1B6D521B15CD11BEEB5416384296CEFC87BDD60AEED6594` |
 | `evidence/_external/main-runs/r56-e2e-run2/workers/e2e-selftest/attempt-1/baseline-before-dispatch.json` | 15286 | `BC0D856ED0CB3164C113E39836FE9DE728FB799196047186C05424AE61A9B128` |
 | `evidence/_external/main-runs/r56-e2e-run2/workers/e2e-selftest/attempt-1/cancel-log.json` | 946 | `0C692929E52A3C3F09C28C08D23243E9DA03425F12A8682AE69026BB4B8CA034` |
 | `evidence/_external/main-runs/r56-e2e-run2/workers/e2e-selftest/attempt-1/child-state.json` | 877 | `38C51DDA4C718CCC0956F0F6BB6B270F9526561EF593EEC7E2BF37AC411EE3AC` |
@@ -190,9 +170,6 @@
 | `evidence/_external/main-runs/r56-e2e-v2/main-run-summary.json` | 1322 | `AE50E84C2AB7945FBA70F5416E7A2AFA8765EEF25D5E56BD9BEFEFFA8732CF8F` |
 | `evidence/_external/main-runs/r56-e2e-v2/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-e2e-v2/tasks/e2e-selfcheck/task-contract.json` | 661015 | `9585B0AE76F4DA74F14F28E812087265F3A584F73DF510AA3621E7B4CDD12351` |
-| `evidence/_external/main-runs/r56-e2e-v2/workers/_wrap/e2e-selfcheck/a0ceacbb5.args.json` | 640 | `6BC4744754BC315EE0EBBBBE939B498B0C8C0F4E764B85D4176E734F1EACAB00` |
-| `evidence/_external/main-runs/r56-e2e-v2/workers/_wrap/e2e-selfcheck/a0ceacbb5.dispatch.ps1` | 851 | `ABF7CED49EC9F78B0CE579B13BC5F077270AA4787FF169B87716C3CD68A58EF6` |
-| `evidence/_external/main-runs/r56-e2e-v2/workers/_wrap/e2e-selfcheck/a0ceacbb5.result.json` | 76 | `5B818EAB682DD212307CE3C55720A13FE2E39D9EAC69698D211F41DCB5A97319` |
 | `evidence/_external/main-runs/r56-e2e-v2/workers/e2e-selfcheck/attempt-1/baseline-before-dispatch.json` | 9181 | `36ADC8361307F7FA77E5B861D324595D515FED86CD5F8889150B41743AE6E36D` |
 | `evidence/_external/main-runs/r56-e2e-v2/workers/e2e-selfcheck/attempt-1/cancel-log.json` | 945 | `54FA2531436B6A26413BF3CFAEA259796031F85203BA26A74D3EBCD675F211FC` |
 | `evidence/_external/main-runs/r56-e2e-v2/workers/e2e-selfcheck/attempt-1/child-state.json` | 876 | `0A3EA2E1C4CEA9C3CF9E562833AAFDEC69878C1CEBC8A0953E8B5380B0FF1173` |
@@ -207,36 +184,24 @@
 | `evidence/_external/main-runs/r56-e2e-v3/main-events.jsonl` | 2749 | `ADEF38CFD74CBED29B2B91B187FDC99D3BFB9815EE07D15ED59E3D3425AA8E24` |
 | `evidence/_external/main-runs/r56-e2e-v3/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-e2e-v3/tasks/e2e-selfcheck/task-contract.json` | 687600 | `26B5ED9824F6EB6CE71616B4990C61CA1AC00448B99B79A94A7D7E085D09D2A5` |
-| `evidence/_external/main-runs/r56-e2e-v3/workers/_wrap/e2e-selfcheck/a98355ae5.args.json` | 640 | `DE68EF042A06231BED72DE42693D77E16EFB51C1F0FF1874DB6364BD21870AEC` |
-| `evidence/_external/main-runs/r56-e2e-v3/workers/_wrap/e2e-selfcheck/a98355ae5.dispatch.ps1` | 851 | `368FD1D3C8978376C725AE09A4346723CBE6656C3A78E260B6AD71AB2E998CD6` |
-| `evidence/_external/main-runs/r56-e2e-v3/workers/_wrap/e2e-selfcheck/a98355ae5.result.json` | 76 | `3F3529126DFB9C71DC7484276A095711E238FABA4E0AA12EBF105D2F68D01A45` |
 | `evidence/_external/main-runs/r56-e2e-v3/workers/e2e-selfcheck/dispatch-refused.json` | 302 | `CCE99997F890E25761758DD28C923ABF42C0BB9E33381A1EE6F053CE105CEC46` |
 | `evidence/_external/main-runs/r56-e2e-v4/attempt-ledger.json` | 531 | `8FD439BDA1AD02D0AC2B168E0B39ACBB43D90FCEE10B1D37F3E0B7D43B31C183` |
 | `evidence/_external/main-runs/r56-e2e-v4/main-events.jsonl` | 4372 | `5CC07B05E9454C33A69606F114A11B3FAC29F8F1C7A1EE49A2096BBB7386799B` |
 | `evidence/_external/main-runs/r56-e2e-v4/main-run-summary.json` | 2695 | `F5E5044CAA49AB0253230E4F82A758379AD9A7E5510A50D77812A0DAA21CCDED` |
 | `evidence/_external/main-runs/r56-e2e-v4/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-e2e-v4/tasks/e2e-selfcheck/task-contract.json` | 687600 | `06E60994883E1F8EC4634C0A67F55457BBD366B2FE32B5E1C69FD2094477CEE6` |
-| `evidence/_external/main-runs/r56-e2e-v4/workers/_wrap/e2e-selfcheck/a51c89daa.args.json` | 640 | `046976CBD6FB2FBABE863CF38A68D4FD3AE0EBBA363A6BB485A661418CD0B03C` |
-| `evidence/_external/main-runs/r56-e2e-v4/workers/_wrap/e2e-selfcheck/a51c89daa.dispatch.ps1` | 851 | `4DDADAD4C739C3BAA14BF4DDC05EA4B0E83FEE53BD3C8DA07856ADAEA9B5A224` |
-| `evidence/_external/main-runs/r56-e2e-v4/workers/_wrap/e2e-selfcheck/a51c89daa.result.json` | 76 | `B83097A254AFC76F27BE44955F2BBC7299896C622D7568AD2E09ABA7948AAB73` |
 | `evidence/_external/main-runs/r56-e2e-v4/workers/e2e-selfcheck/dispatch-refused.json` | 302 | `31EEBE4A6D2357C9F16F88E29B30DD2AB8B7FEF8F69AD03C8C7207828C119E7C` |
 | `evidence/_external/main-runs/r56-e2e-v5/attempt-ledger.json` | 531 | `3747FF32DDE58600551A3B313C29DB39F9F869283E93AF586E2F4FC2D9FA746A` |
 | `evidence/_external/main-runs/r56-e2e-v5/main-events.jsonl` | 4372 | `19CECD420A78D851E6F1EBF66EFD3088AA33CC8F166A750BE4DBF4429328EC4D` |
 | `evidence/_external/main-runs/r56-e2e-v5/main-run-summary.json` | 2695 | `46C2B3570B942F9F5FA97FFA40255C331E72631761242B26166D8AFEFD4CD516` |
 | `evidence/_external/main-runs/r56-e2e-v5/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-e2e-v5/tasks/e2e-selfcheck/task-contract.json` | 687600 | `A25202FCA29C521BD6FF4FE825E21516039999B5CC89AA1B6960BDAB573D208C` |
-| `evidence/_external/main-runs/r56-e2e-v5/workers/_wrap/e2e-selfcheck/a31b814fa.args.json` | 640 | `373525F6305C4EF5CA859E51F21D6F9B49BE9BF7D5D8F04763FEAB8C114C20A8` |
-| `evidence/_external/main-runs/r56-e2e-v5/workers/_wrap/e2e-selfcheck/a31b814fa.dispatch.ps1` | 851 | `A59DFE8A47A10C85CC7A6DAE57DC0CAEEFB871FBCB4F12A998928E53E8BB7B44` |
-| `evidence/_external/main-runs/r56-e2e-v5/workers/_wrap/e2e-selfcheck/a31b814fa.result.json` | 76 | `581916069BFAD5D448DD6BE4482C044FEA39D7AE5042210272DEA0D72502077A` |
 | `evidence/_external/main-runs/r56-e2e-v5/workers/e2e-selfcheck/dispatch-refused.json` | 302 | `3F37928CFD527BCC92A2CF331856763020B7638CE8639A649D257252F67DDA86` |
 | `evidence/_external/main-runs/r56-e2e-v6/attempt-ledger.json` | 531 | `4CA3FD48FA47333CB9780359EAD4B237D903D6EFC8A5E53086ECF661B9E38BEF` |
 | `evidence/_external/main-runs/r56-e2e-v6/main-events.jsonl` | 3718 | `14F1503847E1F59F95579DE81E861F62C68D8BDC5F1E78C3B71DCE6D0558B782` |
 | `evidence/_external/main-runs/r56-e2e-v6/main-run-summary.json` | 1322 | `B29B10678A678CF4ED4DC0D256EF3666C0E1E5F1F656FAF928CAF25CB684528D` |
 | `evidence/_external/main-runs/r56-e2e-v6/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-e2e-v6/tasks/e2e-selfcheck/task-contract.json` | 687600 | `691FE1BB2BC20629CE170E48319917F3091FD593E0C41E5DF82629CE61DF560F` |
-| `evidence/_external/main-runs/r56-e2e-v6/workers/_wrap/e2e-selfcheck/a1c27489f.args.json` | 640 | `7A6D1D6F1CFB3BFEF54CC513496203BB3C834345BFC91E21AE5704C03B07564E` |
-| `evidence/_external/main-runs/r56-e2e-v6/workers/_wrap/e2e-selfcheck/a1c27489f.dispatch.ps1` | 851 | `BF8EB5B5635E923C8FE27A1B62F4E76ADB6882951304BAA9DD9AAA6A128795FD` |
-| `evidence/_external/main-runs/r56-e2e-v6/workers/_wrap/e2e-selfcheck/a1c27489f.result.json` | 76 | `CE8DC6C931E154629BF4F57293A39FA8A295ABE6E181A7B63C02DB14E0C6CFC5` |
 | `evidence/_external/main-runs/r56-e2e-v6/workers/e2e-selfcheck/attempt-1/baseline-before-dispatch.json` | 20851 | `53E101E2918964BDFA8EBB1300455B3FE1C73DD210FEF9406D1D1D47ECB7E617` |
 | `evidence/_external/main-runs/r56-e2e-v6/workers/e2e-selfcheck/attempt-1/cancel-log.json` | 947 | `B2406FE56641483E26BBB39EFF7674DB2F7227DC25B163FAD0FE6DE71A580B4B` |
 | `evidence/_external/main-runs/r56-e2e-v6/workers/e2e-selfcheck/attempt-1/child-state.json` | 877 | `4B63BEB7C536258882473EEEA1A72588116A380AEB510518117279D9D628E558` |
@@ -252,9 +217,6 @@
 | `evidence/_external/main-runs/r56-e2e-v7/main-run-summary.json` | 1322 | `B5B25CD02BE9C67A83A9D3AD7985F43A374879008B0ABAEB746A2FD0BB4D3A96` |
 | `evidence/_external/main-runs/r56-e2e-v7/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-e2e-v7/tasks/e2e-selfcheck/task-contract.json` | 687600 | `E57B24592D1D30E7A05E218C2647C983802674FCDE6E70E0832875F7F6F4277C` |
-| `evidence/_external/main-runs/r56-e2e-v7/workers/_wrap/e2e-selfcheck/a39abeba1.args.json` | 640 | `7D3C25007AA54B4D560AD0884443E8B1F1CA226F6B3DBB50712A3904FE80ECB2` |
-| `evidence/_external/main-runs/r56-e2e-v7/workers/_wrap/e2e-selfcheck/a39abeba1.dispatch.ps1` | 851 | `43FBF2B7469A0A754A2376973BDDEFB5F53244267659EEFC5A4F1767F09B0336` |
-| `evidence/_external/main-runs/r56-e2e-v7/workers/_wrap/e2e-selfcheck/a39abeba1.result.json` | 76 | `E5CB508A02A8EC5D57029D1304DF08ACB5062F70162050913F9DA10E3AE90C19` |
 | `evidence/_external/main-runs/r56-e2e-v7/workers/e2e-selfcheck/attempt-1/baseline-before-dispatch.json` | 20851 | `5BC9355208A795E23B3CDC550894BE80CA9FD74DC4067568C26DEE4AFD6BA7D0` |
 | `evidence/_external/main-runs/r56-e2e-v7/workers/e2e-selfcheck/attempt-1/cancel-log.json` | 945 | `829AF6708F5ADBB7EDC54D158A2681CD5AA1154DB4C94565787E2DF84F0BBA53` |
 | `evidence/_external/main-runs/r56-e2e-v7/workers/e2e-selfcheck/attempt-1/child-state.json` | 876 | `7DA51DE4986B8F52BE29814C3FE46BC6D7F8AB04915C1A6B1883277E64C86D5F` |
@@ -270,9 +232,6 @@
 | `evidence/_external/main-runs/r56-e2e-v8/main-run-summary.json` | 3000 | `BA6FF15612C6D5735C91130BAF6E14B5245AB2D3AD7951AE9279D44A612DF915` |
 | `evidence/_external/main-runs/r56-e2e-v8/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/_external/main-runs/r56-e2e-v8/tasks/e2e-selfcheck/task-contract.json` | 687600 | `A514CFE3F8D640E14F2FFC1A3B645B8F7C1978A0B9B5BCB970A7FC09ACAF1521` |
-| `evidence/_external/main-runs/r56-e2e-v8/workers/_wrap/e2e-selfcheck/ab036e7ac.args.json` | 640 | `E566E086D65EA7B28018F2E4B3460ED38ECD8C15C43D0B6DC53947D17944C999` |
-| `evidence/_external/main-runs/r56-e2e-v8/workers/_wrap/e2e-selfcheck/ab036e7ac.dispatch.ps1` | 851 | `7CD05AC56B11107D38F7CFDEDB55E0F89B6AE351D24D77A8CF54207DFC076A03` |
-| `evidence/_external/main-runs/r56-e2e-v8/workers/_wrap/e2e-selfcheck/ab036e7ac.result.json` | 76 | `39E62B2DB989543166D0B602A687836B3F299AE4BA3ED27B15042F285883DBC9` |
 | `evidence/_external/main-runs/r56-e2e-v8/workers/e2e-selfcheck/attempt-1/baseline-before-dispatch.json` | 20851 | `B6260E556A7F97F53DDE4EF44614B846C8FBFBFBDA397A0F2F5AD7BB5038DD6F` |
 | `evidence/_external/main-runs/r56-e2e-v8/workers/e2e-selfcheck/attempt-1/cancel-log.json` | 947 | `7BAC8CB6570F45506C00090630EC8F9EDBCB35872371FE68D7D53455FE2AE414` |
 | `evidence/_external/main-runs/r56-e2e-v8/workers/e2e-selfcheck/attempt-1/child-state.json` | 877 | `29BA6913E83C815CE841362F23A6987CFEC0E82B4E3C8E60428D7E8C88D2D6ED` |
@@ -370,9 +329,6 @@
 | `evidence/e2e-final/main-runs/r56-e2e-final/main-run-summary.json` | 3098 | `A159655C11FE27655C77AE7801701BB8C7E43874BBC5C577257F1B3EBDC937C2` |
 | `evidence/e2e-final/main-runs/r56-e2e-final/tasks/e2e-selfcheck/prompt.txt` | 2087 | `F9A998EDC80A8FC5CA95B693F85EDF9495A8C8C2C1DB5055CDA27E94DF43B483` |
 | `evidence/e2e-final/main-runs/r56-e2e-final/tasks/e2e-selfcheck/task-contract.json` | 695911 | `1E9C04C06FC2A650B687EF7AD2723D2238F16E3FDB64921E9AB7AD50AF9C38C9` |
-| `evidence/e2e-final/main-runs/r56-e2e-final/workers/_wrap/e2e-selfcheck/aa7cb9134.args.json` | 793 | `A29FDD36333FEF97C8A452E7403F9313093C9EC89B7D0BDBF93C550C84E6E7D8` |
-| `evidence/e2e-final/main-runs/r56-e2e-final/workers/_wrap/e2e-selfcheck/aa7cb9134.dispatch.ps1` | 953 | `B6D2F6541584A5BC770F80DA914911767FB5B321A36F41296D256E46C0B0A24B` |
-| `evidence/e2e-final/main-runs/r56-e2e-final/workers/_wrap/e2e-selfcheck/aa7cb9134.result.json` | 76 | `4DE3589F8363AB54BF714B54C5E3B20F0FA350AD62E40BC4D023AA239B572303` |
 | `evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/baseline-before-dispatch.json` | 24957 | `60A86FF6995228D044C75B971F1A34EA66433A772D5A6C5854A5AAC9FE3D8A51` |
 | `evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/cancel-log.json` | 947 | `78E62F8EC83CC60C06A42853073B8117F73CCD87D950FAE27EFDA720C3D8EE49` |
 | `evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/child-state.json` | 928 | `4799FF58979EB4944C539440A0F0965174FB514D58909F1C9ABD8F1D5E887699` |
@@ -432,9 +388,6 @@
 | `evidence/rc-integration/round-i01/evidence/main-runs/i01/tasks/a/main-acceptance.json` | 2225 | `3C5EF505FDD2884B4A706A4F3AF3B0DD0A58053E8AC9377B21BBB7A43E6E7584` |
 | `evidence/rc-integration/round-i01/evidence/main-runs/i01/tasks/a/prompt.txt` | 4 | `34943DF1EF743958DD1B505F25C87596C9C41466D1090F0D045E815BF901F03B` |
 | `evidence/rc-integration/round-i01/evidence/main-runs/i01/tasks/a/task-contract.json` | 1302 | `37687A25EA0C8420536A3C37B7A5A2E3A2DBC6DBDB26F2E725AFC58D062A7A38` |
-| `evidence/rc-integration/round-i01/evidence/main-runs/i01/workers/_wrap/a/ad15a592f.args.json` | 829 | `BEC6DA68EC4A6B8A7C6C8D0300F3C049AA544B8CBFBA62347E259034EA7041F3` |
-| `evidence/rc-integration/round-i01/evidence/main-runs/i01/workers/_wrap/a/ad15a592f.dispatch.ps1` | 978 | `0EC97D90018EB1EACC3045738D634E3E10C0DC2607BE35035C968B8912B646C2` |
-| `evidence/rc-integration/round-i01/evidence/main-runs/i01/workers/_wrap/a/ad15a592f.result.json` | 76 | `2A0AD3FD34D6B69443A60807D5774CE00F59DF819F0904FD2086E2CC74B9D353` |
 | `evidence/rc-integration/round-i01/evidence/main-runs/i01/workers/a/attempt-1/delivery.json` | 36 | `C2B23BA96861A02765F66D717383BBB127CFF93B71D57FBE213931AA09E8702E` |
 | `evidence/rc-integration/round-i01/evidence/main-runs/i01/workers/a/attempt-1/dispatch-result.json` | 2356 | `395E8CE726CE4F9430FACCC0E45EE5127BBBDF085D3B50BB09C54CDFD00ADBFE` |
 | `evidence/rc-integration/round-i01/evidence/main-runs/i01/workers/a/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -445,9 +398,6 @@
 | `evidence/rc-integration/round-i02/evidence/main-runs/i02/tasks/b/main-acceptance.json` | 2279 | `C79BFCA85BDE31F616CC8687B6827279F6543FD0C904F207CD41842B95903B85` |
 | `evidence/rc-integration/round-i02/evidence/main-runs/i02/tasks/b/prompt.txt` | 4 | `07056909F6373F2841E8900976E5024AEB62388C7BE36E16F66799C861B205DB` |
 | `evidence/rc-integration/round-i02/evidence/main-runs/i02/tasks/b/task-contract.json` | 1302 | `0593C1ED82ED34B68E6DBE164B60C3071D27C019D9D062AC75CDDE26EA70D465` |
-| `evidence/rc-integration/round-i02/evidence/main-runs/i02/workers/_wrap/b/a12dfac3a.args.json` | 829 | `0F9BEA43F9B344F844513479714CA8B48903A94FA5BC900F8C6B4ACD446B7E28` |
-| `evidence/rc-integration/round-i02/evidence/main-runs/i02/workers/_wrap/b/a12dfac3a.dispatch.ps1` | 978 | `573A2AC747F9BFEE746F7F54B9D1CFE4B91A0FB5439FD0035E7556715B4532A1` |
-| `evidence/rc-integration/round-i02/evidence/main-runs/i02/workers/_wrap/b/a12dfac3a.result.json` | 76 | `70035917FF07C1B3442CC99C320F4D996858E4611A916586E9644DC0D2F4750A` |
 | `evidence/rc-integration/round-i02/evidence/main-runs/i02/workers/b/attempt-1/delivery.json` | 33 | `D02061B92B16F85727ADA31B4031C103531658D3DDC053B4B7127AC878FF5492` |
 | `evidence/rc-integration/round-i02/evidence/main-runs/i02/workers/b/attempt-1/dispatch-result.json` | 2356 | `6EC194132C03038D027EDB5F0DB1958FEE42CFAD1EC24EED2850A855A786DE9E` |
 | `evidence/rc-integration/round-i02/evidence/main-runs/i02/workers/b/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -459,9 +409,6 @@
 | `evidence/rc-integration/round-i03/evidence/main-runs/i03/tasks/p/task-contract.json` | 1300 | `4DBB990E758FF0B889A2FE6DC454CA95163211B5FFF0E396A2D78E399C2C3826` |
 | `evidence/rc-integration/round-i03/evidence/main-runs/i03/tasks/q/prompt.txt` | 4 | `573758271A0AF2A5833F91EBB085C1FEF04D3AB06B27C08C93986657180B026E` |
 | `evidence/rc-integration/round-i03/evidence/main-runs/i03/tasks/q/task-contract.json` | 1300 | `9A0398E8834AB7B1C5100784BD19E55B8B410AEC59A8BE960B5CA7B6CB2EB131` |
-| `evidence/rc-integration/round-i03/evidence/main-runs/i03/workers/_wrap/p/ac1de6ccb.args.json` | 829 | `C9F457F374661182DB9E73B67AD7B8CECBA121C64882CFF0BEDC559A99EDF50A` |
-| `evidence/rc-integration/round-i03/evidence/main-runs/i03/workers/_wrap/p/ac1de6ccb.dispatch.ps1` | 978 | `CF6A75EB6B2CC85C33930AF24B029BDB53F162E53286378AABEDFB44F586900C` |
-| `evidence/rc-integration/round-i03/evidence/main-runs/i03/workers/_wrap/p/ac1de6ccb.result.json` | 76 | `1ADBE4425DD8CBC8D2EAC23070342D0507567FFE2F5AAA32E83A61FF1DF9D8B2` |
 | `evidence/rc-integration/round-i03/evidence/main-runs/i03/workers/p/attempt-1/dispatch-result.json` | 2349 | `7040AA54BDC6E3D762B9C667BC048962989A10D6A7F3AF41666196D74ED3AACE` |
 | `evidence/rc-integration/round-i03/evidence/main-runs/i03/workers/p/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
 | `evidence/rc-integration/round-i03/evidence/main-runs/i03/workers/p/attempt-1/worker.stdout.jsonl` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -470,12 +417,6 @@
 | `evidence/rc-integration/round-i04/evidence/main-runs/i04/main-run-summary.json` | 2828 | `ED73A9FCE24245DC42A1382B2F43910C3BCCEF53EC852B4FFA9BEE0B1B0297EF` |
 | `evidence/rc-integration/round-i04/evidence/main-runs/i04/tasks/t/prompt.txt` | 4 | `FBFFEE470697028BCF19FF092137B1E2ED0EA1DE74DF88D191EE2C4D7270DD99` |
 | `evidence/rc-integration/round-i04/evidence/main-runs/i04/tasks/t/task-contract.json` | 1302 | `2D8C89AB44259863371C5ABB309F2BF7CC254B796BB21A6AB88226533D617942` |
-| `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/a46ac702b.args.json` | 829 | `3FFFF33BD39F36327A82E0A59E49D6E8582B05CFB28FFE7EBC9F12D9DBA5107D` |
-| `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/a46ac702b.dispatch.ps1` | 978 | `A674970EFD17256F5CFA947339092A6FF634F89EBD95D87CA8CCACB7137F921D` |
-| `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/a46ac702b.result.json` | 76 | `F723C8F9B8C2EB8E52F9D9AAAA6577AA4076C54D632511DB277302BDEA9B6285` |
-| `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/a6e25b05a.args.json` | 829 | `3FFFF33BD39F36327A82E0A59E49D6E8582B05CFB28FFE7EBC9F12D9DBA5107D` |
-| `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/a6e25b05a.dispatch.ps1` | 978 | `DF772118DDFC05878468B6DD6587AF2B0A737960B25F2EB5203CC4C790D84EFC` |
-| `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/_wrap/t/a6e25b05a.result.json` | 76 | `C1CC483D6614C9CC98B8F740CDD12D8FB939CFD8F277A36C9F8F75A147759CF5` |
 | `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/t/attempt-1/dispatch-result.json` | 2349 | `75B0FCC346DC1492EE68C4B3AC7EA026FBEE121CC31179C0D1FE8EC47C11D837` |
 | `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/t/attempt-1/worker.stderr.txt` | 78 | `221D3E63B3DF95F34B6D33ED0C86330D11320156D4F29403660BCF9913AFF9D9` |
 | `evidence/rc-integration/round-i04/evidence/main-runs/i04/workers/t/attempt-1/worker.stdout.jsonl` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -490,9 +431,6 @@
 | `evidence/rc-integration/round-i06/evidence/main-runs/i06/main-run-summary.json` | 2890 | `E427E30F7083A71B8131611B1CBD50F319EC6433E1A3099B8FE28CF553CCB32D` |
 | `evidence/rc-integration/round-i06/evidence/main-runs/i06/tasks/o/prompt.txt` | 4 | `5D0B9564EDA52CF73734CE33270BE50C2621BD468BF2B7BB790151C702BF76FD` |
 | `evidence/rc-integration/round-i06/evidence/main-runs/i06/tasks/o/task-contract.json` | 1302 | `9569CAFCF9086E1BBFEFDB5CE19D5B3582E6F1DE7CBA709F156908B709D20C40` |
-| `evidence/rc-integration/round-i06/evidence/main-runs/i06/workers/_wrap/o/a28c60a03.args.json` | 829 | `75371F748750A0CBEA195C584E347BF525A2882D559A4206C6D3AA4962369A16` |
-| `evidence/rc-integration/round-i06/evidence/main-runs/i06/workers/_wrap/o/a28c60a03.dispatch.ps1` | 978 | `1C7459B0ECC7696D2BF10A797F5ED08C0D7F717A720DC072FFFB536C19BB6461` |
-| `evidence/rc-integration/round-i06/evidence/main-runs/i06/workers/_wrap/o/a28c60a03.result.json` | 76 | `1B6C8ED5BCC27746EBF87B1F18AFC1DAE4DC5159A20DA5A75971C4C96B827D23` |
 | `evidence/rc-integration/round-i06/evidence/main-runs/i06/workers/o/attempt-1/delivery.json` | 36 | `C2B23BA96861A02765F66D717383BBB127CFF93B71D57FBE213931AA09E8702E` |
 | `evidence/rc-integration/round-i06/evidence/main-runs/i06/workers/o/attempt-1/dispatch-result.json` | 2405 | `7623ADBD0DF157491D02FEFEA4C700FB4BB843087404DF9FD49DFB2903C4F10B` |
 | `evidence/rc-integration/round-i06/evidence/main-runs/i06/workers/o/attempt-1/worker.stderr.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
@@ -505,7 +443,6 @@
 | `evidence/rc-integration/task-i05.json` | 1424 | `40A0031C01DBAA97D548C5CD51EE46B984451461C100B42F4040C3833A232FB5` |
 | `evidence/rc-integration/task-i06.json` | 1289 | `FA3F1E4ED906F286C35F132FCEDC403867DA11FBEFE6DA4A3AAAD2D5DFBCFB59` |
 | `evidence/rc-integration/test-output.json` | 4953 | `7183F21D529BA317B3E835A1B05158CBA5DCD38C31A03954E042CEACF6A0F191` |
-| `evidence/rc-integration/work/seed.txt` | 5 | `4A6689419B00B11700C9B6246BCFA8936C8F5E1E824DB3A7E57030E2D1C1A684` |
 
 ## evidence/repro
 
@@ -548,7 +485,7 @@
 
 | 文件 | 字节 | SHA256 |
 |---|---|---|
-| `impl/Build-R56EvidenceIndex.ps1` | 4938 | `5BC2ABA92A5BCE9DC42A7CD2F65D2620D92704B757114B331F98345E56D0300F` |
+| `impl/Build-R56EvidenceIndex.ps1` | 5599 | `13556B16CB57F12AB2C788D3A3CEA7F0309E1EB9EF9D855314FA37A9508196CD` |
 | `impl/Invoke-R56Main.ps1` | 31448 | `BACC4DF05A58C95A72492BF986F32DCCB6FC86716A086DA75482A0AAF64D97A0` |
 | `impl/Invoke-R56Worker.ps1` | 26683 | `B2D429FCF16AD9ED26D72AD4EB20A6DA2233907BD36F53A90F775E02C94FC565` |
 | `impl/retry/R56.Retry.psm1` | 28269 | `5F8058EC5C63AF225388D16D3E89E95E086DF068C12EE6C4A3154C95EE45ECD8` |
@@ -570,6 +507,9 @@
 | `review/evidence/attempt-3/reviewer.stdout.jsonl` | 166842 | `CBB7F4B87AAFFED1870279C0FAE972B627A4D8ED667A231E1627EE950A18E21F` |
 | `review/evidence/reviewer-final.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
 | `review/evidence/reviewer-result.json` | 1801 | `BB134EA4D705173A6558576C36A8FBC768B3CF9F1C5E43B9B142461C71EDC2B0` |
+| `review/reviewer-prompt.txt` | 2506 | `51B5C1F85AD94A6C263454C5392F65396FEACFE2794676E9DE5131B18892BF71` |
+| `review/runner.err.txt` | 506 | `36F101DD838335D65396BBAFD4764EAC60653BA2E0B51EE684AD9215B03A282E` |
+| `review/runner.out.txt` | 0 | `E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855` |
 
 ## test
 

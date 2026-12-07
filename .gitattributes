@@ -15,3 +15,8 @@ runtime-001/rounds/RUNTIME-54/evidence/** -text
 # 包括文档(.md)、脚本(.ps1/.psm1)、证据(.json/.jsonl/.txt)。构建器按工作区字节算哈希，
 # 入库时不做行尾/BOM 转换，干净检出字节与构建时一致。
 runtime-001/rounds/RUNTIME-55/** -text
+
+# RUNTIME-56: preserve raw bytes for the whole round (-text). See R54/R55 rationale.
+# The EVIDENCE-INDEX records SHA256 of working-tree bytes; eol normalization would
+# desync hashes in a clean clone (measured this round: 268 mismatch / 65 missing).
+runtime-001/rounds/RUNTIME-56/** -text
