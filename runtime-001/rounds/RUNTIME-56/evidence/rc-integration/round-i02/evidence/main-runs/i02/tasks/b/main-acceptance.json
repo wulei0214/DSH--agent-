@@ -1,7 +1,7 @@
 ﻿{
     "schema":  "r55.acceptance/1",
     "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02\\tasks\\b\\task-contract.json",
-    "contractSha256":  "1D55D865CEE578E815E2D9F06B3A5C0A51578209AF6E41B69892274F660A7D05",
+    "contractSha256":  "E4C4DD3C19EBA9302AC088A729A3BD519AD2662715F22DC90A8C0F301A089094",
     "deliveryPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02\\workers\\b\\attempt-1\\delivery.json",
     "deliverySha256":  "D02061B92B16F85727ADA31B4031C103531658D3DDC053B4B7127AC878FF5492",
     "checks":  [
@@ -38,6 +38,6 @@
     "failedCount":  1,
     "mainVerdict":  "REJECTED",
     "reason":  "status-ok: expected[status=COMPLETE] actual[status=WRONG]",
-    "reviewedUtc":  "2026-12-07T06:26:25.2379125Z",
+    "reviewedUtc":  "2026-12-07T06:27:50.4244651Z",
     "expectationSource":  "CONTRACT_ONLY"
 }

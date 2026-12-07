@@ -27,8 +27,8 @@
     "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03",
     "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\main-events.jsonl",
     "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\attempt-ledger.json",
-    "eventStreamSha256":  "E342417D30C613C93563C8DF00D1FE7C160E89445326C2BB6B46A69E13B77E1E",
-    "completedUtc":  "2026-12-07T06:26:25.9352815Z",
+    "eventStreamSha256":  "E07E2FB572F348B79EEA13E6E3EB74C191802F397DF15FE200676F37ED347196",
+    "completedUtc":  "2026-12-07T06:27:51.0815560Z",
     "results":  [
                     {
                         "id":  "p",
@@ -39,7 +39,7 @@
                         "reason":  "worker terminal status FAILED ()",
                         "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\task-contract.json",
-                        "contractSha256":  "1422FF2811DACC730E05B0E7B476D55EA40B36509DFDE38297FA6E706676DE9E",
+                        "contractSha256":  "47AE5CD51DC9BC4B489353B9B870F09CDE41BF8FD6CDBEEA411F1755F79A4C5D",
                         "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\main-acceptance.json",
                         "changedFiles":  [
 
@@ -59,7 +59,7 @@
                         "reason":  "upstream dependency p not accepted (verdict=INSUFFICIENT_EVIDENCE)",
                         "evidenceDir":  "",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\q\\task-contract.json",
-                        "contractSha256":  "1230088D0D2084720503A362F17BD01517C85038AB104502BF89B1914E3ADC1E",
+                        "contractSha256":  "B9DE1F7870098C54B420E507FD509396D64B310E6403BF81E5EBF396F4CB330B",
                         "acceptancePath":  "",
                         "changedFiles":  [
 
