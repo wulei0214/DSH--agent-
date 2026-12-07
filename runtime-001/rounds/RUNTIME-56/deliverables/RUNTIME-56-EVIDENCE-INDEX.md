@@ -6,6 +6,26 @@
 生成时间（UTC）：`2026-12-07T06:26:55.3331452Z`
 条目总数：**61**
 
+## 零、当前提交（负责人审查入口）
+
+| 项 | 值 |
+|---|---|
+| 分支 | `feature/runtime-56` |
+| 基线 | `5e4d222`（`main` 当时 HEAD，未被改动） |
+| 提交 1 | `f14968c` — 初始交付（168 文件） |
+| 提交 2 | `418ea3d` — 按 Reviewer 13 条发现修正 |
+| **当前 HEAD** | **`418ea3d62151eb8bf72c0495b5d6df65a16070a5`** |
+| 工作区 | 干净（`git status` 无输出） |
+| 远程推送 | **未执行** |
+| 合并 main | **未执行** |
+| 变更规模 | ` 173 files changed, 21775 insertions(+), 1 deletion(-)` |
+
+审查命令：
+
+```powershell
+git -C F:\DSH\tmp\r56-wt diff 5e4d222..418ea3d62151eb8bf72c0495b5d6df65a16070a5
+git -C F:\DSH\tmp\r56-wt log --oneline
+```
 ## document
 
 | 文件 | 字节 | SHA256 |
