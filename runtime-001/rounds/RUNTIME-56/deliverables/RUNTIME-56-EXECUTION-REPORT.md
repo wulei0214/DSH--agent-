@@ -33,7 +33,9 @@ Worktree 内有真实 `git status` 变更，非模拟。
 **是。** Main 没有复制 Worker 的 PASS：
 - 独立复跑 Worker A 的测试：14/14；Worker B：35/35（并追加 3 条回归断言）；
 - 对 T-07 的 Worker 产出**独立执行**，发现 4 处语法错误 + 缺 BOM，判不合格；
-- Main 修复后复跑 17/17，才判 ACCEPTED。
+- Main 修复后复跑 17/17——但这是**事后手工验证（T-07b）**，**不是**编排器契约验收通过：
+  编排器那次运行的终态是 `TIMED_OUT / INSUFFICIENT_EVIDENCE / NOT_MERGED`，
+  且未产出任何 `main-acceptance.json`。两者不得混为一谈（详见任务台账 §3.0）。
 
 这条路径是"独立验收"的实证：如果不独立执行，那个跑不起来的脚本会被当成交付。
 
@@ -149,8 +151,8 @@ Reviewer 为独立新根会话、`read-only`、只读冻结交付物、有否决
 | 状态 | 含义 | 本轮实例 |
 |---|---|---|
 | `Worker COMPLETE` | Worker 自报完成 | T-07 Worker 写了文件但无 final 帧 → 实际 `TIMED_OUT` |
-| `Main ACCEPTED` | Main 独立验收通过 | T-07 经 Main 修复并复跑 17/17 后才 ACCEPTED |
-| `Integration MERGED` | 已并入交付分支 | 提交到 `feature/runtime-56` |
+| `Main ACCEPTED` | Main 独立验收通过 | **T-07a 未取得**（无 `main-acceptance.json`，终态 `INSUFFICIENT_EVIDENCE`）；T-07b 是事后手工验证 17/17，口径不同 |
+| `Integration MERGED` | 已并入交付分支 | 代码与文档已提交 `003870e`（提交 ≠ 契约验收通过） |
 
 硬约束由 `New-R56TerminalRecord` 强制：`REJECTED` 必须有原因；非 `ACCEPTED` 不得 `MERGED`。
 

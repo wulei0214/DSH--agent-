@@ -1,0 +1,87 @@
+{
+    "schema":  "r56.integration-test-output/1",
+    "ranAtUtc":  "2026-12-07T05:21:44.2294230Z",
+    "failures":  3,
+    "total":  13,
+    "summary":  "R56-INTEGRATION-SUMMARY failures=3 total=13",
+    "results":  [
+                    {
+                        "id":  "I01-single-ok-passes",
+                        "pass":  false,
+                        "detail":  "exit=4 overall=INSUFFICIENT_EVIDENCE dispatched=1",
+                        "atUtc":  "2026-12-07T05:21:41.5763287Z"
+                    },
+                    {
+                        "id":  "I01-single-ok-accepted-and-merged",
+                        "pass":  false,
+                        "detail":  "verdict=INSUFFICIENT_EVIDENCE integration=NOT_MERGED",
+                        "atUtc":  "2026-12-07T05:21:41.5783394Z"
+                    },
+                    {
+                        "id":  "I02-contract-mismatch-rejected",
+                        "pass":  false,
+                        "detail":  "exit=4 overall=INSUFFICIENT_EVIDENCE verdict=INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-07T05:21:42.2034221Z"
+                    },
+                    {
+                        "id":  "I02-rejected-not-merged",
+                        "pass":  true,
+                        "detail":  "integration=NOT_MERGED",
+                        "atUtc":  "2026-12-07T05:21:42.2044334Z"
+                    },
+                    {
+                        "id":  "I03-dependency-skip-not-pass",
+                        "pass":  true,
+                        "detail":  "exit=3 overall=FAIL (must not be PASS: dependent q was skipped)",
+                        "atUtc":  "2026-12-07T05:21:42.8276783Z"
+                    },
+                    {
+                        "id":  "I03-skipped-task-recorded",
+                        "pass":  true,
+                        "detail":  "q status=SKIPPED_DEPENDENCY_FAILED",
+                        "atUtc":  "2026-12-07T05:21:42.8276783Z"
+                    },
+                    {
+                        "id":  "I03-skipped-blocks-pass",
+                        "pass":  true,
+                        "detail":  "skippedCount=1",
+                        "atUtc":  "2026-12-07T05:21:42.8286391Z"
+                    },
+                    {
+                        "id":  "I03-skipped-not-called",
+                        "pass":  true,
+                        "detail":  "q dispatcher calls=0 (must be 0: dependency failed)",
+                        "atUtc":  "2026-12-07T05:21:42.8296328Z"
+                    },
+                    {
+                        "id":  "I04-retry-bounded-by-cap",
+                        "pass":  true,
+                        "detail":  "MaxWorkerAttempts=2 actual dispatch calls=0 (must be \u003c=2)",
+                        "atUtc":  "2026-12-07T05:21:43.4308577Z"
+                    },
+                    {
+                        "id":  "I04-exhausted-recorded",
+                        "pass":  true,
+                        "detail":  "record status=COMPLETED verdict=INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-07T05:21:43.4308577Z"
+                    },
+                    {
+                        "id":  "I04-exhausted-not-pass",
+                        "pass":  true,
+                        "detail":  "exit=4 overall=INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-07T05:21:43.4308577Z"
+                    },
+                    {
+                        "id":  "I05-unknown-dependency-refused",
+                        "pass":  true,
+                        "detail":  "threw=True exit=n/a",
+                        "atUtc":  "2026-12-07T05:21:43.4806530Z"
+                    },
+                    {
+                        "id":  "I06-outofscope-field-consumed",
+                        "pass":  true,
+                        "detail":  "summary record exposes outOfScopePaths field",
+                        "atUtc":  "2026-12-07T05:21:44.2138353Z"
+                    }
+                ]
+}

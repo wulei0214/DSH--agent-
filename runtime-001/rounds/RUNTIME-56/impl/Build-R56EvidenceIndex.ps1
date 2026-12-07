@@ -68,6 +68,26 @@ foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $round 'review\evidence') 
   if ($e) { $null = $entries.Add($e) }
 }
 
+# 5) 轮次内 evidence 的关键证据（四套最终结果、自检输出、e2e 汇总、失败运行留证）
+$evIn = Join-Path $round 'evidence'
+foreach ($rel in @(
+  'final\final-workspace\test-output.json',
+  'final\final-retry\test-output.json',
+  'final\rc-integration-test-output.json',
+  'final\selfcheck-run.txt',
+  'final\final-integration-FAILED-RUN\test-output.json',
+  'final\final-integration-FAILED-RUN\README.md'
+)) {
+  $e = Get-Entry -Path (Join-Path $evIn $rel) -Category 'round-evidence'
+  if ($e) { $null = $entries.Add($e) }
+}
+# 6) e2e 运行的权威汇总（每个 run 的 summary + events + ledger）
+foreach ($run in (Get-ChildItem -LiteralPath (Join-Path $evIn 'e2e-final\main-runs') -Directory -ErrorAction SilentlyContinue | Sort-Object Name)) {
+  foreach ($name in @('main-run-summary.json', 'main-events.jsonl', 'attempt-ledger.json')) {
+    $e = Get-Entry -Path (Join-Path $run.FullName $name) -Category ('e2e:' + $run.Name)
+    if ($e) { $null = $entries.Add($e) }
+  }
+}
 # ---------------- Markdown ----------------
 $sb = New-Object System.Text.StringBuilder
 $null = $sb.AppendLine('# RUNTIME-56 证据索引（EVIDENCE-INDEX）')

@@ -1,9 +1,9 @@
 {
     "schema":  "r56.evidence-index/1",
-    "generatedUtc":  "2026-12-07T07:33:26.8510164Z",
+    "generatedUtc":  "2026-12-07T07:43:48.6033161Z",
     "roundRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56",
     "evidenceRoot":  "F:\\DSH\\tmp\\r56-evidence",
-    "entryCount":  61,
+    "entryCount":  70,
     "entries":  [
                     {
                         "category":  "document",
@@ -43,30 +43,30 @@
                     {
                         "category":  "document",
                         "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\RUNTIME-56-EXECUTION-REPORT.md",
-                        "bytes":  10483,
-                        "sha256":  "1B5448FCF05CC0E25A9DF491BC11F230E17B19A1FD8652BCE6AB92CBDFA89A35",
-                        "modifiedUtc":  "2026-12-07T06:25:21.2497027Z"
+                        "bytes":  10868,
+                        "sha256":  "5F48BF0625C1AD624B36F76963DE6AC91BF2A803A284F035101BFF7C04B26F65",
+                        "modifiedUtc":  "2026-12-07T07:43:21.5199659Z"
                     },
                     {
                         "category":  "document",
                         "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\RUNTIME-56-REVIEW-REPORT.md",
-                        "bytes":  7721,
-                        "sha256":  "39FBE59F9CB7FE01DE6CD6F52521DBA15D95D2BF4FCA64638409343D09F7ECE2",
-                        "modifiedUtc":  "2026-12-07T06:24:53.0038083Z"
+                        "bytes":  10778,
+                        "sha256":  "9C8A9ED01912CD29AC5BDE1A92DF100F7290964F5C32829D49963E6F65361DAB",
+                        "modifiedUtc":  "2026-12-07T07:43:38.4729938Z"
                     },
                     {
                         "category":  "document",
                         "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\RUNTIME-56-TASK-LEDGER.md",
-                        "bytes":  8140,
-                        "sha256":  "FC17A98982AE682A445C5EF66D4D205EDEE06FC76E2158662F78B8693841B751",
-                        "modifiedUtc":  "2026-12-07T06:26:03.3581202Z"
+                        "bytes":  9340,
+                        "sha256":  "E79978376115BBD2530D6E0F68680FA3A6BD11015897B7C216719240914AB0C3",
+                        "modifiedUtc":  "2026-12-07T07:42:58.9857400Z"
                     },
                     {
                         "category":  "document",
                         "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\RUNTIME-56-TEST-REPORT.md",
-                        "bytes":  5830,
-                        "sha256":  "E171A58D316AEA179FD818656B65E81F5C36E0E212AAFE5F6F2152F38A5356A4",
-                        "modifiedUtc":  "2026-12-07T06:26:21.7276474Z"
+                        "bytes":  6744,
+                        "sha256":  "8EF1E9E6034FD383781E3FAC76F6D2080C9C8CAC1A8201F2FE0D56526EEB5DA7",
+                        "modifiedUtc":  "2026-12-07T07:42:02.3723918Z"
                     },
                     {
                         "category":  "document",
@@ -78,9 +78,9 @@
                     {
                         "category":  "impl",
                         "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\Build-R56EvidenceIndex.ps1",
-                        "bytes":  4813,
-                        "sha256":  "F91B0698DDF5BE822A1CD6A89D3AFB361F9AEA0CBDBA204D457212ACABF827EE",
-                        "modifiedUtc":  "2026-12-07T06:24:32.6102223Z"
+                        "bytes":  5818,
+                        "sha256":  "502D469204B2D2C5C17F559102BEAF627918C99FA0753657D114D324A47CC46F",
+                        "modifiedUtc":  "2026-12-07T07:41:46.9971378Z"
                     },
                     {
                         "category":  "impl",
@@ -431,6 +431,69 @@
                         "bytes":  1801,
                         "sha256":  "BB134EA4D705173A6558576C36A8FBC768B3CF9F1C5E43B9B142461C71EDC2B0",
                         "modifiedUtc":  "2026-12-07T05:39:11.5164399Z"
+                    },
+                    {
+                        "category":  "round-evidence",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\final\\final-workspace\\test-output.json",
+                        "bytes":  4428,
+                        "sha256":  "D2B7C594B886C16067E9CAEF13131CE6DE024901FF9D94F278C8E39A3C317F8C",
+                        "modifiedUtc":  "2026-12-07T06:39:11.0136789Z"
+                    },
+                    {
+                        "category":  "round-evidence",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\final\\final-retry\\test-output.json",
+                        "bytes":  11740,
+                        "sha256":  "021863DCF12ECDE9E5ABFFF60E05C55CEABC508A12A34A447A0D1698405BFE05",
+                        "modifiedUtc":  "2026-12-07T06:39:11.7080025Z"
+                    },
+                    {
+                        "category":  "round-evidence",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\final\\rc-integration-test-output.json",
+                        "bytes":  4953,
+                        "sha256":  "7183F21D529BA317B3E835A1B05158CBA5DCD38C31A03954E042CEACF6A0F191",
+                        "modifiedUtc":  "2026-12-07T06:39:17.5679625Z"
+                    },
+                    {
+                        "category":  "round-evidence",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\final\\selfcheck-run.txt",
+                        "bytes":  2638,
+                        "sha256":  "DE13F77A1B3D2B2DF65377A664925064B8812F6CD44EFDFD31AF1CD88FC9CFFB",
+                        "modifiedUtc":  "2026-12-07T06:39:17.9166538Z"
+                    },
+                    {
+                        "category":  "round-evidence",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\final\\final-integration-FAILED-RUN\\test-output.json",
+                        "bytes":  4120,
+                        "sha256":  "9096612395CF2F7AFB9CAD3EB2D9EE3D1EFCB260475589F00C8D018447F3ED00",
+                        "modifiedUtc":  "2026-12-07T05:21:44.2306081Z"
+                    },
+                    {
+                        "category":  "round-evidence",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\final\\final-integration-FAILED-RUN\\README.md",
+                        "bytes":  430,
+                        "sha256":  "82F8A8E58F1078DE4C512D69DB361CD16C0D89D18E68306EC6674147E5A06C48",
+                        "modifiedUtc":  "2026-12-07T07:41:46.9889499Z"
+                    },
+                    {
+                        "category":  "e2e:r56-e2e-final",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\main-run-summary.json",
+                        "bytes":  3098,
+                        "sha256":  "A159655C11FE27655C77AE7801701BB8C7E43874BBC5C577257F1B3EBDC937C2",
+                        "modifiedUtc":  "2026-12-07T06:24:03.0620777Z"
+                    },
+                    {
+                        "category":  "e2e:r56-e2e-final",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\main-events.jsonl",
+                        "bytes":  5769,
+                        "sha256":  "7C5C2CD2514CB4AF4076F46A9D134D37FC37A0C7D3528B3F68B75D47D45B43AC",
+                        "modifiedUtc":  "2026-12-07T06:24:03.0537742Z"
+                    },
+                    {
+                        "category":  "e2e:r56-e2e-final",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "6E2B307EEEDE0D1EA3A44248A29601A8B6CB95FB44F95CD292659BDC6CECF712",
+                        "modifiedUtc":  "2026-12-07T06:08:58.0464262Z"
                     }
                 ]
 }

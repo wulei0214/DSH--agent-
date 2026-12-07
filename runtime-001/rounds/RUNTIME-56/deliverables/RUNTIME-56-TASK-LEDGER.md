@@ -38,10 +38,22 @@
 | T-02 Worker A | COMPLETE（`functionCount=7`，自报 13 用例） | **ACCEPTED**（Main 独立复跑 14/14） | MERGED | `evidence/main-acceptance/workspace*` |
 | T-03 Worker B | COMPLETE（自报 32 用例） | **ACCEPTED**（复跑 35/35，含 Main 追加 3 条回归） | MERGED | `evidence/main-acceptance/retry*` |
 | T-04 派发入口 | — | **ACCEPTED**（真实 Worker 多次写入成功，越界=0） | MERGED | `main-runs/*/workers/*` |
-| T-05 编排器 | — | **ACCEPTED**（13/13 集成测试） | MERGED | `evidence/rc-integration` |
+| T-05 编排器 | — | **ACCEPTED**（16/16 集成测试） | MERGED | `evidence/final/rc-integration-test-output.json` |
 | T-06 集成测试 | — | **ACCEPTED** | MERGED | 同上 |
-| T-07 真实端到端 | Worker COMPLETE（文件已写） | **ACCEPTED（有条件）**：Worker 产出语法错误+无 BOM，Main 修复后 17/17 | MERGED | `main-runs/r56-e2e-v8`、`final-selfcheck` |
-| T-08 独立审查 | Reviewer 判 **FAIL + veto**（13 条发现） | Main 接受否决并逐条修复 | 不适用（审查不产生集成） | `deliverables/RUNTIME-56-REVIEW-REPORT.md` |
+| T-07a 编排器驱动的真实端到端 | **TIMED_OUT**（900s 无终态，无 final 帧） | **INSUFFICIENT_EVIDENCE**（未产出 main-acceptance.json，契约验收未发生） | **NOT_MERGED** | `evidence/e2e-final/main-runs/r56-e2e-final/main-run-summary.json` |
+| T-07b 对 T-07a 产出物的独立验证 | （不适用） | **ACCEPTED（手工）**：Main 补 BOM 后独立执行 17/17 | — | `evidence/final/selfcheck-run.txt` |
+| T-08 独立审查（第一轮） | — | Reviewer 判 **FAIL + veto**（13 条发现）；Main 接受并逐条修复 | 不适用 | `deliverables/RUNTIME-56-REVIEW-REPORT.md` |
+| T-09 独立审查（第二轮，修复后） | — | Reviewer 仍判 **FAIL + veto**（4 条成立：F-03/F-06/F-07/F-09 残留） | 不适用 | 见 REVIEW-REPORT §6 |
+
+### 3.0 T-07 必须拆开看（不得合并成一个「通过」）
+
+- **T-07a 是编排器真实跑的那一次**：终态 `TIMED_OUT / INSUFFICIENT_EVIDENCE / NOT_MERGED`，
+  且 `evidence/e2e-final` 下**没有任何 `main-acceptance.json`** —— 契约验收根本没发生。
+  这一条**未通过**，如实记录。
+- **T-07b 是 Main 事后对该产出的手工验证**：脚本本身有 4 处语法错误（无 BOM 导致括号失配），
+  Main 修补后独立执行得 17/17。这证明"产出物可被修好并跑通"，**不等于** T-07a 通过了契约验收。
+- 该文件最终**被纳入提交**，这是 Main 的集成决定，**不是**契约验收通过的结果。
+  此处刻意分开写，避免用 T-07b 的成功掩盖 T-07a 的失败。
 
 ### 3.1 Worker A 与 Worker B 的关键事实
 

@@ -50,10 +50,25 @@ $env:R56_SCENARIO_DIR = "$R56\evidence\rc-integration"
 | `RETRY-cap-enforced` | `MaxAttempts=2` 时第 3 次必须 `allowed=False`/`EXHAUSTED` | PASS |
 | `RETRY-not-reset-by-loop` | 每轮新建 ledger 对象仍须累计计数 | PASS |
 | `LEDGER-monotonic` / `LEDGER-survives-reload` | 连续 5 次计数=5；落盘后重载保持 | PASS |
-| `I04-retry-bounded-by-cap` | 编排器层：`MaxWorkerAttempts=2` 实际派发次数 ≤ 2 | PASS（实测 1 次即停） |
+| `I04-retry-bounded-by-cap` | 编排器层：`MaxWorkerAttempts=2` 实际派发次数 ≤ 2 | PASS（实测 2 次） |
+| `I04-retry-actually-happened` | 必须**恰好**派发 2 次（0/1 次都不算验证了上限） | PASS（calls-t=2） |
 
-**修复前实测反例**：集成测试首次运行时 `I04` 报 `actual dispatch calls=25`（上限 2），
-证明计数确实被循环重置。该失败输出保留在 `evidence/rc-integration` 的历史运行中。
+**关于 D-01 的"修复前反例"——如实更正**：
+
+本报告早先版本写过"首次运行 I04 报 `actual dispatch calls=25`，该失败输出保留在
+`evidence/rc-integration` 的历史运行中"。**这句话不可核实**：
+现存 `evidence/rc-integration/calls-t.txt` 只有 `2`，该目录是重跑后覆盖过的，
+没有保留任何 25 次派发的记录。
+
+**可核实的事实是这两条**：
+
+1. `evidence/final/final-integration-FAILED-RUN/test-output.json`（`failures=3/total=13`）
+   记录了修复前的空转断言形态：`I04-retry-bounded-by-cap` 在 `actual dispatch calls=0`
+   的情况下**照样 PASS**——说明旧断言根本不能证明"重试有界"，这正是 D-01/F-08 的实证。
+2. 修复后 `I04-retry-actually-happened` 要求 `$tCalls -eq 2`，实测 `calls-t=2`；
+   若计数仍被重置，该断言会因派发次数 ≠ 2 而失败。
+
+因此 D-01 的结论**不依赖"25 次"这个数字**；该数字已从报告移除，避免不可核实的断言。
 
 ### 3.2 D-02「未完成子任务不计入判定」
 
