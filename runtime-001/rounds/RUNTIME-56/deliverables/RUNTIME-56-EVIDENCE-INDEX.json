@@ -1,6 +1,6 @@
 {
     "schema":  "r56.evidence-index/1",
-    "generatedUtc":  "2026-12-07T06:26:55.3698164Z",
+    "generatedUtc":  "2026-12-07T07:33:26.8510164Z",
     "roundRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56",
     "evidenceRoot":  "F:\\DSH\\tmp\\r56-evidence",
     "entryCount":  61,
@@ -156,8 +156,8 @@
                         "category":  "test-output",
                         "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\test-output.json",
                         "bytes":  4953,
-                        "sha256":  "C2E2CB0CF972478D1A7C0DA3DB17EBBA13563847A299CE09E0DBE8422E70B8DD",
-                        "modifiedUtc":  "2026-12-07T06:26:27.9446744Z"
+                        "sha256":  "7183F21D529BA317B3E835A1B05158CBA5DCD38C31A03954E042CEACF6A0F191",
+                        "modifiedUtc":  "2026-12-07T06:39:17.5679625Z"
                     },
                     {
                         "category":  "run:r56-diag",

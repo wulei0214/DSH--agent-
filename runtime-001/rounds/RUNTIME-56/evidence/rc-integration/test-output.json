@@ -1,6 +1,6 @@
 {
     "schema":  "r56.integration-test-output/1",
-    "ranAtUtc":  "2026-12-07T06:27:53.1180700Z",
+    "ranAtUtc":  "2026-12-07T06:39:17.5669351Z",
     "failures":  0,
     "total":  16,
     "summary":  "R56-INTEGRATION-SUMMARY failures=0 total=16",
@@ -9,97 +9,97 @@
                         "id":  "I01-single-ok-passes",
                         "pass":  true,
                         "detail":  "exit=0 overall=PASS dispatched=1",
-                        "atUtc":  "2026-12-07T06:27:49.8029554Z"
+                        "atUtc":  "2026-12-07T06:39:13.0927775Z"
                     },
                     {
                         "id":  "I01-single-ok-accepted-and-merged",
                         "pass":  true,
                         "detail":  "verdict=ACCEPTED integration=MERGED",
-                        "atUtc":  "2026-12-07T06:27:49.8050148Z"
+                        "atUtc":  "2026-12-07T06:39:13.0927775Z"
                     },
                     {
                         "id":  "I02-contract-mismatch-rejected",
                         "pass":  true,
                         "detail":  "exit=3 overall=FAIL verdict=REJECTED",
-                        "atUtc":  "2026-12-07T06:27:50.4496147Z"
+                        "atUtc":  "2026-12-07T06:39:13.8061755Z"
                     },
                     {
                         "id":  "I02-rejected-not-merged",
                         "pass":  true,
                         "detail":  "integration=NOT_MERGED",
-                        "atUtc":  "2026-12-07T06:27:50.4496147Z"
+                        "atUtc":  "2026-12-07T06:39:13.8061755Z"
                     },
                     {
                         "id":  "I03-dependency-skip-not-pass",
                         "pass":  true,
                         "detail":  "exit=3 overall=FAIL (must not be PASS: dependent q was skipped)",
-                        "atUtc":  "2026-12-07T06:27:51.0878906Z"
+                        "atUtc":  "2026-12-07T06:39:14.5027656Z"
                     },
                     {
                         "id":  "I03-skipped-task-recorded",
                         "pass":  true,
                         "detail":  "q status=SKIPPED_DEPENDENCY_FAILED",
-                        "atUtc":  "2026-12-07T06:27:51.0889043Z"
+                        "atUtc":  "2026-12-07T06:39:14.5037747Z"
                     },
                     {
                         "id":  "I03-skipped-blocks-pass",
                         "pass":  true,
                         "detail":  "skippedCount=1",
-                        "atUtc":  "2026-12-07T06:27:51.0889043Z"
+                        "atUtc":  "2026-12-07T06:39:14.5047877Z"
                     },
                     {
                         "id":  "I03-skipped-not-called",
                         "pass":  true,
                         "detail":  "q dispatcher calls=0 (must be 0: dependency failed)",
-                        "atUtc":  "2026-12-07T06:27:51.0899257Z"
+                        "atUtc":  "2026-12-07T06:39:14.5068141Z"
                     },
                     {
                         "id":  "I04-retry-actually-happened",
                         "pass":  true,
                         "detail":  "MaxWorkerAttempts=2 actual dispatch calls=2 (expect exactly 2: first + one retry)",
-                        "atUtc":  "2026-12-07T06:27:52.3598150Z"
+                        "atUtc":  "2026-12-07T06:39:16.3505131Z"
                     },
                     {
                         "id":  "I04-retry-bounded-by-cap",
                         "pass":  true,
                         "detail":  "MaxWorkerAttempts=2 actual dispatch calls=2 (must be \u003c=2)",
-                        "atUtc":  "2026-12-07T06:27:52.3598150Z"
+                        "atUtc":  "2026-12-07T06:39:16.3515224Z"
                     },
                     {
                         "id":  "I04-exhausted-recorded",
                         "pass":  true,
                         "detail":  "record status=FAILED verdict=INSUFFICIENT_EVIDENCE",
-                        "atUtc":  "2026-12-07T06:27:52.3598150Z"
+                        "atUtc":  "2026-12-07T06:39:16.3515224Z"
                     },
                     {
                         "id":  "I04-exhausted-not-pass",
                         "pass":  true,
                         "detail":  "exit=4 overall=INSUFFICIENT_EVIDENCE",
-                        "atUtc":  "2026-12-07T06:27:52.3598150Z"
+                        "atUtc":  "2026-12-07T06:39:16.3515224Z"
                     },
                     {
                         "id":  "I05-unknown-dependency-refused",
                         "pass":  true,
                         "detail":  "threw=True exit=n/a",
-                        "atUtc":  "2026-12-07T06:27:52.4285276Z"
+                        "atUtc":  "2026-12-07T06:39:16.4159484Z"
                     },
                     {
                         "id":  "I06-outofscope-rejected",
                         "pass":  true,
                         "detail":  "verdict=REJECTED expect REJECTED",
-                        "atUtc":  "2026-12-07T06:27:53.1160864Z"
+                        "atUtc":  "2026-12-07T06:39:17.5659196Z"
                     },
                     {
                         "id":  "I06-outofscope-not-merged",
                         "pass":  true,
                         "detail":  "integration=NOT_MERGED expect NOT_MERGED",
-                        "atUtc":  "2026-12-07T06:27:53.1160864Z"
+                        "atUtc":  "2026-12-07T06:39:17.5659196Z"
                     },
                     {
                         "id":  "I06-outofscope-blocks-pass",
                         "pass":  true,
                         "detail":  "exit=3 overall=FAIL expect not PASS",
-                        "atUtc":  "2026-12-07T06:27:53.1160864Z"
+                        "atUtc":  "2026-12-07T06:39:17.5659196Z"
                     }
                 ]
 }

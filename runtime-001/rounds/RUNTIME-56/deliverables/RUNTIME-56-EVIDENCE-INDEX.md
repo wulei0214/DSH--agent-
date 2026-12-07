@@ -3,29 +3,9 @@
 > 本清单由 `impl/Build-R56EvidenceIndex.ps1` 生成，逐文件给出 SHA256 与字节数。
 > 复核方式：对任一 `path` 重算 `Get-FileHash -Algorithm SHA256` 应与 `sha256` 一致。
 
-生成时间（UTC）：`2026-12-07T06:26:55.3331452Z`
+生成时间（UTC）：`2026-12-07T07:33:26.8050431Z`
 条目总数：**61**
 
-## 零、当前提交（负责人审查入口）
-
-| 项 | 值 |
-|---|---|
-| 分支 | `feature/runtime-56` |
-| 基线 | `5e4d222`（`main` 当时 HEAD，未被改动） |
-| 提交 1 | `f14968c` — 初始交付（168 文件） |
-| 提交 2 | `418ea3d` — 按 Reviewer 13 条发现修正 |
-| **当前 HEAD** | **`418ea3d62151eb8bf72c0495b5d6df65a16070a5`** |
-| 工作区 | 干净（`git status` 无输出） |
-| 远程推送 | **未执行** |
-| 合并 main | **未执行** |
-| 变更规模 | ` 173 files changed, 21775 insertions(+), 1 deletion(-)` |
-
-审查命令：
-
-```powershell
-git -C F:\DSH\tmp\r56-wt diff 5e4d222..418ea3d62151eb8bf72c0495b5d6df65a16070a5
-git -C F:\DSH\tmp\r56-wt log --oneline
-```
 ## document
 
 | 文件 | 字节 | SHA256 |
@@ -160,5 +140,5 @@ git -C F:\DSH\tmp\r56-wt log --oneline
 |---|---|---|
 | `F:/DSH/tmp/r56-evidence/final-workspace/test-output.json` | 4428 | `F81101867181B6370D05F1515422B6C938B68D32B3149B9A4A994653E10B7A2D` |
 | `F:/DSH/tmp/r56-evidence/final-retry/test-output.json` | 11740 | `75F995161AC0796CC77D65BB8486D25C10764B520BC7BB50544C067FABDFB641` |
-| `evidence/rc-integration/test-output.json` | 4953 | `C2E2CB0CF972478D1A7C0DA3DB17EBBA13563847A299CE09E0DBE8422E70B8DD` |
+| `evidence/rc-integration/test-output.json` | 4953 | `7183F21D529BA317B3E835A1B05158CBA5DCD38C31A03954E042CEACF6A0F191` |
 

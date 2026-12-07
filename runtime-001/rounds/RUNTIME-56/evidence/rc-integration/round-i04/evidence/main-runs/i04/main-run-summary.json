@@ -25,8 +25,8 @@
     "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04",
     "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\main-events.jsonl",
     "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\attempt-ledger.json",
-    "eventStreamSha256":  "438707A5CB4A16528262D63E883BEAB430AAD4C7D87E795708D0F1214856637F",
-    "completedUtc":  "2026-12-07T06:27:52.3537163Z",
+    "eventStreamSha256":  "EF5AEA4A8B1B2A75121F5728BF2CDEC08289B05FC07371F70BCFD1A5B82C950A",
+    "completedUtc":  "2026-12-07T06:39:16.3432534Z",
     "results":  [
                     {
                         "id":  "t",
@@ -37,7 +37,7 @@
                         "reason":  "worker terminal status FAILED ()",
                         "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\workers\\t\\attempt-2",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\tasks\\t\\task-contract.json",
-                        "contractSha256":  "E12A9E3D26D5BBA958E157BDDABDFF45B8A82B0DE635F833274512918D453F82",
+                        "contractSha256":  "2D8C89AB44259863371C5ABB309F2BF7CC254B796BB21A6AB88226533D617942",
                         "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\tasks\\t\\main-acceptance.json",
                         "changedFiles":  [
 

@@ -25,8 +25,8 @@
     "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02",
     "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02\\main-events.jsonl",
     "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02\\attempt-ledger.json",
-    "eventStreamSha256":  "06273C1E66F4CA4BD619E0C4FAB051922EC68594424F05FA33B1DFC378EBED78",
-    "completedUtc":  "2026-12-07T06:27:50.4470456Z",
+    "eventStreamSha256":  "1BDFA454D66A06C83EF30F9EE4E73DAE900D3BD2521F0CB301A4D4499D73CE0E",
+    "completedUtc":  "2026-12-07T06:39:13.8061755Z",
     "results":  [
                     {
                         "id":  "b",
@@ -37,7 +37,7 @@
                         "reason":  "status-ok: expected[status=COMPLETE] actual[status=WRONG]",
                         "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02\\workers\\b\\attempt-1",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02\\tasks\\b\\task-contract.json",
-                        "contractSha256":  "E4C4DD3C19EBA9302AC088A729A3BD519AD2662715F22DC90A8C0F301A089094",
+                        "contractSha256":  "0593C1ED82ED34B68E6DBE164B60C3071D27C019D9D062AC75CDDE26EA70D465",
                         "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i02\\evidence\\main-runs\\i02\\tasks\\b\\main-acceptance.json",
                         "changedFiles":  [
 
