@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-ab-c2-cwd",
+    "SessionId":  "run-867ea4aa433e4e999b58f7b6bdf08c7b",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796617513235)\/",
+    "LastProgressUtc":  "\/Date(1796617529665)\/",
+    "LastTokenUtc":  "\/Date(1796617528545)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796617529106)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "EndedUtc":  "\/Date(1796617529665)\/",
+    "ProcessId":  24460,
+    "ProcessStartUtc":  "\/Date(1796617514259)\/",
+    "StatePath":  "F:\\DSH\\tmp\\r56-evidence\\ab-c2-cwd\\attempt-1\\child-state.json",
+    "ProgressEvents":  5
+}

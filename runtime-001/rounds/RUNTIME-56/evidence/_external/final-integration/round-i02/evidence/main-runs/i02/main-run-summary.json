@@ -1,0 +1,52 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "i02",
+    "taskId":  "I02",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "contract mismatch",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  3,
+    "dispatchedCount":  1,
+    "overall":  "INSUFFICIENT_EVIDENCE",
+    "counts":  {
+                   "total":  1,
+                   "passed":  0,
+                   "accepted":  0,
+                   "rejected":  0,
+                   "insufficientEvidence":  1,
+                   "skipped":  0,
+                   "failedWorkers":  0,
+                   "notMerged":  1
+               },
+    "blockers":  [
+                     "b:INSUFFICIENT_EVIDENCE"
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i02\\evidence\\main-runs\\i02",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i02\\evidence\\main-runs\\i02\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i02\\evidence\\main-runs\\i02\\attempt-ledger.json",
+    "eventStreamSha256":  "DB209E22AFB82F949D1410B227EB848CD6C6FDBF16D5B088FA93343A4D892DF6",
+    "completedUtc":  "2026-12-07T05:21:42.1997891Z",
+    "results":  [
+                    {
+                        "id":  "b",
+                        "status":  "COMPLETED",
+                        "workerStatus":  "COMPLETE",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "worker produced no parsable structured delivery",
+                        "evidenceDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i02\\evidence\\main-runs\\i02\\workers\\b\\attempt-1",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i02\\evidence\\main-runs\\i02\\tasks\\b\\task-contract.json",
+                        "contractSha256":  "8B6D23CE61CB6C02DDF54C20A2D154AADF36EA8C199EDD14F6B64254C4248FE7",
+                        "acceptancePath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i02\\evidence\\main-runs\\i02\\tasks\\b\\main-acceptance.json",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  2,
+                        "objective":  "subtask b"
+                    }
+                ]
+}

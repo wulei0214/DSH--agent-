@@ -1,0 +1,23 @@
+你是一个有写权限的 Worker。工作目录（也是你的 sandbox 根）：F:\DSH\tmp\r56-wt
+
+任务：创建 runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1。
+
+它必须做四件事，并且每件都真实执行、真实断言（不要写假断言）：
+1. 导入下面三个模块（相对路径，用 $PSScriptRoot 推导）：
+   - impl/workspace/R56.Workspace.psm1
+   - impl/retry/R56.Retry.psm1
+   并断言这些函数确实被导出：New-R56WriteScope, Test-R56PathInScope, New-R56ScopeSnapshot, New-R56Lease, New-R56AttemptLedger, Register-R56Attempt, Test-R56RetryAllowed, Get-R56RunOutcome。
+2. 用临时目录建一个写作用域，断言：作用域内路径被接受、作用域外路径被拒绝。
+3. 用临时台账连续 Register-R56Attempt 3 次，断言 Get-R56AttemptCount 返回 3（这验证计数不随循环重置）。
+4. 断言 Test-R56RetryAllowed 在 MaxAttempts=2 且已用 3 次时返回 allowed=False 且 reason='EXHAUSTED'。
+
+约定：
+- 每条用例输出一行 `PASS <id> :: <detail>` 或 `FAIL <id> :: <detail>`。
+- 最后输出一行 `R56-SELFCHECK-SUMMARY failures=<n> total=<n>`。
+- 全通过 exit 0，失败 exit 1。
+- 清理自己创建的临时目录。
+- PowerShell 5.1；文件含中文注释时必须带 UTF-8 BOM。
+
+你只能写这一个文件：runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1。不要改动任何其它文件。
+
+做完后必须真的运行它，确认全 PASS。最后只回复一个 JSON：{"status":"COMPLETE","file":"runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1","summaryLine":"<SUMMARY 行原文>","exitCode":0}

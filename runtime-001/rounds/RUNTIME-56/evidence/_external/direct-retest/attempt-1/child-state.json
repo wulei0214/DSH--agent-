@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-direct-retest",
+    "SessionId":  "run-a722311b21d64a47829179f1acbeb38b",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796617251934)\/",
+    "LastProgressUtc":  "\/Date(1796617305050)\/",
+    "LastTokenUtc":  "\/Date(1796617303431)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796617304500)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "EndedUtc":  "\/Date(1796617305050)\/",
+    "ProcessId":  5952,
+    "ProcessStartUtc":  "\/Date(1796617253040)\/",
+    "StatePath":  "F:\\DSH\\tmp\\r56-evidence\\direct-retest\\attempt-1\\child-state.json",
+    "ProgressEvents":  8
+}

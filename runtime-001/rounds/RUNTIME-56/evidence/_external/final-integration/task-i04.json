@@ -1,0 +1,29 @@
+﻿{
+    "taskId":  "I04",
+    "objective":  "transient exhaust",
+    "splitDecision":  "SINGLE_WORKER",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "subtasks":  [
+                     {
+                         "id":  "t",
+                         "objective":  "subtask t",
+                         "prompt":  "do t",
+                         "writeScope":  [
+                                            "out/*"
+                                        ],
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "status-ok",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ],
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "timeoutSeconds":  60,
+                         "noProgressSeconds":  60
+                     }
+                 ]
+}

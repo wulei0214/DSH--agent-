@@ -1,0 +1,29 @@
+﻿{
+    "taskId":  "I02",
+    "objective":  "contract mismatch",
+    "splitDecision":  "SINGLE_WORKER",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "subtasks":  [
+                     {
+                         "id":  "b",
+                         "objective":  "subtask b",
+                         "prompt":  "do b",
+                         "writeScope":  [
+                                            "out/*"
+                                        ],
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "status-ok",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ],
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "timeoutSeconds":  60,
+                         "noProgressSeconds":  60
+                     }
+                 ]
+}

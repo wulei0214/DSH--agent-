@@ -1,0 +1,9 @@
+﻿{
+    "schema":  "r56.dispatch-refusal/1",
+    "taskId":  "e2e-selfcheck",
+    "attempts":  1,
+    "maxAttempts":  2,
+    "reason":  "NOT_TRANSIENT",
+    "atUtc":  "2026-12-07T05:00:38.4276764Z",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\attempt-ledger.json"
+}

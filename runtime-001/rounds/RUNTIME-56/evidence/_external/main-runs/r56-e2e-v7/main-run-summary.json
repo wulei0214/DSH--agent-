@@ -1,0 +1,33 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "r56-e2e-v7",
+    "taskId":  "R56-E2E-V2",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "用 R56 编排器派真实 Worker 为 R56 补一个可执行的模块一致性自检脚本，形成 Main 独立验收闭环",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  2,
+    "dispatchedCount":  1,
+    "overall":  "INSUFFICIENT_EVIDENCE",
+    "counts":  {
+                   "total":  0,
+                   "passed":  0,
+                   "accepted":  0,
+                   "rejected":  0,
+                   "insufficientEvidence":  0,
+                   "skipped":  0,
+                   "failedWorkers":  0,
+                   "notMerged":  0
+               },
+    "blockers":  [
+                     "NO_RECORDS"
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v7",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v7\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v7\\attempt-ledger.json",
+    "eventStreamSha256":  "FD668F1ADC14F0D41388AC5CEE8961672184899F03217A0041C12BEAB0D92B2D",
+    "completedUtc":  "2026-12-07T05:04:09.1556424Z",
+    "results":  [
+
+                ]
+}

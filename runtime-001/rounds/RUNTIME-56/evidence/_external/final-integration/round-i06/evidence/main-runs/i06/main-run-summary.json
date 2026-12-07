@@ -1,0 +1,52 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "i06",
+    "taskId":  "I06",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "out of scope write",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  3,
+    "dispatchedCount":  1,
+    "overall":  "PASS",
+    "counts":  {
+                   "total":  1,
+                   "passed":  1,
+                   "accepted":  1,
+                   "rejected":  0,
+                   "insufficientEvidence":  0,
+                   "skipped":  0,
+                   "failedWorkers":  0,
+                   "notMerged":  0
+               },
+    "blockers":  [
+
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i06\\evidence\\main-runs\\i06",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i06\\evidence\\main-runs\\i06\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i06\\evidence\\main-runs\\i06\\attempt-ledger.json",
+    "eventStreamSha256":  "537E59DFE8AC3D0716DD9BA4810A897AC372F502B63D3443EECF3C65D0437680",
+    "completedUtc":  "2026-12-07T05:21:44.2138353Z",
+    "results":  [
+                    {
+                        "id":  "o",
+                        "status":  "COMPLETED",
+                        "workerStatus":  "COMPLETE",
+                        "mainVerdict":  "ACCEPTED",
+                        "integrationStatus":  "MERGED",
+                        "reason":  "",
+                        "evidenceDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i06\\evidence\\main-runs\\i06\\workers\\o\\attempt-1",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i06\\evidence\\main-runs\\i06\\tasks\\o\\task-contract.json",
+                        "contractSha256":  "B5BBE933C51538B44ECD7E23D5A6AD9EAB70A71E52D5C1CB47A366AAA13A0730",
+                        "acceptancePath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i06\\evidence\\main-runs\\i06\\tasks\\o\\main-acceptance.json",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  2,
+                        "objective":  "subtask o"
+                    }
+                ]
+}

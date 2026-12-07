@@ -1,0 +1,52 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "i01",
+    "taskId":  "I01",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "single ok",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  3,
+    "dispatchedCount":  1,
+    "overall":  "INSUFFICIENT_EVIDENCE",
+    "counts":  {
+                   "total":  1,
+                   "passed":  0,
+                   "accepted":  0,
+                   "rejected":  0,
+                   "insufficientEvidence":  1,
+                   "skipped":  0,
+                   "failedWorkers":  0,
+                   "notMerged":  1
+               },
+    "blockers":  [
+                     "a:INSUFFICIENT_EVIDENCE"
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i01\\evidence\\main-runs\\i01",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i01\\evidence\\main-runs\\i01\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i01\\evidence\\main-runs\\i01\\attempt-ledger.json",
+    "eventStreamSha256":  "80902C56F7D01800406E5DD7AAC787F33811F27374E5186DCFC26F795DDC3B6F",
+    "completedUtc":  "2026-12-07T05:21:41.5661920Z",
+    "results":  [
+                    {
+                        "id":  "a",
+                        "status":  "COMPLETED",
+                        "workerStatus":  "COMPLETE",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "worker produced no parsable structured delivery",
+                        "evidenceDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i01\\evidence\\main-runs\\i01\\workers\\a\\attempt-1",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i01\\evidence\\main-runs\\i01\\tasks\\a\\task-contract.json",
+                        "contractSha256":  "05F768F97759BC553E60B6F00D01BE19023E61EBA1E58C7B277EEF0DBAAC99F0",
+                        "acceptancePath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i01\\evidence\\main-runs\\i01\\tasks\\a\\main-acceptance.json",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  2,
+                        "objective":  "subtask a"
+                    }
+                ]
+}

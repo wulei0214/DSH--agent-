@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-selftest7",
+    "SessionId":  "run-2e677aa8548b447eb1ed3fe930648b6d",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796617059333)\/",
+    "LastProgressUtc":  "\/Date(1796617100624)\/",
+    "LastTokenUtc":  "\/Date(1796617098982)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796617100064)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "EndedUtc":  "\/Date(1796617100624)\/",
+    "ProcessId":  5696,
+    "ProcessStartUtc":  "\/Date(1796617060364)\/",
+    "StatePath":  "F:\\DSH\\tmp\\r56-evidence\\selftest7\\attempt-1\\child-state.json",
+    "ProgressEvents":  9
+}

@@ -1,0 +1,32 @@
+﻿{
+    "taskId":  "I05",
+    "objective":  "unknown dependency",
+    "splitDecision":  "MULTI_AGENT",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "subtasks":  [
+                     {
+                         "id":  "x",
+                         "objective":  "subtask x",
+                         "prompt":  "do x",
+                         "writeScope":  [
+                                            "out/*"
+                                        ],
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "status-ok",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ],
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "timeoutSeconds":  60,
+                         "noProgressSeconds":  60,
+                         "dependsOn":  [
+                                           "ghost"
+                                       ]
+                     }
+                 ]
+}

@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-e2e-selfcheck",
+    "SessionId":  "run-84308d9deb6747b492a787a8545bce1f",
+    "Status":  "CANCELLED_PARTIAL",
+    "StartedUtc":  "\/Date(1796619400029)\/",
+    "LastProgressUtc":  "\/Date(1796619427911)\/",
+    "LastTokenUtc":  "\/Date(1796619427911)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  null,
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "no observable progress for 420.4s (threshold 420s)",
+    "EndedUtc":  "\/Date(1796619848343)\/",
+    "ProcessId":  22536,
+    "ProcessStartUtc":  "\/Date(1796619400911)\/",
+    "StatePath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v2\\workers\\e2e-selfcheck\\attempt-1\\child-state.json",
+    "ProgressEvents":  7
+}

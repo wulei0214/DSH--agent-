@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "worker-ab-c2-cwd",
+    "sessionId":  "run-867ea4aa433e4e999b58f7b6bdf08c7b",
+    "workerStatus":  "COMPLETED",
+    "terminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "parentCancelUtc":  null,
+    "childReceivedUtc":  null,
+    "childCancelAckUtc":  null,
+    "childFinalStatus":  "COMPLETED",
+    "cancelCallbackInvoked":  false,
+    "cancelError":  null,
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  24460,
+    "evidenceStatus":  "OBSERVED",
+    "observedAtUtc":  "2026-12-07T04:25:30.1784025Z"
+}

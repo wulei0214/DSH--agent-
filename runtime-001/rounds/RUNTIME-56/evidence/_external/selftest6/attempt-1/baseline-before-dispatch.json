@@ -1,0 +1,30 @@
+﻿{
+    "schema":  "r56.dispatch-baseline/1",
+    "taskId":  "selftest6",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt",
+    "scope":  {
+                  "root":  "f:/dsh/tmp/r56-wt",
+                  "paths":  [
+                                "runtime-001/rounds/RUNTIME-56/impl/_selftest"
+                            ],
+                  "normalized":  [
+                                     {
+                                         "raw":  "runtime-001/rounds/RUNTIME-56/impl/_selftest",
+                                         "kind":  "dir",
+                                         "rel":  "runtime-001/rounds/RUNTIME-56/impl/_selftest",
+                                         "abs":  "f:/dsh/tmp/r56-wt/runtime-001/rounds/runtime-56/impl/_selftest",
+                                         "prefix":  null
+                                     }
+                                 ],
+                  "signature":  "8366fd16b3143f61a2197dfc77cf5cc9594784d01bd665875a7dc38d4f8287a0"
+              },
+    "headSha":  "5e4d22247925c8b2dbe7cdf43b74beee03da6f82",
+    "statusPorcelain":  [
+                            "?? .r56-leases/",
+                            "?? runtime-001/rounds/RUNTIME-56/"
+                        ],
+    "scopeManifest":  "c9ea9033c72510eeffb7fb9b93e4fd994d9d463cf5f580ee79121a50acc3483b",
+    "scopeFileCount":  5,
+    "leasePath":  null,
+    "capturedUtc":  "2026-12-07T04:16:51.1517710Z"
+}

@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-e2e-selfcheck",
+    "SessionId":  "run-ff0bb3ee24aa4afbabde2845361869c3",
+    "Status":  "FAILED",
+    "StartedUtc":  "\/Date(1796619878622)\/",
+    "LastProgressUtc":  "\/Date(1796619923357)\/",
+    "LastTokenUtc":  "\/Date(1796619923357)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796619923914)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "NONZERO_EXIT_1",
+    "EndedUtc":  "\/Date(1796619924491)\/",
+    "ProcessId":  20372,
+    "ProcessStartUtc":  "\/Date(1796619879703)\/",
+    "StatePath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-diag\\workers\\e2e-selfcheck\\attempt-1\\child-state.json",
+    "ProgressEvents":  7
+}

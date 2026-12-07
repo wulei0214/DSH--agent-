@@ -36,7 +36,7 @@ TASK-03「真实代码修改与本地集成」的直接阻塞点。
 1. **headless Worker 在 `--permission-mode workspace-write` 下可以真实写文件**
    （证据：`F:\DSH\tmp\r56-smoke`，`smoke.txt` 内容为 `R56-SMOKE-OK`）。
 2. **`workspace-write` 是以进程 cwd 为根的沙箱**：cwd 内可写，cwd 外被结构化拒绝
-   （证据：`runtime-001/rounds/RUNTIME-56/probe/out/wrote.txt` 写入成功；
+   （证据：`evidence/_external/ab-c2-cwd/` 与 `evidence/_external/sp-probe/` 中的 worker 证据——cwd 内写入成功；
    final 帧原文 `sandbox: file access denied under workspace-write mode (path outside workspace F:\\DSH\\tmp\\r56-wt)`）。
 
 ⇒ 因此「受控写入」的正确边界是 **独立 Git Worktree + 以 Worktree 为 cwd**，而不是

@@ -1,0 +1,53 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "r56-e2e-v4",
+    "taskId":  "R56-E2E-V2",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "用 R56 编排器派真实 Worker 为 R56 补一个可执行的模块一致性自检脚本，形成 Main 独立验收闭环",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  2,
+    "dispatchedCount":  1,
+    "overall":  "FAIL",
+    "counts":  {
+                   "total":  1,
+                   "passed":  0,
+                   "accepted":  0,
+                   "rejected":  0,
+                   "insufficientEvidence":  1,
+                   "skipped":  1,
+                   "failedWorkers":  1,
+                   "notMerged":  1
+               },
+    "blockers":  [
+                     "e2e-selfcheck:SKIPPED_DISPATCH_FAILED",
+                     "e2e-selfcheck:INSUFFICIENT_EVIDENCE"
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\attempt-ledger.json",
+    "eventStreamSha256":  "1EB9A563BC31BFB318FF30BAA78DF9D9DA02796128C52FC7245816A25B9771D5",
+    "completedUtc":  "2026-12-07T05:00:38.8984509Z",
+    "results":  [
+                    {
+                        "id":  "e2e-selfcheck",
+                        "status":  "SKIPPED_DISPATCH_FAILED",
+                        "workerStatus":  "INCOMPLETE",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "no dispatch-result.json produced",
+                        "evidenceDir":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\workers\\e2e-selfcheck",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\tasks\\e2e-selfcheck\\task-contract.json",
+                        "contractSha256":  "06E60994883E1F8EC4634C0A67F55457BBD366B2FE32B5E1C69FD2094477CEE6",
+                        "acceptancePath":  "",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  null,
+                        "objective":  "编写 runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1：能自证 R56 两个模块可导入、关键函数已导出、并完成一次作用域判定与台账计数的最小自检脚本。"
+                    }
+                ]
+}

@@ -1,0 +1,74 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "i03",
+    "taskId":  "I03",
+    "splitDecision":  "MULTI_AGENT",
+    "objective":  "dependency failure",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  3,
+    "dispatchedCount":  1,
+    "overall":  "FAIL",
+    "counts":  {
+                   "total":  2,
+                   "passed":  0,
+                   "accepted":  0,
+                   "rejected":  0,
+                   "insufficientEvidence":  2,
+                   "skipped":  1,
+                   "failedWorkers":  1,
+                   "notMerged":  2
+               },
+    "blockers":  [
+                     "p:INSUFFICIENT_EVIDENCE",
+                     "q:SKIPPED_DEPENDENCY_FAILED",
+                     "q:INSUFFICIENT_EVIDENCE"
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i03\\evidence\\main-runs\\i03",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i03\\evidence\\main-runs\\i03\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i03\\evidence\\main-runs\\i03\\attempt-ledger.json",
+    "eventStreamSha256":  "1605080443E2310B381784058F48DF2DFA3C26A17AD2BC3DB99C34DEEB6AC150",
+    "completedUtc":  "2026-12-07T05:21:42.8226320Z",
+    "results":  [
+                    {
+                        "id":  "p",
+                        "status":  "COMPLETED",
+                        "workerStatus":  "COMPLETE",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "worker produced no parsable structured delivery",
+                        "evidenceDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\task-contract.json",
+                        "contractSha256":  "7E58D9A441BC10576B510B2B4C39A4E1F22A61620F2AF04C771A41DB4968977C",
+                        "acceptancePath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\main-acceptance.json",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  2,
+                        "objective":  "subtask p"
+                    },
+                    {
+                        "id":  "q",
+                        "status":  "SKIPPED_DEPENDENCY_FAILED",
+                        "workerStatus":  "INCOMPLETE",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "upstream dependency p not accepted (verdict=INSUFFICIENT_EVIDENCE)",
+                        "evidenceDir":  "",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\q\\task-contract.json",
+                        "contractSha256":  "1CF5367D883768A5B0F34778D167B20A6961CADED35020424690763C743B8909",
+                        "acceptancePath":  "",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  null,
+                        "objective":  "subtask q"
+                    }
+                ]
+}

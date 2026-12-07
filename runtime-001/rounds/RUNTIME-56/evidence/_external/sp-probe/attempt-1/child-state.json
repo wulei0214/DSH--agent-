@@ -1,0 +1,22 @@
+{
+    "SchemaVersion":  "r54.lifecycle.child/1",
+    "ChildId":  "worker-sp-probe",
+    "SessionId":  "run-2ecc572a8f444bfb95b7e0a763d9df98",
+    "Status":  "COMPLETED",
+    "StartedUtc":  "\/Date(1796617324032)\/",
+    "LastProgressUtc":  "\/Date(1796617358374)\/",
+    "LastTokenUtc":  "\/Date(1796617356205)\/",
+    "LastToolCallUtc":  null,
+    "LastStepChangeUtc":  null,
+    "CurrentStep":  0,
+    "StepOpen":  false,
+    "HeartbeatUtc":  "\/Date(1796617357809)\/",
+    "RetryCount":  0,
+    "RetryLimit":  0,
+    "TerminalReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "EndedUtc":  "\/Date(1796617358374)\/",
+    "ProcessId":  24420,
+    "ProcessStartUtc":  "\/Date(1796617325027)\/",
+    "StatePath":  "F:\\DSH\\tmp\\r56-evidence\\sp-probe\\attempt-1\\child-state.json",
+    "ProgressEvents":  6
+}

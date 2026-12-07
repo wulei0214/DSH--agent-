@@ -7,8 +7,8 @@
 
 | 套件 | 用例数 | 失败 | 退出码 | 证据 |
 |---|---|---|---|---|
-| `Test-R56Workspace.ps1` | 14 | 0 | 0 | `F:\DSH\tmp\r56-evidence\final-workspace\test-output.json` |
-| `Test-R56Retry.ps1` | 35 | 0 | 0 | `F:\DSH\tmp\r56-evidence\final-retry\test-output.json` |
+| `Test-R56Workspace.ps1` | 14 | 0 | 0 | `evidence/_external/final-workspace/test-output.json`（已入库） |
+| `Test-R56Retry.ps1` | 35 | 0 | 0 | `evidence/_external/final-retry/test-output.json`（已入库） |
 | `Test-R56Integration.ps1` | 16 | 0 | 0 | `...\RUNTIME-56\evidence\final\rc-integration-test-output.json` |
 | `Test-R56SelfCheck.ps1` | 17 | 0 | 0 | `evidence/final/selfcheck-run.txt`（真实运行输出已落证） |
 | **合计** | **82** | **0** | — | — |
@@ -19,11 +19,11 @@
 $R56 = 'F:\DSH\tmp\r56-wt\runtime-001\rounds\RUNTIME-56'
 
 # 1) 工作区所有权与越界守卫
-& "$R56\tests\Test-R56Workspace.ps1" -OutDir 'F:\DSH\tmp\r56-evidence\final-workspace'
+& "$R56\tests\Test-R56Workspace.ps1" -OutDir "$R56\evidence\_external\final-workspace"
 # 末行：R56-WORKSPACE-SUMMARY failures=0 total=14
 
 # 2) 有界重试与终态台账
-& "$R56\tests\Test-R56Retry.ps1" -OutDir 'F:\DSH\tmp\r56-evidence\final-retry'
+& "$R56\tests\Test-R56Retry.ps1" -OutDir "$R56\evidence\_external\final-retry"
 # 末行：R56-RETRY-SUMMARY failures=0 total=35
 
 # 3) 编排器集成（假派发器，零模型调用）

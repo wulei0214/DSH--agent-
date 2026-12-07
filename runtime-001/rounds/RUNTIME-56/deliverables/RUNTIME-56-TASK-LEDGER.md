@@ -13,7 +13,7 @@
 | 开发分支 | `feature/runtime-56`（自 `5e4d222` 创建） |
 | 远程推送 | **未执行** |
 | 合并 main | **未执行** |
-| 证据根 | `F:\DSH\tmp\r56-evidence`（Worktree 外，避免把自身证据算成 Worker 变更） |
+| 证据根 | 执行期在外：`F:\DSH\tmp\r56-evidence`（避免被越界检测算成 Worker 变更）；**已全量迁入** `evidence/_external/`，交付自包含 |
 
 ## 二、任务拆分与文件所有权
 

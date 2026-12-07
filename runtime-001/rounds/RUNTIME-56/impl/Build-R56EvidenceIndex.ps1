@@ -44,50 +44,26 @@ foreach ($f in (Get-ChildItem -LiteralPath $round -Recurse -File | Where-Object 
   if ($e) { $null = $entries.Add($e) }
 }
 
-# 2) 测试结果证据
-foreach ($p in @(
-  (Join-Path $EvidenceRoot 'final-workspace\test-output.json'),
-  (Join-Path $EvidenceRoot 'final-retry\test-output.json'),
-  (Join-Path $round 'evidence\rc-integration\test-output.json')
-)) {
-  $e = Get-Entry -Path $p -Category 'test-output'
+# 2) 轮次内全部证据（含 evidence/final、rc-integration、e2e-final、_external 迁入的历史证据）
+#    只跳过：索引自身、以及测试夹具嵌套的 git 仓库（.git 目录）。
+#    这样索引覆盖就是"仓库里真实存在的证据"，与"逐文件可复核"的承诺一致。
+$evIn = Join-Path $round 'evidence'
+foreach ($f in (Get-ChildItem -LiteralPath $evIn -Recurse -File -Force -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -notmatch '^RUNTIME-56-EVIDENCE-INDEX\.' -and $_.FullName -notmatch '\\\.git\\' } |
+                Sort-Object FullName)) {
+  $rel = $f.FullName.Substring($evIn.Length).TrimStart('\', '/')
+  $top = ($rel -split '[\\/]')[0]
+  $e = Get-Entry -Path $f.FullName -Category ('evidence/' + $top)
   if ($e) { $null = $entries.Add($e) }
 }
 
-# 3) 真实运行证据（每个 main-run 的关键文件）
-foreach ($run in (Get-ChildItem -LiteralPath (Join-Path $EvidenceRoot 'main-runs') -Directory -ErrorAction SilentlyContinue | Sort-Object Name)) {
-  foreach ($name in @('main-run-summary.json', 'main-events.jsonl', 'attempt-ledger.json')) {
-    $e = Get-Entry -Path (Join-Path $run.FullName $name) -Category ('run:' + $run.Name)
-    if ($e) { $null = $entries.Add($e) }
-  }
-}
-
-# 4) 审查证据
-foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $round 'review\evidence') -Recurse -File -ErrorAction SilentlyContinue | Sort-Object FullName)) {
+# 3) 审查证据
+foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $round 'review\evidence') -Recurse -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '\\\.git\\' } | Sort-Object FullName)) {
   $e = Get-Entry -Path $f.FullName -Category 'reviewer'
   if ($e) { $null = $entries.Add($e) }
 }
 
-# 5) 轮次内 evidence 的关键证据（四套最终结果、自检输出、e2e 汇总、失败运行留证）
-$evIn = Join-Path $round 'evidence'
-foreach ($rel in @(
-  'final\final-workspace\test-output.json',
-  'final\final-retry\test-output.json',
-  'final\rc-integration-test-output.json',
-  'final\selfcheck-run.txt',
-  'final\final-integration-FAILED-RUN\test-output.json',
-  'final\final-integration-FAILED-RUN\README.md'
-)) {
-  $e = Get-Entry -Path (Join-Path $evIn $rel) -Category 'round-evidence'
-  if ($e) { $null = $entries.Add($e) }
-}
-# 6) e2e 运行的权威汇总（每个 run 的 summary + events + ledger）
-foreach ($run in (Get-ChildItem -LiteralPath (Join-Path $evIn 'e2e-final\main-runs') -Directory -ErrorAction SilentlyContinue | Sort-Object Name)) {
-  foreach ($name in @('main-run-summary.json', 'main-events.jsonl', 'attempt-ledger.json')) {
-    $e = Get-Entry -Path (Join-Path $run.FullName $name) -Category ('e2e:' + $run.Name)
-    if ($e) { $null = $entries.Add($e) }
-  }
-}
 # ---------------- Markdown ----------------
 $sb = New-Object System.Text.StringBuilder
 $null = $sb.AppendLine('# RUNTIME-56 证据索引（EVIDENCE-INDEX）')

@@ -1,0 +1,63 @@
+﻿{
+    "schema":  "r56.dispatch-result/1",
+    "taskId":  "t",
+    "attempt":  1,
+    "attemptNumber":  2,
+    "maxAttempts":  2,
+    "status":  "COMPLETED",
+    "lifecycleStatus":  "COMPLETED",
+    "workerStatus":  "COMPLETE",
+    "permissionMode":  "workspace-write",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "workRoot":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\work",
+    "writeScope":  [
+                       "out/*"
+                   ],
+    "processId":  0,
+    "processStartUtc":  "",
+    "startedUtc":  "2026-12-07T05:21:43.2705349Z",
+    "endedUtc":  "2026-12-07T05:21:43.2705349Z",
+    "elapsedSeconds":  0,
+    "exitCode":  0,
+    "timedOut":  false,
+    "stalled":  false,
+    "failureReason":  "",
+    "finalFramePresent":  true,
+    "frames":  1,
+    "toolCallCount":  1,
+    "deniedCount":  0,
+    "residualProcessIds":  [
+
+                           ],
+    "headBefore":  "",
+    "headAfter":  "",
+    "addedFiles":  [
+
+                   ],
+    "modifiedFiles":  [
+
+                      ],
+    "deletedFiles":  [
+
+                     ],
+    "changedFiles":  [
+
+                     ],
+    "changedCount":  0,
+    "outOfScopePaths":  [
+
+                        ],
+    "diffStat":  [
+
+                 ],
+    "deliveryPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i04\\evidence\\main-runs\\i04\\workers\\t\\attempt-1\\delivery.json",
+    "deliveryWritten":  false,
+    "deliverySha256":  null,
+    "stdoutPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i04\\evidence\\main-runs\\i04\\workers\\t\\attempt-1\\worker.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i04\\evidence\\main-runs\\i04\\workers\\t\\attempt-1\\worker.stderr.txt",
+    "eventsPath":  "",
+    "eventStreamSha256":  "",
+    "baselinePath":  "",
+    "evidenceDir":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i04\\evidence\\main-runs\\i04\\workers\\t\\attempt-1",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-evidence\\final-integration\\round-i04\\evidence\\main-runs\\i04\\attempt-ledger.json"
+}
