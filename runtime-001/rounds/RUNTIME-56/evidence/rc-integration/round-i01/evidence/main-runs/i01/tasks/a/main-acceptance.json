@@ -1,0 +1,43 @@
+﻿{
+    "schema":  "r55.acceptance/1",
+    "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\tasks\\a\\task-contract.json",
+    "contractSha256":  "B95900CC8686DAD5C588FFFBC4A4020C65D35EC337500CD627C8D7E5793A4597",
+    "deliveryPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\workers\\a\\attempt-1\\delivery.json",
+    "deliverySha256":  "C2B23BA96861A02765F66D717383BBB127CFF93B71D57FBE213931AA09E8702E",
+    "checks":  [
+                   {
+                       "check":  "delivery.exists",
+                       "state":  "PASS",
+                       "expected":  "file present",
+                       "actual":  "present",
+                       "detail":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\workers\\a\\attempt-1\\delivery.json"
+                   },
+                   {
+                       "check":  "delivery.parsable",
+                       "state":  "PASS",
+                       "expected":  "valid json",
+                       "actual":  "parsed",
+                       "detail":  "ok"
+                   },
+                   {
+                       "check":  "input.manifestUnchanged",
+                       "state":  "PASS",
+                       "expected":  "28BC0EC5D3E9921F2015F50CECEDC357FAAFC62770B8832549A8AEBD2744E8E6",
+                       "actual":  "28BC0EC5D3E9921F2015F50CECEDC357FAAFC62770B8832549A8AEBD2744E8E6",
+                       "detail":  "files=1"
+                   },
+                   {
+                       "check":  "status-ok",
+                       "state":  "PASS",
+                       "expected":  "status=COMPLETE",
+                       "actual":  "status=COMPLETE",
+                       "detail":  "exact match required"
+                   }
+               ],
+    "checkCount":  4,
+    "failedCount":  0,
+    "mainVerdict":  "ACCEPTED",
+    "reason":  "",
+    "reviewedUtc":  "2026-12-07T06:26:24.4957172Z",
+    "expectationSource":  "CONTRACT_ONLY"
+}

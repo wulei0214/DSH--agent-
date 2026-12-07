@@ -27,8 +27,8 @@
     "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03",
     "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\main-events.jsonl",
     "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\attempt-ledger.json",
-    "eventStreamSha256":  "F4E2799272C938ECFE31E867105D03D1DC54F4061FDE453E80031A67B513F2A3",
-    "completedUtc":  "2026-12-07T06:00:12.5311204Z",
+    "eventStreamSha256":  "E342417D30C613C93563C8DF00D1FE7C160E89445326C2BB6B46A69E13B77E1E",
+    "completedUtc":  "2026-12-07T06:26:25.9352815Z",
     "results":  [
                     {
                         "id":  "p",
@@ -39,13 +39,13 @@
                         "reason":  "worker terminal status FAILED ()",
                         "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\task-contract.json",
-                        "contractSha256":  "DB2B900BBA494BA5E41D92225422100C0D04FDC02F54C9F808A2B574A06D9D15",
+                        "contractSha256":  "1422FF2811DACC730E05B0E7B476D55EA40B36509DFDE38297FA6E706676DE9E",
                         "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\main-acceptance.json",
                         "changedFiles":  [
 
                                          ],
                         "outOfScopePaths":  [
-                                                null
+
                                             ],
                         "attemptNumber":  1,
                         "objective":  "subtask p"
@@ -59,7 +59,7 @@
                         "reason":  "upstream dependency p not accepted (verdict=INSUFFICIENT_EVIDENCE)",
                         "evidenceDir":  "",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\q\\task-contract.json",
-                        "contractSha256":  "E296972671775CAB24A79183B8337B591D21ABE826E8E9BE0452832C67D1CD67",
+                        "contractSha256":  "1230088D0D2084720503A362F17BD01517C85038AB104502BF89B1914E3ADC1E",
                         "acceptancePath":  "",
                         "changedFiles":  [
 

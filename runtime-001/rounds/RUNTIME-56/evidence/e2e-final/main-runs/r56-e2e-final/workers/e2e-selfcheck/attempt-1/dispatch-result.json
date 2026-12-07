@@ -1,0 +1,91 @@
+﻿{
+    "schema":  "r56.dispatch-result/1",
+    "taskId":  "e2e-selfcheck",
+    "runId":  "run-870bbc6bfeb94a62b26b3657181f1bea",
+    "attempt":  1,
+    "attemptNumber":  1,
+    "maxAttempts":  2,
+    "status":  "TIMED_OUT",
+    "lifecycleStatus":  "TIMED_OUT",
+    "workerStatus":  "INCOMPLETE",
+    "permissionMode":  "workspace-write",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt",
+    "writeScope":  [
+                       "runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1"
+                   ],
+    "processId":  36448,
+    "processStartUtc":  "2026-12-07T06:09:00.1577832Z",
+    "startedUtc":  "2026-12-07T06:08:58.9957657Z",
+    "endedUtc":  "2026-12-07T06:24:01.4990342Z",
+    "elapsedSeconds":  900.308,
+    "exitCode":  1,
+    "timedOut":  true,
+    "stalled":  false,
+    "failureReason":  "total deadline 900s reached with no terminal state",
+    "finalFramePresent":  false,
+    "frames":  45,
+    "toolCallCount":  12,
+    "deniedCount":  0,
+    "residualProcessIds":  [
+
+                           ],
+    "headBefore":  "5e4d22247925c8b2dbe7cdf43b74beee03da6f82",
+    "headAfter":  "f14968c9712b5ac47adcf4f7fcab059c9115c1ba",
+    "addedFiles":  [
+
+                   ],
+    "modifiedFiles":  [
+
+                      ],
+    "deletedFiles":  [
+
+                     ],
+    "changedFiles":  [
+
+                     ],
+    "changedCount":  0,
+    "outOfScopePaths":  [
+
+                        ],
+    "rawOutOfScopePaths":  [
+                               "runtime-001/rounds/RUNTIME-56/evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/cancel-log.json",
+                               "runtime-001/rounds/RUNTIME-56/evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/child-state.json",
+                               "runtime-001/rounds/RUNTIME-56/evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/dispatch-result.json",
+                               "runtime-001/rounds/RUNTIME-56/evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/events.jsonl",
+                               "runtime-001/rounds/RUNTIME-56/evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/lifecycle-events.jsonl",
+                               "runtime-001/rounds/RUNTIME-56/evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck/attempt-1/worker.stdout.jsonl"
+                           ],
+    "excludedInfraPrefixes":  [
+                                  "runtime-001/rounds/RUNTIME-56/evidence/e2e-final/main-runs/r56-e2e-final/workers/e2e-selfcheck",
+                                  ".r56-leases",
+                                  ".r56-leases"
+                              ],
+    "diffStat":  [
+                     " .../workers/e2e-selfcheck/attempt-1/child-state.json         | 12 ++++++------",
+                     " .../workers/e2e-selfcheck/attempt-1/events.jsonl             |  1 +",
+                     " .../workers/e2e-selfcheck/attempt-1/lifecycle-events.jsonl   |  1 +",
+                     " .../workers/e2e-selfcheck/attempt-1/worker.stdout.jsonl      |  7 +++++++",
+                     " 4 files changed, 15 insertions(+), 6 deletions(-)"
+                 ],
+    "deliveryPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\workers\\e2e-selfcheck\\attempt-1\\collected\\delivery.json",
+    "deliveryWritten":  false,
+    "deliverySha256":  null,
+    "terminalRecord":  {
+                           "schema":  "r56.terminal-record/1",
+                           "taskId":  "e2e-selfcheck",
+                           "workerStatus":  "INCOMPLETE",
+                           "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                           "integrationStatus":  "NOT_MERGED",
+                           "skippedCode":  null,
+                           "reason":  "worker terminal status TIMED_OUT (total deadline 900s reached with no terminal state)",
+                           "createdAtUtc":  "2026-12-07T06:24:02.6374651Z"
+                       },
+    "stdoutPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\workers\\e2e-selfcheck\\attempt-1\\worker.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\workers\\e2e-selfcheck\\attempt-1\\worker.stderr.txt",
+    "eventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\workers\\e2e-selfcheck\\attempt-1\\events.jsonl",
+    "eventStreamSha256":  "05F3C1CE971D36C7A578DF0436E48D6B4DB44A71F2255B3E9EC02FC5E8DD6240",
+    "baselinePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\workers\\e2e-selfcheck\\attempt-1\\baseline-before-dispatch.json",
+    "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\workers\\e2e-selfcheck\\attempt-1",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\attempt-ledger.json"
+}

@@ -1,0 +1,52 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "r56-e2e-final",
+    "taskId":  "R56-E2E-V2",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "用 R56 编排器派真实 Worker 为 R56 补一个可执行的模块一致性自检脚本，形成 Main 独立验收闭环",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  2,
+    "dispatchedCount":  1,
+    "overall":  "INSUFFICIENT_EVIDENCE",
+    "counts":  {
+                   "total":  1,
+                   "passed":  0,
+                   "accepted":  0,
+                   "rejected":  0,
+                   "insufficientEvidence":  1,
+                   "skipped":  0,
+                   "failedWorkers":  1,
+                   "notMerged":  1
+               },
+    "blockers":  [
+                     "e2e-selfcheck:INSUFFICIENT_EVIDENCE"
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\attempt-ledger.json",
+    "eventStreamSha256":  "016D42218C26A12590A73DE329C219A40FC2DC849752363E2FFD65CBE6E0DDFD",
+    "completedUtc":  "2026-12-07T06:24:03.0578233Z",
+    "results":  [
+                    {
+                        "id":  "e2e-selfcheck",
+                        "status":  "TIMED_OUT",
+                        "workerStatus":  "INCOMPLETE",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "worker terminal status TIMED_OUT (total deadline 900s reached with no terminal state)",
+                        "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\workers\\e2e-selfcheck\\attempt-1",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\tasks\\e2e-selfcheck\\task-contract.json",
+                        "contractSha256":  "1E9C04C06FC2A650B687EF7AD2723D2238F16E3FDB64921E9AB7AD50AF9C38C9",
+                        "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\e2e-final\\main-runs\\r56-e2e-final\\tasks\\e2e-selfcheck\\main-acceptance.json",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  1,
+                        "objective":  "编写 runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1：能自证 R56 两个模块可导入、关键函数已导出、并完成一次作用域判定与台账计数的最小自检脚本。"
+                    }
+                ]
+}

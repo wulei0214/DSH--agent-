@@ -35,7 +35,7 @@ function Get-Entry([string]$Path, [string]$Category) {
 $entries = New-Object System.Collections.ArrayList
 
 # 1) 交付物（代码 + 测试 + 文档）
-foreach ($f in (Get-ChildItem -LiteralPath $round -Recurse -File | Where-Object { $_.FullName -notmatch '\\evidence\\' -and $_.FullName -notmatch '\\review\\' } | Sort-Object FullName)) {
+foreach ($f in (Get-ChildItem -LiteralPath $round -Recurse -File | Where-Object { $_.FullName -notmatch '\\evidence\\' -and $_.FullName -notmatch '\\review\\' -and $_.Name -notmatch '^RUNTIME-56-EVIDENCE-INDEX\.' } | Sort-Object FullName)) {
   $cat = if ($f.FullName -match '\\tests\\') { 'test' }
          elseif ($f.FullName -match '\\impl\\') { 'impl' }
          elseif ($f.FullName -match '\\deliverables\\') { 'document' }

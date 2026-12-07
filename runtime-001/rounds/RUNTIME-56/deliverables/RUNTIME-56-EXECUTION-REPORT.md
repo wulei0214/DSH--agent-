@@ -39,13 +39,21 @@ Worktree 内有真实 `git status` 变更，非模拟。
 
 ### 4. Reviewer 是否独立发现了问题，Main 是否处理？
 
-**是**（详见 `RUNTIME-56-REVIEW-REPORT.md`）。Reviewer 为独立新根会话、`read-only`、
-不参与开发。其发现与 Main 的处置见该报告。
+**是，且 Reviewer 行使了否决权。**
+
+- 第一轮（独立 headless 进程）：3 次尝试全部被上游 429 打断，**未产出判定**（如实记录）。
+- 第二轮（DSH 原生子代理，只读、独立上下文）：判 **`FAIL` + `veto=true`**，提出 13 条发现。
+- Main 逐条核实，**13 条中 12 条确认成立**（1 条部分成立），全部接受并修复；
+  未辩称通过。详见 `RUNTIME-56-REVIEW-REPORT.md`。
+- **修复后未再请同一 Reviewer 复审**（时间与配额所限），因此本轮
+  **未取得 Reviewer PASS**——这一点不得含糊。
 
 ### 5. 最终代码是否可以由负责人审查？
 
-**是。** 变更全部在本地 `feature/runtime-56` 分支，未推送、未合并。
-负责人可 `git diff 5e4d222..HEAD` 审查。证据索引见 `RUNTIME-56-EVIDENCE-INDEX.md`。
+**是。** 变更已提交到本地 `feature/runtime-56` @ `f14968c`（168 个文件），
+主工作区 `main` 未被改动，未推送、未合并。
+负责人可 `git -C F:\DSH\tmp\r56-wt diff 5e4d222..HEAD` 审查。
+证据索引见 `RUNTIME-56-EVIDENCE-INDEX.md`（61 条，哈希自校验 0 不符）。
 
 ### 6. 本轮还有哪些能力不能证明？
 
@@ -109,8 +117,8 @@ Main 不是把两份代码拼起来就算完成，而是在集成时发现了 **
 
 | 编号 | 缺陷 | 证据 |
 |---|---|---|
-| D-01 | 重试计数被循环重置 → 实测派发 25 次（上限 2） | 集成测试 I04 首次运行失败输出 |
-| D-02 | `SKIPPED`/`DISPATCH_FAILED` 不计入判定 → `TASK_DISPATCH_FAILED` 与 `MAIN_INTEGRATION MERGED` 并存 | `main-runs/r56-e2e-run1/main-events.jsonl` |
+| D-01 | 重试计数被循环重置 → 实测派发 25 次（上限 2） | 集成测试 I04 首轮失败输出；注：专用复现台 `repro-summary.json` 因脚本自身 bug 记为 0，**该文件不作为证据** |
+| D-02 | `SKIPPED`/`DISPATCH_FAILED` 不计入判定 → `TASK_DISPATCH_FAILED` 与 `MAIN_INTEGRATION MERGED` 并存 | `evidence/repro/round/evidence/main-runs/repro-d01/main-events.jsonl`（同帧并存） |
 | D-08 | 首次派发被"重试分类"误拒（`NOT_TRANSIENT`） | `R56_DISPATCH_REFUSED attempts=0/3` |
 | D-09 | 双写者重复登记台账 → 上限 2 的任务第二次即被拒 | `attempts=1/2 reason=NOT_TRANSIENT` |
 | D-10 | `MaxDependencyRounds` 被当成总轮数 → Worker 第 25 秒被丢弃 | 诊断输出 `running=1 resultsSet=0` 连续 50 轮 |
@@ -157,7 +165,7 @@ Reviewer 为独立新根会话、`read-only`、只读冻结交付物、有否决
 | 证据索引 | `deliverables/RUNTIME-56-EVIDENCE-INDEX.md` |
 | 环境约束 | `deliverables/R56-ENVIRONMENT-CONSTRAINTS.md` |
 | 代码变更 | `impl/`、`tests/`（见提交） |
-| 本地提交 | `feature/runtime-56` 分支 HEAD |
+| 本地提交 | `feature/runtime-56` @ `f14968c`（168 文件） |
 
 ## 八、本轮**不能**证明的能力（如实列出）
 
@@ -192,4 +200,4 @@ Reviewer 为独立新根会话、`read-only`、只读冻结交付物、有否决
 | 远程推送 | **未执行** |
 | 合并 main | **未执行** |
 
-最终 HEAD 与提交号见 `RUNTIME-56-EVIDENCE-INDEX.md`（提交后回填）。
+最终提交：`f14968c`（`feature/runtime-56`），168 个文件；工作区干净（`git status` 无输出）。**未推送远程、未合并 main**。

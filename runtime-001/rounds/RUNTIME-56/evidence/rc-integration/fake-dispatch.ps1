@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 param(
   [Parameter(Mandatory)][string]$TaskId,
   [Parameter(Mandatory)][string]$WorkRoot,
@@ -38,7 +38,9 @@ if ($spec.PSObject.Properties['deliver']) { $deliverPayload = $spec.deliver }
 $deliveryPath = Join-Path $ad 'delivery.json'
 $deliveryWritten = $false
 # 剧本可声明越界写入路径，用于真实驱动编排器的 REJECTED 分支（Reviewer F-08）。
-$outOfScope = @()
+# 必须先显式初始化为空数组：未初始化时 @($undefined) 会序列化成 [null]，
+# 下游 @(...).Count 就是 1，从而把"无越界"误判成"有越界"（本轮实测踩到）。
+[string[]]$outOfScope = @()
 if ($spec.PSObject.Properties['outOfScope']) { $outOfScope = [string[]]@($spec.outOfScope) }
 $stdoutPath = Join-Path $ad 'worker.stdout.jsonl'
 $stderrPath = Join-Path $ad 'worker.stderr.txt'
@@ -58,6 +60,11 @@ if ($mode -eq 'ok') {
   $status = 'FAILED'
 }
 
+# 空数组必须先落成强类型变量再进对象：PowerShell 5.1 里 [string[]]@() 直接内联
+# 有时会被展平成 $null 并序列化为 [null]，下游 @(...).Count 变 1，
+# 把"无越界"误判成"有越界"（本轮实测踩到）。
+$outOfScopeOut = [string[]]@()
+if ($outOfScope.Count -gt 0) { $outOfScopeOut = [string[]]@($outOfScope) }
 $r = [ordered]@{
   schema = 'r56.dispatch-result/1'; taskId = $TaskId; attempt = $attempt; attemptNumber = $n
   maxAttempts = $MaxAttempts; status = $status; lifecycleStatus = $status; workerStatus = $(if ($mode -eq 'ok') { 'COMPLETE' } else { 'FAILED' })
@@ -68,7 +75,7 @@ $r = [ordered]@{
   finalFramePresent = $true; frames = 1; toolCallCount = 1; deniedCount = 0; residualProcessIds = @()
   headBefore = ''; headAfter = ''
   addedFiles = @(); modifiedFiles = @(); deletedFiles = @(); changedFiles = @()
-  changedCount = 0; outOfScopePaths = @($outOfScope)
+  changedCount = 0; outOfScopePaths = $outOfScopeOut
   diffStat = @(); deliveryPath = $deliveryPath; deliveryWritten = $deliveryWritten; deliverySha256 = $null
   stdoutPath = $stdoutPath; stderrPath = $stderrPath; eventsPath = ''; eventStreamSha256 = ''
   baselinePath = ''; evidenceDir = $ad; ledgerPath = $LedgerPath

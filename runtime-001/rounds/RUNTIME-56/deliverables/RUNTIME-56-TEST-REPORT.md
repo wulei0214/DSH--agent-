@@ -9,9 +9,9 @@
 |---|---|---|---|---|
 | `Test-R56Workspace.ps1` | 14 | 0 | 0 | `F:\DSH\tmp\r56-evidence\final-workspace\test-output.json` |
 | `Test-R56Retry.ps1` | 35 | 0 | 0 | `F:\DSH\tmp\r56-evidence\final-retry\test-output.json` |
-| `Test-R56Integration.ps1` | 13 | 0 | 0 | `...\RUNTIME-56\evidence\rc-integration\test-output.json` |
-| `Test-R56SelfCheck.ps1` | 17 | 0 | 0 | 运行于 `impl/Test-R56SelfCheck.ps1`（自检脚本，无需参数） |
-| **合计** | **79** | **0** | — | — |
+| `Test-R56Integration.ps1` | 16 | 0 | 0 | `...\RUNTIME-56\evidence\final\rc-integration-test-output.json` |
+| `Test-R56SelfCheck.ps1` | 17 | 0 | 0 | `evidence/final/selfcheck-run.txt`（真实运行输出已落证） |
+| **合计** | **82** | **0** | — | — |
 
 ## 二、执行命令（可复现）
 
@@ -29,15 +29,17 @@ $R56 = 'F:\DSH\tmp\r56-wt\runtime-001\rounds\RUNTIME-56'
 # 3) 编排器集成（假派发器，零模型调用）
 $env:R56_SCENARIO_DIR = "$R56\evidence\rc-integration"
 & "$R56\tests\Test-R56Integration.ps1" -RoundRoot $R56
-# 末行：R56-INTEGRATION-SUMMARY failures=0 total=13
+# 末行：R56-INTEGRATION-SUMMARY failures=0 total=16
 
 # 4) 模块一致性自检（真实 Worker 产出，Main 修复 BOM 后执行）
 & "$R56\impl\Test-R56SelfCheck.ps1"
 # 末行：R56-SELFCHECK-SUMMARY failures=0 total=17
 ```
 
-> 注意：`Test-R56Integration.ps1` 依赖环境变量 `R56_SCENARIO_DIR` 指向剧本目录；
-> 忘记设置会让假派发器找不到剧本而全部失败。这是已知使用条件，不是缺陷。
+> **必须注意（Reviewer F-07）**：`Test-R56Integration.ps1` 依赖环境变量 `R56_SCENARIO_DIR` 指向剧本目录；
+> 忘记设置会让假派发器找不到剧本，**整套测试会失败**（实测 failures=3/13）。
+> 本轮曾因此产生过一份 `failures=3` 的集成结果，事后用干净目录重跑得到 `failures=0/16`。
+> 两份都在仓库里：失败的那份是真实的错误用法记录，不作为通过依据。
 
 ## 三、针对两个真实缺陷的回归断言
 

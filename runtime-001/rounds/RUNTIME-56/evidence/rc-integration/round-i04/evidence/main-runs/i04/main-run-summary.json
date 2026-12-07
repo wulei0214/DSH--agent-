@@ -25,8 +25,8 @@
     "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04",
     "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\main-events.jsonl",
     "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\attempt-ledger.json",
-    "eventStreamSha256":  "9661ABDB6D766974A28A9A0C1D1028136E2AF73660FEF299AA1AB764476E272B",
-    "completedUtc":  "2026-12-07T06:00:13.8152019Z",
+    "eventStreamSha256":  "25387A44AFD0754BB4CC5CF2664DF88174826C336CEF6883DF45F7471E0D65D5",
+    "completedUtc":  "2026-12-07T06:26:27.1883243Z",
     "results":  [
                     {
                         "id":  "t",
@@ -37,13 +37,13 @@
                         "reason":  "worker terminal status FAILED ()",
                         "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\workers\\t\\attempt-2",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\tasks\\t\\task-contract.json",
-                        "contractSha256":  "A17880E2E20396EFC2DA39646A134E856A8852CA9456164EB117E94F2D98811D",
+                        "contractSha256":  "8A42335D542EE0772CF4C651C7859FBBBDEBCC236718A461E67A0B16EF933712",
                         "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i04\\evidence\\main-runs\\i04\\tasks\\t\\main-acceptance.json",
                         "changedFiles":  [
 
                                          ],
                         "outOfScopePaths":  [
-                                                null
+
                                             ],
                         "attemptNumber":  2,
                         "objective":  "subtask t"

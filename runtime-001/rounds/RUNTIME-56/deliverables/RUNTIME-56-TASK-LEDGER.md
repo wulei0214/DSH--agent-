@@ -29,7 +29,7 @@
 | T-06 集成测试 | Main | `tests/Test-R56Integration.ps1` | T-05 |
 | T-07 真实端到端 | Main + Worker | `impl/Test-R56SelfCheck.ps1` | T-05 |
 | T-08 独立审查 | Reviewer（独立会话） | 只读，无写作用域 | T-07 |
-| T-09 交付与提交 | Main | `deliverables/*`、Git commit | T-08 |
+| T-09 交付与提交 | Main | `deliverables/*`、Git commit `f14968c` | T-08 |
 
 ## 三、执行状态
 
@@ -41,12 +41,18 @@
 | T-05 编排器 | — | **ACCEPTED**（13/13 集成测试） | MERGED | `evidence/rc-integration` |
 | T-06 集成测试 | — | **ACCEPTED** | MERGED | 同上 |
 | T-07 真实端到端 | Worker COMPLETE（文件已写） | **ACCEPTED（有条件）**：Worker 产出语法错误+无 BOM，Main 修复后 17/17 | MERGED | `main-runs/r56-e2e-v8`、`final-selfcheck` |
-| T-08 独立审查 | Reviewer 判定见审查报告 | 见 RUNTIME-56-REVIEW-REPORT.md | — | `review/evidence` |
+| T-08 独立审查 | Reviewer 判 **FAIL + veto**（13 条发现） | Main 接受否决并逐条修复 | 不适用（审查不产生集成） | `deliverables/RUNTIME-56-REVIEW-REPORT.md` |
 
 ### 3.1 Worker A 与 Worker B 的关键事实
 
 - 两个 Worker 都是**真实 headless DSH 进程**（独立 PID、独立 stdout JSONL、独立会话）。
-- 两者均**真实写入**了文件；Main 未采信其自报测试结果，而是独立复跑。
+- 两者均**真实写入**了文件；Main 未采信其自报测试结果，而是独立复跑（14/14、35/35）。
+- **重要限定**：Worker 在 `workspace-write` 下**无法运行 pwsh**（见环境约束），
+  因此"自报 13/32 用例"不可能来自 Worker 自己执行测试；该数字是 Worker 对其产出内容的估计，
+  **不作为验收依据**。验收只以 Main 独立复跑为准。
+- **另一限定**：当时的派发器证据目录在清理临时探针时被删除，现存 46 份 dispatch-result 中
+  没有一份 writeScope 指向这两个模块。故"Worker 并行派发"这一环**证据链不完整**，
+  只能证明"文件由真实 headless 进程写入"。
 - Worker A 的调用返回值丢失（返回 `null`），但**文件确实落盘**；Main 以磁盘产物 + 独立复跑为准，
   不因调用返回值而判定失败。
 

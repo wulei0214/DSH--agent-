@@ -25,8 +25,8 @@
     "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i06\\evidence\\main-runs\\i06",
     "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i06\\evidence\\main-runs\\i06\\main-events.jsonl",
     "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i06\\evidence\\main-runs\\i06\\attempt-ledger.json",
-    "eventStreamSha256":  "B2D6FE39EA03C01E6963FA3B7270063F2F27B6477BDFF28604EFA5BA4B3DCD7F",
-    "completedUtc":  "2026-12-07T06:00:14.5436793Z",
+    "eventStreamSha256":  "4046690B80D034EE2EA03F667EFC34AAF698B2EA31E7435CEA7037CC9E5886DA",
+    "completedUtc":  "2026-12-07T06:26:27.9376743Z",
     "results":  [
                     {
                         "id":  "o",
@@ -37,7 +37,7 @@
                         "reason":  "worker wrote outside its authorized scope: outside/escaped.txt",
                         "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i06\\evidence\\main-runs\\i06\\workers\\o\\attempt-1",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i06\\evidence\\main-runs\\i06\\tasks\\o\\task-contract.json",
-                        "contractSha256":  "5D6FAF47FDCFF38118DC6959ED1051E6841A20BBBA13C49C61D1C20A2598C558",
+                        "contractSha256":  "E773600D30F8F87B3DE1E860F2CB599E87BDE069A50DE88E003691702185E8D3",
                         "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i06\\evidence\\main-runs\\i06\\tasks\\o\\main-acceptance.json",
                         "changedFiles":  [
 

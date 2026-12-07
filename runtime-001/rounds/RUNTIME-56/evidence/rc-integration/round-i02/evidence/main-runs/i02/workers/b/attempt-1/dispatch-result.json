@@ -15,8 +15,8 @@
                    ],
     "processId":  0,
     "processStartUtc":  "",
-    "startedUtc":  "2026-12-07T06:00:11.5756634Z",
-    "endedUtc":  "2026-12-07T06:00:11.5777248Z",
+    "startedUtc":  "2026-12-07T06:26:25.0133743Z",
+    "endedUtc":  "2026-12-07T06:26:25.0163751Z",
     "elapsedSeconds":  0,
     "exitCode":  0,
     "timedOut":  false,
@@ -45,7 +45,7 @@
                      ],
     "changedCount":  0,
     "outOfScopePaths":  [
-                            null
+
                         ],
     "diffStat":  [
 

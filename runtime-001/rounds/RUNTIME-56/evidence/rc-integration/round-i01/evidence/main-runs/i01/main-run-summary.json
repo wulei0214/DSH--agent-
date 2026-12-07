@@ -8,42 +8,42 @@
     "maxParallel":  2,
     "maxWorkerAttempts":  3,
     "dispatchedCount":  1,
-    "overall":  "FAIL",
+    "overall":  "PASS",
     "counts":  {
                    "total":  1,
-                   "passed":  0,
-                   "accepted":  0,
-                   "rejected":  1,
+                   "passed":  1,
+                   "accepted":  1,
+                   "rejected":  0,
                    "insufficientEvidence":  0,
                    "skipped":  0,
                    "failedWorkers":  0,
-                   "notMerged":  1
+                   "notMerged":  0
                },
     "blockers":  [
-                     "a:REJECTED"
+
                  ],
     "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01",
     "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\main-events.jsonl",
     "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\attempt-ledger.json",
-    "eventStreamSha256":  "39760B64F9498A021D8A0EEAE2B45840273FA75C784B531918CAE15F2C8B4CDF",
-    "completedUtc":  "2026-12-07T06:00:11.1075749Z",
+    "eventStreamSha256":  "061B414886163D06C9D3CA177046D1FF405434A11C82DD2383CA26D757E22237",
+    "completedUtc":  "2026-12-07T06:26:24.5577672Z",
     "results":  [
                     {
                         "id":  "a",
                         "status":  "COMPLETED",
                         "workerStatus":  "COMPLETE",
-                        "mainVerdict":  "REJECTED",
-                        "integrationStatus":  "NOT_MERGED",
-                        "reason":  "worker wrote outside its authorized scope: ",
+                        "mainVerdict":  "ACCEPTED",
+                        "integrationStatus":  "MERGED",
+                        "reason":  "",
                         "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\workers\\a\\attempt-1",
                         "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\tasks\\a\\task-contract.json",
-                        "contractSha256":  "FB024235C0F4AC45471ECA9DD9475DFF04FDB5A51D54E7009C48CE969720B4C6",
+                        "contractSha256":  "B95900CC8686DAD5C588FFFBC4A4020C65D35EC337500CD627C8D7E5793A4597",
                         "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i01\\evidence\\main-runs\\i01\\tasks\\a\\main-acceptance.json",
                         "changedFiles":  [
 
                                          ],
                         "outOfScopePaths":  [
-                                                null
+
                                             ],
                         "attemptNumber":  1,
                         "objective":  "subtask a"

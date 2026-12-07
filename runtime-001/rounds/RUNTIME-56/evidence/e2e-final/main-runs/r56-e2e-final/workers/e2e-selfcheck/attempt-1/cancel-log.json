@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  "r54.lifecycle.cancel/1",
+    "childId":  "worker-e2e-selfcheck",
+    "sessionId":  "run-870bbc6bfeb94a62b26b3657181f1bea",
+    "workerStatus":  "TIMED_OUT",
+    "terminalReason":  "total deadline 900s reached with no terminal state",
+    "parentCancelUtc":  "2026-12-07T06:23:59.3037179Z",
+    "childReceivedUtc":  "2026-12-07T06:24:01.4536082Z",
+    "childCancelAckUtc":  "2026-12-07T06:24:01.4536082Z",
+    "childFinalStatus":  "CANCELLED_PARTIAL",
+    "cancelCallbackInvoked":  true,
+    "cancelError":  "无法将“Write-LifecycleRow”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确，然后再试一次。",
+    "residualProcessIds":  [
+
+                           ],
+    "trackedProcessId":  36448,
+    "evidenceStatus":  "INSUFFICIENT_EVIDENCE",
+    "observedAtUtc":  "2026-12-07T06:23:59.3037179Z"
+}
