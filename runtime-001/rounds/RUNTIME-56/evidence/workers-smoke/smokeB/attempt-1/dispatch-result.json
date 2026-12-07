@@ -1,0 +1,50 @@
+﻿{
+    "schema":  "r56.bootstrap-dispatch/1",
+    "taskId":  "smokeB",
+    "attempt":  1,
+    "permissionMode":  "workspace-write",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt",
+    "writeScope":  [
+                       "runtime-001/rounds/RUNTIME-56/impl/retry"
+                   ],
+    "processId":  33856,
+    "startedUtc":  "2026-12-07T03:53:27.3310771Z",
+    "endedUtc":  "2026-12-07T03:53:51.1028379Z",
+    "elapsedSeconds":  23.8,
+    "exitCode":  1,
+    "timedOut":  false,
+    "stalled":  false,
+    "frames":  6,
+    "deniedCount":  0,
+    "finalFramePresent":  true,
+    "workerStatus":  "INCOMPLETE",
+    "headBefore":  "5e4d22247925c8b2dbe7cdf43b74beee03da6f82",
+    "headAfter":  "5e4d22247925c8b2dbe7cdf43b74beee03da6f82",
+    "changedCount":  0,
+    "changedFiles":  [
+
+                     ],
+    "addedFiles":  [
+
+                   ],
+    "modifiedFiles":  [
+
+                      ],
+    "deletedFiles":  [
+
+                     ],
+    "dirtyPaths":  [
+                       "runtime-001/rounds/RUNTIME-56/"
+                   ],
+    "outOfScopePaths":  [
+                            "runtime-001/rounds/RUNTIME-56/"
+                        ],
+    "diffStat":  [
+
+                 ],
+    "stdoutPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\workers-smoke\\smokeB\\attempt-1\\worker.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\workers-smoke\\smokeB\\attempt-1\\worker.stderr.txt",
+    "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\workers-smoke\\smokeB\\attempt-1",
+    "baselinePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\workers-smoke\\smokeB\\attempt-1\\baseline-before-dispatch.json"
+}

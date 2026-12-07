@@ -1,0 +1,21 @@
+﻿{
+    "schema":  "r56.defect-repro/1",
+    "ranAtUtc":  "2026-12-07T03:51:33.2692217Z",
+    "defectsReproduced":  0,
+    "notReproduced":  2,
+    "total":  2,
+    "results":  [
+                    {
+                        "id":  "D-01-retry-cap-ineffective",
+                        "reproduced":  false,
+                        "detail":  "MaxWorkerAttempts=2 but dispatcher invoked 0 times; mainTimedOut=False exit=3",
+                        "atUtc":  "2026-12-07T03:51:31.5275749Z"
+                    },
+                    {
+                        "id":  "D-02-skipped-masked-as-success",
+                        "reproduced":  false,
+                        "detail":  "skippedTaskPresent=True accepted=0 rejected=0 insufficient=0 exit=3 (expect exit!=0 and no MERGED when a subtask was skipped)",
+                        "atUtc":  "2026-12-07T03:51:33.2692217Z"
+                    }
+                ]
+}

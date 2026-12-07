@@ -1,0 +1,74 @@
+﻿{
+    "schema":  "r56.main-run/1",
+    "mainRunId":  "i03",
+    "taskId":  "I03",
+    "splitDecision":  "MULTI_AGENT",
+    "objective":  "dependency failure",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\work",
+    "maxParallel":  2,
+    "maxWorkerAttempts":  3,
+    "dispatchedCount":  1,
+    "overall":  "FAIL",
+    "counts":  {
+                   "total":  2,
+                   "passed":  0,
+                   "accepted":  0,
+                   "rejected":  0,
+                   "insufficientEvidence":  2,
+                   "skipped":  1,
+                   "failedWorkers":  2,
+                   "notMerged":  2
+               },
+    "blockers":  [
+                     "p:INSUFFICIENT_EVIDENCE",
+                     "q:SKIPPED_DEPENDENCY_FAILED",
+                     "q:INSUFFICIENT_EVIDENCE"
+                 ],
+    "mainRunDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03",
+    "mainEventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\main-events.jsonl",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\attempt-ledger.json",
+    "eventStreamSha256":  "F4E2799272C938ECFE31E867105D03D1DC54F4061FDE453E80031A67B513F2A3",
+    "completedUtc":  "2026-12-07T06:00:12.5311204Z",
+    "results":  [
+                    {
+                        "id":  "p",
+                        "status":  "FAILED",
+                        "workerStatus":  "FAILED",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "worker terminal status FAILED ()",
+                        "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\task-contract.json",
+                        "contractSha256":  "DB2B900BBA494BA5E41D92225422100C0D04FDC02F54C9F808A2B574A06D9D15",
+                        "acceptancePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\p\\main-acceptance.json",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+                                                null
+                                            ],
+                        "attemptNumber":  1,
+                        "objective":  "subtask p"
+                    },
+                    {
+                        "id":  "q",
+                        "status":  "SKIPPED_DEPENDENCY_FAILED",
+                        "workerStatus":  "INCOMPLETE",
+                        "mainVerdict":  "INSUFFICIENT_EVIDENCE",
+                        "integrationStatus":  "NOT_MERGED",
+                        "reason":  "upstream dependency p not accepted (verdict=INSUFFICIENT_EVIDENCE)",
+                        "evidenceDir":  "",
+                        "contractPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\tasks\\q\\task-contract.json",
+                        "contractSha256":  "E296972671775CAB24A79183B8337B591D21ABE826E8E9BE0452832C67D1CD67",
+                        "acceptancePath":  "",
+                        "changedFiles":  [
+
+                                         ],
+                        "outOfScopePaths":  [
+
+                                            ],
+                        "attemptNumber":  null,
+                        "objective":  "subtask q"
+                    }
+                ]
+}

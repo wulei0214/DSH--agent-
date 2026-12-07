@@ -1,0 +1,26 @@
+﻿{
+    "objective":  "prove retry counter resets",
+    "splitDecision":  "SINGLE_WORKER",
+    "subtasks":  [
+                     {
+                         "id":  "only",
+                         "inputRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\repro\\inputs",
+                         "noProgressSeconds":  60,
+                         "timeoutSeconds":  60,
+                         "prompt":  "noop",
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "objective":  "always transient failure",
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "c1",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ]
+                     }
+                 ],
+    "taskId":  "REPRO-D01"
+}

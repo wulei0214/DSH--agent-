@@ -1,0 +1,6 @@
+{"type":"session","sessionId":"session-40e47048-75ed-4f21-bc80-558b94682fb4","cwd":"F:\\DSH\\tmp\\r56-wt"}
+{"type":"status","phase":"turn_start","turn":1}
+{"type":"status","phase":"step_start","turn":1,"step":1}
+{"type":"status","phase":"step_end","turn":1,"step":1,"usage":{"inputTokens":0,"outputTokens":0,"totalTokens":0}}
+{"type":"status","phase":"turn_end","turn":1,"reason":{"kind":"error","error":{"message":"429: {\"code\":429,\"message\":\"provider capacity is exhausted\",\"metadata\":{\"error_type\":\"provider_overloaded\"}}","code":"RATE_LIMIT"}}}
+{"type":"final","sessionId":"session-40e47048-75ed-4f21-bc80-558b94682fb4","reason":{"kind":"error","error":{"message":"429: {\"code\":429,\"message\":\"provider capacity is exhausted\",\"metadata\":{\"error_type\":\"provider_overloaded\"}}","code":"RATE_LIMIT"}},"text":""}

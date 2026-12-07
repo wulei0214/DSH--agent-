@@ -1,0 +1,394 @@
+{
+    "schema":  "r56.evidence-index/1",
+    "generatedUtc":  "2026-12-07T05:26:08.7424697Z",
+    "roundRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56",
+    "evidenceRoot":  "F:\\DSH\\tmp\\r56-evidence",
+    "entryCount":  55,
+    "entries":  [
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\prompt-worker-A.txt",
+                        "bytes":  815,
+                        "sha256":  "3DA28013681FB3F9A8F5F0478E39984FDE2AC62E3B8CB7DEDE5D0B22B69ECF75",
+                        "modifiedUtc":  "2026-12-07T03:52:49.5112976Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\prompt-worker-B.txt",
+                        "bytes":  840,
+                        "sha256":  "E9A41B4D0E5313ECEA2D87B53521FB8F3F16E918A9B3CE53F12C4B624B11FA70",
+                        "modifiedUtc":  "2026-12-07T03:52:49.5112976Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\R56-ENVIRONMENT-CONSTRAINTS.md",
+                        "bytes":  4581,
+                        "sha256":  "81E63EA3D74F972C6628905DC80913F268F16080DE648E0EB6D6A0AD0982F139",
+                        "modifiedUtc":  "2026-12-07T04:50:39.7007715Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\R56-TASK-DEFINITION.md",
+                        "bytes":  4946,
+                        "sha256":  "FE373104B40E23C2BB669C488734DB9466FD7FBA981C633052FD594A2C5810BF",
+                        "modifiedUtc":  "2026-12-07T03:52:17.1841717Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\R56-WORKER-BRIEF.md",
+                        "bytes":  10295,
+                        "sha256":  "8F73BA10119430CE27D46B829C88847FBC04706609C8CB72D3F0296060995A65",
+                        "modifiedUtc":  "2026-12-07T03:52:39.6780166Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\RUNTIME-56-EXECUTION-REPORT.md",
+                        "bytes":  9685,
+                        "sha256":  "C2ED0FDC4B770DB9CD5FFA1257EA3CF7B9BD39100F01E9E64EBC62B17A5244D4",
+                        "modifiedUtc":  "2026-12-07T05:25:24.6556299Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\RUNTIME-56-TASK-LEDGER.md",
+                        "bytes":  7344,
+                        "sha256":  "9E652529D746DD99B8DAE863BC4CA8CAF3854C7A2FCFDCEBC12A974513F6C2F8",
+                        "modifiedUtc":  "2026-12-07T05:24:34.1441514Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\RUNTIME-56-TEST-REPORT.md",
+                        "bytes":  5586,
+                        "sha256":  "5E51C20054B5F3F7F56E2786D6CFBA4EB24CB4E0D6E14C6A9D18D8D7FD32D798",
+                        "modifiedUtc":  "2026-12-07T05:24:55.0484381Z"
+                    },
+                    {
+                        "category":  "document",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\deliverables\\task-r56-e2e-v2.json",
+                        "bytes":  3428,
+                        "sha256":  "915DF7D5E80B76D7598A9CE9F1AAFC2DAFA682D16CAAF21F306C2256C3835C07",
+                        "modifiedUtc":  "2026-12-07T04:56:28.7156220Z"
+                    },
+                    {
+                        "category":  "impl",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\Build-R56EvidenceIndex.ps1",
+                        "bytes":  4665,
+                        "sha256":  "CBE1CF294CD1DECB328295AD548F5ADAA7ACAB214FB603B3078F4AEEC5D44BFD",
+                        "modifiedUtc":  "2026-12-07T05:25:52.9895330Z"
+                    },
+                    {
+                        "category":  "impl",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\Invoke-R56Main.ps1",
+                        "bytes":  30978,
+                        "sha256":  "400C5572F5C8EC55C20F845E8E499549D5A7053DE74A21F3A9E1B5FDD923271B",
+                        "modifiedUtc":  "2026-12-07T05:05:22.8309804Z"
+                    },
+                    {
+                        "category":  "impl",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\Invoke-R56Worker.ps1",
+                        "bytes":  26670,
+                        "sha256":  "11C2C76070C92A3BE589D5A00C1EB12403415FEDE2E00CB96FD91BD03CF0A495",
+                        "modifiedUtc":  "2026-12-07T05:02:17.6898635Z"
+                    },
+                    {
+                        "category":  "impl",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\retry\\R56.Retry.psm1",
+                        "bytes":  28269,
+                        "sha256":  "5F8058EC5C63AF225388D16D3E89E95E086DF068C12EE6C4A3154C95EE45ECD8",
+                        "modifiedUtc":  "2026-12-07T04:11:48.4316254Z"
+                    },
+                    {
+                        "category":  "impl",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\Test-R56SelfCheck.ps1",
+                        "bytes":  17741,
+                        "sha256":  "A2987D2DF2C2EA1D0D0843A637E3D314E9C92AB2875F65844A3FDAE69197B9C1",
+                        "modifiedUtc":  "2026-12-07T05:21:29.5140623Z"
+                    },
+                    {
+                        "category":  "impl",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\workspace\\R56.Workspace.psm1",
+                        "bytes":  18932,
+                        "sha256":  "CE98968BFEAE155412B86FAB7DD3E04F9B94EF1E5197CB8A07CCF574098A803C",
+                        "modifiedUtc":  "2026-12-07T04:13:53.3677135Z"
+                    },
+                    {
+                        "category":  "test",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\tests\\Test-R56Integration.ps1",
+                        "bytes":  16955,
+                        "sha256":  "E4FE15CDD84E5FC73D991CC162EB474297B9F380EB1E5966C797C4C9AD374428",
+                        "modifiedUtc":  "2026-12-07T04:58:21.0798568Z"
+                    },
+                    {
+                        "category":  "test",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\tests\\Test-R56Retry.ps1",
+                        "bytes":  23455,
+                        "sha256":  "270B5698C8D021E3A3950EDCCDCE16EE7D5EAFE25ADB6F1488428E2B72BC6793",
+                        "modifiedUtc":  "2026-12-07T04:12:21.0312905Z"
+                    },
+                    {
+                        "category":  "test",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\tests\\Test-R56Workspace.ps1",
+                        "bytes":  15620,
+                        "sha256":  "3ACAD2864AD8D1E3F090B00246DE702DED2943A3F829440046548B7A066D99DA",
+                        "modifiedUtc":  "2026-12-07T04:14:19.6186280Z"
+                    },
+                    {
+                        "category":  "test-output",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\final-workspace\\test-output.json",
+                        "bytes":  4428,
+                        "sha256":  "F81101867181B6370D05F1515422B6C938B68D32B3149B9A4A994653E10B7A2D",
+                        "modifiedUtc":  "2026-12-07T05:21:57.1062117Z"
+                    },
+                    {
+                        "category":  "test-output",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\final-retry\\test-output.json",
+                        "bytes":  11740,
+                        "sha256":  "75F995161AC0796CC77D65BB8486D25C10764B520BC7BB50544C067FABDFB641",
+                        "modifiedUtc":  "2026-12-07T05:21:57.6575136Z"
+                    },
+                    {
+                        "category":  "test-output",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\test-output.json",
+                        "bytes":  4053,
+                        "sha256":  "6B3FCA9083D979D310538B3A912661E37CD55A16C615E45FA22DB307D1ABEE48",
+                        "modifiedUtc":  "2026-12-07T05:21:56.4385929Z"
+                    },
+                    {
+                        "category":  "run:r56-diag",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-diag\\main-events.jsonl",
+                        "bytes":  2739,
+                        "sha256":  "26A1FEB20D88A59E766B39E6E468AEEA5945B0FBDE23116FC765629ED8B2081E",
+                        "modifiedUtc":  "2026-12-07T05:04:37.6570613Z"
+                    },
+                    {
+                        "category":  "run:r56-diag",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-diag\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "29356EC7C31B3436AECEB1B3DCA8A7AC2CB71D9D4BC4DBF0E187A9267016AD8F",
+                        "modifiedUtc":  "2026-12-07T05:04:37.6395256Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-run1",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-run1\\main-run-summary.json",
+                        "bytes":  1321,
+                        "sha256":  "1A75E650477751FC79086B6284F7542278436D758A9AF9CBBDDCF2363D8C3215",
+                        "modifiedUtc":  "2026-12-07T04:19:56.2424323Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-run1",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-run1\\main-events.jsonl",
+                        "bytes":  3693,
+                        "sha256":  "55E3DE1589C82F854FE887849D84635775EB2F9BD26E8352028169ACB3B7CB96",
+                        "modifiedUtc":  "2026-12-07T04:19:56.2338397Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-run1",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-run1\\attempt-ledger.json",
+                        "bytes":  529,
+                        "sha256":  "2AB4BBA2EE087F1F2B7A09120E34FADAC1644438387C6F08067E873670C00BEF",
+                        "modifiedUtc":  "2026-12-07T04:19:31.3368799Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-run2",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-run2\\main-run-summary.json",
+                        "bytes":  1321,
+                        "sha256":  "6A47ACB275B752B36B18B32C511E187C17EEA23045040FD33B770341C5F733CA",
+                        "modifiedUtc":  "2026-12-07T04:23:46.2978380Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-run2",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-run2\\main-events.jsonl",
+                        "bytes":  3693,
+                        "sha256":  "6B40B0B0B96A47AECBD48C4CD0FF354AF7729B7D04B3DA8DF6F5FF2A4C7CF7A7",
+                        "modifiedUtc":  "2026-12-07T04:23:46.2882121Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-run2",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-run2\\attempt-ledger.json",
+                        "bytes":  529,
+                        "sha256":  "6A619B275ACC8068F774C41D4DF3B0EB5A4DDB745616831198BF95ACF8A275E2",
+                        "modifiedUtc":  "2026-12-07T04:23:21.4305683Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v2",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v2\\main-run-summary.json",
+                        "bytes":  1322,
+                        "sha256":  "AE50E84C2AB7945FBA70F5416E7A2AFA8765EEF25D5E56BD9BEFEFFA8732CF8F",
+                        "modifiedUtc":  "2026-12-07T04:57:04.9406893Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v2",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v2\\main-events.jsonl",
+                        "bytes":  3700,
+                        "sha256":  "BD174E17FCB8709A426335A83C2224E9E9F3E68CBF4A413324D434A0E709657E",
+                        "modifiedUtc":  "2026-12-07T04:57:04.9332425Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v2",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v2\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "0292F7EE74C01955B7BEF3B2D2C4D5A89CC293313510433D91840F3FB273ABD1",
+                        "modifiedUtc":  "2026-12-07T04:56:40.0810084Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v3",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v3\\main-events.jsonl",
+                        "bytes":  2749,
+                        "sha256":  "ADEF38CFD74CBED29B2B91B187FDC99D3BFB9815EE07D15ED59E3D3425AA8E24",
+                        "modifiedUtc":  "2026-12-07T05:00:17.1118081Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v3",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v3\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "81AC642B4B7B3FA270BA3CA65FCC8F4E3CFE0167B370EEA81CE7FC25E0E2606A",
+                        "modifiedUtc":  "2026-12-07T05:00:17.0948088Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v4",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\main-run-summary.json",
+                        "bytes":  2695,
+                        "sha256":  "F5E5044CAA49AB0253230E4F82A758379AD9A7E5510A50D77812A0DAA21CCDED",
+                        "modifiedUtc":  "2026-12-07T05:00:38.9084560Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v4",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\main-events.jsonl",
+                        "bytes":  4372,
+                        "sha256":  "5CC07B05E9454C33A69606F114A11B3FAC29F8F1C7A1EE49A2096BBB7386799B",
+                        "modifiedUtc":  "2026-12-07T05:00:38.8944515Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v4",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v4\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "8FD439BDA1AD02D0AC2B168E0B39ACBB43D90FCEE10B1D37F3E0B7D43B31C183",
+                        "modifiedUtc":  "2026-12-07T05:00:37.5641825Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v5",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v5\\main-run-summary.json",
+                        "bytes":  2695,
+                        "sha256":  "46C2B3570B942F9F5FA97FFA40255C331E72631761242B26166D8AFEFD4CD516",
+                        "modifiedUtc":  "2026-12-07T05:01:29.2944408Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v5",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v5\\main-events.jsonl",
+                        "bytes":  4372,
+                        "sha256":  "19CECD420A78D851E6F1EBF66EFD3088AA33CC8F166A750BE4DBF4429328EC4D",
+                        "modifiedUtc":  "2026-12-07T05:01:29.2777336Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v5",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v5\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "3747FF32DDE58600551A3B313C29DB39F9F869283E93AF586E2F4FC2D9FA746A",
+                        "modifiedUtc":  "2026-12-07T05:01:27.9894484Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v6",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v6\\main-run-summary.json",
+                        "bytes":  1322,
+                        "sha256":  "B29B10678A678CF4ED4DC0D256EF3666C0E1E5F1F656FAF928CAF25CB684528D",
+                        "modifiedUtc":  "2026-12-07T05:02:47.2217592Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v6",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v6\\main-events.jsonl",
+                        "bytes":  3718,
+                        "sha256":  "14F1503847E1F59F95579DE81E861F62C68D8BDC5F1E78C3B71DCE6D0558B782",
+                        "modifiedUtc":  "2026-12-07T05:02:47.2152402Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v6",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v6\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "4CA3FD48FA47333CB9780359EAD4B237D903D6EFC8A5E53086ECF661B9E38BEF",
+                        "modifiedUtc":  "2026-12-07T05:02:21.3657623Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v7",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v7\\main-run-summary.json",
+                        "bytes":  1322,
+                        "sha256":  "B5B25CD02BE9C67A83A9D3AD7985F43A374879008B0ABAEB746A2FD0BB4D3A96",
+                        "modifiedUtc":  "2026-12-07T05:04:09.1576428Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v7",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v7\\main-events.jsonl",
+                        "bytes":  3718,
+                        "sha256":  "E3B3EBB6C9F5937AF3CE22C5D9E817FE5EF9DFB6F01907A66D6C610CFFDF088B",
+                        "modifiedUtc":  "2026-12-07T05:04:09.1506362Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v7",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v7\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "C49C8EAFAD4FD931ADB2DE254EABE19204AD6B0BFF1F511C4009DF2F6902CE47",
+                        "modifiedUtc":  "2026-12-07T05:03:43.3649098Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v8",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v8\\main-run-summary.json",
+                        "bytes":  3000,
+                        "sha256":  "BA6FF15612C6D5735C91130BAF6E14B5245AB2D3AD7951AE9279D44A612DF915",
+                        "modifiedUtc":  "2026-12-07T05:20:44.6062765Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v8",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v8\\main-events.jsonl",
+                        "bytes":  5640,
+                        "sha256":  "1AD8DC7779BC1AAAEF948BE9DD494764B075478575C71D95A4AED5FAFDAFD02A",
+                        "modifiedUtc":  "2026-12-07T05:20:44.5989669Z"
+                    },
+                    {
+                        "category":  "run:r56-e2e-v8",
+                        "path":  "F:\\DSH\\tmp\\r56-evidence\\main-runs\\r56-e2e-v8\\attempt-ledger.json",
+                        "bytes":  531,
+                        "sha256":  "FF1C4FC87BF537D1E102AF33E5D8F5392D0310390A77E7C1D486DCE92D6FA089",
+                        "modifiedUtc":  "2026-12-07T05:05:39.4908214Z"
+                    },
+                    {
+                        "category":  "reviewer",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-1\\model-patch.yml",
+                        "bytes":  156,
+                        "sha256":  "C6EDC0A42DCEA037140E71B6B164D87E370C3BF24DAE742F02EE3E24948F2946",
+                        "modifiedUtc":  "2026-12-07T05:23:07.1661193Z"
+                    },
+                    {
+                        "category":  "reviewer",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-1\\reviewer.stderr.txt",
+                        "bytes":  126,
+                        "sha256":  "2CC4E10130F6A00A9B4FB7C3E43DBFDA12D7887813760E525CF288F722279FDD",
+                        "modifiedUtc":  "2026-12-07T05:23:29.7611600Z"
+                    },
+                    {
+                        "category":  "reviewer",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-1\\reviewer.stdout.jsonl",
+                        "bytes":  903,
+                        "sha256":  "676DD02E8EE9B564188A0167EBD16A6560F196C5A6EC41F2ED9B59573BFB0CFA",
+                        "modifiedUtc":  "2026-12-07T05:23:29.7633275Z"
+                    },
+                    {
+                        "category":  "reviewer",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-2\\model-patch.yml",
+                        "bytes":  156,
+                        "sha256":  "C6EDC0A42DCEA037140E71B6B164D87E370C3BF24DAE742F02EE3E24948F2946",
+                        "modifiedUtc":  "2026-12-07T05:23:49.9686206Z"
+                    },
+                    {
+                        "category":  "reviewer",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-2\\reviewer.stderr.txt",
+                        "bytes":  0,
+                        "sha256":  null,
+                        "modifiedUtc":  "2026-12-07T05:23:49.9705108Z"
+                    },
+                    {
+                        "category":  "reviewer",
+                        "path":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-2\\reviewer.stdout.jsonl",
+                        "bytes":  64867,
+                        "sha256":  null,
+                        "modifiedUtc":  "2026-12-07T05:25:29.2968400Z"
+                    }
+                ]
+}

@@ -1,0 +1,203 @@
+{
+    "schema":  "r56.test-output/1",
+    "suite":  "retry",
+    "module":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\impl\\retry\\R56.Retry.psm1",
+    "ranAtUtc":  "2026-12-07T04:09:31.5644732Z",
+    "failures":  0,
+    "total":  32,
+    "summary":  "R56-RETRY-SUMMARY failures=0 total=32",
+    "results":  [
+                    {
+                        "id":  "MODULE-exports",
+                        "pass":  true,
+                        "detail":  "module=R56.Retry exported=9 missing=",
+                        "atUtc":  "2026-12-07T04:09:30.8412545Z"
+                    },
+                    {
+                        "id":  "LEDGER-monotonic",
+                        "pass":  true,
+                        "detail":  "attemptNumbers=1,2,3,4,5 count=5 expect count=5",
+                        "atUtc":  "2026-12-07T04:09:31.0545687Z"
+                    },
+                    {
+                        "id":  "LEDGER-survives-reload",
+                        "pass":  true,
+                        "detail":  "reloadedCount=5 expect=5 file=F:\\Claude\\temp\\R56-retry-1a2b6eb26c8a4129b7639523aa5ab5b2\\ledger-monotonic.json",
+                        "atUtc":  "2026-12-07T04:09:31.0598416Z"
+                    },
+                    {
+                        "id":  "LEDGER-per-task-isolated",
+                        "pass":  true,
+                        "detail":  "otherFirst=1 monoStill=5",
+                        "atUtc":  "2026-12-07T04:09:31.0643192Z"
+                    },
+                    {
+                        "id":  "RETRY-cap-enforced",
+                        "pass":  true,
+                        "detail":  "attempts=1,2,3 at2.allowed=False/EXHAUSTED at3.allowed=False/EXHAUSTED expect both False/EXHAUSTED (max=2)",
+                        "atUtc":  "2026-12-07T04:09:31.1192755Z"
+                    },
+                    {
+                        "id":  "RETRY-cap-independent-of-category",
+                        "pass":  true,
+                        "detail":  "raisedCapAllowed=True originalCapAllowed=False",
+                        "atUtc":  "2026-12-07T04:09:31.1192755Z"
+                    },
+                    {
+                        "id":  "RETRY-not-reset-by-loop",
+                        "pass":  true,
+                        "detail":  "freshLedgerEachRound counts=1,2,3,4,5,6 expect=1,2,3,4,5,6 allowedTrueCount=3 expect=3 (cap=3, rounds=6)",
+                        "atUtc":  "2026-12-07T04:09:31.2845340Z"
+                    },
+                    {
+                        "id":  "LEDGER-state-is-persisted",
+                        "pass":  true,
+                        "detail":  "onDiskAttempts=5 diskDenied=True reason=EXHAUSTED",
+                        "atUtc":  "2026-12-07T04:09:31.3343125Z"
+                    },
+                    {
+                        "id":  "RETRY-transient-allowed",
+                        "pass":  true,
+                        "detail":  "category=RATE_LIMIT attempts=1/3 allowed=True reason=ALLOWED",
+                        "atUtc":  "2026-12-07T04:09:31.3471720Z"
+                    },
+                    {
+                        "id":  "RETRY-business-denied",
+                        "pass":  true,
+                        "detail":  "category=OTHER attempts=1/5 allowed=False reason=NOT_TRANSIENT",
+                        "atUtc":  "2026-12-07T04:09:31.3638946Z"
+                    },
+                    {
+                        "id":  "CLASSIFY-rate-limit",
+                        "pass":  true,
+                        "detail":  "got=RATE_LIMIT want=RATE_LIMIT text=\u0027dsh: RATE_LIMIT: 429: {\"code\":429,\"message\":\"provider capacity is exhausted\"}\u0027",
+                        "atUtc":  "2026-12-07T04:09:31.3748124Z"
+                    },
+                    {
+                        "id":  "CLASSIFY-timeout",
+                        "pass":  true,
+                        "detail":  "got=TIMEOUT want=TIMEOUT text=\u0027request timed out after 120000ms\u0027",
+                        "atUtc":  "2026-12-07T04:09:31.3809268Z"
+                    },
+                    {
+                        "id":  "CLASSIFY-server",
+                        "pass":  true,
+                        "detail":  "got=SERVER want=SERVER text=\u0027upstream returned HTTP 503 service unavailable\u0027",
+                        "atUtc":  "2026-12-07T04:09:31.3809268Z"
+                    },
+                    {
+                        "id":  "CLASSIFY-empty-response",
+                        "pass":  true,
+                        "detail":  "got=EMPTY_RESPONSE want=EMPTY_RESPONSE text=\u0027model returned an empty response body\u0027",
+                        "atUtc":  "2026-12-07T04:09:31.3809268Z"
+                    },
+                    {
+                        "id":  "CLASSIFY-transport",
+                        "pass":  true,
+                        "detail":  "got=TRANSPORT want=TRANSPORT text=\u0027Error: read ECONNRESET (socket hang up)\u0027",
+                        "atUtc":  "2026-12-07T04:09:31.3844482Z"
+                    },
+                    {
+                        "id":  "CLASSIFY-other",
+                        "pass":  true,
+                        "detail":  "got=OTHER want=OTHER text=\u0027checks failed: status expected COMPLETE got FAILED\u0027",
+                        "atUtc":  "2026-12-07T04:09:31.3844482Z"
+                    },
+                    {
+                        "id":  "CLASSIFY-empty-text",
+                        "pass":  true,
+                        "detail":  "got=OTHER want=OTHER text=\u0027\u0027",
+                        "atUtc":  "2026-12-07T04:09:31.3844482Z"
+                    },
+                    {
+                        "id":  "TERMINAL-accepts-valid",
+                        "pass":  true,
+                        "detail":  "worker=COMPLETE verdict=ACCEPTED integration=MERGED",
+                        "atUtc":  "2026-12-07T04:09:31.4013459Z"
+                    },
+                    {
+                        "id":  "TERMINAL-rejects-bad-enum",
+                        "pass":  true,
+                        "detail":  "badWorkerStatus.threw=True badMainVerdict.threw=True badIntegration.threw=True",
+                        "atUtc":  "2026-12-07T04:09:31.4130118Z"
+                    },
+                    {
+                        "id":  "TERMINAL-rejected-requires-reason",
+                        "pass":  true,
+                        "detail":  "missingReason.threw=True blankReason.threw=True",
+                        "atUtc":  "2026-12-07T04:09:31.4142076Z"
+                    },
+                    {
+                        "id":  "TERMINAL-no-merged-for-rejected",
+                        "pass":  true,
+                        "detail":  "rejected+MERGED.threw=True insufficient+MERGED.threw=True",
+                        "atUtc":  "2026-12-07T04:09:31.4240629Z"
+                    },
+                    {
+                        "id":  "TERMINAL-skipped-cannot-be-accepted",
+                        "pass":  true,
+                        "detail":  "skipped+ACCEPTED+MERGED.threw=True",
+                        "atUtc":  "2026-12-07T04:09:31.4240629Z"
+                    },
+                    {
+                        "id":  "OUTCOME-skipped-not-success",
+                        "pass":  true,
+                        "detail":  "overall=FAIL expect=FAIL skippedCount=1 blockers=task-b:SKIPPED_DEPENDENCY_FAILED,task-b:INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-07T04:09:31.4745602Z"
+                    },
+                    {
+                        "id":  "OUTCOME-legacy-skipped-without-verdict-fails",
+                        "pass":  true,
+                        "detail":  "overall=FAIL skippedBlockerPresent=True legacyRecordHasNoMainVerdict=True blockers=task-legacy:SKIPPED_DEPENDENCY_FAILED,task-legacy:MISSING_MAIN_VERDICT,task-legacy:WORKER_NOT_COMPLETE",
+                        "atUtc":  "2026-12-07T04:09:31.4880506Z"
+                    },
+                    {
+                        "id":  "OUTCOME-dispatch-failed-not-success",
+                        "pass":  true,
+                        "detail":  "overall=FAIL expect=FAIL failureCount=2 blockers=task-df:MISSING_MAIN_VERDICT,task-df:WORKER_NOT_COMPLETE",
+                        "atUtc":  "2026-12-07T04:09:31.4963681Z"
+                    },
+                    {
+                        "id":  "OUTCOME-all-accepted-passes",
+                        "pass":  true,
+                        "detail":  "overall=PASS passed=2 blockers=0",
+                        "atUtc":  "2026-12-07T04:09:31.4973266Z"
+                    },
+                    {
+                        "id":  "OUTCOME-insufficient-evidence",
+                        "pass":  true,
+                        "detail":  "overall=INSUFFICIENT_EVIDENCE insufficient=1 blockers=task-d:INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-07T04:09:31.5045419Z"
+                    },
+                    {
+                        "id":  "OUTCOME-missing-verdict-not-pass",
+                        "pass":  true,
+                        "detail":  "overall=INSUFFICIENT_EVIDENCE expect=INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-07T04:09:31.5045419Z"
+                    },
+                    {
+                        "id":  "OUTCOME-empty-records-not-pass",
+                        "pass":  true,
+                        "detail":  "overall=INSUFFICIENT_EVIDENCE expect=INSUFFICIENT_EVIDENCE",
+                        "atUtc":  "2026-12-07T04:09:31.5045419Z"
+                    },
+                    {
+                        "id":  "DEADLINE-rejects-zero",
+                        "pass":  true,
+                        "detail":  "timeout0.threw=True noprogress0.threw=True negative.threw=True",
+                        "atUtc":  "2026-12-07T04:09:31.5244503Z"
+                    },
+                    {
+                        "id":  "DEADLINE-exceeded",
+                        "pass":  true,
+                        "detail":  "at29=False at31=True atBoundary30=False expect False/True/False",
+                        "atUtc":  "2026-12-07T04:09:31.5463898Z"
+                    },
+                    {
+                        "id":  "DEADLINE-now-honoured",
+                        "pass":  true,
+                        "detail":  "timeout1s at+2s exceeded=True",
+                        "atUtc":  "2026-12-07T04:09:31.5471152Z"
+                    }
+                ]
+}

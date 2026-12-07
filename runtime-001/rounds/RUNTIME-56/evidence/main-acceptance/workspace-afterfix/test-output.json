@@ -1,0 +1,86 @@
+﻿{
+    "schema":  "r56-workspace-test-output/v1",
+    "ranAtUtc":  "2026-12-07T04:13:54.0125140Z",
+    "failures":  0,
+    "total":  13,
+    "results":  [
+                    {
+                        "id":  "SCOPE-in",
+                        "pass":  true,
+                        "detail":  "接受 dir/a.txt（相对=True 绝对=True）",
+                        "atUtc":  "2026-12-07T04:13:53.5674640Z"
+                    },
+                    {
+                        "id":  "SCOPE-out",
+                        "pass":  true,
+                        "detail":  "拒绝 dir2/a.txt",
+                        "atUtc":  "2026-12-07T04:13:53.5946041Z"
+                    },
+                    {
+                        "id":  "SCOPE-nested",
+                        "pass":  true,
+                        "detail":  "接受 dir/sub/a.txt，拒绝 dirx/a.txt",
+                        "atUtc":  "2026-12-07T04:13:53.6094212Z"
+                    },
+                    {
+                        "id":  "SCOPE-normalized-separators",
+                        "pass":  true,
+                        "detail":  "反斜杠/大小写/.. 归一后均接受",
+                        "atUtc":  "2026-12-07T04:13:53.6166484Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-stable",
+                        "pass":  true,
+                        "detail":  "manifest 稳定 f743dc516213… count=2",
+                        "atUtc":  "2026-12-07T04:13:53.7365151Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-detects-modify",
+                        "pass":  true,
+                        "detail":  "modified=[inside/a.txt] changed=[inside/a.txt]",
+                        "atUtc":  "2026-12-07T04:13:53.7691002Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-detects-add",
+                        "pass":  true,
+                        "detail":  "added=[inside/new.txt] changed=[inside/new.txt]",
+                        "atUtc":  "2026-12-07T04:13:53.7891958Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-detects-delete",
+                        "pass":  true,
+                        "detail":  "deleted=[inside/gone.txt] changed=[inside/gone.txt]",
+                        "atUtc":  "2026-12-07T04:13:53.8159551Z"
+                    },
+                    {
+                        "id":  "OUTOFSCOPE-detects-dirty-outside",
+                        "pass":  true,
+                        "detail":  "越界=[outside/x.txt,outside/y.txt]",
+                        "atUtc":  "2026-12-07T04:13:53.8531955Z"
+                    },
+                    {
+                        "id":  "OUTOFSCOPE-ignores-garbage",
+                        "pass":  true,
+                        "detail":  "越界=[outside/really.txt]（帮助文本已忽略）",
+                        "atUtc":  "2026-12-07T04:13:53.8602230Z"
+                    },
+                    {
+                        "id":  "LEASE-single-writer",
+                        "pass":  true,
+                        "detail":  "第二个租约抛错: R56: 写作用域租约冲突，已被其他任务占用（scope=359cf71bc1ceded7232dce48a350b9a8f5e64991b8043122d54ff32d7bb8826c, holder=task-a, pid=35084, createdUtc=2026-12-07T04:13:53.8714570Z）",
+                        "atUtc":  "2026-12-07T04:13:53.9556110Z"
+                    },
+                    {
+                        "id":  "LEASE-release-then-acquire",
+                        "pass":  true,
+                        "detail":  "释放后可再获取，且重复释放安静返回",
+                        "atUtc":  "2026-12-07T04:13:53.9797140Z"
+                    },
+                    {
+                        "id":  "LEASE-different-scope-both-ok",
+                        "pass":  true,
+                        "detail":  "不同作用域两个租约共存",
+                        "atUtc":  "2026-12-07T04:13:53.9934801Z"
+                    }
+                ]
+}

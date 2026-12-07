@@ -1,0 +1,63 @@
+﻿{
+    "schema":  "r56.dispatch-result/1",
+    "taskId":  "p",
+    "attempt":  1,
+    "attemptNumber":  1,
+    "maxAttempts":  3,
+    "status":  "FAILED",
+    "lifecycleStatus":  "FAILED",
+    "workerStatus":  "FAILED",
+    "permissionMode":  "workspace-write",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\work",
+    "writeScope":  [
+                       "out/*"
+                   ],
+    "processId":  0,
+    "processStartUtc":  "",
+    "startedUtc":  "2026-12-07T06:00:12.2712036Z",
+    "endedUtc":  "2026-12-07T06:00:12.2732171Z",
+    "elapsedSeconds":  0,
+    "exitCode":  0,
+    "timedOut":  false,
+    "stalled":  false,
+    "failureReason":  "",
+    "finalFramePresent":  true,
+    "frames":  1,
+    "toolCallCount":  1,
+    "deniedCount":  0,
+    "residualProcessIds":  [
+
+                           ],
+    "headBefore":  "",
+    "headAfter":  "",
+    "addedFiles":  [
+
+                   ],
+    "modifiedFiles":  [
+
+                      ],
+    "deletedFiles":  [
+
+                     ],
+    "changedFiles":  [
+
+                     ],
+    "changedCount":  0,
+    "outOfScopePaths":  [
+                            null
+                        ],
+    "diffStat":  [
+
+                 ],
+    "deliveryPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1\\delivery.json",
+    "deliveryWritten":  false,
+    "deliverySha256":  null,
+    "stdoutPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1\\worker.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1\\worker.stderr.txt",
+    "eventsPath":  "",
+    "eventStreamSha256":  "",
+    "baselinePath":  "",
+    "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\workers\\p\\attempt-1",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\round-i03\\evidence\\main-runs\\i03\\attempt-ledger.json"
+}

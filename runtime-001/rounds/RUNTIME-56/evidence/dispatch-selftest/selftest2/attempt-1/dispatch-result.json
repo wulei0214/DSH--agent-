@@ -1,0 +1,17 @@
+{
+    "schemaVersion":  "r54.lifecycle.result/1",
+    "childId":  "worker-selftest2",
+    "sessionId":  "run-2c2e3a5b13f84f01a02e0c432cc88440",
+    "workerStatus":  "FAILED",
+    "parentObservedStatus":  "FAILED",
+    "failureReason":  "NONZERO_EXIT_1",
+    "elapsedSeconds":  53.533,
+    "noProgressSeconds":  1.685,
+    "stepOpen":  false,
+    "retryCount":  0,
+    "retryLimit":  0,
+    "cancelLogPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest2\\attempt-1\\cancel-log.json",
+    "childStatePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest2\\attempt-1\\child-state.json",
+    "evidenceStatus":  "OBSERVED",
+    "endedUtc":  "2026-12-07T04:13:22.2085742Z"
+}

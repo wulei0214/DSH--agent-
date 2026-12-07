@@ -1,0 +1,25 @@
+{
+  "taskId": "R56-E2E-V2",
+  "objective": "用 R56 编排器派真实 Worker 为 R56 补一个可执行的模块一致性自检脚本，形成 Main 独立验收闭环",
+  "splitDecision": "SINGLE_WORKER",
+  "workRoot": "F:\\DSH\\tmp\\r56-wt",
+  "subtasks": [
+    {
+      "id": "e2e-selfcheck",
+      "objective": "编写 runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1：能自证 R56 两个模块可导入、关键函数已导出、并完成一次作用域判定与台账计数的最小自检脚本。",
+      "prompt": "你是一个有写权限的 Worker。工作目录（也是你的沙箱根）：F:\\DSH\\tmp\\r56-wt\n\n重要环境事实（已实测，不要浪费步数去试）：\n- 在本环境下 pwsh 工具会因 DSH 沙箱 ACL 问题必然失败（SANDBOX_PREPARATION_FAILED）。不要调用 pwsh，也不要试图运行脚本。\n- 你能用的工具：write、read、edit、glob、grep。全部可用。\n- 因此：你负责**编写正确的脚本**，运行与验证由 Main 负责。\n\n任务：用 write 工具创建 runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1。\n\n要求（脚本必须严谨、可被 Main 直接执行）：\n1. 用 $PSScriptRoot 推导路径，导入：\n   - ..\\impl\\workspace\\R56.Workspace.psm1\n   - ..\\impl\\retry\\R56.Retry.psm1\n2. 断言这些函数确实被导出：New-R56WriteScope, Test-R56PathInScope, New-R56ScopeSnapshot, New-R56Lease, Remove-R56Lease, New-R56AttemptLedger, Register-R56Attempt, Test-R56RetryAllowed, Get-R56RunOutcome。\n3. 在 $env:TEMP 下建临时目录，构造写作用域，断言：作用域内路径被接受、作用域外路径被拒绝。\n4. 用临时台账连续 Register-R56Attempt 3 次，断言 Get-R56AttemptCount 返回 3（证明计数不随循环重置）。\n5. 断言 Test-R56RetryAllowed 在 MaxAttempts=2 且已用 3 次时返回 allowed=False 且 reason='EXHAUSTED'。\n6. 每条用例输出一行 `PASS <id> :: <detail>` 或 `FAIL <id> :: <detail>`。\n7. 最后输出 `R56-SELFCHECK-SUMMARY failures=<n> total=<n>`；全通过 exit 0，否则 exit 1。\n8. 清理自己建的临时目录（finally 块）。\n9. 用 try/catch 包住主体，未预期异常要记为一条 FAIL 而不是让脚本崩掉。\n10. PowerShell 5.1 兼容；文件含中文注释。\n\n你只能写这一个文件：runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1。不要写其它任何文件。\n写完后用 read 工具读回来核对一遍内容完整。\n\n最后只回复一个 JSON：{\"status\":\"COMPLETE\",\"file\":\"runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1\",\"caseCount\":<你写了多少条用例>,\"verifiedByRead\":true}",
+      "writeScope": [
+        "runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1"
+      ],
+      "checks": [
+        { "id": "delivery-status", "kind": "jsonFieldEquals", "field": "status", "value": "COMPLETE" },
+        { "id": "delivery-file", "kind": "jsonFieldEquals", "field": "file", "value": "runtime-001/rounds/RUNTIME-56/impl/Test-R56SelfCheck.ps1" },
+        { "id": "delivery-cases", "kind": "jsonFieldMatchesRegex", "field": "caseCount", "pattern": "^[1-9][0-9]*$" },
+        { "id": "delivery-readback", "kind": "jsonFieldEquals", "field": "verifiedByRead", "value": "True" }
+      ],
+      "requiredOutputFields": [ "status", "file", "caseCount", "verifiedByRead" ],
+      "timeoutSeconds": 900,
+      "noProgressSeconds": 420
+    }
+  ]
+}

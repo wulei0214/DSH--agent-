@@ -1,0 +1,92 @@
+﻿{
+    "schema":  "r56-workspace-test-output/v1",
+    "ranAtUtc":  "2026-12-07T04:14:20.3538927Z",
+    "failures":  0,
+    "total":  14,
+    "results":  [
+                    {
+                        "id":  "SCOPE-in",
+                        "pass":  true,
+                        "detail":  "接受 dir/a.txt（相对=True 绝对=True）",
+                        "atUtc":  "2026-12-07T04:14:19.8262141Z"
+                    },
+                    {
+                        "id":  "SCOPE-out",
+                        "pass":  true,
+                        "detail":  "拒绝 dir2/a.txt",
+                        "atUtc":  "2026-12-07T04:14:19.8513270Z"
+                    },
+                    {
+                        "id":  "SCOPE-nested",
+                        "pass":  true,
+                        "detail":  "接受 dir/sub/a.txt，拒绝 dirx/a.txt",
+                        "atUtc":  "2026-12-07T04:14:19.8670392Z"
+                    },
+                    {
+                        "id":  "SCOPE-normalized-separators",
+                        "pass":  true,
+                        "detail":  "反斜杠/大小写/.. 归一后均接受",
+                        "atUtc":  "2026-12-07T04:14:19.8756099Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-stable",
+                        "pass":  true,
+                        "detail":  "manifest 稳定 f743dc516213… count=2",
+                        "atUtc":  "2026-12-07T04:14:19.9850233Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-detects-modify",
+                        "pass":  true,
+                        "detail":  "modified=[inside/a.txt] changed=[inside/a.txt]",
+                        "atUtc":  "2026-12-07T04:14:20.0169399Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-detects-add",
+                        "pass":  true,
+                        "detail":  "added=[inside/new.txt] changed=[inside/new.txt]",
+                        "atUtc":  "2026-12-07T04:14:20.0348689Z"
+                    },
+                    {
+                        "id":  "SNAPSHOT-detects-delete",
+                        "pass":  true,
+                        "detail":  "deleted=[inside/gone.txt] changed=[inside/gone.txt]",
+                        "atUtc":  "2026-12-07T04:14:20.0559468Z"
+                    },
+                    {
+                        "id":  "OUTOFSCOPE-detects-dirty-outside",
+                        "pass":  true,
+                        "detail":  "越界=[outside/x.txt,outside/y.txt]",
+                        "atUtc":  "2026-12-07T04:14:20.0842892Z"
+                    },
+                    {
+                        "id":  "OUTOFSCOPE-ignores-garbage",
+                        "pass":  true,
+                        "detail":  "越界=[outside/really.txt]（帮助文本已忽略）",
+                        "atUtc":  "2026-12-07T04:14:20.0898483Z"
+                    },
+                    {
+                        "id":  "LEASE-single-writer",
+                        "pass":  true,
+                        "detail":  "第二个租约抛错: R56: 写作用域租约冲突，已被其他任务占用（scope=43b68eacdfce40a8cbe8cfc791f5415dee013830879ec42adc4bd562285db82c, holder=task-a, pid=29496, createdUtc=2026-12-07T04:14:20.1033584Z）",
+                        "atUtc":  "2026-12-07T04:14:20.2146178Z"
+                    },
+                    {
+                        "id":  "LEASE-release-then-acquire",
+                        "pass":  true,
+                        "detail":  "释放后可再获取，且重复释放安静返回",
+                        "atUtc":  "2026-12-07T04:14:20.2376666Z"
+                    },
+                    {
+                        "id":  "LEASE-different-scope-both-ok",
+                        "pass":  true,
+                        "detail":  "不同作用域两个租约共存",
+                        "atUtc":  "2026-12-07T04:14:20.2557090Z"
+                    },
+                    {
+                        "id":  "LEASE-stale-holder-reclaimed",
+                        "pass":  true,
+                        "detail":  "陈旧租约可回收",
+                        "atUtc":  "2026-12-07T04:14:20.3026929Z"
+                    }
+                ]
+}

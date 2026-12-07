@@ -1,0 +1,9 @@
+﻿{
+    "schema":  "r56.dispatch-refusal/1",
+    "taskId":  "selftest",
+    "attempts":  0,
+    "maxAttempts":  3,
+    "reason":  "NOT_TRANSIENT",
+    "atUtc":  "2026-12-07T04:11:29.5967714Z",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\ledgers\\selftest.json"
+}

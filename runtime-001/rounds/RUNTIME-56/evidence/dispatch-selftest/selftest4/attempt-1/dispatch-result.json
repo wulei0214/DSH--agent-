@@ -1,0 +1,75 @@
+﻿{
+    "schema":  "r56.dispatch-result/1",
+    "taskId":  "selftest4",
+    "runId":  "run-237a1c0240874151aaafe4243b0634ce",
+    "attempt":  1,
+    "attemptNumber":  1,
+    "maxAttempts":  3,
+    "status":  "COMPLETED",
+    "lifecycleStatus":  "COMPLETED",
+    "workerStatus":  "COMPLETE",
+    "permissionMode":  "workspace-write",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt",
+    "writeScope":  [
+                       "runtime-001/rounds/RUNTIME-56/impl/_selftest"
+                   ],
+    "processId":  20428,
+    "processStartUtc":  "2026-12-07T04:14:21.6772133Z",
+    "startedUtc":  "2026-12-07T04:14:20.7008092Z",
+    "endedUtc":  "2026-12-07T04:14:53.6945618Z",
+    "elapsedSeconds":  32.956,
+    "exitCode":  0,
+    "timedOut":  false,
+    "stalled":  false,
+    "failureReason":  "WORKER_FINAL_FRAME_PRESENT",
+    "finalFramePresent":  true,
+    "frames":  23,
+    "toolCallCount":  3,
+    "deniedCount":  0,
+    "residualProcessIds":  [
+
+                           ],
+    "headBefore":  "5e4d22247925c8b2dbe7cdf43b74beee03da6f82",
+    "headAfter":  "5e4d22247925c8b2dbe7cdf43b74beee03da6f82",
+    "addedFiles":  [
+
+                   ],
+    "modifiedFiles":  [
+
+                      ],
+    "deletedFiles":  [
+
+                     ],
+    "changedFiles":  [
+
+                     ],
+    "changedCount":  0,
+    "outOfScopePaths":  [
+                            ".r56-leases",
+                            "runtime-001/rounds/RUNTIME-56"
+                        ],
+    "diffStat":  [
+
+                 ],
+    "deliveryPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest4\\attempt-1\\collected\\delivery.json",
+    "deliveryWritten":  true,
+    "deliverySha256":  "C2B23BA96861A02765F66D717383BBB127CFF93B71D57FBE213931AA09E8702E",
+    "terminalRecord":  {
+                           "schema":  "r56.terminal-record/1",
+                           "taskId":  "selftest4",
+                           "workerStatus":  "COMPLETE",
+                           "mainVerdict":  "REJECTED",
+                           "integrationStatus":  "NOT_MERGED",
+                           "skippedCode":  null,
+                           "reason":  "worker modified paths outside its authorized scope: .r56-leases; runtime-001/rounds/RUNTIME-56",
+                           "createdAtUtc":  "2026-12-07T04:14:54.7790589Z"
+                       },
+    "stdoutPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest4\\attempt-1\\worker.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest4\\attempt-1\\worker.stderr.txt",
+    "eventsPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest4\\attempt-1\\events.jsonl",
+    "eventStreamSha256":  "5CD824A17E407746EFE2FBF54118048609866599E10559D1B7CF5546352D6507",
+    "baselinePath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest4\\attempt-1\\baseline-before-dispatch.json",
+    "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\dispatch-selftest\\selftest4\\attempt-1",
+    "ledgerPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\ledgers\\selftest4.json"
+}

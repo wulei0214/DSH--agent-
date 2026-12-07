@@ -1,0 +1,33 @@
+{
+    "schema":  "r55.task-contract/1",
+    "taskId":  "only",
+    "runId":  "repro-d01",
+    "parentTaskId":  "REPRO-D01",
+    "splitDecision":  "SINGLE_WORKER",
+    "objective":  "always transient failure",
+    "createdUtc":  "2026-12-07T03:51:43.0369189Z",
+    "inputRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\repro\\inputs",
+    "inputFileCount":  1,
+    "inputManifestSha256":  "28BC0EC5D3E9921F2015F50CECEDC357FAAFC62770B8832549A8AEBD2744E8E6",
+    "inputs":  [
+                   {
+                       "path":  "seed.txt",
+                       "sha256":  "4A6689419B00B11700C9B6246BCFA8936C8F5E1E824DB3A7E57030E2D1C1A684",
+                       "bytes":  5
+                   }
+               ],
+    "outputSchemaRef":  "",
+    "requiredOutputFields":  [
+                                 "status"
+                             ],
+    "acceptance":  {
+                       "checks":  [
+                                      {
+                                          "field":  "status",
+                                          "id":  "c1",
+                                          "value":  "COMPLETE",
+                                          "kind":  "jsonFieldEquals"
+                                      }
+                                  ]
+                   }
+}

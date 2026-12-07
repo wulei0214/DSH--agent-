@@ -1,0 +1,11 @@
+﻿{
+    "o":  {
+              "mode":  "ok",
+              "deliver":  {
+                              "status":  "COMPLETE"
+                          },
+              "outOfScope":  [
+                                 "outside/escaped.txt"
+                             ]
+          }
+}

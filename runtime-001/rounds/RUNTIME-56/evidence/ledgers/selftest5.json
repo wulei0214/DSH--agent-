@@ -1,0 +1,16 @@
+{
+    "schema":  "r56.attempt-ledger/1",
+    "createdAtUtc":  "2026-12-07T04:15:43.7212349Z",
+    "updatedAtUtc":  "2026-12-07T04:15:43.8104621Z",
+    "attempts":  {
+                     "selftest5":  1
+                 },
+    "history":  [
+                    {
+                        "taskId":  "selftest5",
+                        "attemptNumber":  1,
+                        "category":  "OTHER",
+                        "atUtc":  "2026-12-07T04:15:43.8084557Z"
+                    }
+                ]
+}

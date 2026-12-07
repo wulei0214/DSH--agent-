@@ -1,0 +1,53 @@
+﻿{
+    "taskId":  "I03",
+    "objective":  "dependency failure",
+    "splitDecision":  "MULTI_AGENT",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\work",
+    "subtasks":  [
+                     {
+                         "id":  "p",
+                         "objective":  "subtask p",
+                         "prompt":  "do p",
+                         "writeScope":  [
+                                            "out/*"
+                                        ],
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "status-ok",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ],
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "timeoutSeconds":  60,
+                         "noProgressSeconds":  60
+                     },
+                     {
+                         "id":  "q",
+                         "objective":  "subtask q",
+                         "prompt":  "do q",
+                         "writeScope":  [
+                                            "out/*"
+                                        ],
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "status-ok",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ],
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "timeoutSeconds":  60,
+                         "noProgressSeconds":  60,
+                         "dependsOn":  [
+                                           "p"
+                                       ]
+                     }
+                 ]
+}

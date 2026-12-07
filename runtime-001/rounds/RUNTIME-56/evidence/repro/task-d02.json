@@ -1,0 +1,48 @@
+﻿{
+    "objective":  "prove skipped task is invisible to verdicts",
+    "splitDecision":  "MULTI_AGENT",
+    "subtasks":  [
+                     {
+                         "id":  "a",
+                         "inputRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\repro\\inputs",
+                         "noProgressSeconds":  60,
+                         "timeoutSeconds":  60,
+                         "prompt":  "noop",
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "objective":  "succeeds",
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "c1",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ]
+                     },
+                     {
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "c1",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ],
+                         "id":  "b",
+                         "noProgressSeconds":  60,
+                         "inputRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\repro\\inputs",
+                         "timeoutSeconds":  60,
+                         "objective":  "never dispatchable because dependency ghost does not exist",
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "prompt":  "noop",
+                         "dependsOn":  [
+                                           "ghost"
+                                       ]
+                     }
+                 ],
+    "taskId":  "REPRO-D02"
+}

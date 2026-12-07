@@ -1,0 +1,29 @@
+﻿{
+    "taskId":  "I06",
+    "objective":  "out of scope write",
+    "splitDecision":  "SINGLE_WORKER",
+    "workRoot":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\evidence\\rc-integration\\work",
+    "subtasks":  [
+                     {
+                         "id":  "o",
+                         "objective":  "subtask o",
+                         "prompt":  "do o",
+                         "writeScope":  [
+                                            "out/*"
+                                        ],
+                         "checks":  [
+                                        {
+                                            "field":  "status",
+                                            "id":  "status-ok",
+                                            "value":  "COMPLETE",
+                                            "kind":  "jsonFieldEquals"
+                                        }
+                                    ],
+                         "requiredOutputFields":  [
+                                                      "status"
+                                                  ],
+                         "timeoutSeconds":  60,
+                         "noProgressSeconds":  60
+                     }
+                 ]
+}

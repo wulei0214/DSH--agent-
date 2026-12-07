@@ -1,0 +1,43 @@
+﻿{
+    "schema":  "r55.reviewer-result/1",
+    "reviewerProcessId":  26804,
+    "startedUtc":  "2026-12-07T05:33:43.5178823Z",
+    "endedUtc":  "2026-12-07T05:39:11.4837786Z",
+    "permissionMode":  "read-only",
+    "model":  "amazee/deepseek/deepseek-v4.1-flash:free",
+    "status":  "FAILED",
+    "exitCode":  1,
+    "timedOut":  false,
+    "finalFramePresent":  true,
+    "attempts":  3,
+    "attemptLog":  [
+                       {
+                           "attempt":  1,
+                           "status":  "FAILED",
+                           "category":  "RATE_LIMIT",
+                           "retryable":  true,
+                           "exitCode":  1
+                       },
+                       {
+                           "attempt":  2,
+                           "status":  "FAILED",
+                           "category":  "RATE_LIMIT",
+                           "retryable":  true,
+                           "exitCode":  1
+                       },
+                       {
+                           "attempt":  3,
+                           "status":  "FAILED",
+                           "category":  "RATE_LIMIT",
+                           "retryable":  true,
+                           "exitCode":  1
+                       }
+                   ],
+    "parsedVerdict":  null,
+    "reviewerOutput":  null,
+    "stdoutPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-3\\reviewer.stdout.jsonl",
+    "stderrPath":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence\\attempt-3\\reviewer.stderr.txt",
+    "evidenceDir":  "F:\\DSH\\tmp\\r56-wt\\runtime-001\\rounds\\RUNTIME-56\\review\\evidence",
+    "separateRootSession":  true,
+    "isMainSubagent":  false
+}
